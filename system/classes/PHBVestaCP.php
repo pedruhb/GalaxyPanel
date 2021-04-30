@@ -6,6 +6,34 @@ class PHBVestaCP
 {
 
 
+    public static function restaurarBackup(int $id_servidor, string $backup)
+    {
+
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-restore-user',
+            'arg1' => $server['usuario'],
+            'arg2' => $backup
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        echo  $answer;
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public static function apagarDiretorio(int $id_servidor, string $diretorio)
     {
         global $config;
@@ -73,17 +101,14 @@ class PHBVestaCP
         $postvars = array(
             'user' => $config["VestaUsername"],
             'password' => $config["VestaPassword"],
-            'returncode' => 'yes',
             'cmd' => 'v-list-user-backups',
             'arg1' => $server['usuario'],
+            'arg2' => "json",
         );
 
         $answer = PHBVestaCP::sendCurl($postvars);
-        if ($answer == 0) {
-            return false;
-        } else {
-            return PHBVestaCP::sendCurl($postvars);
-        }
+
+        return $answer;
     }
 
     public static function mudarSenhaConta(int $id_servidor)

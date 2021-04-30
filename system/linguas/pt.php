@@ -983,8 +983,39 @@ $lingua['logs-painel-data'] = "Data";
 $lingua['gerenciamento-reinstalar-db-titulo'] = "Reinstalar Banco de Dados";
 $lingua['gerenciamento-reinstalar-db-texto1'] = "Reinstalar Banco de Dados";
 $lingua['gerenciamento-reinstalar-db-texto2'] = "Reinstale o banco de dados do seu hotel.";
-$lingua['gerenciamento-reinstalar-db-reinstalar'] = "Reinstalar Banco de Dados";
+$lingua['gerenciamento-reinstalar-db-botao'] = "Reinstalar";
 $lingua['gerenciamento-reinstalar-db-erro-emu'] = "Desligue seu emulador antes de reinstalar o banco de dados.";
 $lingua['gerenciamento-reinstalar-db-sucesso']  = "Seu banco de dados foi reinstalado com sucesso.";
-$lingua['gerenciamento-reinstalar-log']  = "Reinstalou o banco de dados.";
+$lingua['gerenciamento-reinstalar-db-log']  = "Reinstalou o banco de dados.";
 $lingua['gerenciamento-reinstalar-db-erro'] = "Houve um erro ao reinstalar o banco de dados.";
+$lingua['gerenciamento-reinstalar-db-atencao'] = "Atenção!";
+$lingua['gerenciamento-reinstalar-db-atencao2'] = "Ao reinstalar o banco de dados do seu hotel, todos os dados, incluindo usuários, quartos, items e outros serão perdidos!";
+$lingua['gerenciamento-reinstalar-db-atencao3'] = "Tem certeza que deseja continuar?";
+
+/// reinstalar-cms.php
+$lingua['gerenciamento-reinstalar-cms-titulo'] = "Reinstalar CMS";
+$lingua['gerenciamento-reinstalar-cms-texto1'] = "Reinstalar CMS";
+$lingua['gerenciamento-reinstalar-cms-texto2'] = "Reinstale a cms do seu hotel.";
+$lingua['gerenciamento-reinstalar-cms-botao'] = "Reinstalar";
+$lingua['gerenciamento-reinstalar-cms-sucesso']  = "Sua CMS foi reinstalada com sucesso.";
+$lingua['gerenciamento-reinstalar-cms-erro-plano']  = "Seu plano não é o suficiente para usar essa cms.";
+$lingua['gerenciamento-reinstalar-cms-log'] = "Reinstalou a CMS.";
+
+/// reinstalar-emu.php
+$lingua['gerenciamento-reinstalar-emu-titulo'] = "Reinstalar Emulador";
+$lingua['gerenciamento-reinstalar-emu-texto1'] = "Reinstalar Emulador";
+$lingua['gerenciamento-reinstalar-emu-texto2'] = "Reinstale o emulador do seu hotel.";
+$lingua['gerenciamento-reinstalar-emu-botao'] = "Reinstalar";
+$lingua['gerenciamento-reinstalar-emu-sucesso']  = "Seu emulador foi reinstalado com sucesso.";
+$lingua['gerenciamento-reinstalar-emu-log'] = "Reinstalou o Emulador.";
+
+/// gerenciamento-backups.php
+$lingua['gerenciamento-backups-titulo'] = "Backup's";
+$lingua['gerenciamento-backups-texto1'] = "Backup's";
+$lingua['gerenciamento-backups-texto2'] = "Gerencie os backups do seu hotel por aqui.";
+$lingua['gerenciamento-backups-baixar'] = "Baixar";
+$lingua['gerenciamento-backups-restaurar'] = "Restaurar";
+$lingua['gerenciamento-backups-hora'] = "Hora";
+$lingua['gerenciamento-backups-data'] = "Data";
+$lingua['gerenciamento-backups-nome'] = "Nome";
+$lingua['gerenciamento-backups-tamanho'] = "Tamanho";

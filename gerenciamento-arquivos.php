@@ -9,7 +9,10 @@ if (!PHBPermissoes::Check("gerenciamento_arquivos")) {
 	die();
 }
 
-$_SESSION['gerenciamento_arquivos'] = PHBPermissoes::Check("gerenciamento_arquivos");
+$_SESSION['gerenciamento_arquivos_ip'] = $config['VestaServerIP'];
+$_SESSION['gerenciamento_arquivos_user'] = $myServer['usuario'];
+$_SESSION['gerenciamento_arquivos_pass'] = $myServer['senha'];
+$_SESSION['gerenciamento_arquivos_path'] = '/home/'.$myServer['usuario'].'/web/'.$myServer['hotel_url'].'/public_html/';
 
 ?>
 <!DOCTYPE html>
@@ -48,98 +51,25 @@ $_SESSION['gerenciamento_arquivos'] = PHBPermissoes::Check("gerenciamento_arquiv
 	<link href="/assets/switcher/demo.css" rel="stylesheet">
 	<!-- Mutipleselect css-->
 	<link rel="stylesheet" href="/assets/plugins/multipleselect/multiple-select.css">
-	<!-- Internal Datetimepicker-slider css -->
-	<link rel="stylesheet" href="/assets/filemanager/jquery/jquery-ui-1.12.0.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/commands.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/common.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/contextmenu.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/cwd.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/dialog.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/fonts.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/navbar.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/places.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/quicklook.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/statusbar.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/theme.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/toast.css" type="text/css">
-	<link rel="stylesheet" href="/assets/filemanager/css/toolbar.css" type="text/css">
-	<script src="/assets/filemanager/jquery/jquery-1.12.4.js" type="text/javascript" charset="utf-8"></script>
-	<script src="/assets/filemanager/jquery/jquery-ui-1.12.0.js" type="text/javascript" charset="utf-8"></script>
-	<script src="/assets/filemanager/js/elFinder.js"></script>
-	<script src="/assets/filemanager/js/elFinder.version.js"></script>
-	<script src="/assets/filemanager/js/jquery.elfinder.js"></script>
-	<script src="/assets/filemanager/js/elFinder.mimetypes.js"></script>
-	<script src="/assets/filemanager/js/elFinder.options.js"></script>
-	<script src="/assets/filemanager/js/elFinder.options.netmount.js"></script>
-	<script src="/assets/filemanager/js/elFinder.history.js"></script>
-	<script src="/assets/filemanager/js/elFinder.command.js"></script>
-	<script src="/assets/filemanager/js/elFinder.resources.js"></script>
-	<script src="/assets/filemanager/js/jquery.dialogelfinder.js"></script>
-	<script src="/assets/filemanager/js/i18n/elfinder.en.js"></script>
-	<script src="/assets/filemanager/js/ui/button.js"></script>
-	<script src="/assets/filemanager/js/ui/contextmenu.js"></script>
-	<script src="/assets/filemanager/js/ui/cwd.js"></script>
-	<script src="/assets/filemanager/js/ui/dialog.js"></script>
-	<script src="/assets/filemanager/js/ui/fullscreenbutton.js"></script>
-	<script src="/assets/filemanager/js/ui/navbar.js"></script>
-	<script src="/assets/filemanager/js/ui/navdock.js"></script>
-	<script src="/assets/filemanager/js/ui/overlay.js"></script>
-	<script src="/assets/filemanager/js/ui/panel.js"></script>
-	<script src="/assets/filemanager/js/ui/path.js"></script>
-	<script src="/assets/filemanager/js/ui/places.js"></script>
-	<script src="/assets/filemanager/js/ui/searchbutton.js"></script>
-	<script src="/assets/filemanager/js/ui/sortbutton.js"></script>
-	<script src="/assets/filemanager/js/ui/stat.js"></script>
-	<script src="/assets/filemanager/js/ui/toast.js"></script>
-	<script src="/assets/filemanager/js/ui/toolbar.js"></script>
-	<script src="/assets/filemanager/js/ui/tree.js"></script>
-	<script src="/assets/filemanager/js/ui/uploadButton.js"></script>
-	<script src="/assets/filemanager/js/ui/viewbutton.js"></script>
-	<script src="/assets/filemanager/js/ui/workzone.js"></script>
-	<script src="/assets/filemanager/js/commands/archive.js"></script>
-	<script src="/assets/filemanager/js/commands/back.js"></script>
-	<script src="/assets/filemanager/js/commands/copy.js"></script>
-	<script src="/assets/filemanager/js/commands/cut.js"></script>
-	<script src="/assets/filemanager/js/commands/chmod.js"></script>
-	<script src="/assets/filemanager/js/commands/colwidth.js"></script>
-	<script src="/assets/filemanager/js/commands/download.js"></script>
-	<script src="/assets/filemanager/js/commands/duplicate.js"></script>
-	<script src="/assets/filemanager/js/commands/edit.js"></script>
-	<script src="/assets/filemanager/js/commands/empty.js"></script>
-	<script src="/assets/filemanager/js/commands/extract.js"></script>
-	<script src="/assets/filemanager/js/commands/forward.js"></script>
-	<script src="/assets/filemanager/js/commands/fullscreen.js"></script>
-	<script src="/assets/filemanager/js/commands/getfile.js"></script>
-	<script src="/assets/filemanager/js/commands/help.js"></script>
-	<script src="/assets/filemanager/js/commands/hidden.js"></script>
-	<script src="/assets/filemanager/js/commands/home.js"></script>
-	<script src="/assets/filemanager/js/commands/info.js"></script>
-	<script src="/assets/filemanager/js/commands/mkdir.js"></script>
-	<script src="/assets/filemanager/js/commands/mkfile.js"></script>
-	<script src="/assets/filemanager/js/commands/netmount.js"></script>
-	<script src="/assets/filemanager/js/commands/open.js"></script>
-	<script src="/assets/filemanager/js/commands/opendir.js"></script>
-	<script src="/assets/filemanager/js/commands/paste.js"></script>
-	<script src="/assets/filemanager/js/commands/places.js"></script>
-	<script src="/assets/filemanager/js/commands/quicklook.js"></script>
-	<script src="/assets/filemanager/js/commands/quicklook.plugins.js"></script>
-	<script src="/assets/filemanager/js/commands/reload.js"></script>
-	<script src="/assets/filemanager/js/commands/rename.js"></script>
-	<script src="/assets/filemanager/js/commands/resize.js"></script>
-	<script src="/assets/filemanager/js/commands/restore.js"></script>
-	<script src="/assets/filemanager/js/commands/rm.js"></script>
-	<script src="/assets/filemanager/js/commands/search.js"></script>
-	<script src="/assets/filemanager/js/commands/selectall.js"></script>
-	<script src="/assets/filemanager/js/commands/selectinvert.js"></script>
-	<script src="/assets/filemanager/js/commands/selectnone.js"></script>
-	<script src="/assets/filemanager/js/commands/sort.js"></script>
-	<script src="/assets/filemanager/js/commands/undo.js"></script>
-	<script src="/assets/filemanager/js/commands/up.js"></script>
-	<script src="/assets/filemanager/js/commands/upload.js"></script>
-	<script src="/assets/filemanager/js/commands/view.js"></script>
-	<script src="/assets/filemanager/js/proxy/elFinderSupportVer1.js"></script>
-	<script src="/assets/filemanager/js/extras/editors.default.js"></script>
-	<script src="/assets/filemanager/js/extras/quicklook.googledocs.js"></script>
+
+	<!-- elfinder -->
+	<link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+	<!-- elFinder CSS (REQUIRED) -->
+	<link rel="stylesheet" type="text/css" href="/assets/elFinder-master/css/elfinder.min.css">
+	<link rel="stylesheet" type="text/css" href="/assets/elFinder-master/css/theme.css">
+	<!-- Section JavaScript -->
+	<!-- jQuery and jQuery UI (REQUIRED) -->
+	<!--[if lt IE 9]>
+	<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+	<![endif]-->
+	<!--[if gte IE 9]><!-->
+	<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+	<!--<![endif]-->
+	<script src="//cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+	<!-- elFinder JS (REQUIRED) -->
+	<script src="/assets/elFinder-master/js/elfinder.min.js"></script>
+	<!-- Extra contents editors (OPTIONAL) -->
+	<script src="/assets/elFinder-master/js/extras/editors.default.min.js"></script>
 </head>
 
 <body class="main-body leftmenu <?= $config['TemaHK']; ?>-theme">
@@ -154,52 +84,57 @@ $_SESSION['gerenciamento_arquivos'] = PHBPermissoes::Check("gerenciamento_arquiv
 			<div class="container-fluid">
 				<div class="inner-body">
 					<!-- Row -->
-					<?php if (PHBPermissoes::Check("gerenciamento_arquivos")) { ?><script>
-							$(function() {
-								$('#elfinder').elfinder({
-										cssAutoLoad: false,
-										baseUrl: './',
-										url: '/assets/filemanager/php/connector.minimal.php',
-										getFileCallback: function(file) {},
-									},
-									function(fm, extraObj) {
-										fm.bind('init', function() {
-											delete fm.options.rawStringDecoder;
-											if (fm.lang === 'ja') {
-												fm.loadScript(
-													[fm.baseUrl + '/assets/filemanager/js/extras/encoding-japanese.min.js'],
-													function() {
-														if (window.Encoding && Encoding.convert) {
-															fm.options.rawStringDecoder = function(s) {
-																return Encoding.convert(s, {
-																	to: 'UNICODE',
-																	type: 'string'
-																});
-															};
-														}
-													}, {
-														loadType: 'tag'
+					<script type="text/javascript" charset="utf-8">
+						// Documentation for client options:
+						// https://github.com/Studio-42/elFinder/wiki/Client-configuration-options
+						$(document).ready(function() {
+							$('#elfinder').elfinder(
+								// 1st Arg - options
+								{
+									cssAutoLoad: false, // Disable CSS auto loading
+									baseUrl: '/assets/elFinder-master/', // Base URL to css/*, js/*
+									url: '/assets/elFinder-master/php/connector.minimal.php' // connector URL (REQUIRED)
+									// , lang: 'ru'                    // language (OPTIONAL)
+								},
+								// 2nd Arg - before boot up function
+								function(fm, extraObj) {
+									// `init` event callback function
+									fm.bind('init', function() {
+										// Optional for Japanese decoder "encoding-japanese.js"
+										if (fm.lang === 'ja') {
+											fm.loadScript(
+												['//cdn.rawgit.com/polygonplanet/encoding.js/1.0.26/encoding.min.js'],
+												function() {
+													if (window.Encoding && Encoding.convert) {
+														fm.registRawStringDecoder(function(s) {
+															return Encoding.convert(s, {
+																to: 'UNICODE',
+																type: 'string'
+															});
+														});
 													}
-												);
-											}
-										});
-										var title = document.title;
-										fm.bind('open', function() {
-											var path = '',
-												cwd = fm.cwd();
-											if (cwd) {
-												path = fm.path(cwd.hash) || null;
-											}
-											document.title = path ? path + ':' + title : title;
-										}).bind('destroy', function() {
-											document.title = title;
-										});
-									}
-								);
-							});
-						</script>
-					<?php } ?>
-					</head>
+												}, {
+													loadType: 'tag'
+												}
+											);
+										}
+									});
+									// Optional for set document.title dynamically.
+									var title = document.title;
+									fm.bind('open', function() {
+										var path = '',
+											cwd = fm.cwd();
+										if (cwd) {
+											path = fm.path(cwd.hash) || null;
+										}
+										document.title = path ? path + ':' + title : title;
+									}).bind('destroy', function() {
+										document.title = title;
+									});
+								}
+							);
+						});
+					</script>
 					<div class="row row-sm">
 						<div class="col-lg-12 mt-xl-4">
 							<div class="card custom-card overflow-hidden">

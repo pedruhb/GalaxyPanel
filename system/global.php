@@ -36,7 +36,7 @@ if(isset($_SESSION['id_painel'])){
 
     /// Inicia conexão MYSQL com o banco de dados do Hotel.
     try {
-        $db = new PDO('mysql:host='.$config['VestaServerIP'].':3306;dbname='.$myServer['usuario'].'_h;charset=utf8', $myServer['usuario'].'_h', $myServer['senha']);
+        $db = new PDO('mysql:host='.$config['VestaServerIP'].';dbname='.$myServer['usuario'].'_h;charset=utf8', $myServer['usuario'].'_h', $myServer['senha']);
     } catch (PDOException $e){
         die("Erro ao obter uma conexão com o servidor MySQL de seu hotel<br> ".$e);
     }

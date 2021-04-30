@@ -9,16 +9,22 @@ class PHBCmsConfig
     {
         global $config;
         global $dbp;
+
         $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $server = $getServer->fetch();
-        $config = PHBCmsConfig::geraBrainConfig($id_servidor);
-        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/temp/brain-config.php." . time();
+        
+        @mkdir($_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/");
+        
+        $configcms = PHBCmsConfig::geraBrainConfig($id_servidor);
+        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/brain-config-".time().".php";
+
         $fp = fopen($arquivo_temp, "w");
-        fwrite($fp, $config);
+        fwrite($fp, $configcms);
         fclose($fp);
-        PHBTools::enviarArquivoSSH($id_servidor, $arquivo_temp, "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
+
+        PHBTools::enviarArquivoSSH(1, $arquivo_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
         unlink($arquivo_temp);
     }
 

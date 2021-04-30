@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("reinstalacao_cms")) {
+if (!PHBPermissoes::Check("reinstalacao_db")) {
 	header("Location: /index");
 	die();
 }
@@ -46,7 +46,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 	<!-- Mutipleselect css-->
 	<link rel="stylesheet" href="/assets/plugins/multipleselect/multiple-select.css">
 	<!-- Internal DataTables css-->
-	<link href="/assets/plugins/imagepicker/image-picker.css" rel="stylesheet" />
+	<link href="/assets/plugins/datatable/dataTables.bootstrap4.min.css" rel="stylesheet" />
 </head>
 
 <body class="main-body leftmenu <?= $config['TemaHK']; ?>-theme">
@@ -70,83 +70,61 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-reinstalar-db-texto2']; ?></p>
 									</div>
 									<?php
+									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_db")) {
 
-									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_cms")) {
+										if (PHBSocket::SendMessage(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]))) {
+											echo '<div class="alert alert-solid-danger" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-erro-emu'] . '</div>';
+										} else {
 
-										$pegaCms = $dbp->prepare("SELECT * FROM cms WHERE id = :id");
-										$pegaCms->bindValue(":id", $_POST['cms']);
-										$pegaCms->execute();
+											/// Remove banco de dados
+											$apagar = PHBVestaCP::apagarDatabase($_SESSION['id_painel'], "h");
 
+											/// Cria banco de dados
+											$criar = PHBVestaCP::criarDatabase($_SESSION['id_painel'], "h");
 
-										if ($pegaCms->rowCount() > 0) {
-											$cms = $pegaCms->fetch();
-
-											if ($cms['plano_minimo'] >= $myServer['plano']) {
-
-												if ($cms['tipo'] == "brain") {
-													PHBTools::recriarPublicHtmlSSH(1);
-													PHBTools::enviarArquivoSSH(1, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBTools::descompactarTarSSH(1, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
-													PHBTools::apagarArquivoSSH(1, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBCmsConfig::configuraBrainCmsSSH(1);
-												}
+											/// Importa banco de dados
+											$importar = PHBDatabase::importarSql($_SESSION['id_painel'],  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+											
+											if ($apagar && $criar && $importar) {
 
 												/// Log
-												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-log']);
+												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-db-log']);
 
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-sucesso'] . '</div>';
 											} else {
-												echo '<div class="alert alert-solid-success" role="alert">
+												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>' . $lingua['generico-sucesso'] . '</strong> Seu plano não é o suficiente para usar essa cms.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-erro'] . ' (A' . $apagar . 'C' . $criar . 'I' . $importar . ')</div>';
 											}
-										} else {
-											echo '<div class="alert alert-solid-success" role="alert">
-												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
-												<span aria-hidden="true">&times;</span></button>
-												<strong>' . $lingua['generico-sucesso'] . '</strong> cms não existe.</div>';
 										}
 									}
 									?>
-
-									<form method="post">
-										<Style>
-											.image_picker_image {
-												max-width: 400px;
-												max-height: 200px;
-
-											}
-										</style>
-										<center>
-
-											<div class="well well-lg">
-												<div id="imagem_cms" style="display:none">
-													<img draggable="false" id="imagem1" width="310" style="border-radius: 5px;">
-													<img draggable="false" id="imagem2" width="310" style="border-radius: 5px;">
-													<img draggable="false" id="imagem3" width="310" style="border-radius: 5px;">
+									<center>
+										<form method="post">
+											<div class="col-lg-6">
+												<style>
+													.dark-theme .custom-card h3,
+													.dark-theme .custom-card h4 {
+														color: #a82424;
+													}
+												</style>
+												<div class="alert alert-danger mb-0" role="alert">
+													<h4 class="alert-heading"><?= $lingua['gerenciamento-reinstalar-db-atencao']; ?></h4>
+													<p><?= $lingua['gerenciamento-reinstalar-db-atencao2']; ?></p>
+													<hr>
+													<p class="mb-0"><?= $lingua['gerenciamento-reinstalar-db-atencao3']; ?></p>
 												</div>
 											</div>
-											<br><br>
-											<select class="form-control" id="cms" name="cms" style="width: 18%" onchange="alteraDivR()">
-												<?php
-												$pegaCms = $dbp->prepare("SELECT * FROM cms ORDER BY id DESC");
-												$pegaCms->execute();
-												while ($cms = $pegaCms->fetch()) {
-													echo '<option value ="' . $cms['id'] . '">' . $cms['nome'] . '</option>';
-												}
-												?>
-											</select>
-
-										</center>
-
-										<button name="reinstalar" class="btn ripple btn-primary" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-reinstalar-db-reinstalar']; ?></button>
-
-									</form>
-
+											<button name="reinstalar" class="btn ripple btn-primary" onclick="return confirm('<?= $lingua['gerenciamento-reinstalar-db-atencao2']; ?> <?= $lingua['gerenciamento-reinstalar-db-atencao3']; ?>')" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-reinstalar-db-botao']; ?></button>
+										</form>
+									</center>
 								</div>
 							</div>
 						</div>
@@ -191,36 +169,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 	<script src="/assets/plugins/datatable/dataTables.bootstrap4.min.js"></script>
 	<script src="/assets/plugins/datatable/dataTables.responsive.min.js"></script>
 	<script src="/assets/plugins/datatable/fileexport/dataTables.buttons.min.js"></script>
-	<script src="/assets/plugins/imagepicker/image-picker.min.js"></script>
 	<script src="/assets/js/table-data.js"></script>
-	<script type="text/javascript">
-		function alteraDivR() {
-			var e = document.getElementById("cms");
-			switch (e.value) {
-				<?php
-				$getArtdicles = $dbp->prepare("SELECT print1,print2,print3,id FROM cms ORDER BY id");
-				$getArtdicles->execute();
-				while ($dnews = $getArtdicles->fetch()) {
-					echo "case '" . $dnews['id'] . "':";
-					echo "\n";
-					echo "$('#imagem1').attr('src', '" . $dnews['print1'] . "');";
-					echo "\n";
-					echo "$('#imagem2').attr('src', '" . $dnews['print2'] . "');";
-					echo "\n";
-					echo "$('#imagem3').attr('src', '" . $dnews['print3'] . "');";
-					echo "\n";
-					echo "break;";
-					echo "\n";
-				} ?>
-				default:
-					console.log('Erro');
-			}
-			$("#imagem_cms").css("display", '');
-		}
-		window.onload = function() {
-			alteraDivR();
-		}
-	</script>
 </body>
 
 </html>

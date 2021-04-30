@@ -120,6 +120,31 @@ class PHBTools
         }
     }
 
+    public static function downloadLocalFile($filename)
+    {
+
+        if (headers_sent()) {
+            echo 'HTTP header already sent';
+        } else {
+            if (!is_file($filename)) {
+                header($_SERVER['SERVER_PROTOCOL'] . ' 404 Not Found');
+                echo 'File not found';
+            } else if (!is_readable($filename)) {
+                header($_SERVER['SERVER_PROTOCOL'] . ' 403 Forbidden');
+                echo 'File not readable';
+            } else {
+                header($_SERVER['SERVER_PROTOCOL'] . ' 200 OK');
+                header("Content-Type: application/zip");
+                header("Content-Transfer-Encoding: Binary");
+                header("Content-Length: " . filesize($filename));
+                header("Content-Disposition: attachment; filename=\"" . basename($filename) . "\"");
+                readfile($filename);
+                unlink($filename);
+                exit;
+            }
+        }
+    }
+
     public static function removerPastaseArquivosLocal($target)
     {
         if (is_dir($target)) {
@@ -164,12 +189,23 @@ class PHBTools
         $conexao = ssh2_connect($config['VestaServerIP'], 22);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             if (ssh2_scp_send($conexao, $arquivo,  $destino, 0644)) {
-                ssh2_disconnect($conexao);
-                sleep(1);
                 return true;
             }
         }
-        ssh2_disconnect($conexao);
+        return false;
+    }
+
+    public static function receberArquivosSSH($arquivo, $destino)
+    {
+        global $config;
+        global $dbp;
+
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $config['RootSSHUser'], $config['RootSSHPass'])) {
+            if (ssh2_scp_recv($conexao, $arquivo, $destino)) {
+                return true;
+            }
+        }
         return false;
     }
 

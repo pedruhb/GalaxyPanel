@@ -150,14 +150,15 @@ class PHBDatabase
         if (!file_exists($caminho_sql)) {
             return false;
         } else {
-            try {
-                $importa = $db->prepare(file_get_contents($caminho_sql));
-                $importa->execute();
-            } catch (PDOException $e) {
-                echo $e;
-                return false;
-            }
-            return true;
+            $command = 'cd "'.$config['PathMysqlBinFolder'].'" && mysql'
+                . ' --host=' . $config['VestaServerIP']
+                . ' --user=' . $myServer['usuario'] . '_h'
+                . ' --password=' . $myServer['senha']
+                . ' --database=' . $myServer['usuario'] . '_h'
+                . ' --execute="SOURCE ' .  $caminho_sql;
+
+             shell_exec($command);
+             return true;
         }
     }
 }

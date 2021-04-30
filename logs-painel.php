@@ -80,7 +80,7 @@ if (!PHBPermissoes::Check("logs_painel")) {
 											</thead>
 											<tbody>
 												<?php
-												$obtemLogs = $dbp->prepare("SELECT * FROM logs WHERE servidor = :id");
+												$obtemLogs = $dbp->prepare("SELECT * FROM logs WHERE servidor = :id ORDER BY id DESC");
 												$obtemLogs->bindValue(":id", $_SESSION['id_painel']);
 												$obtemLogs->execute();
 												while ($log = $obtemLogs->fetch()) {
