@@ -132,4 +132,90 @@ class PHBTools
             unlink($target);
         }
     }
+
+    public static function obtemIp()
+    {
+        if (isset($_SERVER["HTTP_CF_CONNECTING_IP"])) {
+            $_SERVER['REMOTE_ADDR'] = $_SERVER["HTTP_CF_CONNECTING_IP"];
+            return $_SERVER['REMOTE_ADDR'];
+        } else {
+            return $_SERVER['REMOTE_ADDR'];
+        }
+    }
+
+    public static function limpardominio($dominio)
+    {
+        $dominio = str_replace(":", "", $dominio);
+        $dominio = str_replace("https", "", $dominio);
+        $dominio = str_replace("http", "", $dominio);
+        $dominio = str_replace("/", "", $dominio);
+        $dominio = str_replace("\\", "", $dominio);
+        return $dominio;
+    }
+
+    public static function enviarArquivoSSH($id_servidor, $arquivo, $destino)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            if (ssh2_scp_send($conexao, $arquivo,  $destino, 0644)) {
+                ssh2_disconnect($conexao);
+                sleep(1);
+                return true;
+            }
+        }
+        ssh2_disconnect($conexao);
+        return false;
+    }
+
+    public static function descompactarTarSSH($id_servidor, $path_arquivo, $path_output)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo);
+            /*stream_set_blocking($stream, true);
+            $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+            echo stream_get_contents($stream_out);*/
+        }
+    }
+
+    public static function recriarPublicHtmlSSH($id_servidor)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && rm -r public_html ');
+            ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && mkdir public_html ');
+        }
+    }
+
+    public static function apagarArquivoSSH($id_servidor, $arquivo)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            ssh2_exec($conexao, 'rm ' . $arquivo);
+        }
+    }
 }

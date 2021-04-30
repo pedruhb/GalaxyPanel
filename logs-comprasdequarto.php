@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_comprasdequarto")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de compras de quarto</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-compradequarto-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de compras de quarto</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-compradequarto-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,16 +66,16 @@ if (!PHBPermissoes::Check("logs_comprasdequarto")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de compras de quarto</h6>
-										<p class="text-muted card-sub-title">Veja aqui os últimos usos de comandos por staffs.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-compradequarto-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-compradequarto-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-25p">Quarto</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-compradequarto-usuario']; ?></th>
+													<th class="wd-25p"><?= $lingua['logs-compradequarto-quarto']; ?></th>
+													<th class="wd-20p"><?= $lingua['logs-compradequarto-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -84,12 +84,12 @@ if (!PHBPermissoes::Check("logs_comprasdequarto")) {
 												$obtemLogs->execute();
 												while ($log = $obtemLogs->fetch()) {
 
-													if($log['params'] != "buyroom confirm " && $log['params'] != "comprarquarto sim " && $log['params'] != "buyroom sim ")
-													 	continue;
+													if ($log['params'] != "buyroom confirm " && $log['params'] != "comprarquarto sim " && $log['params'] != "buyroom sim ")
+														continue;
 												?>
 													<tr>
 														<td class="text-primary"><?= $log['username']; ?></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= $log['name'];?></a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= $log['name']; ?></a></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['timestamp']); ?></td>
 													</tr>
 												<?php } ?>

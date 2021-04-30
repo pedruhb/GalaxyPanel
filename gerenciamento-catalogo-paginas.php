@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Catálogo</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-catalogo-paginas-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Catálogo</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-catalogo-paginas-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Catálogo</h6>
-										<p class="text-muted card-sub-title">Veja aqui todas as páginas do catálogo.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-catalogo-paginas-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-catalogo-paginas-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<?php
@@ -77,25 +77,25 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas")) {
 											$apaga->bindValue(':id', $_POST['id']);
 											$apaga->execute();
 
-											PHBLogger::AddLog('Apagou a página do catálogo com id ' . $_POST['id'].".");
+											PHBLogger::AddLog($lingua['gerenciamento-catalogo-paginas-log'] . ' ' . $_POST['id'] . ".");
 
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> A página foi removida com sucesso.</div>';
+											<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-catalogo-paginas-sucesso'] . '</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-2p">ID</th>
-													<th class="wd-15p">Parent ID</th>
-													<th class="wd-15p">Items</th>
-													<th class="wd-15p">Nome</th>
-													<th class="wd-15p">Layout da Página</th>
-													<th class="wd-2p">Rank Mínimo</th>
-													<th class="wd-2p">Visível</th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-paginas-id']; ?></th>
+													<th class="wd-15p"><?= $lingua['gerenciamento-catalogo-paginas-parentid']; ?></th>
+													<th class="wd-15p"><?= $lingua['gerenciamento-catalogo-paginas-items']; ?></th>
+													<th class="wd-15p"><?= $lingua['gerenciamento-catalogo-paginas-nome']; ?></th>
+													<th class="wd-15p"><?= $lingua['gerenciamento-catalogo-paginas-layout']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-paginas-rankminimo']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-paginas-visivel']; ?></th>
 													<?php if (PHBPermissoes::Check("gerenciamento_catalogo_items")) { ?><th class="wd-15p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) { ?><th class="wd-15p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("gerenciamento_catalogo_paginas_apagar")) { ?><th class="wd-15p"></th><?php } ?>
@@ -132,10 +132,9 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas")) {
 														<td class="text-primary"><?= $paginas['min_rank']; ?></td>
 														<td class="text-primary"><?= $paginas['visible']; ?></td>
 														<?php if (PHBPermissoes::Check("gerenciamento_catalogo_items")) { ?><td class="text-primary"><b><a href="/gerenciamento-catalogo-items/<?= $paginas['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB0klEQVQ4jeWSsWsTYQDFf6eX3KHUkCAFhxYuFTKkRIcErnCIFvxsQNwKHbJK1m79D/oPdHAoCIVsgRNcggdXpFfQ3CS15yQphkBIB4eUOy5pvnwubYdOruLb3vvBW96Df17aLf8AeA4IoAgUrvLfQA/wgM/A+HaBBrwxDOOtEOJxo9FYjKLo/vHxcRbAcZxpuVyOW63Wued5PyeTyT7wEVB3ABPYrtVqO0EQOK7rlqSU+aWlpWwcJ8Rxgud5WSll3nXdUhAETq1W2wG2ARNd1zeEEIej0WiSJIlKkkT5vq+UUmp//71ynBdKiNeq0Wioaz4ajSZCiENd1zd0pdSWbdsFwzCy0+kUgN3dXeJYsrf3DoCVlVUGgx9cc8MwsrZtF3zf39I1TTsIwzA/Ho9LpmmaAJZl4ftfWFt7CYBpGmQy1k1BmqZpGIa/NE07uDufz4dnZ2fzbrcrq9Xqw1wutyClJIq+Uyw+IZcrMBhErK8/w7Iser3esNlsdo6Ojj5IKb2bFXRdt03TfFWv11c3NzdX+/3+o5OTkwWASqVysby8PGy326edTuc0TdNPs9nsK6Bu/+BeJpMpA0+VUovAwlV+oWnaOfDt8vIyApK/etl/oj8XatEuUSKKkgAAAABJRU5ErkJggg=="></a></b></td><?php } ?>
-
 														<?php if (PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) { ?><td class="text-primary"><b><a href="/gerenciamento-catalogo-editarpagina/<?= $paginas['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></b></td><?php } ?>
 														<?php if (PHBPermissoes::Check("gerenciamento_catalogo_paginas_apagar")) { ?><td class="text-primary">
-																<form method="post"><input type="hidden" name="id" value="<?= $paginas['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('Tem certeza que deseja excluir? Essa ação não pode ser desfeita.')"></form>
+																<form method="post"><input type="hidden" name="id" value="<?= $paginas['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['generico-excluir-confirmacao']; ?>')"></form>
 															</td>
 														<?php } ?>
 													</tr>

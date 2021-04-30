@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_trocadenome")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de trocas de nome</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-trocasdenome-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de trocas de nome</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-trocasdenome-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,17 +66,17 @@ if (!PHBPermissoes::Check("logs_trocadenome")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de trocas de nome</h6>
-										<p class="text-muted card-sub-title">Veja aqui o histórico de troca de nome de usuários.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-trocasdenome-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-trocasdenome-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Nome Atual</th>
-													<th class="wd-25p">Nome Novo</th>
-													<th class="wd-15p">Nome Antigo</th>
-													<th class="wd-15p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-trocasdenome-nomeatual'];?></th>
+													<th class="wd-25p"><?= $lingua['logs-trocasdenome-nomenovo'];?></th>
+													<th class="wd-15p"><?= $lingua['logs-trocasdenome-nomeantigo'];?></th>
+													<th class="wd-15p"><?= $lingua['logs-trocasdenome-data'];?></th>
 												</tr>
 											</thead>
 											<tbody>

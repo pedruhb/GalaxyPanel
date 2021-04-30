@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_conversas")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de conversas</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-conversas-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de conversas</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-conversas-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,17 +66,17 @@ if (!PHBPermissoes::Check("logs_conversas")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de Conversas</h6>
-										<p class="text-muted card-sub-title">Veja aqui as últimas conversas do hotel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-conversas-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-conversas-texto2'];?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-20p">Quarto</th>
-													<th class="wd-15p">Mensagem</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-conversas-usuario'];?></th>
+													<th class="wd-20p"><?= $lingua['logs-conversas-quarto'];?></th>
+													<th class="wd-15p"><?= $lingua['logs-conversas-mensagem'];?></th>
+													<th class="wd-20p"><?= $lingua['logs-conversas-data'];?></th>
 												</tr>
 											</thead>
 											<tbody>

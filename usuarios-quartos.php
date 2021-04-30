@@ -20,13 +20,13 @@ if (!isset($_GET['user_id'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Quartos do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-quartos-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Quartos do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-quartos-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -70,18 +70,18 @@ if (!isset($_GET['user_id'])) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Quartos do usuário</h6>
-										<p class="text-muted card-sub-title">Veja aqui os todos os quartos do usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-quartos-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-quartos-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-5p">ID</th>
-													<th class="wd-25p">Nome</th>
-													<th class="wd-25p">Descrição</th>
-													<th class="wd-25p">Status</th>
-													<th class="wd-25p">Pontuação</th>
+													<th class="wd-5p"><?= $lingua['usuarios-quartos-id']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-quartos-nome']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-quartos-descricoes']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-quartos-status']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-quartos-pontuacao']; ?></th>
 													<th class="wd-25p"></th>
 												</tr>
 											</thead>
@@ -94,16 +94,16 @@ if (!isset($_GET['user_id'])) {
 
 													switch ($quartos['state']) {
 														case "open":
-															$estado = "Aberto";
+															$estado = $lingua['usuarios-quartos-aberto'];
 															break;
 														case "locked":
-															$estado = "Trancado";
+															$estado = $lingua['usuarios-quartos-trancado'];
 															break;
 														case "password":
-															$estado = "Trancado com senha";
+															$estado = $lingua['usuarios-quartos-senha'];
 															break;
 														case "invisible":
-															$estado = "Invisível";
+															$estado = $lingua['usuarios-quartos-invisivel'];
 															break;
 														default:
 															$estado = "?";
@@ -117,7 +117,7 @@ if (!isset($_GET['user_id'])) {
 														<td class="text-primary"><?= $quartos['description']; ?></td>
 														<td class="text-primary"><span class="badge badge-pill badge-primary-light"><?= $estado; ?></span></td>
 														<td class="text-primary"><span class="badge badge-pill badge-success-light"><?= $quartos['score']; ?></span></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $quartos['id'], $config['HotelRoomURL']); ?>">Ir ao quarto</a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $quartos['id'], $config['HotelRoomURL']); ?>"><?= $lingua['usuarios-quartos-iraoquarto']; ?></a></td>
 													</tr>
 												<?php } ?>
 											</tbody>

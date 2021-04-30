@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editando item</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editaritem-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editando item</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editaritem-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando um item.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar o item.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-editaritem-titulo']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-editaritem-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['salvar']) && PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
@@ -82,22 +82,22 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 											$update->bindValue(":extradata", $_POST['extradata']);
 											$update->bindValue(":id", $_GET['id']);
 											if ($update->execute()) {
-												PHBLogger::AddLog("Editou o item \"" . $_POST['catalog_name'] . "\" (" . $_GET['id'] . ").");
+												PHBLogger::AddLog($lingua['gerenciamento-editaritem-log'] . " \"" . $_POST['catalog_name'] . "\" (" . $_GET['id'] . ").");
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> O item foi editado com sucesso.</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-editaritem-sucesso'] . '</div>';
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Erro ao executar código SQL.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-editaritem-errosql'] . '</div>';
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Preencha todos os dados para editar o item.</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-editaritem-erro'] . '</div>';
 										}
 									}
 
@@ -112,19 +112,19 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 
 											<div class="col-md-4">
 												<div class="form-group">
-													<p class="mg-b-10">Nome</p>
-													<input type="text" class="form-control" name="catalog_name" placeholder="Nome do item" value="<?= $item['catalog_name'] ?>" required>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-nome']; ?></p>
+													<input type="text" class="form-control" name="catalog_name" placeholder="<?= $lingua['gerenciamento-editaritem-nome-placeholder']; ?>" value="<?= $item['catalog_name'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-4">
 												<div class="form-group">
-													<p class="mg-b-10">Item IDS</p>
-													<input type="text" class="form-control" name="item_ids" placeholder="IDS separados por ;" value="<?= $item['item_ids'] ?>" required>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-itemids']; ?></p>
+													<input type="text" class="form-control" name="item_ids" placeholder="<?= $lingua['gerenciamento-editaritem-itemids-placeholder']; ?>" value="<?= $item['item_ids'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-4">
 												<div class="form-group">
-													<p class="mg-b-10">Página</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-pagina']; ?></p>
 													<select class="form-control" name="page_id">
 														<?php
 														$getCatalogPages = $db->prepare("SELECT id,caption FROM catalog_pages WHERE page_layout != \"info_duckets\" and page_layout != \"marketplace_own_items\" 
@@ -139,19 +139,19 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Créditos</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-creditos']; ?></p>
 													<input type="number" class="form-control" name="cost_credits" value="<?= $item['cost_credits'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Pontos</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-pontos']; ?></p>
 													<input type="number" class="form-control" name="cost_points" value="<?= $item['cost_points'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Tipo Ponto</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-tipo-pontos']; ?></p>
 													<select class="form-control" name="points_type">
 														<option value="0" <?php if ($item['points_type'] == "0") echo "selected"; ?>><?= $config['NomeCurrency.0']; ?></option>
 														<option value="5" <?php if ($item['points_type'] == "5") echo "selected"; ?>><?= $config['NomeCurrency.5']; ?></option>
@@ -161,30 +161,30 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Quantidade</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-quantidade']; ?></p>
 													<input type="number" class="form-control" name="amount" value="<?= $item['amount'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Estoque</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-estoque']; ?></p>
 													<input type="number" class="form-control" name="limited_stack" value="<?= $item['limited_stack'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Ordem</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-ordem']; ?></p>
 													<input type="number" class="form-control" name="order_number" value="<?= $item['order_number'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-4">
 												<div class="form-group">
-													<p class="mg-b-10">Extradata</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editaritem-extradata'] ?></p>
 													<input type="text" class="form-control" name="extradata" value="<?= $item['extradata'] ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;">Salvar Item</button>
+										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-editaritem-salvar']; ?></button>
 									</form>
 								</div>
 							</div>

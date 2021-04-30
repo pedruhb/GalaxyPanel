@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Hospedar Imagem</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-hospedarimagem-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Hospedar Imagem</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-hospedarimagem-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Hospedando uma imagem.</h6>
-										<p class="text-muted card-sub-title">A imagem pode ser usada em ADS ou em notícias.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-hospedarimagem-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-hospedarimagem-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['hospedar-imagem']) && PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
@@ -76,26 +76,26 @@ if (!PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> A extensão do arquivo deve ser em .gif, .png ou .jpg</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-hospedarimagem-erro1'] . '</div>';
 											} else {
 												if (PHBTools::mover_arquivo_upado($arquivo['tmp_name'], $config['CaminhoUploadImagem'] . $nome . $extensao_arquivo)) {
 													PHBLogger::AddLog("Hospedou a imagem " . str_replace("%nome%", $nome . $extensao_arquivo, $config['LinkImagemHospedada']) . ".");
 													echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Sucesso!</strong> ' . str_replace("%nome%", $nome . $extensao_arquivo, $config['LinkImagemHospedada']) . '</div>';
+														<strong>' . $lingua['generico-sucesso'] . '</strong> ' . str_replace("%nome%", $nome . $extensao_arquivo, $config['LinkImagemHospedada']) . '</div>';
 												} else {
 													echo '<div class="alert alert-solid-danger" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Erro!</strong> Não foi possível mover a imagem para a pasta configurada, verifique as permissões da pasta e tente novamente.</div>';
+														<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-hospedarimagem-erro2'] . '</div>';
 												}
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Preencha todos os dados para hospedar uma imagem.</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-hospedarimagem-erro3'] . '</div>';
 										}
 									}
 									?>
@@ -105,7 +105,7 @@ if (!PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 												<input type="file" class="dropify" data-height="200" name="arquivo" />
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="hospedar-imagem" style="float: right;margin-top: 15px;">Hospedar Imagem</button>
+										<button type="submit" class="btn ripple btn-primary" name="hospedar-imagem" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-hospedarimagem-botao']; ?></button>
 									</form>
 								</div>
 							</div>

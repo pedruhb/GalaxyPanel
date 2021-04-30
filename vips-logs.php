@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("vips_logs")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de VIP's</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-logs-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de VIP's</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-logs-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,17 +66,17 @@ if (!PHBPermissoes::Check("vips_logs")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de VIP's</h6>
-										<p class="text-muted card-sub-title">Veja aqui as o histórico de VIP's.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['vips-logs-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['vips-logs-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-15p">Staff</th>
-													<th class="wd-15p">Log</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['vips-logs-usuario']; ?></th>
+													<th class="wd-15p"><?= $lingua['vips-logs-staff']; ?></th>
+													<th class="wd-15p"><?= $lingua['vips-logs-log']; ?></th>
+													<th class="wd-20p"><?= $lingua['vips-logs-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>

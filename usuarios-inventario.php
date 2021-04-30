@@ -20,13 +20,13 @@ if (!isset($_GET['user_id'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Inventário do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-inventario-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Inventário do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-inventario-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -70,18 +70,18 @@ if (!isset($_GET['user_id'])) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Inventário do usuário</h6>
-										<p class="text-muted card-sub-title">Veja aqui os todos os items do usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-inventario-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-inventario-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Class name</th>
-													<th class="wd-25p">Item name</th>
-													<th class="wd-25p">Quantidade</th>
-													<th class="wd-25p">Lote</th>
+													<th class="wd-25p"><?= $lingua['usuarios-inventario-classname']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-inventario-itemname']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-inventario-quantidade']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-inventario-lote']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -96,9 +96,9 @@ if (!isset($_GET['user_id'])) {
 													$lote0 = $lote[0];
 
 													if ($lote1 > 0) {
-														$ltd = "Lote " . $lote1 . " de " . $lote0;
+														$ltd = str_replace("%lote%", $lote1, str_replace("%total%", $lote0, $lingua['usuarios-inventario-ltd']));
 													} else {
-														$ltd = "Não é LTD.";
+														$ltd = $lingua['usuarios-inventario-naoltd'];
 													}
 
 												?>

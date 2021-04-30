@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("relatorio_quartos")) {
+if (!PHBPermissoes::Check("logs_painel")) {
 	header("Location: /index");
 	die();
 }
@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("relatorio_quartos")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Relatório de quartos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-painel-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Relatório de quartos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-painel-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,36 +66,29 @@ if (!PHBPermissoes::Check("relatorio_quartos")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Relatório de Quartos Carregados</h6>
-										<p class="text-muted card-sub-title">Veja aqui quantos quartos carregados o hotel conseguiu nos últimos dias.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-painel-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-painel-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
-										<table id="exportexample" class="table table-bordered border-t0 key-buttons text-nowrap w-100">
+										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Data</th>
-													<th class="wd-25p">Quartos Carregados</th>
+													<th class="wd-15p"><?= $lingua['logs-painel-acao']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-painel-ip']; ?></th>
+													<th class="wd-20p"><?= $lingua['logs-painel-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
 												<?php
-
-												$obtemRelatorio = $db->prepare("SELECT *, DATE_FORMAT(FROM_UNIXTIME(`timestamp`), '%Y-%m-%d') AS data FROM graficos_phbplugin order by data desc;");
-												$obtemRelatorio->execute();
-												while ($fetch = $obtemRelatorio->fetch()) {
-
-													if (!isset($RelatorioPHB[$fetch['data']]))
-														$RelatorioPHB[$fetch['data']] = $fetch['quartos'];
-
-													if ($fetch['quartos'] > $RelatorioPHB[$fetch['data']])
-														$RelatorioPHB[$fetch['data']] = $fetch['quartos'];
-												}
-
-												foreach ($RelatorioPHB as $field => $value) {
+												$obtemLogs = $dbp->prepare("SELECT * FROM logs WHERE servidor = :id");
+												$obtemLogs->bindValue(":id", $_SESSION['id_painel']);
+												$obtemLogs->execute();
+												while ($log = $obtemLogs->fetch()) {
 												?>
 													<tr>
-														<td class="text-primary"><?= $field; ?></td>
-														<td class="text-primary"><?= $value; ?></td>
+														<td class="text-primary"><?= $log['log']; ?></td>
+														<td class="text-primary"><?= $log['ip']; ?></td>
+														<td class="text-primary"><?= date("d/m/y H:i", $log['data']); ?></td>
 													</tr>
 												<?php } ?>
 											</tbody>
@@ -145,13 +138,6 @@ if (!PHBPermissoes::Check("relatorio_quartos")) {
 	<script src="/assets/plugins/datatable/dataTables.bootstrap4.min.js"></script>
 	<script src="/assets/plugins/datatable/dataTables.responsive.min.js"></script>
 	<script src="/assets/plugins/datatable/fileexport/dataTables.buttons.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/buttons.bootstrap4.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/jszip.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/pdfmake.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/vfs_fonts.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/buttons.html5.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/buttons.print.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/buttons.colVis.min.js"></script>
 	<script src="/assets/js/table-data.js"></script>
 </body>
 

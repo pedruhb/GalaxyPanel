@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("noticia_historico")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de notícias</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-historico-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de notícias</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-historico-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("noticia_historico")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de Notícias</h6>
-										<p class="text-muted card-sub-title">Veja aqui as notícias do hotel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['noticia-historico-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['noticia-historico-texto2'];?></p>
 									</div>
 									<div class="table-responsive">
 										<?php
@@ -76,29 +76,29 @@ if (!PHBPermissoes::Check("noticia_historico")) {
 											$noticias = $db->prepare("UPDATE phb_hk_news SET apagada = '1' WHERE id = :id ");
 											$noticias->bindParam(':id', $id);
 											$noticias->execute();
-											PHBLogger::AddLog("Apagou a notícia \"" . $id . "\".");
+											PHBLogger::AddLog($lingua['noticia-historico-apagar-log']." \"" . $id . "\".");
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> Sua notícia foi apagada com sucesso.</div>';
+											<strong>'.$lingua['generico-sucesso'].'</strong> '.$lingua['noticia-historico-apagada'].'</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-20p">ID</th>
-													<th class="wd-25p">Título</th>
-													<th class="wd-20p">Subtítulo</th>
-													<th class="wd-15p">Autor</th>
-													<th class="wd-20p">Tipo</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-20p"><?= $lingua['noticia-historico-id'];?></th>
+													<th class="wd-25p"><?= $lingua['noticia-historico-titulo2'];?></th>
+													<th class="wd-20p"><?= $lingua['noticia-historico-subtitulo'];?></th>
+													<th class="wd-15p"><?= $lingua['noticia-historico-autor'];?></th>
+													<th class="wd-20p"><?= $lingua['noticia-historico-tipo'];?></th>
+													<th class="wd-20p"><?= $lingua['noticia-historico-data'];?></th>
 													<?php if (PHBPermissoes::Check("noticia_editar")) { ?><th class="wd-20p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("noticia_apagar")) { ?><th class="wd-20p"></th><?php } ?>
 												</tr>
 											</thead>
 											<tbody>
 												<?php
-												$noticias = $db->prepare("SELECT phb_hk_news.id, phb_hk_news.title, phb_hk_news.date, phb_hk_news.shortstory, phb_hk_news.visitas, phb_hk_news.tipo, users.username FROM phb_hk_news,users WHERE users.id = phb_hk_news.author AND phb_hk_news.apagada = '0';");
+												$noticias = $db->prepare("SELECT phb_hk_news.id, phb_hk_news.title, phb_hk_news.date, phb_hk_news.shortstory, phb_hk_news.visitas, phb_hk_news.tipo, users.username FROM phb_hk_news,users WHERE users.id = phb_hk_news.author AND phb_hk_news.apagada = '0' ORDER BY phb_hk_news.id DESC;");
 												$noticias->execute();
 												while ($noticia = $noticias->fetch()) {
 												?>

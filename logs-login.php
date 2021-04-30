@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_login")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de logins</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-login-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de logins</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-login-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,17 +66,17 @@ if (!PHBPermissoes::Check("logs_login")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de login de usuários</h6>
-										<p class="text-muted card-sub-title">Veja aqui o histórico de logins.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-login-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-login-texto2'];?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-25p">IP</th>
-													<th class="wd-15p">Navegador</th>
-													<th class="wd-15p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-login-usuario'];?></th>
+													<th class="wd-25p"><?= $lingua['logs-login-ip'];?></th>
+													<th class="wd-15p"><?= $lingua['logs-login-navegador'];?></th>
+													<th class="wd-15p"><?= $lingua['logs-login-data'];?></th>
 												</tr>
 											</thead>
 											<tbody>

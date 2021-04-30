@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("vips_usuarios_editar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editar VIP</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-usuarios-editar-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editar VIP</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-usuarios-editar-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("vips_usuarios_editar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando usuário VIP.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para dar editar o vip do usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['vips-usuarios-editar-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['vips-usuarios-editar-texto2']; ?></p>
 									</div>
 									<?php
 
@@ -82,14 +82,13 @@ if (!PHBPermissoes::Check("vips_usuarios_editar")) {
 										$attDb->bindValue(":id", $_GET['id']);
 										$attDb->execute();
 
-										PHBLogger::AddLog("Editou o VIP do usuário ".PHBTools::GetUsernameById($_GET['id'])." (".$_GET['id'].")");
-										PHBLogger::AddVipLog("O usuário " . PHBTools::GetUsernameById($_GET['id']) . " (" . $_GET['id'] . ") teve seu VIP editado por ".PHBTools::GetUsernameById($_SESSION['id_painel']).".", $_GET['id']);
-
+										PHBLogger::AddLog($lingua['vips-usuarios-editar-log'] . " " . PHBTools::GetUsernameById($_GET['id']) . " (" . $_GET['id'] . ")");
+										PHBLogger::AddVipLog(str_replace("%usuario%", PHBTools::GetUsernameById($_GET['id']) . " (" . $_GET['id'] . ")", str_replace("%staff%", PHBTools::GetUsernameById($_SESSION['id_painel']), $lingua['vips-usuarios-editar-viplog'])), $_GET['id']);
 
 										echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Sucesso!</strong> O VIP foi editado com sucesso.</div>';
+														<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['vips-usuarios-editar-sucesso'] . '</div>';
 									}
 
 									$getVip = $db->prepare("SELECT phb_hk_vips.*, users.username, users.rank FROM phb_hk_vips, users WHERE users.id = phb_hk_vips.user_id AND phb_hk_vips.user_id = :id");
@@ -103,19 +102,19 @@ if (!PHBPermissoes::Check("vips_usuarios_editar")) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Usuário</p>
-													<input type="text" class="form-control" placeholder="Nome do usuário que irá receber o VIP." disabled value="<?= $vip['username']; ?>">
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-usuario']; ?></p>
+													<input type="text" class="form-control" placeholder="<?= $lingua['vips-usuarios-usuario-placeholder']; ?>" disabled value="<?= $vip['username']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Expiração VIP</p>
-													<input type="text" class="form-control" name="expira" placeholder="Clique aqui para selecionar a data." id="datetimepicker" value="<?= date('d/m/Y H:i:s', $vip['expira_time']); ?>">
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-expiracao']; ?></p>
+													<input type="text" class="form-control" name="expira" placeholder="<?= $lingua['vips-usuarios-expiracao-placeholder']; ?>" id="datetimepicker" value="<?= date('d/m/Y H:i:s', $vip['expira_time']); ?>">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Rank</p>
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-rank']; ?></p>
 													<select class="form-control" disabled>
 														<?php
 														$pegaRank = $db->prepare("SELECT id, rank_name FROM permissions WHERE id IN (" . $config['RanksVIP'] . ")");
@@ -129,27 +128,27 @@ if (!PHBPermissoes::Check("vips_usuarios_editar")) {
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Desativar automaticamente quando expirar</p>
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-desativar']; ?></p>
 													<select class="form-control" name="desativar">
-														<option value="1" <?php if ($vip['desativar_automaticamente'] == '1') echo "selected"; ?>>Sim</option>
-														<option value="0" <?php if ($vip['desativar_automaticamente'] == '0') echo "selected"; ?>>Não</option>
+														<option value="1" <?php if ($vip['desativar_automaticamente'] == '1') echo "selected"; ?>><?= $lingua['generico-sim']; ?></option>
+														<option value="0" <?php if ($vip['desativar_automaticamente'] == '0') echo "selected"; ?>><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Emblema</p>
-													<input type="text" class="form-control" placeholder="Emblema dado." disabled value="<?= $vip['emblema']; ?>">
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-emblema']; ?></p>
+													<input type="text" class="form-control" placeholder="<?= $lingua['vips-usuarios-emblema-placeholder']; ?>" disabled value="<?= $vip['emblema']; ?>">
 												</div>
 											</div>
 											<div class="col-md-5">
 												<div class="form-group">
-													<p class="mg-b-10">Observações</p>
-													<input type="text" class="form-control" name="observacoes" placeholder="Visível apenas para staffs no painel." value="<?= $vip['observacoes']; ?>">
+													<p class="mg-b-10"><?= $lingua['vips-usuarios-observacoes']; ?></p>
+													<input type="text" class="form-control" name="observacoes" placeholder="<?= $lingua['vips-usuarios-observacoes-placeholder']; ?>" value="<?= $vip['observacoes']; ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="add-vip" style="float: right;margin-top: 15px;">Atualizar VIP</button>
+										<button type="submit" class="btn ripple btn-primary" name="add-vip" style="float: right;margin-top: 15px;"><?= $lingua['vips-usuarios-attvip']; ?></button>
 									</form>
 								</div>
 							</div>

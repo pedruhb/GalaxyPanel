@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("gerenciamento_permissoespainel")) {
+if (!PHBPermissoes::Check("reinstalacao_db")) {
 	header("Location: /index");
 	die();
 }
@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_permissoespainel")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento de Permissões do Painel</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-reinstalar-db-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento de Permissões do Painel</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-reinstalar-db-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -62,37 +62,57 @@ if (!PHBPermissoes::Check("gerenciamento_permissoespainel")) {
 				<div class="inner-body">
 					<!-- Row -->
 					<div class="row row-sm">
-						<div class="col-lg-12 mt-xl-4">
-							<div class="card custom-card overflow-hidden">
+						<div class="col-lg-12">
+							<div class="card custom-card overflow-hidden mt-lg-4">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Gerenciamento de Permissões do Painel</h6>
-										<p class="text-muted card-sub-title">Edite as permissões do painel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-reinstalar-db-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-reinstalar-db-texto2']; ?></p>
 									</div>
-									<div class="table-responsive">
-										<table class="table" id="example1">
-											<thead>
-												<tr>
-													<th>ID</th>
-													<th>Nome</th>
-													<?php if (PHBPermissoes::Check("gerenciamento_permissoespainel_editar")) { ?><th></th><?php } ?>
-												</tr>
-											</thead>
-											<tbody>
-												<?php
-												$obtemPermissoes = $db->prepare("SELECT phb_hk_permissoes.id, permissions.rank_name FROM phb_hk_permissoes, permissions WHERE permissions.id = phb_hk_permissoes.id;");
-												$obtemPermissoes->execute();
-												while ($permissao = $obtemPermissoes->fetch()) {
-												?>
-													<tr>
-														<td class="text-primary"><?= $permissao['id']; ?></td>
-														<td class="text-primary"><?= $permissao['rank_name']; ?></td>
-														<?php if (PHBPermissoes::Check("gerenciamento_permissoespainel_editar")) { ?><td class="text-primary"><a href="/gerenciamento-editarpermissaopainel/<?= $permissao['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
-													</tr>
-												<?php } ?>
-											</tbody>
-										</table>
-									</div>
+									<?php
+									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_db")) {
+
+										if (PHBSocket::SendMessage(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]))) {
+											echo '<div class="alert alert-solid-danger" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-erro-emu'] . '</div>';
+										} else {
+
+											/// Remove banco de dados
+											$apagar = PHBVestaCP::apagarDatabase($_SESSION['id_painel'], "h");
+
+											/// Cria banco de dados
+											$criar = PHBVestaCP::criarDatabase($_SESSION['id_painel'], "h");
+
+											/// Importa banco de dados
+											$importar = PHBDatabase::importarSql($_SESSION['id_painel'],  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+
+											if ($apagar && $criar && $importar) {
+
+												/// Log
+												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-log']);
+
+												echo '<div class="alert alert-solid-success" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-sucesso'] . '</div>';
+											} else {
+												echo '<div class="alert alert-solid-danger" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-erro'] . ' (A' . $apagar . 'C' . $criar . 'I' . $importar . ')</div>';
+											}
+										}
+									}
+									?>
+									<center>
+										<form method="post">
+											<div class="btn btn-list">
+												<button name="reinstalar" class="btn ripple btn-primary"><?= $lingua['gerenciamento-reinstalar-db-reinstalar']; ?></button>
+											</div>
+										</form>
+									</center>
 								</div>
 							</div>
 						</div>

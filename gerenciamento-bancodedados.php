@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_bancodedados")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Gerenciar Banco de Dados</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-bancodedados-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Gerenciar Banco de Dados</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-bancodedados-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -76,8 +76,8 @@ if (!PHBPermissoes::Check("gerenciamento_bancodedados")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Gerenciamento do Banco de Dados</h6>
-										<p class="text-muted card-sub-title">phpMyAdmin</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-bancodedados-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-bancodedados-texto2']; ?></p>
 									</div>
 									<div id="divPhpMyAdmin"></div>
 								</div>

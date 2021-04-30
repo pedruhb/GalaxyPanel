@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Adicionar usuário vip</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-adicionar-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Adicionar usuário vip</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['vips-adicionar-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Adicionando usuário VIP.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para dar cargo vip à um usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['vips-adicionar-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['vips-adicionar-texto2']; ?></p>
 									</div>
 									<?php
 
@@ -95,7 +95,6 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 
 												/// Emblema
 												if (isset($_POST['emblema']) && $_POST['emblema'] != "") {
-													//PHBSocket::SendMessage(json_encode(['key' => 'setrank', 'data' => ['user_id' => $usuario['id'], 'badge' => $_POST['emblema']]])); /// Via socket não tá funcionando, vai ter que ser pela db mesmo :/
 													$insereEmblema = $db->prepare("INSERT INTO `users_badges` (`user_id`, `badge_code`) VALUES (:user, :badge);");
 													$insereEmblema->bindValue(":user", $usuario['id']);
 													$insereEmblema->bindValue(":badge", $_POST['emblema']);
@@ -108,29 +107,29 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 												$updateRank->bindValue(":rank", $_POST['rank']);
 												$updateRank->execute();
 
-												PHBLogger::AddLog("Deu vip para o usuário " . $usuario['username'] . " (" . $usuario['id'] . "), rank " . $_POST['rank'] . " - válido até o dia " . date('d/m/y H:i', $expira) . ".");
+												PHBLogger::AddLog(str_replace("%usuario%", $usuario['username'] . " (" . $usuario['id'] . ")", str_replace("%rank%", $_POST['rank'], str_replace("%vencimento%", date('d/m/y H:i', $expira), $lingua['vips-adicionar-log']))));
 
 												/// Add VIP LOG
 												if (isset($_POST['emblema']) && $_POST['emblema'] != "")
-													PHBLogger::AddVipLog("O usuário " . $usuario['username'] . " (" . $usuario['id'] . ") recebeu rank " . $_POST['rank'] . " e emblema ".$_POST['emblema']." - válido até o dia " . date('d/m/y H:i', $expira) . ".", $usuario['id']);
+													PHBLogger::AddVipLog(str_replace("%usuario%", $usuario['username'] . " (" . $usuario['id'] . ")", str_replace("%rank%", $_POST['rank'], str_replace("%vencimento%", date('d/m/y H:i', $expira), str_replace("%emblema%", $_POST['emblema'], $lingua['vips-adicionar-log'])))), $usuario['id']);
 												else
-													PHBLogger::AddVipLog("O usuário " . $usuario['username'] . " (" . $usuario['id'] . ") recebeu rank " . $_POST['rank'] . " - válido até o dia " . date('d/m/y H:i', $expira) . ".", $usuario['id']);
+													PHBLogger::AddVipLog(str_replace("%usuario%", $usuario['username'] . " (" . $usuario['id'] . ")", str_replace("%rank%", $_POST['rank'], str_replace("%vencimento%", date('d/m/y H:i', $expira), $lingua['vips-adicionar-log']))), $usuario['id']);
 
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> Usuário adicionado aos VIP\'s.</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['vips-adicionar-sucesso'] . '</div>';
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Não foi possível adicionar o VIP ao usuário, verifique se o mesmo já não é vip.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['vips-adicionar-erro'] . '</div>';
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Não foi encontrado nenhum usuário com esse nome.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['vips-adicionar-erro2'] . '</div>';
 										}
 									}
 									?>
@@ -139,19 +138,19 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Usuário</p>
-													<input type="text" class="form-control" name="usuario" placeholder="Nome do usuário que irá receber o VIP.">
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-usuario']; ?></p>
+													<input type="text" class="form-control" name="usuario" placeholder="<?= $lingua['vips-adicionar-usuario-placeholder'];?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Expiração VIP</p>
-													<input type="text" class="form-control" name="expira" placeholder="Clique aqui para selecionar a data." id="datetimepicker">
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-expiracao']; ?></p>
+													<input type="text" class="form-control" name="expira" placeholder="<?= $lingua['vips-adicionar-expiracao-placeholder'];?>" id="datetimepicker">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Rank</p>
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-rank']; ?></p>
 													<select class="form-control" name="rank">
 														<?php
 														$pegaRank = $db->prepare("SELECT id, rank_name FROM permissions WHERE id IN (" . $config['RanksVIP'] . ")");
@@ -165,27 +164,27 @@ if (!PHBPermissoes::Check("vips_adicionar")) {
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Desativar automaticamente quando expirar</p>
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-desativar-automaticamente']; ?></p>
 													<select class="form-control" name="desativar">
-														<option value="1">Sim</option>
-														<option value="0">Não</option>
+														<option value="1"><?= $lingua['generico-sim']; ?></option>
+														<option value="0"><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Emblema</p>
-													<input type="text" class="form-control" name="emblema" placeholder="Emblema dado.">
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-emblema']; ?></p>
+													<input type="text" class="form-control" name="emblema" placeholder="<?= $lingua['vips-adicionar-emblema-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-5">
 												<div class="form-group">
-													<p class="mg-b-10">Observações</p>
-													<input type="text" class="form-control" name="observacoes" placeholder="Visível apenas para staffs no painel.">
+													<p class="mg-b-10"><?= $lingua['vips-adicionar-observacoes']; ?></p>
+													<input type="text" class="form-control" name="observacoes" placeholder="<?= $lingua['vips-adicionar-observacoes-placeholder']; ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="add-vip" style="float: right;margin-top: 15px;">Adicionar VIP</button>
+										<button type="submit" class="btn ripple btn-primary" name="add-vip" style="float: right;margin-top: 15px;"><?= $lingua['vips-adicionar-addvip']; ?></button>
 									</form>
 								</div>
 							</div>

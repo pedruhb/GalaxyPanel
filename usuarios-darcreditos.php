@@ -17,13 +17,11 @@ if (!PHBPermissoes::Check("usuarios_darcreditos")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Dar créditos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-darcreditos-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
-	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Dar créditos</title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -64,8 +62,8 @@ if (!PHBPermissoes::Check("usuarios_darcreditos")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Dar créditos ao usuário</h6>
-										<p class="text-muted card-sub-title">Dê créditos ao usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-darcreditos-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-darcreditos-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['dar-creditos']) && PHBPermissoes::Check("usuarios_darcreditos")) {
@@ -91,19 +89,20 @@ if (!PHBPermissoes::Check("usuarios_darcreditos")) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Verifique se o emulador está ligado.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['usuarios-darcreditos-erro'] . '</div>';
 											} else {
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> Créditos adicionado com sucesso.</div>';
-												PHBLogger::AddLog("Adicionou " . $_POST['quantidade'] . " " . $config['NomeCurrency.' . $_POST['tipo']] . " a conta do " . $user['username'] . " (" . $user['id'] . ").");
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['usuarios-darcreditos-sucesso'] . '</div>';
+
+												PHBLogger::AddLog(str_replace("%quantidade%", $_POST['quantidade'], str_replace("%tipo%", $config['NomeCurrency.' . $_POST['tipo']], str_replace("%usuario%", $user['username'] . " (" . $user['id'] . ")", $lingua['usuarios-darcreditos-log']))));
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Usuário não encontrado.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['usuarios-darcreditos-usuarionaoencontrado'] . '</div>';
 										}
 									}
 									?>
@@ -112,14 +111,14 @@ if (!PHBPermissoes::Check("usuarios_darcreditos")) {
 
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Usuário</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-darcreditos-usuario']; ?></p>
 													<input type="text" class="form-control" name="username">
 												</div>
 											</div>
 
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Tipo</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-darcreditos-tipo']; ?></p>
 													<select class="form-control" name="tipo">
 														<option value="-1"><?= $config['NomeCurrency.-1']; ?></option>
 														<option value="0"><?= $config['NomeCurrency.0']; ?></option>
@@ -131,13 +130,13 @@ if (!PHBPermissoes::Check("usuarios_darcreditos")) {
 
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Quantidade</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-darcreditos-quantidade']; ?></p>
 													<input type="number" class="form-control" name="quantidade">
 												</div>
 											</div>
 
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="dar-creditos" style="float: right;margin-top: 15px;">Dar créditos</button>
+										<button type="submit" class="btn ripple btn-primary" name="dar-creditos" style="float: right;margin-top: 15px;"><?= $lingua['usuarios-darcreditos-darcreditos']; ?></button>
 									</form>
 								</div>
 							</div>

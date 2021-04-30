@@ -1,0 +1,165 @@
+<?php
+
+if (!defined("PHB_HK")) die("Arquivo bloqueado.");
+
+class PHBCmsConfig
+{
+
+    public static function configuraBrainCmsSSH(int $id_servidor)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+        $config = PHBCmsConfig::geraBrainConfig($id_servidor);
+        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/temp/brain-config.php." . time();
+        $fp = fopen($arquivo_temp, "w");
+        fwrite($fp, $config);
+        fclose($fp);
+        PHBTools::enviarArquivoSSH($id_servidor, $arquivo_temp, "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
+        unlink($arquivo_temp);
+    }
+
+    public static function geraBrainConfig(int $id_servidor)
+    {
+
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $brainconfig = '<?php' . "\n";
+        $brainconfig .= 'if(!defined(\'BRAIN_CMS\')) ' . "\n";
+        $brainconfig .= '{';
+        $brainconfig .= 'die(\'Sorry but you cannot access this file!\'); ' . "\n";
+        $brainconfig .= '}' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Database Setting */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$db[\'host\'] = \'' . $config['VestaServerIP'] . '\'; //Mysql\'s Host' . "\n";
+        $brainconfig .= '$db[\'port\'] = \'3306\'; //Mysql\'s port' . "\n";
+        $brainconfig .= '$db[\'user\'] = "' . $server['usuario'] . '_h"; //Mysql\'s user' . "\n";
+        $brainconfig .= '$db[\'pass\'] = \'' . $server['senha'] . '\'; //Mysql\'s password' . "\n";
+        $brainconfig .= '$db[\'db\'] = "' . $server['usuario'] . '_h"; //Mysql\'s database' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Emu Settings */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'hotelEmu\'] = \'arcturus\'; // plusemu // arcturus' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Client Setting */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$hotel[\'emuHost\'] = "' . $config['EmuladorIP'] . '"; //IP of VPS//IP of Proxy' . "\n";
+        $brainconfig .= '$hotel[\'emuPort\'] = "' . $server['porta_tcp'] . '";  //Port of VPS//Port of Proxy' . "\n";
+        $brainconfig .= '$hotel[\'staffCheckClient\'] = false; //Enable the staff pin in the client (true) or disable it (false)' . "\n";
+        $brainconfig .= '$hotel[\'staffCheckClientMinimumRank\'] = 3; //Minium staff rank to get the staff pin in the client' . "\n";
+        $brainconfig .= '$hotel[\'homeRoom\'] = \'0\'; //Set the start room when you get in the hotel';
+        $brainconfig .= '$hotel[\'external_Variables\'] = "http://127.0.0.1/swf/gamedata/external_variables.txt?v=7";' . "\n";
+        $brainconfig .= '$hotel[\'external_Variables_Override\'] = "http://127.0.0.1/swf/gamedata/override/external_override_variables.txt?v=6";' . "\n";
+        $brainconfig .= '$hotel[\'external_Texts\'] = "http://127.0.0.1/swf/gamedata/external_flash_texts.txt";' . "\n";
+        $brainconfig .= '$hotel[\'external_Texts_Override\'] = "http://127.0.0.1/swf/gamedata/override/external_flash_override_texts.txt";' . "\n";
+        $brainconfig .= '$hotel[\'productdata\'] = "http://127.0.0.1/swf/gamedata/productdata.txt";' . "\n";
+        $brainconfig .= '$hotel[\'furnidata\'] = "http://127.0.0.1/swf/gamedata/furnidata.xml";' . "\n";
+        $brainconfig .= '$hotel[\'figuremap\'] = "http://127.0.0.1/swf/gamedata/figuremap.xml";' . "\n";
+        $brainconfig .= '$hotel[\'figuredata\'] = "http://127.0.0.1/swf/gamedata/figuredata.xml";' . "\n";
+        $brainconfig .= '$hotel[\'swfFolder\'] = "http://127.0.0.1/swf/gordon/PRODUCTION-201701242205-837386173";' . "\n";
+        $brainconfig .= '$hotel[\'swfFolderSwf\'] = "http://127.0.0.1/swf/gordon/PRODUCTION-201701242205-837386173/habbo2.swf";' . "\n";
+        $brainconfig .= '$hotel[\'onlineCounter\'] = true; // Enable the user count in the client.' . "\n";
+        $brainconfig .= '$hotel[\'diamonds.enabled\'] = true; // Enable diamonds in the hotel.' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Website Setting */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'hotelUrl\'] = "http://' . $server['hotel_url'] . '";//Address of your hotel. Does not end with a "/"' . "\n";
+        $brainconfig .= '$config[\'skin\'] = "brain"; //Skin/template of your website' . "\n";
+        $brainconfig .= '$config[\'lang\'] = "en"; //Language of your website en/nl/es' . "\n";
+        $brainconfig .= '$config[\'hotelName\'] = "' . $server['hotel_nome'] . '"; //Name of your hotel' . "\n";
+        $brainconfig .= '$config[\'favicon\'] = "http://127.0.0.1/templates/brain/style/images/favicon/favicon.ico";' . "\n";
+        $brainconfig .= '$config[\'staffCheckHk\'] = false; //Enable the staff pin in the housekeeping (true) or disable it (false)' . "\n";
+        $brainconfig .= '$config[\'staffCheckHkMinimumRank\'] = 3; //Minium staff rank to get the staff pin in the housekeeping' . "\n";
+        $brainconfig .= '$config[\'maintenance\'] = false; //Enable the maintenance of your website (true) or disable it (false)' . "\n";
+        $brainconfig .= '$config[\'maintenancekMinimumRankLogin\'] = 3; //Minium staff rank to login when the website is in maintenance' . "\n";
+        $brainconfig .= '$config[\'groupBadgeURL\'] = "http://127.0.0.1/swf/habbo-imaging/badge.php?badge=";' . "\n";
+        $brainconfig .= '$config[\'badgeURL\'] = "http://127.0.0.1/swf/c_images/album1584/"; ' . "\n";
+        $brainconfig .= '$config[\'userLikeEnable\'] = true; // Enable user likes ' . "\n";
+        $brainconfig .= '$config[\'newsCommandEnable\'] = true; //Enable news commands' . "\n";
+        $brainconfig .= '$config[\'newsCommandFilter\'] = true; //Enable wordfilter on news commands (the filter use the db tabels wordfilter and wordfilter_characters)' . "\n";
+        $brainconfig .= '$config[\'alertReferrer\'] = true;' . "\n";
+        $brainconfig .= '$config[\'alert\'] = \'BrainCMS Beta\'; //Alert message. If you don\'t want a alert, you fill in \'nomessage\' or you do leave it blank.' . "\n";
+        $brainconfig .= '$config[\'brainversion\'] = \'1.8.1\'; // Please do not change.' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Facebook Login Settings\n";
+        $brainconfig .= "    You need a Facebook app for this to work go\n";
+        $brainconfig .= "    https://developers.facebook.com/apps/ */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'facebookLogin\'] = false; //Enable the Facebook login (true) or disable it (false)' . "\n";
+        $brainconfig .= '$config[\'facebookAPPID\'] = \'334162590sdaf292528\';' . "\n";
+        $brainconfig .= '$config[\'facebookAPPSecret\'] = \'ce2504ff5adsfa3ff7a6a2fa6d984cd8836\';' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Email Settings */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$email[\'mailServerHost\'] = \'smtp.gmail.com\';' . "\n";
+        $brainconfig .= '$email[\'mailServerPort\'] = 587;' . "\n";
+        $brainconfig .= '$email[\'SMTPSecure\'] = \'TLS\';' . "\n";
+        $brainconfig .= '$email[\'mailUsername\'] = \'gmail@gmail.com\';' . "\n";
+        $brainconfig .= '$email[\'mailPassword\'] = \'*****\';' . "\n";
+        $brainconfig .= '$email[\'mailLogo\'] = \'http://127.0.0.1/templates/brain/style/images/logo/logo.png\';' . "\n";
+        $brainconfig .= '$email[\'mailTemplate\'] = \'/system/app/plugins/PHPmailer/temp/resetpassword.html\';' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Social settings */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'facebook\'] = \'https://www.facebook.com/Habbo/\';' . "\n";
+        $brainconfig .= '$config[\'facebookEnable\'] = false;' . "\n";
+        $brainconfig .= '$config[\'twitter\'] = \'https://twitter.com/Habbo\';';
+        $brainconfig .= '$config[\'twitterEnable\'] = false;';
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Register Setting */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'startMotto\'] = "' . $server['hotel_nome'] . ' ƒ|"; //Regsiter start motto' . "\n";
+        $brainconfig .= '$config[\'credits\']	= "10000";' . "\n";
+        $brainconfig .= '$config[\'duckets\']	= "20000";' . "\n";
+        $brainconfig .= '$config[\'diamonds\']	= "10";' . "\n";
+        $brainconfig .= '$config[\'diamondsRef\']	= "10";' . "\n";
+        $brainconfig .= '$config[\'registerEnable\'] = true;' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Google recaptcha Site Key  " . "\n";
+        $brainconfig .= "    Go to this website to create a recaptcha Site Key: https://www.google.com/recaptcha/intro/index.html	*/" . "\n";
+        $brainconfig .= '$config[\'recaptchaSiteKey\'] = "6LdzewwUAAAAABkJ3vsdfCDca9qmLGDaWAHqMRtFEs2";' . "\n";
+        $brainconfig .= '$config[\'recaptchaSiteKeyEnable\'] = false;' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Buy VIP Settings */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'vipCost\'] = "25";' . "\n";
+        $brainconfig .= '$config[\'vipRankToGet\'] = "3";' . "\n";
+        $brainconfig .= '$config[\'vipBadge\'] = "vip";' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= ' switch($config[\'hotelEmu\'])' . "\n";
+        $brainconfig .= '{' . "\n";
+        $brainconfig .= 'case "arcturus":';
+        $brainconfig .= '$emuUse[\'user_wardrobe\']  = \'users_wardrobe \';' . "\n";
+        $brainconfig .= '$emuUse[\'ip_last\'] = \'ip_current\';' . "\n";
+        $brainconfig .= '$emuUse[\'respect\'] = \'respects_received\';' . "\n";
+        $brainconfig .= '$emuUse[\'user_stats\'] = \'users_settings\';' . "\n";
+        $brainconfig .= '$emuUse[\'user_stats_user_id\'] = \'user_id\';' . "\n";
+        $brainconfig .= '$emuUse[\'OnlineTime\'] = \'online_time\';' . "\n";
+        $brainconfig .= 'break;' . "\n";
+        $brainconfig .= 'case "plusemu":' . "\n";
+        $brainconfig .= '$emuUse[\'user_wardrobe\']  = \'user_wardrobe \';' . "\n";
+        $brainconfig .= '$emuUse[\'ip_last\'] = \'ip_last\';' . "\n";
+        $brainconfig .= '$emuUse[\'respect\'] = \'Respect\';' . "\n";
+        $brainconfig .= '$emuUse[\'user_stats\'] = \'user_stats\';' . "\n";
+        $brainconfig .= '$emuUse[\'user_stats_user_id\'] = \'id\';' . "\n";
+        $brainconfig .= '$emuUse[\'OnlineTime\'] = \'OnlineTime\';' . "\n";
+        $brainconfig .= 'break;' . "\n";
+        $brainconfig .= 'default:' . "\n";
+        $brainconfig .= '//Nothing' . "\n";
+        $brainconfig .= 'break;' . "\n";
+        $brainconfig .= '}' . "\n";
+        $brainconfig .= ' ?>';
+        return $brainconfig;
+    }
+}

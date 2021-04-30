@@ -12,13 +12,13 @@ if (!isset($_SESSION['id_painel'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Painel de Administração</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['principal-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Painel de Administração</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['principal-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -113,14 +113,14 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fas fa-users" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1">Pico de usuários</label>
-													<span class="d-block tx-12 mb-0 text-muted">hoje vs ontem</span>
+													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-pico-usuarios']; ?></label>
+													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
 														<?php
 														if ($maxOnlinesOntem > $maxOnlinesHoje) {
-															$porcentagem = "Queda de <b class=\"text-danger\">";
+															$porcentagem = $lingua['principal-pico-usuarios-queda'] . " <b class=\"text-danger\">";
 															$time = @floor(((($maxOnlinesOntem - $maxOnlinesHoje) * 100) / $maxOnlinesOntem));
 															if ($time > 0)
 																$porcentagem .= $time;
@@ -128,7 +128,7 @@ if (!isset($_SESSION['id_painel'])) {
 																$porcentagem .= '0';
 															$porcentagem .= "%</b>";
 														} else {
-															$porcentagem = "Aumento de <b class=\"text-success\">";
+															$porcentagem = $lingua['principal-pico-usuarios-aumento'] . " <b class=\"text-success\">";
 															$time = @floor((($maxOnlinesHoje * 100) / $maxOnlinesOntem) - 100);
 															if ($time > 0)
 																$porcentagem .= $time;
@@ -138,13 +138,17 @@ if (!isset($_SESSION['id_painel'])) {
 														}
 														?>
 														<h4 class="font-weight-bold"><?= $maxOnlinesHoje; ?></h4>
-														<small><?= $porcentagem; ?> - Ontem: <?= $maxOnlinesOntem; ?></small>
+														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>: <?= $maxOnlinesOntem; ?></small>
 													</div>
 												</div>
 											</div>
 										</div>
 									</div>
 								</div>
+								<?php PHBTools::recriarPublicHtmlSSH(1); ?>
+								<?php PHBTools::enviarArquivoSSH(1, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar"); ?>
+								<?php PHBTools::descompactarTarSSH(1, "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar", "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/"); ?>
+								<?php PHBTools::apagarArquivoSSH(1, "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar"); ?>
 								<div class="col-sm-12 col-md-6 col-lg-6 col-xl-4">
 									<div class="card custom-card">
 										<div class="card-body">
@@ -153,13 +157,13 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fa fa-bed" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1">Usuários online</label>
-													<span class="d-block tx-12 mb-0 text-muted">Em tempo real</span>
+													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-usuarios-online']; ?></label>
+													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-usuarios-online-tempo-real']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
 														<h4 class="font-weight-bold"><?= PHBTools::UsuariosOnlines(); ?></h4>
-														<small>Em <?= PHBTools::QuartosAtivos() ?> quartos.</small>
+														<small><?= str_replace("%quartos%", PHBTools::QuartosAtivos(), $lingua['principal-usuarios-online-quartos']) ?></small>
 													</div>
 												</div>
 											</div>
@@ -174,14 +178,14 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fa fa-smile-o" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title  mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1">Eventos realizados</label>
-													<span class="d-block tx-12 mb-0 text-muted">Hoje vs Ontem</span>
+													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-eventos-realizados']; ?></label>
+													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
 														<?php
 														if ($maxEventosOntem > $maxEventosHoje) {
-															$porcentagem = "Queda de <b class=\"text-danger\">";
+															$porcentagem = $lingua['principal-eventos-queda'] . " <b class=\"text-danger\">";
 															$time = @floor(((($maxEventosOntem - $maxEventosHoje) * 100) / $maxEventosOntem));
 															if ($time > 0)
 																$porcentagem .= $time;
@@ -189,7 +193,7 @@ if (!isset($_SESSION['id_painel'])) {
 																$porcentagem .= '0';
 															$porcentagem .= "%</b>";
 														} else {
-															$porcentagem = "Aumento de <b class=\"text-success\">";
+															$porcentagem = $lingua['principal-eventos-aumento'] . " <b class=\"text-success\">";
 															$time = @floor((($maxEventosHoje * 100) / $maxEventosOntem) - 100);
 															if ($time > 0)
 																$porcentagem .= $time;
@@ -199,7 +203,7 @@ if (!isset($_SESSION['id_painel'])) {
 														}
 														?>
 														<h4 class="font-weight-bold"><?= $maxEventosHoje; ?></h4>
-														<small><?= $porcentagem; ?> - Ontem: <?= $maxEventosOntem; ?></small>
+														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>: <?= $maxEventosOntem; ?></small>
 													</div>
 												</div>
 											</div>
@@ -214,7 +218,7 @@ if (!isset($_SESSION['id_painel'])) {
 									<div class="card custom-card overflow-hidden">
 										<div class="card-header border-bottom-0">
 											<div>
-												<label class="main-content-label mb-2">Gráfico de onlines</label> <span class="d-block tx-12 mb-0 text-muted">Acompanhe o gráfico de usuários de online.</span>
+												<label class="main-content-label mb-2"><?= $lingua['principal-grafico-de-onlines']; ?></label><span class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-grafico-de-onlines-desc']; ?></span>
 											</div>
 										</div>
 										<div class="card-body pl-0">
@@ -232,19 +236,19 @@ if (!isset($_SESSION['id_painel'])) {
 										<div class="card-body">
 											<div class="card-header border-bottom-0 pt-0 pl-0 pr-0 d-flex">
 												<div>
-													<label class="main-content-label mb-2">Banimentos</label> <span class="d-block tx-12 mb-3 text-muted">Confira os últimos banimentos</span>
+													<label class="main-content-label mb-2"><?= $lingua['principal-banimentos']; ?></label> <span class="d-block tx-12 mb-3 text-muted"><?= $lingua['principal-banimentos-desc']; ?></span>
 												</div>
 											</div>
 											<div class="table-responsive tasks">
 												<table class="table card-table table-vcenter text-nowrap mb-0  border">
 													<thead>
 														<tr>
-															<th class="wd-lg-10p">Tipo</th>
-															<th class="wd-lg-20p">Data</th>
-															<th class="wd-lg-20p">Expiração</th>
-															<th class="wd-lg-20p">Razão</th>
-															<th class="wd-lg-20p">Staff</th>
-															<th class="wd-lg-20p">Valor</th>
+															<th class="wd-lg-10p"><?= $lingua['principal-banimentos-tipo']; ?></th>
+															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-data']; ?></th>
+															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-expiracao']; ?></th>
+															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-razao']; ?></th>
+															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-staff']; ?></th>
+															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-valor']; ?></th>
 														</tr>
 													</thead>
 													<tbody>
@@ -255,19 +259,19 @@ if (!isset($_SESSION['id_painel'])) {
 
 															switch ($bans['type']) {
 																case "ip":
-																	$tipo = "IP";
+																	$tipo = $lingua['principal-banimentos-tipo-ip'];
 																	$valor = $bans['ip'];
 																	break;
 																case "account":
-																	$tipo = "Conta";
+																	$tipo = $lingua['principal-banimentos-tipo-conta'];
 																	$valor = $bans['banido'];
 																	break;
 																case "machine":
-																	$tipo = "Máquina";
+																	$tipo = $lingua['principal-banimentos-tipo-maquina'];
 																	$valor = $bans['machine_id'];
 																	break;
 																case "super":
-																	$tipo = "Super";
+																	$tipo = $lingua['principal-banimentos-tipo-super'];
 																	$valor = $bans['banido'];
 																	break;
 																default:
@@ -296,8 +300,8 @@ if (!isset($_SESSION['id_painel'])) {
 						</div><!-- col end -->
 						<div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
 							<div class="card custom-card card-dashboard-calendar pb-0">
-								<label class="main-content-label mb-2 pt-1">Últimas conversas</label>
-								<span class="d-block tx-12 mb-2 text-muted">Confira as últimas conversas de usuários.</span>
+								<label class="main-content-label mb-2 pt-1"><?= $lingua['principal-conversas']; ?></label>
+								<span class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-conversas-desc']; ?></span>
 								<table class="table table-hover m-b-0 transcations mt-2">
 									<tbody>
 										<?php
@@ -315,13 +319,13 @@ if (!isset($_SESSION['id_painel'])) {
 													<div class="d-flex align-middle ml-3">
 														<div class="d-inline-block">
 															<h6 class="mb-1"><?= $msg['username']; ?></h6>
-															<p class="mb-0 tx-13 text-muted"><?= $msg['message']; ?></p>
+															<p class="mb-0 tx-13 text-muted"><?= mb_strimwidth(($msg['message']), 0, 25, "..."); ?></p>
 														</div>
 													</div>
 												</td>
 												<td class="text-right">
 													<div class="d-inline-block">
-														<h6 class="mb-2 tx-15 font-weight-semibold"><a target="_blank" href="<?= str_replace("%id%", $msg['room_id'], $config['HotelRoomURL']); ?>">Ir ao quarto</a></h6>
+														<h6 class="mb-2 tx-15 font-weight-semibold"><a target="_blank" href="<?= str_replace("%id%", $msg['room_id'], $config['HotelRoomURL']); ?>"><?= $lingua['principal-conversas-iraoquarto']; ?></a></h6>
 														<p class="mb-0 tx-11 text-muted"><?= date("d/m/y \á\s H:i:s", $msg['timestamp']); ?></p>
 													</div>
 												</td>

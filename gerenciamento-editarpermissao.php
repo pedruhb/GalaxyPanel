@@ -20,13 +20,13 @@ if (!isset($_GET['id'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editando uma Permissão</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editarpermissao-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editando uma Permissão</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editarpermissao-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -70,8 +70,8 @@ if (!isset($_GET['id'])) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando a permissão <?= $_GET['id']; ?>.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar a permissão.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-editarpermissao-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-editarpermissao-texto2']; ?></p>
 									</div>
 									<form method="post">
 										<?php
@@ -97,13 +97,13 @@ if (!isset($_GET['id'])) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Erro ao executar SQL (' . $e . ').</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-editarpermissao-errosql'] . ' (' . $e . ').</div>';
 											}
-											PHBLogger::AddLog('Editou a permissão ' . $id.'.');
+											PHBLogger::AddLog($lingua['gerenciamento-editarpermissao-log'] . ' ' . $id . '.');
 											echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> A permissão foi editada com sucesso.</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-editarpermissao-sucesso'] . '</div>';
 										}
 										?>
 										<div class="row row-sm">
@@ -132,11 +132,11 @@ if (!isset($_GET['id'])) {
 													foreach ($options as $option) {
 
 														if ($option == "1")
-															$text = "Sim";
+															$text = $lingua['generico-sim'];
 														else if ($option == "2")
-															$text = "Apenas dono do quarto";
+															$text = $lingua['gerenciamento-editarpermissao-donodoquarto'];
 														else if ($option == "0")
-															$text = "Não";
+															$text = $lingua['generico-nao'];
 
 														$valoratual = pegaValor($rank['COLUMN_NAME']);
 														if ($valoratual == $option)
@@ -156,7 +156,7 @@ if (!isset($_GET['id'])) {
 											}
 											?>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;">Salvar Alterações</button>
+										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-editarpermissao-salvar']; ?></button>
 									</form>
 								</div>
 							</div>

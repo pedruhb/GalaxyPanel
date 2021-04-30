@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_enviaralertastaff")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Alerta Staff</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-alertastaff-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Alerta Staff</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-alertastaff-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("gerenciamento_enviaralertastaff")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Enviar Alerta Staff</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para alertar todos os membros da equipe.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-alertastaff-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-alertastaff-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['enviar-alerta']) && PHBPermissoes::Check("gerenciamento_enviaralertastaff")) {
@@ -75,25 +75,25 @@ if (!PHBPermissoes::Check("gerenciamento_enviaralertastaff")) {
 													echo '<div class="alert alert-solid-success" role="alert">
 													<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 													<span aria-hidden="true">&times;</span></button>
-													<strong>Sucesso!</strong> Alerta enviado com sucesso.</div>';
-													PHBLogger::AddLog("Enviou um alerta staff.");
+													<strong>'.$lingua['generico-sucesso'].'</strong> ' . $lingua['gerenciamento-alertastaff-sucesso'] . '</div>';
+													PHBLogger::AddLog($lingua['gerenciamento-alertastaff-log']);
 												} else {
 													echo '<div class="alert alert-solid-danger" role="alert">
 													<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 													<span aria-hidden="true">&times;</span></button>
-													<strong>Erro!</strong> Ocorreu um erro ao enviar o alerta (' . $json->status . ').</div>';
+													<strong>'.$lingua['generico-erro'].'</strong> 	' . $lingua['gerenciamento-alertastaff-erro'] . ' (' . $json->status . ').</div>';
 												}
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> ' . $result . '.</div>';
+												<strong>'.$lingua['generico-erro'].'</strong> ' . $result . '.</div>';
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Preencha todos os dados para enviar o alerta.</div>';
+											<strong>'.$lingua['generico-erro'].'</strong> ' . $lingua['gerenciamento-alertastaff-erro2'] . '</div>';
 										}
 									}
 									?>
@@ -101,12 +101,12 @@ if (!PHBPermissoes::Check("gerenciamento_enviaralertastaff")) {
 										<div class="row row-sm">
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Conteúdo do alerta</p>
-													<input type="text" class="form-control" name="conteudo" placeholder="Mensagem">
+													<p class="mg-b-10"><?= $lingua['gerenciamento-alertastaff-conteudo']; ?></p>
+													<input type="text" class="form-control" name="conteudo" placeholder="<?= $lingua['gerenciamento-alertastaff-conteudo-placeholder']; ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="enviar-alerta" style="float: right;margin-top: 15px;">Enviar Alerta</button>
+										<button type="submit" class="btn ripple btn-primary" name="enviar-alerta" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-alertastaff-botao']; ?></button>
 									</form>
 								</div>
 							</div>

@@ -62,6 +62,6 @@ class __TwigTemplate_64bcf0e271ea129f2b028b0bc848bac7d771b6cf424d4f2be6372abc2fd
 
     public function getSourceContext()
     {
-        return new Source("", "message.twig", "C:\\inetpub\\wwwroot\\phb_hk\\assets\\phpMyAdmin-5.1.0-all-languages\\templates\\message.twig");
+        return new Source("", "message.twig", "C:\\Users\\pedro\\Documents\\GitHub\\PHBHK\\assets\\phpMyAdmin-5.1.0-all-languages\\templates\\message.twig");
     }
 }

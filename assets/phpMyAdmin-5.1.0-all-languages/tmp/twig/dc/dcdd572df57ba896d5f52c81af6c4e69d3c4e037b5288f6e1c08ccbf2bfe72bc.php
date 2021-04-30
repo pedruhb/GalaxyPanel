@@ -61,6 +61,6 @@ class __TwigTemplate_d9562cd1e206092f93b4f9877761756e6b712c00e962029ccb1b752bc40
 
     public function getSourceContext()
     {
-        return new Source("", "login/footer.twig", "C:\\inetpub\\wwwroot\\phb_hk\\assets\\phpMyAdmin-5.1.0-all-languages\\templates\\login\\footer.twig");
+        return new Source("", "login/footer.twig", "C:\\Users\\pedro\\Documents\\GitHub\\PHBHK\\assets\\phpMyAdmin-5.1.0-all-languages\\templates\\login\\footer.twig");
     }
 }

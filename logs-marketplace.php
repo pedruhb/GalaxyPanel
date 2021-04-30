@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_marketplace")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico da feira livre</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-marketplace-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico da feira livre</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-marketplace-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,19 +66,19 @@ if (!PHBPermissoes::Check("logs_marketplace")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico da feira livre</h6>
-										<p class="text-muted card-sub-title">Veja aqui os mobis vendidos pela feira livre.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-marketplace-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-marketplace-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Vendedor</th>
-													<th class="wd-15p">Comprador</th>
-													<th class="wd-15p">Mobi</th>
-													<th class="wd-15p">Lote</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-marketplace-vendedor']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-marketplace-comprador']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-marketplace-mobi']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-marketplace-lote']; ?></th>
+													<th class="wd-20p"><?= $lingua['logs-marketplace-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>

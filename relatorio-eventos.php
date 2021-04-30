@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("relatorio_eventos")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Relatório de eventos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['relatorio-eventos-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Relatório de eventos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['relatorio-eventos-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,15 +66,15 @@ if (!PHBPermissoes::Check("relatorio_eventos")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Relatório de eventos realizados</h6>
-										<p class="text-muted card-sub-title">Veja aqui quantos eventos foram realizados nos últimos dias.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['relatorio-eventos-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['relatorio-eventos-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table id="exportexample" class="table table-bordered border-t0 key-buttons text-nowrap w-100">
 											<thead>
 												<tr>
-													<th class="wd-25p">Data</th>
-													<th class="wd-25p">Eventos Realizados</th>
+													<th class="wd-25p"><?= $lingua['relatorio-eventos-data']; ?></th>
+													<th class="wd-25p"><?= $lingua['relatorio-eventos-eventos']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -90,7 +90,7 @@ if (!PHBPermissoes::Check("relatorio_eventos")) {
 													else
 														$RelatorioPHB[$fetch['data']]++;
 												}
-												
+
 												foreach ($RelatorioPHB as $field => $value) {
 												?>
 													<tr>

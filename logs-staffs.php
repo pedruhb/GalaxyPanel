@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_staffs")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de comandos Staff</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-staffs-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de comandos Staff</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-staffs-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,18 +66,18 @@ if (!PHBPermissoes::Check("logs_staffs")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de comando staff</h6>
-										<p class="text-muted card-sub-title">Veja aqui os últimos usos de comandos por staffs.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-staffs-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-staffs-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-25p">Quarto</th>
-													<th class="wd-15p">Comando</th>
-													<th class="wd-15p">Parâmetros</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-staffs-usuario']; ?></th>
+													<th class="wd-25p"><?= $lingua['logs-staffs-quarto']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-staffs-comando']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-staffs-parametros']; ?></th>
+													<th class="wd-20p"><?= $lingua['logs-staffs-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -88,7 +88,7 @@ if (!PHBPermissoes::Check("logs_staffs")) {
 												?>
 													<tr>
 														<td class="text-primary"><?= $log['username']; ?></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= $log['name'];?></a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= $log['name']; ?></a></td>
 														<td class="text-primary"><?= $log['command']; ?></td>
 														<td class="text-primary"><?= $log['params']; ?></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['timestamp']); ?></td>

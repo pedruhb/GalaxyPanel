@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_raros")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de compras de raros ltd</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-raros-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de compras de raros ltd</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['logs-raros-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,20 +66,20 @@ if (!PHBPermissoes::Check("logs_raros")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de compras de raros</h6>
-										<p class="text-muted card-sub-title">Veja aqui as últimas compras de raros realizadas</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['logs-raros-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['logs-raros-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Comprador</th>
-													<th class="wd-25p">Dono Atual</th>
-													<th class="wd-25p">Raro</th>
-													<th class="wd-15p">Lote</th>
-													<th class="wd-15p">Quarto Atual</th>
-													<th class="wd-20p">Data</th>
+													<th class="wd-25p"><?= $lingua['logs-raros-comprador']; ?></th>
+													<th class="wd-25p"><?= $lingua['logs-raros-dono']; ?></th>
+													<th class="wd-25p"><?= $lingua['logs-raros-raro']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-raros-lote']; ?></th>
+													<th class="wd-15p"><?= $lingua['logs-raros-quarto']; ?></th>
+													<th class="wd-20p"><?= $lingua['logs-raros-data']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -94,7 +94,7 @@ if (!PHBPermissoes::Check("logs_raros")) {
 														<td class="text-primary"><?= $log['username']; ?></td>
 														<td class="text-primary"><?= $log['public_name']; ?></td>
 														<td class="text-primary"><?= explode(":", $log['limited_data'])[1]; ?> de <?= explode(":", $log['limited_data'])[0]; ?></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['PathIconesMobis']); ?>"><?= $log['room_id'];?></a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['PathIconesMobis']); ?>"><?= $log['room_id']; ?></a></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['timestamp']); ?></td>
 													</tr>
 												<?php } ?>

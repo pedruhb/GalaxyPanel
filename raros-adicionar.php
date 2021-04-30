@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Adicionar Raro</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['raros-adicionar-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Adicionar Raro</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['raros-adicionar-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Adicionando um raro.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para adicionar um raro ao catálogo.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['raros-adicionar-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['raros-adicionar-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['add-raro']) && PHBPermissoes::Check("raros_adicionar")) {
@@ -87,12 +87,12 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Não há nenhum item com esse id.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['raros-adicionar-erro1'] . '</div>';
 											} else if ($countPageId == 0) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Não há nenhuma página com esse id.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['raros-adicionar-erro2'] . '</div>';
 											} else {
 
 												if ($_POST['emblema'] != "") {
@@ -114,28 +114,27 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 												$adicionanadb->bindValue(':tipopontos', $_POST['points_type']);
 												$adicionanadb->bindValue(':estoque', $_POST['estoque']);
 												if ($adicionanadb->execute()) {
-													PHBLogger::AddLog("Adicionou um raro ao hotel.");
+													PHBLogger::AddLog($lingua['raros-adicionar-log']);
 													echo '<div class="alert alert-solid-success" role="alert">
 													<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 													<span aria-hidden="true">&times;</span></button>
-													<strong>Sucesso!</strong> Raro adicionado com sucesso.</div>';
+													<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['raros-adicionar-sucesso'] . '</div>';
 
-													if(isset($_POST['atualizarcatalogo'])){
+													if (isset($_POST['atualizarcatalogo'])) {
 														PHBSocket::SendMessage(json_encode(['key' => 'updatecatalog', 'data' => ['' => '']]));
 													}
-
 												} else {
 													echo '<div class="alert alert-solid-danger" role="alert">
 													<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 													<span aria-hidden="true">&times;</span></button>
-													<strong>Erro!</strong> Erro ao adicionar o raro.</div>';
+													<strong>' . $lingua['generico-erro'] . '</strong>' . $lingua['raros-adicionar-erro3'] . '</div>';
 												}
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> preencha todos os dados.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['raros-adicionar-erro4'] . '</div>';
 										}
 									}
 									?>
@@ -144,25 +143,25 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Nome</p>
-													<input type="text" class="form-control" name="catalog_name" placeholder="Nome que aparecerá no catálogo">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-nome']; ?></p>
+													<input type="text" class="form-control" name="catalog_name" placeholder="<?= $lingua['raros-adicionar-nome-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Moedas</p>
-													<input type="number" class="form-control" name="credits" placeholder="Quantidade de moedas" value="0">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-moedas']; ?></p>
+													<input type="number" class="form-control" name="credits" placeholder="<?= $lingua['raros-adicionar-moedas-placeholder']; ?>" value="0">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Pontos</p>
-													<input type="number" class="form-control" name="points" placeholder="Quantidade de pontos" value="0">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-pontos']; ?></p>
+													<input type="number" class="form-control" name="points" placeholder="<?= $lingua['raros-adicionar-pontos-placeholder']; ?>" value="0">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Tipo Ponto</p>
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-tipoponto']; ?></p>
 													<select class="form-control" name="points_type">
 														<option value="0"><?= $config['NomeCurrency.0']; ?></option>
 														<option value="5"><?= $config['NomeCurrency.5']; ?></option>
@@ -172,13 +171,13 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Furniture ID</p>
-													<input type="number" class="form-control" name="item_id" placeholder="Base Item ID">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-furnitureid']; ?></p>
+													<input type="number" class="form-control" name="item_id" placeholder="<?= $lingua['raros-adicionar-furnitureid-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Página</p>
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-pagina']; ?></p>
 													<select class="form-control" name="page_id">
 														<?php
 														$getCatalogPages = $db->prepare("SELECT id,caption FROM catalog_pages WHERE page_layout != \"info_duckets\" and page_layout != \"marketplace_own_items\" 
@@ -193,19 +192,19 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Estoque</p>
-													<input type="number" class="form-control" name="estoque" placeholder="Quantidade de raros disponíveis" value="10">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-estoque']; ?></p>
+													<input type="number" class="form-control" name="estoque" placeholder="<?= $lingua['raros-adicionar-estoque-placeholder']; ?>" value="10">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Emblema</p>
-													<input type="text" class="form-control" name="emblema" placeholder="Código do Emblema">
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-emblema']; ?></p>
+													<input type="text" class="form-control" name="emblema" placeholder="<?= $lingua['raros-adicionar-emblema-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Atualizar catálogo automaticamente</p>
+													<p class="mg-b-10"><?= $lingua['raros-adicionar-atualizar']; ?></p>
 													<label class="custom-switch">
 														<input type="checkbox" name="atualizarcatalogo" class="custom-switch-input">
 														<span class="custom-switch-indicator"></span>
@@ -213,7 +212,7 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="add-raro" style="float: right;margin-top: 15px;">Adicionar Raro</button>
+										<button type="submit" class="btn ripple btn-primary" name="add-raro" style="float: right;margin-top: 15px;"><?= $lingua['raros-adicionar-add']; ?></button>
 									</form>
 								</div>
 							</div>

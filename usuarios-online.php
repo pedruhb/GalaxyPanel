@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("usuarios_online")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Usuários onlines</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-online-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Usuários onlines</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-online-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,19 +66,19 @@ if (!PHBPermissoes::Check("usuarios_online")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Listagem de usuários online</h6>
-										<p class="text-muted card-sub-title">Veja aqui os usuários onlines no momento.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-online-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-online-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-10p"></th>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-25p">Email</th>
-													<th class="wd-25p">Rank</th>
-													<th class="wd-15p">IP Atual</th>
-													<th class="wd-25p">Registro</th>
+													<th class="wd-25p"><?= $lingua['usuarios-online-usuario']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-online-email']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-online-rank']; ?></th>
+													<th class="wd-15p"><?= $lingua['usuarios-online-ipatual']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-online-registro']; ?></th>
 												</tr>
 											</thead>
 											<tbody>

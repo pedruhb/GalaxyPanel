@@ -20,13 +20,13 @@ if (!isset($_GET['user_id'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Raros do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-ltds-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Raros do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-ltds-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -70,18 +70,18 @@ if (!isset($_GET['user_id'])) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Raros do usuário</h6>
-										<p class="text-muted card-sub-title">Veja aqui todos os raros do usuário</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-ltds-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-ltds-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Item name</th>
-													<th class="wd-25p">Public name</th>
-													<th class="wd-15p">Lote</th>
-													<th class="wd-15p">Quarto Atual</th>
+													<th class="wd-25p"><?= $lingua['usuarios-ltds-itemname']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-ltds-publicname']; ?></th>
+													<th class="wd-15p"><?= $lingua['usuarios-ltds-lote']; ?></th>
+													<th class="wd-15p"><?= $lingua['usuarios-ltds-quartoatual']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -96,7 +96,7 @@ if (!isset($_GET['user_id'])) {
 														<td class="text-primary"><?= $raro['item_name']; ?></td>
 														<td class="text-primary"><?= $raro['public_name']; ?></td>
 														<td class="text-primary"><span class="badge badge-pill badge-primary-light"><?= explode(":", $raro['limited_data'])[1]; ?> de <?= explode(":", $raro['limited_data'])[0]; ?></span></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $raro['room_id'], $config['PathIconesMobis']); ?>"><?= $raro['room_id'];?></a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $raro['room_id'], $config['PathIconesMobis']); ?>"><?= $raro['room_id']; ?></a></td>
 													</tr>
 												<?php } ?>
 											</tbody>

@@ -37,13 +37,13 @@ $userSettings = $pegaUsersSettings->fetch();
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Usuário <?= $user['username']; ?></title>
+	<title><?= $config['NomeHotel']; ?> - <?= str_replace("%usuario%", $user['username'], $lingua['usuarios-editar-titulo']); ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Usuário <?= $user['username']; ?></title>
+	<title><?= $config['NomeHotel']; ?> - <?= str_replace("%usuario%", $user['username'], $lingua['usuarios-editar-titulo']); ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -86,8 +86,8 @@ $userSettings = $pegaUsersSettings->fetch();
 								<div class="card custom-card">
 									<div class="card-body">
 										<div>
-											<h6 class="main-content-label mb-1">Informações do usuário</h6>
-											<p class="text-muted card-sub-title">Veja abaixo algumas informações do usuário.</p>
+											<h6 class="main-content-label mb-1"><?= $lingua['usuarios-editar-texto1']; ?></h6>
+											<p class="text-muted card-sub-title"><?= $lingua['usuarios-editar-texto2']; ?></p>
 										</div>
 										<?php
 
@@ -128,21 +128,21 @@ $userSettings = $pegaUsersSettings->fetch();
 
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Último Endereço de IP</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-editar-ultimoip']; ?></p>
 													<input type="text" class="form-control" value="<?= $user['ip_current']; ?>" disabled>
 												</div>
 											</div>
 
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Endereço de IP de registro</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-editar-ipregistro']; ?></p>
 													<input type="text" class="form-control" value="<?= $user['ip_register']; ?>" disabled>
 												</div>
 											</div>
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Machine ID</p>
+													<p class="mg-b-10"><?= $lingua['usuarios-editar-machineid']; ?></p>
 													<input type="text" class="form-control" value="<?= $user['machine_id']; ?>" disabled>
 												</div>
 											</div>
@@ -150,42 +150,42 @@ $userSettings = $pegaUsersSettings->fetch();
 											<div class="col-md-2">
 												<div class="form-group">
 													<p class="mg-b-10">&nbsp;</p>
-													<a href="<?= str_replace("%id%", $user['id'], $config['AcessarContaUsuarioUrl']); ?>" class="btn ripple btn-light">Entrar na conta do usuário</a>
+													<a href="<?= str_replace("%id%", $user['id'], $config['AcessarContaUsuarioUrl']); ?>" class="btn ripple btn-light"><?= $lingua['usuarios-editar-entrarnaconta']; ?></a>
 												</div>
 											</div>
 
 											<?php if ($apiIpCurrent['status'] == "success") { ?>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Provedor de Internet</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-provedor']; ?></p>
 														<input type="text" class="form-control" value="<?= $apiIpCurrent['org']; ?>" disabled>
 													</div>
 												</div>
 
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">País</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-pais']; ?></p>
 														<input type="text" class="form-control" value="<?= $apiIpCurrent['country']; ?> (<?= $apiIpCurrent['continent']; ?>)" disabled>
 													</div>
 												</div>
 
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Cidade</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-cidade']; ?></p>
 														<input type="text" class="form-control" value="<?= $apiIpCurrent['city']; ?>" disabled>
 													</div>
 												</div>
 
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Estado</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-estado']; ?></p>
 														<input type="text" class="form-control" value="<?= $apiIpCurrent['regionName']; ?>" disabled>
 													</div>
 												</div>
 
 												<div class="col-md-1">
 													<div class="form-group">
-														<p class="mg-b-10">VPN</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-vpn']; ?></p>
 														<input type="text" class="form-control" value="<?php if ($apiIpCurrent['proxy'] == "true") echo "Sim";
 																										else echo "Não"; ?>" disabled>
 													</div>
@@ -194,7 +194,7 @@ $userSettings = $pegaUsersSettings->fetch();
 												<div class="col-md-2">
 													<div class="form-group">
 														<p class="mg-b-10">&nbsp;</p>
-														<a href="/usuarios-inventario/<?= $user['id']; ?>" class="btn ripple btn-light">Ver inventário</a>
+														<a href="/usuarios-inventario/<?= $user['id']; ?>" class="btn ripple btn-light"><?= $lingua['usuarios-editar-verinventario']; ?></a>
 													</div>
 												</div>
 
@@ -203,37 +203,37 @@ $userSettings = $pegaUsersSettings->fetch();
 										<div class="row row-sm">
 											<div class="col-md-1" onclick="location.href='/usuarios-emblemas/<?= $user['id']; ?>'">
 												<div class="form-group">
-													<p class="mg-b-10" style="cursor: pointer;">Emblemas</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-emblemas']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $UsersBadges; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-1" onclick="location.href='/usuarios-quartos/<?= $user['id']; ?>'">
 												<div class="form-group">
-													<p class="mg-b-10" style="cursor: pointer;">Quartos</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-quartos']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $rooms; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group" onclick="location.href='/usuarios-items/<?= $user['id']; ?>'">
-													<p class="mg-b-10" style="cursor: pointer;">Items</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-items']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $items; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group" onclick="location.href='/usuarios-grupos/<?= $user['id']; ?>'">
-													<p class="mg-b-10" style="cursor: pointer;">Grupos</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-grupos']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $grupos; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group" onclick="location.href='/usuarios-ltds/<?= $user['id']; ?>'">
-													<p class="mg-b-10" style="cursor: pointer;">Raros LTD</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-rarosltd']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $raros; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group" onclick="location.href='/mod-contasip/<?= $user['ip_current']; ?>'">
-													<p class="mg-b-10" style="cursor: pointer;">Contas no mesmo IP</p>
+													<p class="mg-b-10" style="cursor: pointer;"><?= $lingua['usuarios-editar-contasip']; ?></p>
 													<input type="text" style="cursor: pointer;" class="form-control" value="<?= $contasNoIP; ?>" disabled>
 												</div>
 											</div>
@@ -241,7 +241,7 @@ $userSettings = $pegaUsersSettings->fetch();
 												<div class="col-md-2">
 													<div class="form-group">
 														<p class="mg-b-10">&nbsp;</p>
-														<a href="/usuarios-inventario/<?= $user['id']; ?>" class="btn ripple btn-light">Ver inventário</a>
+														<a href="/usuarios-inventario/<?= $user['id']; ?>" class="btn ripple btn-light"><?= $lingua['usuarios-editar-verinventario']; ?></a>
 													</div>
 												</div>
 											<?php } ?>
@@ -259,8 +259,8 @@ $userSettings = $pegaUsersSettings->fetch();
 								<div class="card custom-card">
 									<div class="card-body">
 										<div>
-											<h6 class="main-content-label mb-1">Editando o usuário</h6>
-											<p class="text-muted card-sub-title">Preencha os campos para editar o usuário.</p>
+											<h6 class="main-content-label mb-1"><?= $lingua['usuarios-editar-texto3']; ?></h6>
+											<p class="text-muted card-sub-title"><?= $lingua['usuarios-editar-texto4']; ?></p>
 										</div>
 										<?php
 										if (isset($_POST['editar-usuario']) && PHBPermissoes::Check("usuarios_editar")) {
@@ -276,7 +276,7 @@ $userSettings = $pegaUsersSettings->fetch();
 													echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Você não pode editar a sí mesmo..</div>';
+												<strong>'.$lingua['generico-erro'].'</strong> ' . $lingua['usuarios-editar-erro-simesmo'] . '</div>';
 												} else {
 
 													$editarUsuario = $db->prepare("UPDATE `users` SET `motto`= :motto, `mail`= :mail, `game_level`= :game_level, `game_total_level`= :game_total_level, `prefixo`= :prefixo, `promo_level`= :promo_level, staff_oculto = :staff_oculto WHERE `username`= :username");
@@ -316,18 +316,18 @@ $userSettings = $pegaUsersSettings->fetch();
 														$editarUsuarioSettings->execute();
 													}
 
-													PHBLogger::AddLog("Editou o usuário \"" . $_GET['username'] . "\".");
+													PHBLogger::AddLog($lingua['usuarios-editar-log'] . " \"" . $_GET['username'] . "\".");
 
 													echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> Usuário editado com sucesso.</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['usuarios-editar-sucesso'] . '</div>';
 												}
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Não foi possível editar o usuário.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['usuarios-editar-erro'] . '</div>';
 											}
 										}
 
@@ -348,25 +348,25 @@ $userSettings = $pegaUsersSettings->fetch();
 
 												<div class="col-md-6">
 													<div class="form-group">
-														<p class="mg-b-10">Nick</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-nick']; ?></p>
 														<input type="text" class="form-control" name="username" value="<?= $user['username']; ?>" disabled>
 													</div>
 												</div>
 												<div class="col-md-6">
 													<div class="form-group">
-														<p class="mg-b-10">Missão</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-missao']; ?></p>
 														<input type="text" class="form-control" name="motto" value="<?= $user['motto']; ?>">
 													</div>
 												</div>
 												<div class="col-md-4">
 													<div class="form-group">
-														<p class="mg-b-10">Email</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-email']; ?></p>
 														<input type="text" class="form-control" name="mail" value="<?= $user['mail']; ?>">
 													</div>
 												</div>
 												<div class="col-md-4">
 													<div class="form-group">
-														<p class="mg-b-10">Rank</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-rank']; ?></p>
 														<select class="form-control" name="rank" <?php if (!PHBPermissoes::Check("usuarios_editar_rank")) echo "disabled"; ?>>
 															<?php
 															$pegaRank = $db->prepare("SELECT id, rank_name FROM permissions");
@@ -380,44 +380,44 @@ $userSettings = $pegaUsersSettings->fetch();
 												</div>
 												<div class="col-md-4">
 													<div class="form-group">
-														<p class="mg-b-10">Prefixo</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-prefixo']; ?></p>
 														<input type="text" class="form-control" name="prefixo" value="<?= $user['prefixo']; ?>">
 													</div>
 												</div>
 
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Pontos Evento Temporada</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-pontoseventotemporada']; ?></p>
 														<input type="number" class="form-control" name="game_level" value="<?= $user['game_level']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Pontos Evento Total</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-pontoseventototal']; ?></p>
 														<input type="number" class="form-control" name="game_total_level" value="<?= $user['game_total_level']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Pontos Promoção</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-pontospromocao']; ?></p>
 														<input type="number" class="form-control" name="promo_level" value="<?= $user['promo_level']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Respeitos Recebidos</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-respeitos-recebidos']; ?></p>
 														<input type="number" class="form-control" name="respects_received" value="<?= $userSettings['respects_received']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Conquistas</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-conquistas']; ?></p>
 														<input type="number" class="form-control" name="achievement_score" value="<?= $userSettings['achievement_score']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Staff Oculto</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-staff-oculto']; ?></p>
 														<select class="form-control" name="staff_oculto">
 															<option value="0" <?php if ($user['staff_oculto'] == "0") echo "selected"; ?>>Não</option>
 															<option value="1" <?php if ($user['staff_oculto'] == "1") echo "selected"; ?>>Sim</option>
@@ -427,7 +427,7 @@ $userSettings = $pegaUsersSettings->fetch();
 
 
 											</div>
-											<button type="submit" class="btn ripple btn-primary" name="editar-usuario" style="float: right;margin-top: 15px;">Salvar Alterações</button>
+											<button type="submit" class="btn ripple btn-primary" name="editar-usuario" style="float: right;margin-top: 15px;"><?= $lingua['usuarios-editar-salvar']; ?></button>
 										</form>
 									</div>
 								</div>
@@ -441,15 +441,15 @@ $userSettings = $pegaUsersSettings->fetch();
 								<div class="card custom-card">
 									<div class="card-body">
 										<div>
-											<h6 class="main-content-label mb-1">Editando créditos do usuário</h6>
-											<p class="text-muted card-sub-title">Edite as moedas do usuário</p>
+											<h6 class="main-content-label mb-1"><?= $lingua['usuarios-editar-texto5']; ?></h6>
+											<p class="text-muted card-sub-title"><?= $lingua['usuarios-editar-texto6']; ?></p>
 										</div>
 										<?php
 										if (isset($_POST['atualizar-creditos'])) {
 
 											$erro = false;
 											$diferencaCreditos = $_POST['credits'] - $user['credits'];
-											
+
 											if (!PHBSocket::SendMessage(json_encode(['key' => 'givecredits', 'data' => ['user_id' => $user['id'], 'credits' => $diferencaCreditos]])))
 												$erro = true;
 
@@ -474,14 +474,14 @@ $userSettings = $pegaUsersSettings->fetch();
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> Verifique se o emulador está ligado.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['usuarios-editar-creditos-erro'] . '</div>';
 											} else {
 												$user['credits'] = $_POST['credits'];
-												PHBLogger::AddLog("Editou os créditos do usuário " . $user['username'] . " (" . $user['id'] . ")");
+												PHBLogger::AddLog($lingua['usuarios-editar-creditos-log'] . " " . $user['username'] . " (" . $user['id'] . ")");
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> Créditos editado com sucesso..</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['usuarios-editar-creditos-sucesso'] . '</div>';
 											}
 										}
 										?>
@@ -489,7 +489,7 @@ $userSettings = $pegaUsersSettings->fetch();
 											<div class="row row-sm">
 												<div class="col-md-2">
 													<div class="form-group">
-														<p class="mg-b-10">Créditos</p>
+														<p class="mg-b-10"><?= $lingua['usuarios-editar-creditos-creditos']; ?></p>
 														<input type="text" class="form-control" name="credits" value="<?= $user['credits']; ?>">
 													</div>
 												</div>
@@ -507,7 +507,7 @@ $userSettings = $pegaUsersSettings->fetch();
 													</div>
 												<?php } ?>
 											</div>
-											<button type="submit" class="btn ripple btn-primary" name="atualizar-creditos" style="float: right;margin-top: 15px;">Salvar Alterações</button>
+											<button type="submit" class="btn ripple btn-primary" name="atualizar-creditos" style="float: right;margin-top: 15px;"><?= $lingua['usuarios-editar-creditos-salvar']; ?></button>
 										</form>
 									</div>
 								</div>

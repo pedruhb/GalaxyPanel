@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_textos_editar") || !isset($_GET['chave'
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editar Texto</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editartexto-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editar Texto</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editartexto-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("gerenciamento_textos_editar") || !isset($_GET['chave'
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando texto da key <?= $_GET['chave']; ?>.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar o emblema.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-editartexto-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-editartexto-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['editar-texto']) && PHBPermissoes::Check("gerenciamento_textos_editar")) {
@@ -75,11 +75,11 @@ if (!PHBPermissoes::Check("gerenciamento_textos_editar") || !isset($_GET['chave'
 											$atualizaTexto->bindValue(':texto', $_POST['value']);
 											$atualizaTexto->execute();
 
-											PHBLogger::AddLog("Editou o texto " . $_GET['chave'] . ".");
+											PHBLogger::AddLog($lingua['gerenciamento-editartexto-log'] . " " . $_GET['chave'] . ".");
 											echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Sucesso!</strong> O texto foi editado com sucesso.</div>';
+														<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-editartexto-sucesso'] . '</div>';
 										}
 									}
 
@@ -90,7 +90,7 @@ if (!PHBPermissoes::Check("gerenciamento_textos_editar") || !isset($_GET['chave'
 										echo '<div class="alert alert-solid-danger" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Erro!</strong> Nenhum texto encontrado com essa chave.</div>';
+														<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-editartexto-erro'] . '</div>';
 										return;
 									} else {
 										$textos = $pegaTextos->fetch();
@@ -101,12 +101,12 @@ if (!PHBPermissoes::Check("gerenciamento_textos_editar") || !isset($_GET['chave'
 										<div class="row row-sm">
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Texto</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editartexto-texto']; ?></p>
 													<input type="text" class="form-control" name="value" value="<?= $textos['value']; ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="editar-texto" style="float: right;margin-top: 15px;">Salvar</button>
+										<button type="submit" class="btn ripple btn-primary" name="editar-texto" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-editartexto-salvar']; ?></button>
 									</form>
 								</div>
 							</div>

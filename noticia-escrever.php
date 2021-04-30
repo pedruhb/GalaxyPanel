@@ -4,8 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if(!PHBPermissoes::Check("noticia_escrever"))
-{
+if (!PHBPermissoes::Check("noticia_escrever")) {
 	header("Location: /index");
 	die();
 }
@@ -17,13 +16,13 @@ if(!PHBPermissoes::Check("noticia_escrever"))
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Escrever uma notícia</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-escrever-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Escrever uma notícia</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-escrever-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -75,8 +74,8 @@ if(!PHBPermissoes::Check("noticia_escrever"))
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Escrevendo uma notícia.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para publicar a notícia.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['noticia-escrever-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['noticia-escrever-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['postar-noticia']) && PHBPermissoes::Check("noticia_escrever")) {
@@ -104,18 +103,18 @@ if(!PHBPermissoes::Check("noticia_escrever"))
 												$postarPromocao->execute();
 											}
 
-											PHBLogger::AddLog("Publicou a notícia \"" . $_POST['titulo'] . "\" (" . $idNoticia . ").");
+											PHBLogger::AddLog($lingua['noticia-log'] . "\"" . $_POST['titulo'] . "\" (" . $idNoticia . ").");
 											PHBLogger::NotificarNoticia($idNoticia);
 
 											echo '<div class="alert alert-solid-success" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Sucesso!</strong> Sua notícia foi publicada com sucesso.</div>';
+										<strong>' . $lingua['generico-sucesso'] . '!</strong> ' . $lingua['noticia-sucesso'] . '</div>';
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Preencha todos os dados para publicar uma notícia.</div>';
+										<strong>' . $lingua['generico-erro'] . '!</strong> ' . $lingua['noticia-erro'] . '</div>';
 										}
 									}
 									?>
@@ -124,51 +123,51 @@ if(!PHBPermissoes::Check("noticia_escrever"))
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Título</p>
-													<input type="text" class="form-control" name="titulo" placeholder="Título da notícia">
+													<p class="mg-b-10"><?= $lingua['noticia-titulo']; ?></p>
+													<input type="text" class="form-control" name="titulo" placeholder="<?= $lingua['noticia-titulo-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Subtítulo</p>
-													<input type="text" class="form-control" name="subtitulo" placeholder="Subtítulo da notícia">
+													<p class="mg-b-10"><?= $lingua['noticia-subtitulo']; ?></p>
+													<input type="text" class="form-control" name="subtitulo" placeholder="<?= $lingua['noticia-subtitulo-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Link da Imagem</p>
-													<input type="text" class="form-control" name="link_imagem" placeholder="Imagem da notícia">
+													<p class="mg-b-10"><?= $lingua['noticia-link-imagem']; ?></p>
+													<input type="text" class="form-control" name="link_imagem" placeholder="<?= $lingua['noticia-link-imagem-placeholder']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Tipo</p>
+													<p class="mg-b-10"><?= $lingua['noticia-tipo']; ?></p>
 													<select class="form-control" name="tipo" id="tipo">
-														<option value="noticia">Notícia</option>
-														<option value="promocao">Promoção</option>
+														<option value="noticia"><?= $lingua['noticia-tipo-noticia']; ?></option>
+														<option value="promocao"><?= $lingua['noticia-tipo-promocao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-6" id="iniciopromocao" style="display:none">
 												<div class="form-group">
-													<p class="mg-b-10">Início Promoção</p>
-													<input type="text" class="form-control" name="inicio_promocao" placeholder="Clique aqui para selecionar a data." id="datetimepicker">
+													<p class="mg-b-10"><?= $lingua['noticia-promocao-inicio']; ?></p>
+													<input type="text" class="form-control" name="inicio_promocao" placeholder="<?= $lingua['noticia-promocao-inicio-placeholder']; ?>" id="datetimepicker">
 												</div>
 											</div>
 											<div class="col-md-6" id="fimpromocao" style="display:none">
 												<div class="form-group">
-													<p class="mg-b-10">Fim Promoção</p>
-													<input type="text" class="form-control" name="fim_promocao" placeholder="Clique aqui para selecionar a data." id="datetimepicker2">
+													<p class="mg-b-10"><?= $lingua['noticia-promocao-fim']; ?></p>
+													<input type="text" class="form-control" name="fim_promocao" placeholder="<?= $lingua['noticia-promocao-fim-placeholder']; ?>" id="datetimepicker2">
 												</div>
 											</div>
 											<div class="col-md-12 ">
 												<div class="form-group mb-0">
-													<p class="mg-b-10">Conteúdo Principal</p>
+													<p class="mg-b-10"><?= $lingua['noticia-conteudo']; ?></p>
 													<textarea class="form-control" name="conteudo" rows="4" id="ckeditor"></textarea>
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="postar-noticia" style="float: right;margin-top: 15px;">Postar notícia</button>
+										<button type="submit" class="btn ripple btn-primary" name="postar-noticia" style="float: right;margin-top: 15px;"><?= $lingua['noticia-postar']; ?></button>
 									</form>
 								</div>
 							</div>

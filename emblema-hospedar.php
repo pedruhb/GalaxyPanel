@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Hospedar Emblema</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-hospedar-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Hospedar Emblema</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-hospedar-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,13 +63,13 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Hospedando um emblema.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para hospedar o emblema.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['emblemas-hospedar-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['emblemas-hospedar-texto2'];?></p>
 									</div>
 									<?php
 									if (isset($_POST['hospedar-emblema']) && PHBPermissoes::Check("emblema_hospedar")) {
 										if (isset($_POST['codigo']) && isset($_POST['nome']) && isset($_POST['descricao']) && isset($_FILES['arquivo'])) {
-											$codigo = $_POST['codigo'];
+											$codigo = strtoupper($myServer['usuario']."_".$_POST['codigo']);
 											$nome = $_POST['nome'];
 											$descricao = $_POST['descricao'];
 											$arquivo = $_FILES['arquivo'];
@@ -78,7 +78,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> A extensão do arquivo deve ser em .gif.</div>';
+												<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-extensao'].'</div>';
 											} else {
 												$VerificaHospedados = $db->prepare("SELECT id FROM phb_hk_emblemas WHERE codigo = :codigo");
 												$VerificaHospedados->bindParam(':codigo', $codigo);
@@ -87,7 +87,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 													echo '<div class="alert alert-solid-danger" role="alert">
 													<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 													<span aria-hidden="true">&times;</span></button>
-													<strong>Erro!</strong> Já existe um emblema com o mesmo código hospedado no servidor.</div>';
+													<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-existente'].'</div>';
 												} else {
 													if (PHBTools::mover_arquivo_upado($arquivo['tmp_name'], $config['CaminhoUploadEmblema'] . $codigo . '.gif')) {
 														$addTexts = $db->prepare('INSERT INTO `phb_hk_emblemas` (`user_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
@@ -96,16 +96,16 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 														$addTexts->bindParam(':descr', $descricao);
 														$addTexts->bindParam(':usuario', $_SESSION['id_painel']);
 														$addTexts->execute();
-														PHBLogger::AddLog("Hospedou o emblema " . $codigo . ".");
+														PHBLogger::AddLog($lingua['emblemas-hospedar-log']." " . $codigo . ".");
 														echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Sucesso!</strong> O emblema foi hospedado com sucesso.</div>';
+														<strong>'.$lingua['generico-sucesso'].'</strong> '.$lingua['emblemas-hospedar-sucesso'].' ('.$codigo.')</div>';
 													} else {
 														echo '<div class="alert alert-solid-danger" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Erro!</strong> Não foi possível mover o emblema para a pasta configurada, verifique as permissões da pasta e tente novamente.</div>';
+														<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-permissao'].'</div>';
 													}
 												}
 											}
@@ -113,7 +113,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Preencha todos os dados para hospedar um emblema.</div>';
+										<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-preencha'].'</div>';
 										}
 									}
 									?>
@@ -122,27 +122,27 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Código</p>
-													<input type="text" class="form-control" name="codigo" placeholder="Código do emblema">
+													<p class="mg-b-10"><?= $lingua['emblemas-hospedar-codigo'];?></p>
+													<input type="text" class="form-control" name="codigo" placeholder="<?= $lingua['emblemas-hospedar-codigo-placeholder'];?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Nome</p>
-													<input type="text" class="form-control" name="nome" placeholder="Nome do emblema">
+													<p class="mg-b-10"><?= $lingua['emblemas-hospedar-nome'];?></p>
+													<input type="text" class="form-control" name="nome" placeholder="<?= $lingua['emblemas-hospedar-nome-placeholder'];?>">
 												</div>
 											</div>
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Descrição</p>
-													<input type="text" class="form-control" name="descricao" placeholder="Descrição do emblema">
+													<p class="mg-b-10"><?= $lingua['emblemas-hospedar-desc'];?></p>
+													<input type="text" class="form-control" name="descricao" placeholder="<?= $lingua['emblemas-hospedar-desc-placeholder'];?>">
 												</div>
 											</div>
 											<div class="col-sm-2 col-md-12">
 												<input type="file" class="dropify" data-height="200" name="arquivo" />
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="hospedar-emblema" style="float: right;margin-top: 15px;">Hospedar Emblema</button>
+										<button type="submit" class="btn ripple btn-primary" name="hospedar-emblema" style="float: right;margin-top: 15px;"><?= $lingua['emblemas-hospedar-botao'];?></button>
 									</form>
 								</div>
 							</div>

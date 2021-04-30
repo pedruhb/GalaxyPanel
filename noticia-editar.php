@@ -20,13 +20,13 @@ if (!isset($_GET['id_noticia'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editar uma notícia</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-editar-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editar uma notícia</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['noticia-editar-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -78,8 +78,8 @@ if (!isset($_GET['id_noticia'])) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando uma notícia.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar a notícia.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['noticia-editar-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['noticia-editar-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['postar-noticia']) && PHBPermissoes::Check("noticia_editar")) {
@@ -109,17 +109,17 @@ if (!isset($_GET['id_noticia'])) {
 												$postarPromocao->execute();
 											}
 
-											PHBLogger::AddLog("Editou a notícia \"" . $_POST['titulo'] . "\" (" . $_GET['id_noticia'] . ").");
+											PHBLogger::AddLog($lingua['noticia-editar-log'] . " \"" . $_POST['titulo'] . "\" (" . $_GET['id_noticia'] . ").");
 
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> Sua notícia foi editada com sucesso.</div>';
+											<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['noticia-editar-sucesso'] . '</div>';
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Erro!</strong> Preencha todos os dados para editada uma notícia.</div>';
+											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['noticia-editar-erro'] . '</div>';
 										}
 									}
 
@@ -142,51 +142,51 @@ if (!isset($_GET['id_noticia'])) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Título</p>
-													<input type="text" class="form-control" name="titulo" placeholder="Título da notícia" value="<?= $noticia['title']; ?>">
+													<p class="mg-b-10"><?= $lingua['noticia-editar-titulo']; ?></p>
+													<input type="text" class="form-control" name="titulo" placeholder="<?= $lingua['noticia-editar-titulo-placeholder']; ?>" value="<?= $noticia['title']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Subtítulo</p>
-													<input type="text" class="form-control" name="subtitulo" placeholder="Subtítulo da notícia" value="<?= $noticia['shortstory']; ?>">
+													<p class="mg-b-10"><?= $lingua['noticia-editar-subtitulo']; ?></p>
+													<input type="text" class="form-control" name="subtitulo" placeholder="<?= $lingua['noticia-editar-subtitulo-placeholder']; ?>" value="<?= $noticia['shortstory']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Link da Imagem</p>
-													<input type="text" class="form-control" name="link_imagem" placeholder="Imagem da notícia" value="<?= $noticia['image']; ?>">
+													<p class="mg-b-10"><?= $lingua['noticia-editar-link-imagem']; ?></p>
+													<input type="text" class="form-control" name="link_imagem" placeholder="<?= $lingua['noticia-editar-link-imagem-placeholder']; ?>" value="<?= $noticia['image']; ?>">
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Tipo</p>
+													<p class="mg-b-10"><?= $lingua['noticia-editar-tipo']; ?></p>
 													<select class="form-control" name="tipo" id="tipo">
-														<option value="noticia" <?php if ($noticia['tipo'] == "noticia") echo "selected"; ?>>Notícia</option>
-														<option value="promocao" <?php if ($noticia['tipo'] == "promocao") echo "selected"; ?>>Promoção</option>
+														<option value="noticia" <?php if ($noticia['tipo'] == "noticia") echo "selected"; ?>><?= $lingua['noticia-editar-tipo-noticia']; ?></option>
+														<option value="promocao" <?php if ($noticia['tipo'] == "promocao") echo "selected"; ?>><?= $lingua['noticia-editar-tipo-promocao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-6" id="iniciopromocao" <?php if ($noticia['tipo'] == "noticia") echo "style=\"display:none\""; ?>>
 												<div class="form-group">
-													<p class="mg-b-10">Início Promoção</p>
-													<input type="text" class="form-control" name="inicio_promocao" placeholder="Clique aqui para selecionar a data." id="datetimepicker" value="<?php if ($noticia['tipo'] == "promocao") echo date('d/m/Y H:i:s', $promocao['timestamp_inicio']); ?>">
+													<p class="mg-b-10"><?= $lingua['noticia-editar-promocao-inicio']; ?></p>
+													<input type="text" class="form-control" name="inicio_promocao" placeholder="<?= $lingua['noticia-editar-promocao-inicio-placeholder']; ?>" id="datetimepicker" value="<?php if ($noticia['tipo'] == "promocao") echo date('d/m/Y H:i:s', $promocao['timestamp_inicio']); ?>">
 												</div>
 											</div>
 											<div class="col-md-6" id="fimpromocao" <?php if ($noticia['tipo'] == "noticia") echo "style=\"display:none\""; ?>>
 												<div class="form-group">
-													<p class="mg-b-10">Fim Promoção</p>
-													<input type="text" class="form-control" name="fim_promocao" placeholder="Clique aqui para selecionar a data." id="datetimepicker2" value="<?php if ($noticia['tipo'] == "promocao") echo date('d/m/Y H:i:s', $promocao['timestamp_fim']); ?>">
+													<p class="mg-b-10"><?= $lingua['noticia-editar-promocao-fim']; ?></p>
+													<input type="text" class="form-control" name="fim_promocao" placeholder="<?= $lingua['noticia-editar-promocao-fim-placeholder']; ?>" id="datetimepicker2" value="<?php if ($noticia['tipo'] == "promocao") echo date('d/m/Y H:i:s', $promocao['timestamp_fim']); ?>">
 												</div>
 											</div>
 											<div class="col-md-12 ">
 												<div class="form-group mb-0">
-													<p class="mg-b-10">Conteúdo Principal</p>
+													<p class="mg-b-10"><?= $lingua['noticia-editar-conteudo']; ?></p>
 													<textarea class="form-control" name="conteudo" rows="4" id="ckeditor"><?= $noticia['longstory']; ?></textarea>
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="postar-noticia" style="float: right;margin-top: 15px;">Postar notícia</button>
+										<button type="submit" class="btn ripple btn-primary" name="postar-noticia" style="float: right;margin-top: 15px;"><?= $lingua['noticia-editar-postar']; ?></button>
 									</form>
 								</div>
 							</div>

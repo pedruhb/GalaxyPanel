@@ -20,13 +20,13 @@ if (!isset($_GET['user_id'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Emblemas do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-emblemas-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Emblemas do usuário</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-emblemas-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -70,8 +70,8 @@ if (!isset($_GET['user_id'])) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Emblemas do usuário</h6>
-										<p class="text-muted card-sub-title">Veja aqui os todos os emblemas do usuário.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-emblemas-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-emblemas-texto2'];?></p>
 									</div>
 									<div class="table-responsive">
 										<?php
@@ -82,21 +82,21 @@ if (!isset($_GET['user_id'])) {
 											$apagaEmblema->bindValue(':userid', $_GET['user_id']);
 											$apagaEmblema->execute();
 
-											PHBLogger::AddLog("Removeu o emblema \"" . $_POST['codigo_emblema'] . "\" do usuário \"".PHBTools::GetUsernameById($_GET['user_id'])."\".");
+											PHBLogger::AddLog(str_replace("%codigo%", $_POST['codigo_emblema'], str_replace("%usuario%", PHBTools::GetUsernameById($_GET['user_id']),$lingua['usuarios-emblemas-remover-log'])));
 
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> O emblema foi removido com sucesso.</div>';
+											<strong>'.$lingua['generico-sucesso'].'</strong> '.$lingua['usuarios-emblema-sucesso'].'</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Código</th>
-													<th class="wd-25p">Nome</th>
-													<th class="wd-25p">Descrição</th>
+													<th class="wd-25p"><?= $lingua['usuarios-emblema-codigo'];?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-emblema-nome'];?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-emblema-descricao'];?></th>
 													<?php if (PHBPermissoes::Check("usuarios_emblemas_apagar")) { ?><th class="wd-20p"></th><?php } ?>
 												</tr>
 											</thead>
@@ -111,8 +111,8 @@ if (!isset($_GET['user_id'])) {
 													$obtemTextosEmblemas->bindValue(":codigo",  $emblemas['badge_code']);
 													$obtemTextosEmblemas->execute();
 													$TextosEmblemas = $obtemTextosEmblemas->fetch();
-													$TextosEmblemas['nome'] = isset($TextosEmblemas['nome']) ? $TextosEmblemas['nome'] : "Nome não cadastrado.";
-													$TextosEmblemas['descricao'] = isset($TextosEmblemas['descricao']) ? $TextosEmblemas['descricao'] : "Descrição não cadastrada.";
+													$TextosEmblemas['nome'] = isset($TextosEmblemas['nome']) ? $TextosEmblemas['nome'] : $lingua['usuarios-emblema-nome-naocadastrado'];
+													$TextosEmblemas['descricao'] = isset($TextosEmblemas['descricao']) ? $TextosEmblemas['descricao'] : $lingua['usuarios-emblema-descricao-naocadastrado'];
 
 												?>
 													<tr>
@@ -121,7 +121,7 @@ if (!isset($_GET['user_id'])) {
 														<td class="text-primary"><?= $TextosEmblemas['nome']; ?></td>
 														<td class="text-primary"><?= $TextosEmblemas['descricao']; ?></td>
 														<?php if (PHBPermissoes::Check("usuarios_emblemas_apagar")) { ?><td class="text-primary">
-																<form method="post"><input type="hidden" name="codigo_emblema" value="<?= $emblemas['badge_code']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('Tem certeza que deseja excluir este emblema? A ação não pode ser desfeita.')"></form>
+																<form method="post"><input type="hidden" name="codigo_emblema" value="<?= $emblemas['badge_code']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['generico-excluir-confirmacao'];?>')"></form>
 															</td>
 														<?php } ?>
 													</tr>

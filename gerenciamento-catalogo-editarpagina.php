@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editando página</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editarpagina-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editando página</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-editarpagina-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,8 +63,8 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando uma página.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar a página.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-editarpagina-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-editarpagina-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['salvar']) && PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) {
@@ -94,13 +94,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 											echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> ' . $update->errorInfo()[2] . '.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $update->errorInfo()[2] . '.</div>';
 										} else {
-											PHBLogger::AddLog("Editou a página do catálogo \"" . $_POST['caption'] . "\" (" . $_GET['id'] . ").");
+											PHBLogger::AddLog($lingua['gerenciamento-editarpagina-log'] . " \"" . $_POST['caption'] . "\" (" . $_GET['id'] . ").");
 											echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Sucesso!</strong> A página foi editada com sucesso.</div>';
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-editarpagina-sucesso'] . '</div>';
 										}
 									}
 
@@ -115,9 +115,9 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Página Pai</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-paginapai']; ?></p>
 													<select class="form-control" name="parent_id">
-														<option value="-1" <?php if ($item['parent_id'] == "-1") echo "selected"; ?>>Uma aba | -1</option>
+														<option value="-1" <?php if ($item['parent_id'] == "-1") echo "selected"; ?>><?= $lingua['gerenciamento-editarpagina-paginapai-aba']; ?></option>
 														<?php
 														$getCatalogPages = $db->prepare("SELECT id,caption FROM catalog_pages ORDER BY id");
 														$getCatalogPages->execute();
@@ -130,19 +130,19 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Caption Save</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-captionsave']; ?></p>
 													<input type="text" class="form-control" name="caption_save" value="<?= $item['caption_save'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Nome</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-nome']; ?></p>
 													<input type="text" class="form-control" name="caption" value="<?= $item['caption'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Layout da página</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-layout']; ?></p>
 													<select class="form-control" name="page_layout">
 														<?php
 														$pageLayouts = str_replace("'", "", $config['CatalogPageLayouts']);
@@ -155,13 +155,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Ícone</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-icone']; ?></p>
 													<input type="number" class="form-control" name="icon_image" value="<?= $item['icon_image'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Rank Mínimo</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-rank']; ?></p>
 													<select class="form-control" name="min_rank">
 														<?php
 														$getRanks = $db->prepare("SELECT id, rank_name FROM permissions ORDER BY id");
@@ -175,102 +175,102 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas_editar")) {
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Ordem</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-ordem']; ?></p>
 													<input type="number" class="form-control" name="order_num" value="<?= $item['order_num'] ?>" required>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Visível</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-visivel']; ?></p>
 													<select class="form-control" name="visible">
-														<option value="1" <?php if ($item['visible'] == "1") echo "selected"; ?>>Sim</option>
-														<option value="0" <?php if ($item['visible'] == "0") echo "selected"; ?>>Não</option>
+														<option value="1" <?php if ($item['visible'] == "1") echo "selected"; ?>><?= $lingua['generico-sim']; ?></option>
+														<option value="0" <?php if ($item['visible'] == "0") echo "selected"; ?>><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Ativa</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-ativa']; ?></p>
 													<select class="form-control" name="enabled">
-														<option value="1" <?php if ($item['enabled'] == "1") echo "selected"; ?>>Sim</option>
-														<option value="0" <?php if ($item['enabled'] == "0") echo "selected"; ?>>Não</option>
+														<option value="1" <?php if ($item['enabled'] == "1") echo "selected"; ?>><?= $lingua['generico-sim']; ?></option>
+														<option value="0" <?php if ($item['enabled'] == "0") echo "selected"; ?>><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Apenas Club</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-apenasclub']; ?></p>
 													<select class="form-control" name="club_only">
-														<option value="1" <?php if ($item['club_only'] == "1") echo "selected"; ?>>Sim</option>
-														<option value="0" <?php if ($item['club_only'] == "0") echo "selected"; ?>>Não</option>
+														<option value="1" <?php if ($item['club_only'] == "1") echo "selected"; ?>><?= $lingua['generico-sim']; ?></option>
+														<option value="0" <?php if ($item['club_only'] == "0") echo "selected"; ?>><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">Apenas VIP</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-apenasvip']; ?></p>
 													<select class="form-control" name="vip_only">
-														<option value="1" <?php if ($item['vip_only'] == "1") echo "selected"; ?>>Sim</option>
-														<option value="0" <?php if ($item['vip_only'] == "0") echo "selected"; ?>>Não</option>
+														<option value="1" <?php if ($item['vip_only'] == "1") echo "selected"; ?>><?= $lingua['generico-sim']; ?></option>
+														<option value="0" <?php if ($item['vip_only'] == "0") echo "selected"; ?>><?= $lingua['generico-nao']; ?></option>
 													</select>
 												</div>
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Headline</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-headline']; ?></p>
 													<input type="text" class="form-control" name="page_headline" value="<?= $item['page_headline'] ?>">
 												</div>
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Teaser</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-teaser']; ?></p>
 													<input type="text" class="form-control" name="page_teaser" value="<?= $item['page_teaser'] ?>">
 												</div>
 											</div>
 											<div class="col-md-1">
 												<div class="form-group">
-													<p class="mg-b-10">ID Quarto</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-idquarto']; ?></p>
 													<input type="number" class="form-control" name="room_id" value="<?= $item['room_id'] ?>">
 												</div>
 											</div>
 											<div class="col-md-2">
 												<div class="form-group">
-													<p class="mg-b-10">Special</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-special']; ?></p>
 													<input type="text" class="form-control" name="page_special" value="<?= $item['page_special'] ?>">
 												</div>
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Detalhes do Texto</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-detalhestexto']; ?></p>
 													<input type="text" class="form-control" name="page_text_details" value="<?= $item['page_text_details'] ?>">
 												</div>
 											</div>
 											<div class="col-md-3">
 												<div class="form-group">
-													<p class="mg-b-10">Teaser do Texto</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-teasertexto']; ?></p>
 													<input type="text" class="form-control" name="page_text_teaser" value="<?= $item['page_text_teaser'] ?>">
 												</div>
 											</div>
 											<div class="col-md-4">
 												<div class="form-group">
-													<p class="mg-b-10">Includes</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-includes']; ?></p>
 													<input type="text" class="form-control" name="includes" value="<?= $item['includes'] ?>">
 												</div>
 											</div>
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Texto 1</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-texto12']; ?></p>
 													<input type="text" class="form-control" name="page_text1" value="<?= $item['page_text1'] ?>">
 												</div>
 											</div>
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Texto 2</p>
+													<p class="mg-b-10"><?= $lingua['gerenciamento-editarpagina-texto22']; ?></p>
 													<input type="text" class="form-control" name="page_text2" value="<?= $item['page_text2'] ?>">
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;">Salvar Página</button>
+										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-editarpagina-botao']; ?></button>
 									</form>
 								</div>
 							</div>

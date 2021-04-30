@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_items") || !isset($_GET['id'])
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Catálogo</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-catalogo-items-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Catálogo</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-catalogo-items-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_items") || !isset($_GET['id'])
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Items do catálogo</h6>
-										<p class="text-muted card-sub-title">Veja aqui todas os items da página.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-catalogo-items-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-catalogo-items-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<?php
@@ -77,25 +77,25 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_items") || !isset($_GET['id'])
 											$apaga->bindValue(':id', $_POST['id_mobi']);
 											$apaga->execute();
 
-											PHBLogger::AddLog('Apagou o mobi com o id ' . $_POST['id_mobi'].".");
+											PHBLogger::AddLog($lingua['gerenciamento-catalogo-items-apagar-log'] . ' ' . $_POST['id_mobi'] . ".");
 
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> O mobi foi removido com sucesso.</div>';
+											<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-catalogo-items-sucesso'] . '</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-2p"></th>
-													<th class="wd-2p">ID</th>
-													<th class="wd-15p">Nome</th>
-													<th class="wd-2p">Quantidade</th>
-													<th class="wd-2p">Créditos</th>
-													<th class="wd-2p">Pontos</th>
-													<th class="wd-2p">Tipo Pontos</th>
-													<th class="wd-3p">LTD</th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-items-id']; ?></th>
+													<th class="wd-15p"><?= $lingua['gerenciamento-catalogo-items-nome']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-items-quantidade']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-items-creditos']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-items-pontos']; ?></th>
+													<th class="wd-2p"><?= $lingua['gerenciamento-catalogo-items-tipopontos']; ?></th>
+													<th class="wd-3p"><?= $lingua['gerenciamento-catalogo-items-ltd'];?></th>
 													<?php if (PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) { ?><th class="wd-2p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("gerenciamento_catalogo_item_apagar")) { ?><th class="wd-2p"></th><?php } ?>
 												</tr>
@@ -122,7 +122,7 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_items") || !isset($_GET['id'])
 														<td class="text-primary"><?= $items['limited_sells']; ?> de <?= $items['limited_stack']; ?></td>
 														<?php if (PHBPermissoes::Check("gerenciamento_catalogo_item_editar")) { ?><td class="text-primary"><b><a href="/gerenciamento-catalogo-editaritem/<?= $items['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></b></td><?php } ?>
 														<?php if (PHBPermissoes::Check("gerenciamento_catalogo_item_apagar")) { ?><td class="text-primary">
-																<form method="post"><input type="hidden" name="id_mobi" value="<?= $items['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('Tem certeza que deseja excluir? Essa ação não pode ser desfeita.')"></form>
+																<form method="post"><input type="hidden" name="id_mobi" value="<?= $items['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['generico-excluir-confirmacao'];?>')"></form>
 															</td>
 														<?php } ?>
 													</tr>

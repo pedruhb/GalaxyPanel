@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento de Permissões</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-permissoes-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento de Permissões</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-permissoes-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,22 +66,22 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Gerenciamento de Permissões</h6>
-										<p class="text-muted card-sub-title">Edite as permissões do hotel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-permissoes-titulo']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-permissoes-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th>ID</th>
-													<th>Nome</th>
-													<th>Respeitos</th>
-													<th>Respeitos Pet</th>
-													<th>Efeito Quarto</th>
-													<th>Moedas Premiar</th>
-													<th>Duckets Premiar</th>
-													<th>Diamantes Premiar</th>
-													<th>GOTW Premiar</th>
+													<th><?= $lingua['gerenciamento-permissoes-id']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-nome']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-respeitos']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-respeitospet']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-efeito']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-moedas']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-duckets']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-diamantes']; ?></th>
+													<th><?= $lingua['gerenciamento-permissoes-gotw']; ?></th>
 													<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><th></th><?php } ?>
 												</tr>
 											</thead>

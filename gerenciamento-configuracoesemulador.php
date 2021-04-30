@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("logs_hk")) {
+if (!PHBPermissoes::Check("gerenciamento_configuracoesemulador")) {
 	header("Location: /index");
 	die();
 }
@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("logs_hk")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico do Painel</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-configuracoesemulador-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico do Painel</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-configuracoesemulador-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -45,8 +45,8 @@ if (!PHBPermissoes::Check("logs_hk")) {
 	<link href="/assets/switcher/demo.css" rel="stylesheet">
 	<!-- Mutipleselect css-->
 	<link rel="stylesheet" href="/assets/plugins/multipleselect/multiple-select.css">
-	<!-- Internal DataTables css-->
-	<link href="/assets/plugins/datatable/dataTables.bootstrap4.min.css" rel="stylesheet" />
+	<!-- Internal Datetimepicker-slider css -->
+	<link href="/assets/plugins/amazeui-datetimepicker/css/amazeui.datetimepicker.css" rel="stylesheet">
 </head>
 
 <body class="main-body leftmenu <?= $config['TemaHK']; ?>-theme">
@@ -61,38 +61,54 @@ if (!PHBPermissoes::Check("logs_hk")) {
 			<div class="container-fluid">
 				<div class="inner-body">
 					<!-- Row -->
-					<div class="row row-sm">
-						<div class="col-lg-12 mt-xl-4">
-							<div class="card custom-card overflow-hidden">
+					<div class="row row-sm mt-xl-4">
+						<div class="col-lg-12 col-md-12">
+							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico do Painel</h6>
-										<p class="text-muted card-sub-title">Veja aqui as últimas interações no painel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-configuracoesemulador-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-configuracoesemulador-texto2']; ?></p>
 									</div>
-									<div class="table-responsive">
-										<table class="table" id="example1">
-											<thead>
-												<tr>
-													<th class="wd-25p">Usuário</th>
-													<th class="wd-15p">Ação</th>
-													<th class="wd-20p">Data</th>
-												</tr>
-											</thead>
-											<tbody>
-												<?php
-												$obtemLogs = $db->prepare("SELECT phb_hk_logs.log, phb_hk_logs.data, users.username FROM phb_hk_logs, users WHERE users.id = phb_hk_logs.usuario ORDER BY phb_hk_logs.id DESC LIMIT 2500");
-												$obtemLogs->execute();
-												while ($log = $obtemLogs->fetch()) {
-												?>
-													<tr>
-														<td class="text-primary"><?= $log['username']; ?></td>
-														<td class="text-primary"><?= $log['log']; ?></td>
-														<td class="text-primary"><?= date("d/m/y H:i", $log['data']); ?></td>
-													</tr>
-												<?php } ?>
-											</tbody>
-										</table>
-									</div>
+									<form method="post">
+										<?php
+
+										if (isset($_POST['salvar']) && PHBPermissoes::Check("gerenciamento_configuracoesemulador")) {
+
+											foreach ($_POST as $key => $val) {
+
+												$key = str_replace("_ponto_", ".", $key);
+												if ($key == "salvar")
+													continue;
+
+												$atualiza = $db->prepare("UPDATE emulator_settings SET `value` = :v WHERE `key` = :k");
+												$atualiza->bindParam(":v", $val);
+												$atualiza->bindParam(":k", $key);
+												$atualiza->execute();
+											}
+
+											PHBLogger::AddLog($lingua['gerenciamento-configuracoesemulador-log']);
+											echo '<div class="alert alert-solid-success" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-configuracoesemulador-sucesso'] . '</div>';
+										}
+										?>
+										<div class="row row-sm">
+											<?php
+											$pegaConfigs = $db->prepare("SELECT * FROM emulator_settings");
+											$pegaConfigs->execute();
+											while ($configPainel = $pegaConfigs->fetch()) {
+												echo '<div class="col-md-3">
+												<div class="form-group">
+													<p class="mg-b-10">' . $configPainel['key'] . ' </p>
+													<input type="text" class="form-control" name="' . str_replace(".", "_ponto_", $configPainel['key']) . '" value="' . $configPainel['value'] . '">
+												</div>
+											</div>';
+											}
+											?>
+										</div>
+										<button type="submit" class="btn ripple btn-primary" name="salvar" style="float: right;margin-top: 15px;"><?= $lingua['gerenciamento-configuracoesemulador-salvar']; ?></button>
+									</form>
 								</div>
 							</div>
 						</div>
@@ -132,12 +148,11 @@ if (!PHBPermissoes::Check("logs_hk")) {
 	<!-- Internal Morris js -->
 	<script src="/assets/plugins/raphael/raphael.min.js"></script>
 	<script src="/assets/plugins/morris.js/morris.min.js"></script>
-	<!-- Internal Data Table js -->
-	<script src="/assets/plugins/datatable/jquery.dataTables.min.js"></script>
-	<script src="/assets/plugins/datatable/dataTables.bootstrap4.min.js"></script>
-	<script src="/assets/plugins/datatable/dataTables.responsive.min.js"></script>
-	<script src="/assets/plugins/datatable/fileexport/dataTables.buttons.min.js"></script>
-	<script src="/assets/js/table-data.js"></script>
+	<!-- Internal Dashboard js-->
+	<script src="/assets/js/index.js"></script>
+	<script src="/assets/js/popover.js"></script>
+	<!-- Internal jquery-simple-datetimepicker js -->
+	<script src="/assets/plugins/amazeui-datetimepicker/js/amazeui.datetimepicker.min.js"></script>
 </body>
 
 </html>

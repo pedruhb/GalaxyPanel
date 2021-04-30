@@ -66,16 +66,16 @@ if (!PHBPermissoes::Check("relatorio_eventos")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Relatório de eventos realizados</h6>
-										<p class="text-muted card-sub-title">Veja aqui quantos eventos foram realizados nos últimos dias.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['relatorio-eventosusuarios-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['relatorio-eventosusuarios-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table id="exportexample" class="table table-bordered border-t0 key-buttons text-nowrap w-100">
 											<thead>
 												<tr>
-												<th class="wd-25p">Data</th>
-												<th class="wd-25p">Usuário</th>
-													<th class="wd-25p">Eventos Realizados</th>
+													<th class="wd-25p"><?= $lingua['relatorio-eventosusuarios-data']; ?></th>
+													<th class="wd-25p"><?= $lingua['relatorio-eventosusuarios-usuario']; ?></th>
+													<th class="wd-25p"><?= $lingua['relatorio-eventosusuarios-eventos']; ?></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -86,12 +86,12 @@ if (!PHBPermissoes::Check("relatorio_eventos")) {
 												$obtemRelatorio->execute();
 												while ($fetch = $obtemRelatorio->fetch()) {
 
-													if (!isset($RelatorioPHB[$fetch['username'].";".$fetch['data']]))
-														$RelatorioPHB[$fetch['username'].";".$fetch['data']] = 1;
+													if (!isset($RelatorioPHB[$fetch['username'] . ";" . $fetch['data']]))
+														$RelatorioPHB[$fetch['username'] . ";" . $fetch['data']] = 1;
 													else
-														$RelatorioPHB[$fetch['username'].";".$fetch['data']]++;
+														$RelatorioPHB[$fetch['username'] . ";" . $fetch['data']]++;
 												}
-												
+
 												foreach ($RelatorioPHB as $field => $value) {
 												?>
 													<tr>

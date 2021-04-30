@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("mod_ip")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Contas por IP</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['mod-ip-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Contas por IP</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['mod-ip-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,17 +66,17 @@ if (!PHBPermissoes::Check("mod_ip")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">IP com contas fakes</h6>
-										<p class="text-muted card-sub-title">Listagem de ips com muitas contas cadastradas, com grande possibilidade de frade</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['mod-ip-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['mod-ip-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">IP</th>
-													<th class="wd-25p">Total de contas</th>
-													<th class="wd-25p">Localização</th>
-													<th class="wd-25p">Provedor</th>
+													<th class="wd-25p"><?= $lingua['mod-ip-ip']; ?></th>
+													<th class="wd-25p"><?= $lingua['mod-ip-total']; ?></th>
+													<th class="wd-25p"><?= $lingua['mod-ip-localizacao']; ?></th>
+													<th class="wd-25p"><?= $lingua['mod-ip-provedor']; ?></th>
 													<th class="wd-15p"></th>
 												</tr>
 											</thead>
@@ -94,7 +94,7 @@ if (!PHBPermissoes::Check("mod_ip")) {
 														<td class="text-primary"><?= $log['total']; ?></td>
 														<td class="text-primary"><?= $apiIp['city']; ?>/<?= $apiIp['region']; ?> - <?= $apiIp['countryCode']; ?></td>
 														<td class="text-primary"><?= $apiIp['org']; ?></td>
-														<td class="text-primary"><a href="/mod-contasip/<?= $log['ip_current']; ?>">Ver Contas</a></td>
+														<td class="text-primary"><a href="/mod-contasip/<?= $log['ip_current']; ?>"><?= $lingua['mod-ip-ver-contas']; ?></a></td>
 													</tr>
 												<?php } ?>
 											</tbody>

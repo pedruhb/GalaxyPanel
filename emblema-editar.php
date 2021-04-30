@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Editar Emblema</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-editar-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Editar Emblema</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-editar-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -63,13 +63,13 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 							<div class="card custom-card">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Editando um emblema.</h6>
-										<p class="text-muted card-sub-title">Preencha os campos para editar o emblema.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['emblemas-editar-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['emblemas-editar-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['editar-emblema']) && PHBPermissoes::Check("emblema_editar")) {
-										if (isset($_POST['codigo']) && isset($_POST['nome']) && isset($_POST['descricao']) && isset($_FILES['arquivo'])) {
-											$codigo = $_POST['codigo'];
+										if (isset($_POST['nome']) && isset($_POST['descricao'])) {
+											$codigo = $_GET['codigo'];
 											$nome = $_POST['nome'];
 											$descricao = $_POST['descricao'];
 											$arquivo = $_FILES['arquivo'];
@@ -78,7 +78,7 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>Erro!</strong> A extensão do arquivo deve ser em .gif.</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-extensao'] . '</div>';
 											} else {
 
 												$VerificaHospedados = $db->prepare("UPDATE phb_hk_emblemas SET nome = :nome, descricao = :descricao WHERE codigo = :codigo");
@@ -93,20 +93,20 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 														echo '<div class="alert alert-solid-danger" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Erro!</strong> Não foi possível mover o novo emblema para a pasta, verifique as permissões.</div>';
+														<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-permissao'] . '</div>';
 													}
 												}
-												PHBLogger::AddLog("Editou o emblema " . $codigo . ".");
+												PHBLogger::AddLog($lingua['emblemas-editar-log'] . " " . $codigo . ".");
 												echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
-														<strong>Sucesso!</strong> O emblema foi editado com sucesso.</div>';
+														<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['emblemas-editar-sucesso'] . '</div>';
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Preencha todos os dados para hospedar um emblema.</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-preencha'] . '</div>';
 										}
 									}
 
@@ -126,27 +126,27 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Código</p>
-													<input type="text" class="form-control" name="codigo" placeholder="Código do emblema" value="<?= $textos['codigo']; ?>" disabled>
+													<p class="mg-b-10"><?= $lingua['emblemas-editar-codigo']; ?></p>
+													<input type="text" class="form-control" name="codigo" placeholder="<?= $lingua['emblemas-editar-nome-placeholder']; ?>" value="<?= $textos['codigo']; ?>" disabled>
 												</div>
 											</div>
 											<div class="col-md-6">
 												<div class="form-group">
-													<p class="mg-b-10">Nome</p>
-													<input type="text" class="form-control" name="nome" placeholder="Nome do emblema" value="<?= $textos['nome']; ?>">
+													<p class="mg-b-10"><?= $lingua['emblemas-editar-nome']; ?></p>
+													<input type="text" class="form-control" name="nome" placeholder="<?= $lingua['emblemas-editar-nome-placeholder']; ?>" value="<?= $textos['nome']; ?>">
 												</div>
 											</div>
 											<div class="col-md-12">
 												<div class="form-group">
-													<p class="mg-b-10">Descrição</p>
-													<input type="text" class="form-control" name="descricao" placeholder="Descrição do emblema" value="<?= $textos['descricao']; ?>">
+													<p class="mg-b-10"><?= $lingua['emblemas-editar-desc']; ?></p>
+													<input type="text" class="form-control" name="descricao" placeholder="<?= $lingua['emblemas-editar-desc-placeholder']; ?>" value="<?= $textos['descricao']; ?>">
 												</div>
 											</div>
 											<div class="col-sm-2 col-md-12">
 												<input type="file" class="dropify" data-height="200" name="arquivo" data-default-file="<?= str_replace("%codigo%", $textos['codigo'], $config['LinkEmblema']); ?>" />
 											</div>
 										</div>
-										<button type="submit" class="btn ripple btn-primary" name="editar-emblema" style="float: right;margin-top: 15px;">Editar Emblema</button>
+										<button type="submit" class="btn ripple btn-primary" name="editar-emblema" style="float: right;margin-top: 15px;"><?= $lingua['emblemas-editar-botao']; ?></button>
 									</form>
 								</div>
 							</div>

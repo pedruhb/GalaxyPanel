@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("mod_bans")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Usuários Banidos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['mod-bans-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Usuários Banidos</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['mod-bans-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("mod_bans")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Usuários Banidos</h6>
-										<p class="text-muted card-sub-title">Veja e gerencie aqui os usuários banidos do hotel.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['mod-bans-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['mod-bans-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<?php
@@ -75,68 +75,68 @@ if (!PHBPermissoes::Check("mod_bans")) {
 											$apagaTexto = $db->prepare("DELETE FROM `bans` WHERE `id`= :id");
 											$apagaTexto->bindValue(':id', $_POST['ban']);
 											$apagaTexto->execute();
-											PHBLogger::AddLog("Apagou o banimento \"" . $_POST['ban'] . "\".");
+											PHBLogger::AddLog($lingua['mod-bans-log'] . " \"" . $_POST['ban'] . "\".");
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> O banimento foi revogado com sucesso.</div>';
+											<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['mod-bans-revogado'] . '</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-10p">Tipo</th>
-													<th class="wd-25p">Data</th>
-													<th class="wd-15p">Expiração</th>
-													<th class="wd-20p">Motivo</th>
-													<th class="wd-20p">Staff</th>
-													<th class="wd-20p">Valor</th>
+													<th class="wd-10p"><?= $lingua['mod-bans-tipo']; ?></th>
+													<th class="wd-25p"><?= $lingua['mod-bans-data']; ?></th>
+													<th class="wd-15p"><?= $lingua['mod-bans-expiracao']; ?></th>
+													<th class="wd-20p"><?= $lingua['mod-bans-motivo']; ?></th>
+													<th class="wd-20p"><?= $lingua['mod-bans-staff']; ?></th>
+													<th class="wd-20p"><?= $lingua['mod-bans-valor']; ?></th>
 													<?php if (PHBPermissoes::Check("mod_bans_apagar")) { ?><th class="wd-20p"></th><?php } ?>
 												</tr>
 											</thead>
 											<tbody>
-											<?php
-														$getBans = $db->prepare("SELECT bans.id, bans.timestamp, bans.ban_expire, bans.ip, bans.machine_id, bans.ban_reason, bans.type, users1.username AS banido, users2.username AS staff FROM bans, users users1, users users2 WHERE users1.id = bans.user_id AND users2.id = bans.user_staff_id GROUP BY bans.user_id ORDER BY bans.id DESC LIMIT 10;");
-														$getBans->execute();
-														while ($bans = $getBans->fetch()) {
+												<?php
+												$getBans = $db->prepare("SELECT bans.id, bans.timestamp, bans.ban_expire, bans.ip, bans.machine_id, bans.ban_reason, bans.type, users1.username AS banido, users2.username AS staff FROM bans, users users1, users users2 WHERE users1.id = bans.user_id AND users2.id = bans.user_staff_id GROUP BY bans.user_id ORDER BY bans.id DESC LIMIT 10;");
+												$getBans->execute();
+												while ($bans = $getBans->fetch()) {
 
-															switch ($bans['type']) {
-																case "ip":
-																	$tipo = "IP";
-																	$valor = $bans['ip'];
-																	break;
-																case "account":
-																	$tipo = "Conta";
-																	$valor = $bans['banido'];
-																	break;
-																case "machine":
-																	$tipo = "Máquina";
-																	$valor = $bans['machine_id'];
-																	break;
-																case "super":
-																	$tipo = "Super";
-																	$valor = $bans['banido'];
-																	break;
-																default:
-																	$tipo = "?";
-																	$valor = $bans['banido'];
-																	break;
-															}
+													switch ($bans['type']) {
+														case "ip":
+															$tipo = $lingua['mod-bans-ip'];
+															$valor = $bans['ip'];
+															break;
+														case "account":
+															$tipo = $lingua['mod-bans-conta'];
+															$valor = $bans['banido'];
+															break;
+														case "machine":
+															$tipo = $lingua['mod-bans-maquina'];
+															$valor = $bans['machine_id'];
+															break;
+														case "super":
+															$tipo = $lingua['mod-bans-super'];
+															$valor = $bans['banido'];
+															break;
+														default:
+															$tipo = "?";
+															$valor = $bans['banido'];
+															break;
+													}
 
-														?>
-															<tr>
-																<td><span class="badge badge-pill badge-primary-light"><?= $tipo; ?></span></td>
-																<td class="text-primary"><?= date("d/m/y H:i:s", $bans['timestamp']); ?></td>
-																<td class="text-primary"><?= date("d/m/y H:i:s", $bans['ban_expire']); ?></td>
-																<td class="text-primary"><?= $bans['ban_reason']; ?></td>
-																<td class="text-primary"><?= $bans['staff']; ?></td>
-																<td class="text-primary"><?= $valor; ?></td>
-																<?php if (PHBPermissoes::Check("mod_bans_apagar")) { ?><td class="text-primary">
-																<form method="post"><input type="hidden" name="ban" value="<?= $bans['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('Tem certeza que deseja excluir? A ação não pode ser desfeita.')"></form>
+												?>
+													<tr>
+														<td><span class="badge badge-pill badge-primary-light"><?= $tipo; ?></span></td>
+														<td class="text-primary"><?= date("d/m/y H:i:s", $bans['timestamp']); ?></td>
+														<td class="text-primary"><?= date("d/m/y H:i:s", $bans['ban_expire']); ?></td>
+														<td class="text-primary"><?= $bans['ban_reason']; ?></td>
+														<td class="text-primary"><?= $bans['staff']; ?></td>
+														<td class="text-primary"><?= $valor; ?></td>
+														<?php if (PHBPermissoes::Check("mod_bans_apagar")) { ?><td class="text-primary">
+																<form method="post"><input type="hidden" name="ban" value="<?= $bans['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['generico-excluir-confirmacao'];?>')"></form>
 															</td>
 														<?php } ?>
-															</tr>
-														<?php } ?>
+													</tr>
+												<?php } ?>
 											</tbody>
 										</table>
 									</div>

@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento do Emulador</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-emulador-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Gerenciamento do Emulador</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-emulador-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -87,7 +87,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 														<h4 class="d-flex  mb-3">
 															<span class="font-weight-bold text-white"><?= $versao_emulador; ?> & PHBPlugin v<?= $versao_plugin; ?></span>
 														</h4>
-														<p class="tx-white-7 mb-1">O emulador com um uptime de <?= $uptime; ?></p>
+														<p class="tx-white-7 mb-1"><?= $lingua['gerenciamento-emulador-uptime']; ?> <?= $uptime; ?></p>
 													</div>
 													<img src="https://codeigniter.spruko.com/spruha/spruha-ltr/public/assets/img/pngs/work3.png" alt="user-img" class="wd-200">
 												</div>
@@ -99,58 +99,58 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 								<?php } else echo "<div class=\"card custom-card overflow-hidden mt-lg-4\">"; ?>
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Gerenciamento do Emulador</h6>
-										<p class="text-muted card-sub-title">Controle o emulador com os botões abaixo.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-emulador-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-emulador-texto2']; ?></p>
 									</div>
 									<?php
 									if (isset($_POST['desligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'desligar', 'data' => ['' => '']]))) {
-											PHBLogger::AddLog('Desligou o emulador.');
+											PHBLogger::AddLog($lingua['gerenciamento-emulador-desligar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Sucesso!</strong> O emulador foi desligado com sucesso..</div>';
+										<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-emulador-desligar-sucesso'] . '</div>';
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Não foi possível desligar o emulador</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-desligar-erro'] . '</div>';
 										}
 									} else if (isset($_POST['reiniciar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'reiniciar', 'data' => ['' => '']]))) {
-											PHBLogger::AddLog('Reiniciou o emulador.');
+											PHBLogger::AddLog($lingua['gerenciamento-emulador-reiniciar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Sucesso!</strong> O emulador foi reiniciado com sucesso..</div>';
+										<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-emulador-reiniciar-sucesso'] . '</div>';
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Não foi possível reiniciar o emulador</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-reiniciar-erro'] . '</div>';
 										}
-									} else if (isset($_POST['ligar']) && PHBPermissoes::Check("gerenciamento_emulador") && $config['ArcturusExePath'] != "") {
-										chdir($config['ArcturusExePath']);
+									} else if (isset($_POST['ligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
+										chdir($_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/'.$myServer['usuario'].'/');
 										if (popen("Arcturus.exe", "r")) {
-											PHBLogger::AddLog('Ligou o emulador.');
+											PHBLogger::AddLog($lingua['gerenciamento-emulador-ligar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Sucesso!</strong> O emulador foi ligado com sucesso..</div>';
+										<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-emulador-ligar-sucesso'] . '</div>';
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
-										<strong>Erro!</strong> Não foi possível ligar o emulador</div>';
+										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-ligar-erro'] . '</div>';
 										}
 									}
 									?>
 									<center>
 										<form method="post">
 											<div class="btn btn-list">
-												<?php if ($config['ArcturusExePath'] != "") { ?><button name="ligar" class="btn ripple btn-success">Ligar</button><?php } ?>
-												<button name="desligar" class="btn ripple btn-danger">Desligar</button>
-												<button name="reiniciar" class="btn ripple btn-info">Reiniciar</button>
+												<button name="ligar" class="btn ripple btn-success"><?= $lingua['gerenciamento-emulador-ligar']; ?></button>
+												<button name="desligar" class="btn ripple btn-danger"><?= $lingua['gerenciamento-emulador-desligar']; ?></button>
+												<button name="reiniciar" class="btn ripple btn-info"><?= $lingua['gerenciamento-emulador-reiniciar']; ?></button>
 											</div>
 										</form>
 									</center>

@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Histórico de emblemas hospedados</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-hospedados-titulo'];?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Histórico de emblemas hospedados</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['emblemas-hospedados-titulo'];?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,8 +66,8 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Histórico de emblemas hospedados</h6>
-										<p class="text-muted card-sub-title">Veja aqui os últimos emblemas hospedados no servidor.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['emblemas-hospedados-texto1'];?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['emblemas-hospedados-texto2'];?></p>
 									</div>
 									<div class="table-responsive">
 									<?php
@@ -79,22 +79,22 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 
 											PHBTools::removerArquivo($config[' '] . $_POST['codigo_emblema'] . '.gif');
 
-											PHBLogger::AddLog("Apagou o emblema \"" . $_POST['codigo_emblema'] . "\".");
+											PHBLogger::AddLog($lingua['emblemas-hospedados-apagar-log']." \"" . $_POST['codigo_emblema'] . "\".");
 
 											echo '<div class="alert alert-solid-success" role="alert">
 											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 											<span aria-hidden="true">&times;</span></button>
-											<strong>Sucesso!</strong> O emblema foi apagado com sucesso.</div>';
+											<strong>'.$lingua['generico-sucesso'].'</strong> '.$lingua['emblemas-hospedados-apagar'].'</div>';
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
 													<th class="wd-5p"></th>
-													<th class="wd-25p">Código</th>
-													<th class="wd-25p">Nome</th>
-													<th class="wd-25p">Descrição</th>
-													<th class="wd-15p">Usuário</th>
+													<th class="wd-25p"><?= $lingua['emblemas-hospedados-codigo'];?></th>
+													<th class="wd-25p"><?= $lingua['emblemas-hospedados-nome'];?></th>
+													<th class="wd-25p"><?= $lingua['emblemas-hospedados-descricao'];?></th>
+													<th class="wd-15p"><?= $lingua['emblemas-hospedados-usuario'];?></th>
 													<?php if (PHBPermissoes::Check("emblema_editar")) { ?><th class="wd-20p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("emblema_apagar")) { ?><th class="wd-20p"></th><?php } ?>
 												</tr>
@@ -113,7 +113,7 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 														<td class="text-primary"><?= $log['username']; ?></td>
 														<?php if (PHBPermissoes::Check("emblema_editar")) { ?><td class="text-primary"><b><a href="/emblema-editar/<?= $log['codigo']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></b></td><?php } ?>
 														<?php if (PHBPermissoes::Check("emblema_apagar")) { ?><td class="text-primary">
-																<form method="post"><input type="hidden" name="codigo_emblema" value="<?= $log['codigo']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('Tem certeza que deseja excluir este emblema? A ação não pode ser desfeita.')"></form>
+																<form method="post"><input type="hidden" name="codigo_emblema" value="<?= $log['codigo']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['emblemas-hospedados-apagar-confirmacao'];?>')"></form>
 															</td>
 														<?php } ?>
 													</tr>

@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("usuarios_fakes")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - Contas Fakes</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-fakes-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - Contas Fakes</title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['usuarios-fakes-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
@@ -66,15 +66,15 @@ if (!PHBPermissoes::Check("usuarios_fakes")) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1">Listagem de contas fakes.</h6>
-										<p class="text-muted card-sub-title">Veja aqui as fakes onlines no momento.</p>
+										<h6 class="main-content-label mb-1"><?= $lingua['usuarios-fakes-texto1']; ?></h6>
+										<p class="text-muted card-sub-title"><?= $lingua['usuarios-fakes-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p">IP</th>
-													<th class="wd-25p">Contas</th>
+													<th class="wd-25p"><?= $lingua['usuarios-fakes-ip']; ?></th>
+													<th class="wd-25p"><?= $lingua['usuarios-fakes-contas']; ?></th>
 												</tr>
 											</thead>
 											<tbody>

@@ -12,17 +12,17 @@ class PHBVIP
 
         $obtemVipsVencidos = $db->prepare("SELECT * FROM phb_hk_vips WHERE expira_time <= :t AND desativar_automaticamente = '1';");
         $obtemVipsVencidos->bindValue(':t', time());
-        $obtemVipsVencidos->execute();$obtemVipsVencidos->execute();
-        while($vipVencido = $obtemVipsVencidos->fetch()){
+        $obtemVipsVencidos->execute();
+        $obtemVipsVencidos->execute();
+        while ($vipVencido = $obtemVipsVencidos->fetch()) {
             PHBVIP::removerVip($vipVencido['user_id'], true);
         }
-
     }
 
     public static function removerVip($user_id, $automatico = false)
     {
-        global $_SESSION;
         global $db;
+        global $lingua;
 
         $obtemVip = $db->prepare("SELECT phb_hk_vips.*, users.username FROM phb_hk_vips,users WHERE users.id = phb_hk_vips.user_id AND phb_hk_vips.user_id = :id");
         $obtemVip->bindParam(':id', $user_id);
@@ -36,7 +36,7 @@ class PHBVIP
             $editarUsuarioRank->bindValue(':rank', $vip['user_rank_antigo']);
             $editarUsuarioRank->bindValue(':id', $vip['user_id']);
             if (!$editarUsuarioRank->execute())
-                return "Erro ao alterar rank.";
+                return $lingua['removervip-errorank'];
 
             @PHBSocket::SendMessage(json_encode(['key' => 'setrank', 'data' => ['user_id' => $vip['user_id'], 'rank' => $vip['user_rank_antigo']]]));
 
@@ -45,24 +45,24 @@ class PHBVIP
             $removerEmblema->bindValue(':user', $vip['user_id']);
             $removerEmblema->bindValue(':badge', $vip['emblema']);
             if (!$removerEmblema->execute())
-                return "Erro ao remover emblema.";
+                return $lingua['removervip-erroemblema'];
 
             /// Remove da tabela de vip
             $removerTabela = $db->prepare("DELETE FROM phb_hk_vips WHERE user_id = :user");
             $removerTabela->bindValue(':user', $vip['user_id']);
             if (!$removerTabela->execute())
-                return "Erro ao remover da tabela de vips.";
+                return $lingua['removervip-errotabela'];
 
             if (!$automatico) {
-                PHBLogger::AddLog("Removeu o VIP do usuário " . $vip['username'] . " (" . $vip['user_id'] . ")");
-                PHBLogger::AddVipLog("O VIP do usuário " . $vip['username'] . " (" . $vip['user_id'] . ") foi removido manualmente pelo " . PHBTools::GetUsernameById($_SESSION['id_painel']) . ".", $vip['user_id']);
+                PHBLogger::AddLog($lingua['removervip-log'] . " " . $vip['username'] . " (" . $vip['user_id'] . ")");
             } else {
-                PHBLogger::AddVipLog("O VIP do usuário " . $vip['username'] . " (" . $vip['user_id'] . ") foi removido automaticamente pelo sistema.", $vip['user_id']);
+                PHBLogger::AddLog(str_replace("%usuario%",  $vip['username'] . " (" . $vip['user_id'] . ")", $lingua['removervip-logvip-automatico']));
             }
 
             return "ok";
+
         } else {
-            return "Não há nenhum vip com esse ID.";
+            return $lingua['removervip-nao'];
         }
     }
 }
