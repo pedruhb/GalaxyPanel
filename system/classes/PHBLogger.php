@@ -75,4 +75,17 @@ class PHBLogger
         $stmt->execute();
     }
 
+    public static function AddAdminLog($mensagem)
+    {
+        global $dbp;
+        global $_SESSION;
+    
+        $stmt = $dbp->prepare("INSERT INTO `logs_admin` (`servidor`, `ip`, `log`, `data`) VALUES (:servidor, :ip, :log, :datatime);");
+        $stmt->bindValue(':servidor', $_SESSION['id_admin']);
+        $stmt->bindValue(':ip', PHBTools::obtemIp());
+        $stmt->bindParam(':log', $mensagem);
+        $stmt->bindValue(':datatime', time());
+        $stmt->execute();
+    }
+
 }

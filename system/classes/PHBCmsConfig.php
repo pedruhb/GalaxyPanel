@@ -24,7 +24,7 @@ class PHBCmsConfig
         fwrite($fp, $configcms);
         fclose($fp);
 
-        PHBTools::enviarArquivoSSH(1, $arquivo_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
+        PHBTools::enviarArquivoSSH($id_servidor, $arquivo_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
         unlink($arquivo_temp);
     }
 

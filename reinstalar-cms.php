@@ -84,11 +84,11 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 											if ($cms['plano_minimo'] >= $myServer['plano']) {
 
 												if ($cms['tipo'] == "brain") {
-													PHBTools::recriarPublicHtmlSSH(1);
-													PHBTools::enviarArquivoSSH(1, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBTools::descompactarTarSSH(1, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
-													PHBTools::apagarArquivoSSH(1, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBCmsConfig::configuraBrainCmsSSH(1);
+													PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
+													PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+													PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
+													PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+													PHBCmsConfig::configuraBrainCmsSSH($_SESSION['id_painel']);
 												}
 
 												/// Log

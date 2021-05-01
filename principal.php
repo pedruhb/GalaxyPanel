@@ -145,10 +145,6 @@ if (!isset($_SESSION['id_painel'])) {
 										</div>
 									</div>
 								</div>
-								<?php PHBTools::recriarPublicHtmlSSH(1); ?>
-								<?php PHBTools::enviarArquivoSSH(1, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar"); ?>
-								<?php PHBTools::descompactarTarSSH(1, "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar", "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/"); ?>
-								<?php PHBTools::apagarArquivoSSH(1, "/home/arcturus/web/sandbox.galaxyservers.com.br/public_html/cms.tar"); ?>
 								<div class="col-sm-12 col-md-6 col-lg-6 col-xl-4">
 									<div class="card custom-card">
 										<div class="card-body">

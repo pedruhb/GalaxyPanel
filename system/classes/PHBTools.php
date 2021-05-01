@@ -254,4 +254,42 @@ class PHBTools
             ssh2_exec($conexao, 'rm ' . $arquivo);
         }
     }
+
+    public static function getNextTcpPort()
+    {
+        global $dbp;
+        $getPort = $dbp->prepare("SELECT porta_tcp FROM servidores ORDER BY id DESC LIMIT 1");
+        $getPort->execute();
+        $port = $getPort->fetch()['porta_tcp'];
+        if ($port == null)
+            return 100;
+        else
+            return $port + 3;
+    }
+
+    public static function getNextMusPort()
+    {
+        global $dbp;
+        $getPort = $dbp->prepare("SELECT porta_mus FROM servidores ORDER BY id DESC LIMIT 1");
+        $getPort->execute();
+        $port = $getPort->fetch()['porta_mus'];
+        if ($port == null)
+            return 101;
+        else
+            return $port + 3;
+    }
+
+    public static function getNextNitroPort()
+    {
+        global $dbp;
+        $getPort = $dbp->prepare("SELECT porta_nitro FROM servidores ORDER BY id DESC LIMIT 1");
+        $getPort->execute();
+        $port = $getPort->fetch()['porta_nitro'];
+        if ($port == null)
+            return 103;
+        else
+            return $port + 3;
+    }
+
+    
 }

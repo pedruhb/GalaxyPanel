@@ -8,6 +8,9 @@ if (!PHBPermissoes::Check("gerenciamento_bancodedados")) {
 	header("Location: /index");
 	die();
 }
+
+$_SESSION['gerenciamento_bancodedados_ip'] = $config['VestaServerIP'];
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
