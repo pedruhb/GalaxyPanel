@@ -66,6 +66,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 
 							<?php
 							$socketJson = PHBSocket::SendMessage(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]));
+
 							if ($socketJson != null) {
 								$socketJson = json_decode($socketJson);
 								$infoJson = $socketJson->message;
@@ -85,7 +86,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 													<div class="offset-xl-3 offset-sm-6 col-xl-8 col-sm-6 col-12 img-bg ">
 
 														<h4 class="d-flex  mb-3">
-															<span class="font-weight-bold text-white"><?= $versao_emulador; ?> & PHBPlugin v<?= $versao_plugin; ?></span>
+															<span class="font-weight-bold text-white"><?= $versao_emulador; ?> & GalaxyServers Plugin v<?= $versao_plugin; ?></span>
 														</h4>
 														<p class="tx-white-7 mb-1"><?= $lingua['gerenciamento-emulador-uptime']; ?> <?= $uptime; ?></p>
 													</div>
