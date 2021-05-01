@@ -321,7 +321,7 @@ if (!isset($_SESSION['id_painel'])) {
 												</td>
 												<td class="text-right">
 													<div class="d-inline-block">
-														<h6 class="mb-2 tx-15 font-weight-semibold"><a target="_blank" href="<?= str_replace("%id%", $msg['room_id'], $config['HotelRoomURL']); ?>"><?= $lingua['principal-conversas-iraoquarto']; ?></a></h6>
+														<h6 class="mb-2 tx-15 font-weight-semibold"></h6>
 														<p class="mb-0 tx-11 text-muted"><?= date("d/m/y \á\s H:i:s", $msg['timestamp']); ?></p>
 													</div>
 												</td>
