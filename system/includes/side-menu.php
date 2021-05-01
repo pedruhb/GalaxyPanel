@@ -61,6 +61,46 @@
 						</li>
 					<?php } ?>
 
+					<?php if (PHBPermissoes::Categoria("gerenciamento")) { ?>
+
+						<li class="nav-item">
+							<a class="nav-link with-sub" href="#"><span class="shape1"></span><span class="shape2"></span><i class="fa fa-gamepad sidemenu-icon"></i><span class="sidemenu-label"><?= $lingua['menu-emulador']; ?></span><i class="angle fe fe-chevron-right"></i></a>
+							<ul class="nav-sub">
+
+								<?php if (PHBPermissoes::Check("gerenciamento_emulador")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-emulador"><?= $lingua['menu-gerenciamento-gerenciar-emulador']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_permissoes")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-permissoes"><?= $lingua['menu-gerenciamento-gerenciar-permissoes']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_configuracoesemulador")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-configuracoesemulador"><?= $lingua['menu-gerenciamento-config-emulador']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_textos")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-textos"><?= $lingua['menu-gerenciamento-gerenciar-textos']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_emuladorplugins")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-plugins"><?= $lingua['menu-gerenciamento-config-plugins']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_emuladorplugins")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-addplugins"><?= $lingua['menu-gerenciamento-config-addplugins']; ?></a>
+									</li>
+								<?php } ?>
+							</ul>
+						</li>
+					<?php } ?>
+
 					<?php if (PHBPermissoes::Categoria("logs")) { ?>
 						<li class="nav-item">
 							<a class="nav-link with-sub" href="#"><span class="shape1"></span><span class="shape2"></span><i class="fas fa-clipboard-list sidemenu-icon"></i><span class="sidemenu-label"><?= $lingua['menu-logs']; ?></span><i class="angle fe fe-chevron-right"></i></a>
@@ -203,36 +243,6 @@
 						<li class="nav-item">
 							<a class="nav-link with-sub" href="#"><span class="shape1"></span><span class="shape2"></span><i class="fas fa-cogs sidemenu-icon"></i><span class="sidemenu-label"><?= $lingua['menu-gerenciamento']; ?></span><i class="angle fe fe-chevron-right"></i></a>
 							<ul class="nav-sub">
-								<li class="nav-sub-item">
-									<a class="nav-sub-link with-sub" href="#"><span class="sidemenu-label">Emulador</span><i class="angle fe fe-chevron-right"></i></a>
-									<ul class="nav-sub">
-										<?php if (PHBPermissoes::Check("gerenciamento_emulador")) { ?>
-											<li class="nav-sub-item">
-												<a class="nav-sub-link" href="/gerenciamento-emulador"><?= $lingua['menu-gerenciamento-gerenciar-emulador']; ?></a>
-											</li>
-										<?php } ?>
-										<?php if (PHBPermissoes::Check("gerenciamento_permissoes")) { ?>
-											<li class="nav-sub-item">
-												<a class="nav-sub-link" href="/gerenciamento-permissoes"><?= $lingua['menu-gerenciamento-gerenciar-permissoes']; ?></a>
-											</li>
-										<?php } ?>
-										<?php if (PHBPermissoes::Check("gerenciamento_configuracoesemulador")) { ?>
-											<li class="nav-sub-item">
-												<a class="nav-sub-link" href="/gerenciamento-configuracoesemulador"><?= $lingua['menu-gerenciamento-config-emulador']; ?></a>
-											</li>
-										<?php } ?>
-										<?php if (PHBPermissoes::Check("gerenciamento_emuladorplugins")) { ?>
-											<li class="nav-sub-item">
-												<a class="nav-sub-link" href="/gerenciamento-configuracoesemulador"><?= $lingua['menu-gerenciamento-config-emulador']; ?></a>
-											</li>
-										<?php } ?>
-										<?php if (PHBPermissoes::Check("gerenciamento_textos")) { ?>
-											<li class="nav-sub-item">
-												<a class="nav-sub-link" href="/gerenciamento-textos"><?= $lingua['menu-gerenciamento-gerenciar-textos']; ?></a>
-											</li>
-										<?php } ?>
-									</ul>
-								</li>
 								<?php if (PHBPermissoes::Check("gerenciamento_backups")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-backups"><?= $lingua['menu-gerenciamento-backups']; ?></a>

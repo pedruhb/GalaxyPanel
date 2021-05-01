@@ -260,11 +260,10 @@ class PHBTools
         global $dbp;
         $getPort = $dbp->prepare("SELECT porta_tcp FROM servidores ORDER BY id DESC LIMIT 1");
         $getPort->execute();
-        $port = $getPort->fetch()['porta_tcp'];
-        if ($port == null)
-            return 100;
-        else
+        if (($port = @$getPort->fetch()['porta_tcp']))
             return $port + 3;
+        else
+            return 100;
     }
 
     public static function getNextMusPort()
@@ -272,11 +271,10 @@ class PHBTools
         global $dbp;
         $getPort = $dbp->prepare("SELECT porta_mus FROM servidores ORDER BY id DESC LIMIT 1");
         $getPort->execute();
-        $port = $getPort->fetch()['porta_mus'];
-        if ($port == null)
-            return 101;
-        else
+        if (($port = @$getPort->fetch()['porta_mus']))
             return $port + 3;
+        else
+            return 101;
     }
 
     public static function getNextNitroPort()
@@ -284,12 +282,9 @@ class PHBTools
         global $dbp;
         $getPort = $dbp->prepare("SELECT porta_nitro FROM servidores ORDER BY id DESC LIMIT 1");
         $getPort->execute();
-        $port = $getPort->fetch()['porta_nitro'];
-        if ($port == null)
-            return 103;
-        else
+        if (($port = @$getPort->fetch()['porta_nitro']))
             return $port + 3;
+        else
+            return 102;
     }
-
-    
 }

@@ -20,9 +20,9 @@ class PHBEmulador
             $iterator = new RecursiveDirectoryIterator($pasta, FilesystemIterator::SKIP_DOTS);
             $rec_iterator = new RecursiveIteratorIterator($iterator, RecursiveIteratorIterator::CHILD_FIRST);
             foreach ($rec_iterator as $file) {
-                $file->isFile() ? unlink($file->getPathname()) : rmdir($file->getPathname());
+                $file->isFile() ? unlink($file->getPathname()) : @rmdir($file->getPathname());
             }
-            rmdir($pasta);
+            @rmdir($pasta);
         }
     }
 
@@ -46,13 +46,20 @@ class PHBEmulador
             copy($pasta_original . "allandesign.ini", $pasta . "allandesign.ini") &&
             copy($pasta_original . "Arcturus.exe", $pasta . "Arcturus.exe") &&
             copy($pasta_original . "ligar.bat", $pasta . "ligar.bat") &&
-            copy($pasta_original . "run.bat", $pasta . "run.bat")
+            copy($pasta_original . "run.bat", $pasta . "run.bat") &&
+            copy($pasta_original . "/plugins/Apollyon-swf-exploit-fix.jar", $pasta . "/plugins/Apollyon-swf-exploit-fix.jar") &&
+            copy($pasta_original . "/plugins/CopyRooms.jar", $pasta . "/plugins/CopyRooms.jar") &&
+            copy($pasta_original . "/plugins/CustomWired-1.0-PREVIEW.jar", $pasta . "/plugins/CustomWired-1.0-PREVIEW.jar") &&
+            copy($pasta_original . "/plugins/NitroWebsockets-3.0.jar", $pasta . "/plugins/NitroWebsockets-3.0.jar") &&
+            copy($pasta_original . "/plugins/galaxyservers-1.jar", $pasta . "/plugins/galaxyservers-1.jar")
         ) {
 
             $fp = fopen($pasta . "config.ini", "w");
             fwrite($fp, PHBEmulador::gerarConfig($id_servidor));
             fclose($fp);
 
+            PHBEmulador::updateEmuNitroPort($id_servidor);
+            
             return true;
         } else
             return false;
@@ -98,5 +105,28 @@ class PHBEmulador
         $emuconfig .= "enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd0d4af37145af5fa026c0ec3a94853013eaae5ff1888360f4f9449ee023762ec195dff3f30ca0b08b8c947e3859877b5d7dced5c8715c58b53740b84e11fbc71349a27c31745fcefeeea57cff291099205e230e0c7c27e8e1c0512b" . "\n";
 
         return $emuconfig;
+    }
+
+    public static function updateEmuNitroPort($id_servidor)
+    {
+        global $dbp;
+        global $config;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+
+        /// Inicia conexão MYSQL com o banco de dados do Hotel.
+        try {
+            $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $myServer['usuario'] . '_h;charset=utf8', $myServer['usuario'] . '_h', $myServer['senha']);
+        } catch (PDOException $e) {
+            die("Erro ao obter uma conexão com o servidor MySQL de seu hotel<br> " . $e);
+        }
+
+        $updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+        $updatePort->bindValue(":porta", $myServer['porta_nitro']);
+        $updatePort->execute();
+        
     }
 }

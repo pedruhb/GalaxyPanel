@@ -69,7 +69,7 @@ if (!PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 									<?php
 									if (isset($_POST['hospedar-imagem']) && PHBPermissoes::Check("gerenciamento_hospedarimagem")) {
 										if (isset($_FILES['arquivo'])) {
-											$nome = time() . "-" . $_SESSION['id_painel'];
+											$nome = $myServer['usuario']."_".time();
 											$arquivo = $_FILES['arquivo'];
 											$extensao_arquivo = strrchr($arquivo['name'], '.');
 											if ($extensao_arquivo != ".gif" && $extensao_arquivo != ".png" && $extensao_arquivo != ".jpg") {

@@ -56,6 +56,8 @@ class PHBDatabase
         PHBDatabase::addPermissao("gerenciamento_configuracoesemulador", 1);
         PHBDatabase::addPermissao("gerenciamento_emuladorplugins", 0);
         PHBDatabase::addPermissao("gerenciamento_backups", 0);
+        PHBDatabase::addPermissao("gerenciamento_plugins", 0);
+        PHBDatabase::addPermissao("gerenciamento_addplugins", 0);
 
         /// Emblema
         PHBDatabase::addPermissao("emblema_hospedar", 1);

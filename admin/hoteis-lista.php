@@ -60,50 +60,132 @@ if (!isset($_SESSION['id_admin'])) {
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
 									<div>
-										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-backups-texto1']; ?></h6>
-										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-backups-texto2']; ?></p>
+										<h6 class="main-content-label mb-1">Hotéis hospedados</h6>
+										<p class="text-muted card-sub-title">Veja abaixo os hotéis hospedados no servidor.</p>
 									</div>
 									<div class="table-responsive">
 										<?php
-										if (isset($_POST['restaurar_backup'])) {
-											if (PHBVestaCP::restaurarBackup($_SESSION['id_painel'], $_POST['restaurar_backup'])) {
-												echo "OK";
+										if (isset($_POST['suspender'])) {
+											if (PHBVestaCP::suspenderConta($_POST['suspender'])) {
+
+												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi suspenso!
+												</div>';
+
+												$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
+												$updateServer->bindValue(":id", $_POST['suspender']);
+												$updateServer->execute();
+
+												PHBLogger::AddAdminLog("Suspendeu o hotel " . $_POST['suspender']);
 											} else {
-												echo "ERRO";
+												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao suspender hotel
+												</div>';
 											}
+										}
+
+										if (isset($_POST['ativar'])) {
+											if (PHBVestaCP::reativarConta($_POST['ativar'])) {
+
+												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi ativo!
+												</div>';
+
+												$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'nao' WHERE id = :id;");
+												$updateServer->bindValue(":id", $_POST['ativar']);
+												$updateServer->execute();
+
+												PHBLogger::AddAdminLog("Reativou o hotel " . $_POST['ativar']);
+											} else {
+												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao reativar hotel
+												</div>';
+											}
+										}
+
+										if (isset($_POST['apagar'])) {
+
+											PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $_POST['apagar']);
+
+											$deletaLogs = $dbp->prepare("DELETE FROM logs WHERE servidor = :id;");
+											$deletaLogs->bindValue(":id", $_POST['apagar']);
+											$deletaLogs->execute();
+
+											$deletaEmblemas = $dbp->prepare("DELETE FROM emblemas WHERE habbo_id = :id;");
+											$deletaEmblemas->bindValue(":id", $_POST['apagar']);
+											$deletaEmblemas->execute();
+
+											PHBVestaCP::removerConta($_POST['apagar']);
+
+											PHBEmulador::apagarEmulador($_POST['apagar']);
+
+											PHBLogger::AddAdminLog("Apagou o hotel " . $_POST['apagar']);
+
+											echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi apagado!
+												</div>';
+
+											$deleteServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id;");
+											$deleteServer->bindValue(":id", $_POST['apagar']);
+											$deleteServer->execute();
 										}
 										?>
 										<table class="table" id="example1">
 											<thead>
 												<tr>
-													<th class="wd-25p"><?= $lingua['gerenciamento-backups-nome']; ?></th>
-													<th class="wd-25p"><?= $lingua['gerenciamento-backups-data']; ?></th>
-													<th class="wd-15p"><?= $lingua['gerenciamento-backups-hora']; ?></th>
-													<th class="wd-15p"><?= $lingua['gerenciamento-backups-tamanho']; ?></th>
-													<th class="wd-15p"></th>
-													<th class="wd-15p"></th>
+													<th>Usuário</th>
+													<th>Email cliente</th>
+													<th>URL</th>
+													<th>Porta TCP</th>
+													<th>Porta MUS</th>
+													<th>Porta Nitro</th>
+													<th>Bloqueado</th>
+													<th>Suspender</th>
+													<th>Apagar</th>
 												</tr>
 											</thead>
 											<tbody>
 												<?php
-												$json = json_decode(PHBVestaCP::obtemBackups($_SESSION['id_painel']));
-												foreach ($json as $backup => $valor) {
-												?>
-													<tr>
-														<td class="text-primary"><?= $backup; ?></td>
-														<td class="text-primary"><?= $valor->DATE; ?></td>
-														<td class="text-primary"><?= $valor->TIME; ?></td>
-														<td class="text-primary"><?= $valor->SIZE; ?>MB</td>
+												$obtemTextos = $dbp->prepare("SELECT * FROM servidores ORDER BY id DESC;");
+												$obtemTextos->execute();
+												while ($hotel = $obtemTextos->fetch()) {
+												?> <tr>
+														<td class="text-primary"><?= $hotel['usuario']; ?></td>
+														<td class="text-primary"><?= $hotel['cliente_email']; ?></td>
+														<td class="text-primary"><?= $hotel['hotel_url']; ?></td>
+														<td class="text-primary"><?= $hotel['porta_tcp']; ?></td>
+														<td class="text-primary"><?= $hotel['porta_mus']; ?></td>
+														<td class="text-primary"><?= $hotel['porta_nitro']; ?></td>
+														<td class="text-primary"><?= $hotel['bloqueado']; ?></td>
+														<?php if ($hotel['bloqueado'] == "nao") { ?>
+															<td class="text-primary">
+																<form method="post">
+																	<input type="hidden" name="suspender" value="<?= $hotel['id']; ?>">
+																	<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='Suspender'>
+																</form>
+															</td>
+														<?php } else if ($hotel['bloqueado'] == "sim") { ?>
+															<td class="text-primary">
+																<form method="post">
+																	<input type="hidden" name="ativar" value="<?= $hotel['id']; ?>">
+																	<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='Ativar'>
+																</form>
+															</td>
+														<?php } ?>
 														<td class="text-primary">
 															<form method="post">
-																<input type="hidden" name="baixar_backup" value="<?= $backup; ?>">
-																<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='<?= $lingua['gerenciamento-backups-baixar']; ?>'>
-															</form>
-														</td>
-														<td class="text-primary">
-															<form method="post">
-																<input type="hidden" name="restaurar_backup" value="<?= $backup; ?>">
-																<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='<?= $lingua['gerenciamento-backups-restaurar']; ?>'>
+																<input type="hidden" name="apagar" value="<?= $hotel['id']; ?>">
+																<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='Apagar'>
 															</form>
 														</td>
 													</tr>

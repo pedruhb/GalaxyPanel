@@ -5,6 +5,30 @@ if (!defined("PHB_HK")) die("Arquivo bloqueado.");
 class PHBVestaCP
 {
 
+    public static function removerConta($id_servidor)
+    {
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-delete-user',
+            'arg1' => $server['usuario'],
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 
     public static function restaurarBackup(int $id_servidor, string $backup)
     {
@@ -26,7 +50,6 @@ class PHBVestaCP
         );
 
         $answer = PHBVestaCP::sendCurl($postvars);
-        echo  $answer;
         if ($answer == 0) {
             return true;
         } else {

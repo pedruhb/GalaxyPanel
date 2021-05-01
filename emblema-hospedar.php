@@ -80,7 +80,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 												<span aria-hidden="true">&times;</span></button>
 												<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-extensao'].'</div>';
 											} else {
-												$VerificaHospedados = $db->prepare("SELECT id FROM phb_hk_emblemas WHERE codigo = :codigo");
+												$VerificaHospedados = $dbp->prepare("SELECT id FROM emblemas WHERE codigo = :codigo");
 												$VerificaHospedados->bindParam(':codigo', $codigo);
 												$VerificaHospedados->execute();
 												if ($VerificaHospedados->rowCount() >= 1) {
@@ -90,7 +90,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 													<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-existente'].'</div>';
 												} else {
 													if (PHBTools::mover_arquivo_upado($arquivo['tmp_name'], $config['CaminhoUploadEmblema'] . $codigo . '.gif')) {
-														$addTexts = $db->prepare('INSERT INTO `phb_hk_emblemas` (`user_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
+														$addTexts = $db->prepare('INSERT INTO `emblemas` (`habbo_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
 														$addTexts->bindParam(':cod', $codigo);
 														$addTexts->bindParam(':nome', $nome);
 														$addTexts->bindParam(':descr', $descricao);

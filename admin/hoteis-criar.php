@@ -101,16 +101,32 @@ if (!isset($_SESSION['id_admin'])) {
 												$serverId = $dbp->lastInsertId();
 
 												if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome']))
-													echo "Erro ao criar conta de hospedagem";
+													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar conta de hospedagem!
+												</div>';
 
 												if (!PHBVestaCP::addDominio($serverId, $_POST['url']))
-													echo "Erro ao adicionar domínio à hospedagem";
+													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao adicionar domínio na hospedagem!
+												</div>';
 
 												if (!PHBVestaCP::criarDatabase($serverId, "h"))
-													echo "Erro ao criar banco de dados";
+													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar banco de dados!
+												</div>';
 
 												if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
-													echo "Erro ao enviar CMS";
+													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao enviar CMS!
+												</div>';
 
 												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
 												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
@@ -120,13 +136,25 @@ if (!isset($_SESSION['id_admin'])) {
 
 												PHBEmulador::copiarEmulador($serverId);
 
-												echo "Hotel criado caralho!";
-
+												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi criado com sucesso!
+												</div>';
+												
 											} else {
-												echo "Já existe com esse domínio";
+												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> Já existe um hotel com esse domínio!
+												</div>';
 											}
 										} else {
-											echo "Já existe com esse user";
+											echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>' . $lingua['generico-erro'] . '</strong> Já existe um hotel com esse usuário!
+											</div>';
 										}
 									}
 									?>

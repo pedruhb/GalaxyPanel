@@ -48,7 +48,7 @@ $lingua['search-erro-ip'] = "Não há nenhum usuário com esse ip.";
 $lingua['sign-out'] = "Sair";
 
 /* MENU */
-$lingua['menu-titulo'] = "Menu do PHB HK";
+$lingua['menu-titulo'] = "GalaxyPanel v2";
 $lingua['menu-principal'] = "Principal";
 // Notícias
 $lingua['menu-noticias'] = "Notícias";
@@ -88,7 +88,7 @@ $lingua['menu-usuarios-contas-fakes'] = "Contas Fakes";
 $lingua['menu-gerenciamento'] = "Gerenciamento";
 $lingua['menu-gerenciamento-hospedar-imagem'] = "Hospedar Imagem";
 $lingua['menu-gerenciamento-gerenciar-arquivos'] = "Gerenciar Arquivos";
-$lingua['menu-gerenciamento-gerenciar-emulador'] = "Gerenciar Emulador";
+$lingua['menu-gerenciamento-gerenciar-emulador'] = "Gerenciar";
 $lingua['menu-gerenciamento-gerenciar-bancodedados'] = "Gerenciar Banco de Dados";
 $lingua['menu-gerenciamento-gerenciar-permissoes'] = "Gerenciar Permissões";
 $lingua['menu-gerenciamento-gerenciar-permissoes-painel'] = "Gerenciar Permissões Painel";
@@ -953,7 +953,7 @@ $lingua['gerenciamento-configuracoesemulador-log'] = "Alterou as configurações
 
 // Menu
 $lingua['menu-gerenciamento-config-painel'] = "Configurações do Painel";
-$lingua['menu-gerenciamento-config-emulador'] = "Configurações do Emulador";
+$lingua['menu-gerenciamento-config-emulador'] = "Configurações";
 
 
 /// GalaxyPanel Edits
@@ -1008,6 +1008,7 @@ $lingua['gerenciamento-reinstalar-emu-texto2'] = "Reinstale o emulador do seu ho
 $lingua['gerenciamento-reinstalar-emu-botao'] = "Reinstalar";
 $lingua['gerenciamento-reinstalar-emu-sucesso']  = "Seu emulador foi reinstalado com sucesso.";
 $lingua['gerenciamento-reinstalar-emu-log'] = "Reinstalou o Emulador.";
+$lingua['gerenciamento-reinstalar-emu-erro-emu'] = "Desligue seu emulador antes de reinstalar.";
 
 /// gerenciamento-backups.php
 $lingua['gerenciamento-backups-titulo'] = "Backup's";
@@ -1019,3 +1020,26 @@ $lingua['gerenciamento-backups-hora'] = "Hora";
 $lingua['gerenciamento-backups-data'] = "Data";
 $lingua['gerenciamento-backups-nome'] = "Nome";
 $lingua['gerenciamento-backups-tamanho'] = "Tamanho";
+
+/// gerenciamento-plugins.php
+$lingua['gerenciamento-plugins-titulo'] = "Gerenciar Plugins";
+$lingua['gerenciamento-plugins-texto1'] = "Gerenciar Plugins";
+$lingua['gerenciamento-plugins-texto2'] = "Gerencie os plugins de seu emulador.";
+$lingua['gerenciamento-plugins-remover'] = "Apagar";
+$lingua['gerenciamento-plugins-arquivo'] = "Arquivo";
+$lingua['gerenciamento-plugins-tamanho'] = "Tamanho";
+$lingua['gerenciamento-plugins-modificacao'] = "Última modificação";
+
+$lingua['footer-by'] = "GalaxyPanel v2";
+$lingua['menu-emulador'] = "Emulador";
+$lingua['menu-gerenciamento-config-plugins'] = "Meus Plugins";
+$lingua['menu-gerenciamento-config-addplugins'] = "Adicionar Plugin";
+
+/// gerenciamento-addplugin.php
+$lingua['gerenciamento-addplugin-titulo'] = "Adicionar Plugin";
+$lingua['gerenciamento-addplugin-texto1'] = "Adicionar Plugin";
+$lingua['gerenciamento-addplugin-texto2'] = "Envie um arquivo .jar de até 1MB.";
+$lingua['gerenciamento-addplugin-botao'] = "Hospedar Plugin";
+$lingua['gerenciamento-addplugin-erro1'] = "Você deve enviar um arquivo .jar de até 1mb.";
+$lingua['gerenciamento-addplugin-erro2'] = "Não foi possível mover o arquivo.";
+$lingua['gerenciamento-addplugin-sucesso'] = "Seu plugin foi hospedado! reinicie o seu emulador.";
