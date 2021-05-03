@@ -83,13 +83,18 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 
 											if ($cms['plano_minimo'] >= $myServer['plano']) {
 
-												if ($cms['tipo'] == "brain") {
-													PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
-													PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
-													PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-													PHBCmsConfig::configuraBrainCmsSSH($_SESSION['id_painel']);
-												}
+												/// Reinstala CMS
+												PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
+												PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+												PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
+												PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+												PHBCmsConfig::configuraBrainCmsSSH($_SESSION['id_painel']);
+
+												/// Instala HK
+												PHBTools::criarPastaSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/adminpan/");
+												PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+												PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/adminpan/");
+												PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
 
 												/// Log
 												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-cms-log']);
@@ -102,7 +107,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
-												<strong>' . $lingua['generico-erro'] . '</strong> '.$lingua['gerenciamento-reinstalar-cms-erro-plano'].'</div>';
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-cms-erro-plano'] . '</div>';
 											}
 										} else {
 											echo '<div class="alert alert-solid-danger" role="alert">

@@ -189,6 +189,7 @@ class PHBTools
         $conexao = ssh2_connect($config['VestaServerIP'], 22);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             if (ssh2_scp_send($conexao, $arquivo,  $destino, 0644)) {
+                ssh2_exec($conexao, 'exit');
                 return true;
             }
         }
@@ -219,10 +220,10 @@ class PHBTools
         $myServer = $getServer->fetch();
         $conexao = ssh2_connect($config['VestaServerIP'], 22);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
-            $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo);
-            /*stream_set_blocking($stream, true);
-            $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-            echo stream_get_contents($stream_out);*/
+            $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo.'    2>tar.'.time().'.log');
+           // stream_set_blocking($stream, true);
+            /////$stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+           // echo stream_get_contents($stream_out);
         }
     }
 
@@ -238,6 +239,35 @@ class PHBTools
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && rm -r public_html ');
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && mkdir public_html ');
+        }
+    }
+
+    public static function recriarAdminpanSSH($id_servidor)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/public_html/ && rm -r adminpan ');
+            ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/public_html/ && mkdir adminpan ');
+        }
+    }
+
+    public static function criarPastaSSH($id_servidor, $path)
+    {
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            ssh2_exec($conexao, 'mkdir '.$path);
         }
     }
 

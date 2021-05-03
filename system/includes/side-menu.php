@@ -52,11 +52,16 @@
 										<a class="nav-sub-link" href="/reinstalar-emu"><?= $lingua['menu-reinstalar-emulador']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("reinstalacao_player")) { ?>
+								<?php if (PHBPermissoes::Check("reinstalacao_hk")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/reinstalar-hk"><?= $lingua['menu-reinstalar-hk']; ?></a>
+									</li>
+								<?php } ?>
+								<?php /* if (PHBPermissoes::Check("reinstalacao_player")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/reinstalar-player"><?= $lingua['menu-reinstalar-player-radio']; ?></a>
 									</li>
-								<?php } ?>
+								<?php } */ ?>
 							</ul>
 						</li>
 					<?php } ?>

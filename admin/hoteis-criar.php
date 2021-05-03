@@ -132,6 +132,12 @@ if (!isset($_SESSION['id_admin'])) {
 												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
 												PHBCmsConfig::configuraBrainCmsSSH($serverId);
 
+
+												/// Instala HK
+												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+												PHBTools::descompactarTarSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
+												PHBTools::apagarArquivoSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+
 												PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
 
 												PHBEmulador::copiarEmulador($serverId);
@@ -141,7 +147,6 @@ if (!isset($_SESSION['id_admin'])) {
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi criado com sucesso!
 												</div>';
-												
 											} else {
 												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">

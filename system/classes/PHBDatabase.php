@@ -115,6 +115,7 @@ class PHBDatabase
         PHBDatabase::addPermissao("reinstalacao_db", 1);
         PHBDatabase::addPermissao("reinstalacao_player", 1);
         PHBDatabase::addPermissao("reinstalacao_emu", 1);
+        PHBDatabase::addPermissao("reinstalacao_hk", 1);
     }
 
     private static function addPermissao($nome, $padrao)

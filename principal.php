@@ -296,33 +296,28 @@ if (!isset($_SESSION['id_painel'])) {
 						</div><!-- col end -->
 						<div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
 							<div class="card custom-card card-dashboard-calendar pb-0">
-								<label class="main-content-label mb-2 pt-1"><?= $lingua['principal-conversas']; ?></label>
-								<span class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-conversas-desc']; ?></span>
+								<label class="main-content-label mb-2 pt-1"><?= $lingua['principal-mensagens']; ?></label>
+								<span class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-mensagens-desc']; ?></span>
 								<table class="table table-hover m-b-0 transcations mt-2">
 									<tbody>
 										<?php
-										$pegarChatlog = $db->prepare("SELECT chatlogs_room.message, chatlogs_room.timestamp, chatlogs_room.room_id, users.username, users.look FROM chatlogs_room, users WHERE chatlogs_room.message != '' AND users.id = chatlogs_room.user_from_id ORDER BY chatlogs_room.timestamp DESC LIMIT 16");
+										$pegarChatlog = $dbp->prepare("SELECT posts.*, administradores.usuario FROM posts,administradores WHERE administradores.id = posts.user ORDER BY posts.id DESC LIMIT 16");
 										$pegarChatlog->execute();
 										while ($msg = $pegarChatlog->fetch()) {
 										?>
 											<tr>
-												<td class="wd-5p">
-													<div class="main-img-user avatar-md">
-														<img style="margin-top: -24px;height: 300%;" alt="avatar" class="rounded-circle mr-3" src="<?= $config['AvatarImageURL']; ?>?figure=<?= $msg['look']; ?>&action=std&gesture=std&direction=2&head_direction=2&size=&headonly=1&img_format=png">
-													</div>
-												</td>
 												<td>
 													<div class="d-flex align-middle ml-3">
 														<div class="d-inline-block">
-															<h6 class="mb-1"><?= $msg['username']; ?></h6>
-															<p class="mb-0 tx-13 text-muted"><?= mb_strimwidth(($msg['message']), 0, 25, "..."); ?></p>
+															<h6 class="mb-1"><?= $msg['usuario']; ?></h6>
+															<p class="mb-0 tx-13 text-muted"><?= mb_strimwidth($msg['mensagem'], 0, 40, "..."); ?></p>
 														</div>
 													</div>
 												</td>
 												<td class="text-right">
 													<div class="d-inline-block">
 														<h6 class="mb-2 tx-15 font-weight-semibold"></h6>
-														<p class="mb-0 tx-11 text-muted"><?= date("d/m/y \á\s H:i:s", $msg['timestamp']); ?></p>
+														<p class="mb-0 tx-11 text-muted"><?= date("d/m/y \á\s H:i", $msg['data']); ?></p>
 													</div>
 												</td>
 											</tr>

@@ -156,9 +156,8 @@ $lingua['principal-banimentos-tipo-ip'] = "IP";
 $lingua['principal-banimentos-tipo-conta'] = "Conta";
 $lingua['principal-banimentos-tipo-maquina'] = "Máquina";
 $lingua['principal-banimentos-tipo-super'] = "Super";
-$lingua['principal-conversas'] = "Últimas conversas";
-$lingua['principal-conversas-desc'] = "Confira as últimas conversas de usuários.";
-$lingua['principal-conversas-iraoquarto'] = "Ir ao quarto";
+$lingua['principal-mensagens'] = "Últimas Mensagens";
+$lingua['principal-mensagens-desc'] = "Confira as últimas mensagens da Galaxy.";
 
 /// noticia-escrever.php
 $lingua['noticia-escrever-titulo'] = "Escrever uma notícia";
@@ -1043,3 +1042,15 @@ $lingua['gerenciamento-addplugin-botao'] = "Hospedar Plugin";
 $lingua['gerenciamento-addplugin-erro1'] = "Você deve enviar um arquivo .jar de até 1mb.";
 $lingua['gerenciamento-addplugin-erro2'] = "Não foi possível mover o arquivo.";
 $lingua['gerenciamento-addplugin-sucesso'] = "Seu plugin foi hospedado! reinicie o seu emulador.";
+
+
+/// reinstalar-hk.php
+
+$lingua['reinstalar-hk-confirmacao'] = "Tem certeza que deseja reinstalar? A ação não pode ser desfeita.";
+$lingua['gerenciamento-reinstalar-hk-sucesso'] = "O HouseKeeping foi reinstalado.";
+$lingua['gerenciamento-reinstalar-hk-log'] = "Reinstalou o HouseKeeping.";
+$lingua['gerenciamento-reinstalar-hk-texto1'] = "Reinstalar HouseKeeping";
+$lingua['gerenciamento-reinstalar-hk-texto2'] = "Reinstale o Painel de controle do seu hotel";
+$lingua['gerenciamento-reinstalar-hk-titulo'] = "Reinstalar HK";
+
+$lingua['menu-reinstalar-hk'] = "Reinstalar HK";
