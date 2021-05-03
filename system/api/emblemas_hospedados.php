@@ -13,7 +13,7 @@ if (isset($_GET['api']) && $_GET['api'] != "") {
         return;
     }
 
-    $pegaHotel = $dbp->prepare("SELECT * FROM servidores WHERE MD5(CONCAT(id,usuario,senha)) = :apikey");
+    $pegaHotel = $dbp->prepare("SELECT * FROM servidores WHERE MD5(CONCAT(id,usuario,senha)) = :apikey AND servidores.bloqueado = 'nao'");
     $pegaHotel->bindValue(":apikey", $_GET['api']);
     $pegaHotel->execute();
 

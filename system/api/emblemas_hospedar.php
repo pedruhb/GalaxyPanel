@@ -1,9 +1,9 @@
 
 <?php
+session_start();
 define('PHB_HK', 1);
 if (isset($_POST['api']) && $_POST['api'] != "") {
 
-    session_start();
     if (!isset($_FILES['arquivo'])) {
         die(1); /// Arquivo do emblema não enviado
         return;
@@ -41,7 +41,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         $config[$dbConfig['chave']] = $dbConfig['valor'];
     }
 
-    $pegaHotel = $dbp->prepare("SELECT * FROM servidores WHERE MD5(CONCAT(id,usuario,senha)) = :apikey");
+    $pegaHotel = $dbp->prepare("SELECT * FROM servidores WHERE MD5(CONCAT(id,usuario,senha)) = :apikey AND bloqueado = 'nao';");
     $pegaHotel->bindValue(":apikey", $_POST['api']);
     $pegaHotel->execute();
 
@@ -74,14 +74,15 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
             die("Já existe um emblema com o mesmo código hospedado!");
         } else {
             if (PHBTools::mover_arquivo_upado($arquivo['tmp_name'], $config['CaminhoUploadEmblema'] . $codigo . '.gif')) {
-                $addTexts = $dbp->prepare('INSERT INTO `emblemas` (`habbo_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
+                $addTexts = $dbp->prepare('INSERT INTO `emblemas` (`habbo_id`, `codigo`, `nome`, `descricao`, `data`) VALUES (:usuario, :cod, :nome, :descr, \'' . time() . '\')');
                 $addTexts->bindParam(':cod', $codigo);
                 $addTexts->bindParam(':nome', $nome);
                 $addTexts->bindParam(':descr', $descricao);
                 $addTexts->bindParam(':usuario', $_SESSION['id_painel']);
                 $addTexts->execute();
+
+                PHBLogger::AddLog("Hospedou o emblema \"" . $codigo . "\"através da API.");
                 $_SESSION = array();
-                PHBLogger::AddLog("Hospedou o emblema \"".$codigo."\"através da API.");
                 die("Emblema hospedado com sucesso! codigo: " . $codigo);
             } else {
                 $_SESSION = array();
