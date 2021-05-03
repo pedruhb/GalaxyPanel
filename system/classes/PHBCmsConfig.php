@@ -14,11 +14,11 @@ class PHBCmsConfig
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $server = $getServer->fetch();
-        
+
         @mkdir($_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/");
-        
+
         $configcms = PHBCmsConfig::geraBrainConfig($id_servidor);
-        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/brain-config-".time().".php";
+        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/brain-config-" . time() . ".php";
 
         $fp = fopen($arquivo_temp, "w");
         fwrite($fp, $configcms);
@@ -52,6 +52,13 @@ class PHBCmsConfig
         $brainconfig .= '$db[\'user\'] = "' . $server['usuario'] . '_h"; //Mysql\'s user' . "\n";
         $brainconfig .= '$db[\'pass\'] = \'' . $server['senha'] . '\'; //Mysql\'s password' . "\n";
         $brainconfig .= '$db[\'db\'] = "' . $server['usuario'] . '_h"; //Mysql\'s database' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* GalaxyServers Setting */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$config[\'avatarImageUrl\'] = "https://avatar.grafx.me/habbo-imaging/avatarimage";'. "\n";
+        $brainconfig .= '$config[\'idHotel\'] = \'' . $id_servidor . '\';'. "\n";
+        $brainconfig .= '$config[\'galaxyApiUrl\'] = \'https://painel.galaxyservers.com.br/system/api/\';'. "\n";
+        $brainconfig .= '$config[\'galaxyApiKey\'] = \'' . md5($server['id'].$server['usuario'].$server['senha']) . '\';'. "\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Emu Settings */";
         $brainconfig .= "\n";

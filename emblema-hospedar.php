@@ -90,7 +90,7 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 													<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['emblemas-hospedar-erro-existente'].'</div>';
 												} else {
 													if (PHBTools::mover_arquivo_upado($arquivo['tmp_name'], $config['CaminhoUploadEmblema'] . $codigo . '.gif')) {
-														$addTexts = $db->prepare('INSERT INTO `emblemas` (`habbo_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
+														$addTexts = $dbp->prepare('INSERT INTO `emblemas` (`habbo_id`, `codigo`, `nome`, `descricao`) VALUES (:usuario, :cod, :nome, :descr)');
 														$addTexts->bindParam(':cod', $codigo);
 														$addTexts->bindParam(':nome', $nome);
 														$addTexts->bindParam(':descr', $descricao);
