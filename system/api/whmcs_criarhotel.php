@@ -1,0 +1,126 @@
+<?php
+
+if (isset($_GET['api']) && $_GET['api'] != "") {
+
+    define('PHB_HK', 1);
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/system/config.php';
+
+    /// Cria uma conexão com o banco de dados
+    try {
+        $dbp = new PDO('mysql:host=' . $database['host'] . ':' . $database['porta'] . ';dbname=' . $database['db'] . ';charset=utf8', $database['usuario'], $database['senha']);
+    } catch (PDOException $e) {
+        die(1); /// Erro de conexão com o servidor Mysql Painel
+        return;
+    }
+
+    /// Obtém configurações extras do banco de dados na variável config
+    $getConfigs = $dbp->prepare("SELECT * FROM configuracoes");
+    $getConfigs->execute();
+    while ($dbConfig = $getConfigs->fetch()) {
+        $config[$dbConfig['chave']] = $dbConfig['valor'];
+    }
+
+    if ($config['AdminApiKey'] == $_GET['api']) {
+
+        if (!isset($_POST['email']))
+            die("Email do cliente não informado.");
+
+        if (!isset($_POST['usuario']))
+            die("Usuário não informado.");
+
+        if (!isset($_POST['senha']))
+            die("Senha não informada.");
+
+        if (!isset($_POST['senha']))
+            die("Senha não informada.");
+
+        if (!isset($_POST['url']))
+            die("Link do hotel não informado.");
+
+        if (!isset($_POST['plano']))
+            die("Plano não informado.");
+
+        $checkUser = $dbp->prepare("SELECT id FROM servidores WHERE usuario = :usuario");
+        $checkUser->bindValue(":usuario", $_POST['usuario']);
+        $checkUser->execute();
+
+        if ($checkUser->rowCount() == 0) {
+
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBTools.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBVestaCP.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBCmsConfig.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBDatabase.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBEmulador.php';
+
+            $_POST['url'] = PHBTools::limpardominio($_POST['url']);
+            $_POST['usuario'] = str_replace(" ", "", str_replace("_", "", $_POST['usuario']));
+
+            $checkUrl = $dbp->prepare("SELECT id FROM servidores WHERE hotel_url = :hotel_url");
+            $checkUrl->bindValue(":hotel_url", $_POST['url']);
+            $checkUrl->execute();
+
+            if ($checkUrl->rowCount() == 0) {
+
+                $pegaPlano = $dbp->prepare("SELECT vesta_nome FROM planos WHERE id = :id");
+                $pegaPlano->bindValue(":id", $_POST['plano']);
+                $pegaPlano->execute();
+                $plano = $pegaPlano->fetch();
+
+                $insereHotel = $dbp->prepare("INSERT INTO `servidores` (`cliente_email`, `usuario`, `senha`, `plano`, `hotel_url`, `hotel_nome`, `porta_tcp`, `porta_mus`, `porta_nitro`, `data_criacao`) VALUES (:email, :usuario, :senha, :plano, :hurl, :nome, :tcp, :mus, :nitro, :dat);");
+                $insereHotel->bindValue(":email", $_POST['email']);
+                $insereHotel->bindValue(":usuario", $_POST['usuario']);
+                $insereHotel->bindValue(":senha", $_POST['senha']);
+                $insereHotel->bindValue(":plano", $_POST['plano']);
+                $insereHotel->bindValue(":hurl", $_POST['url']);
+                $insereHotel->bindValue(":nome", $_POST['nome']);
+                $insereHotel->bindValue(":tcp", PHBTools::getNextTcpPort());
+                $insereHotel->bindValue(":mus", PHBTools::getNextMusPort());
+                $insereHotel->bindValue(":nitro", PHBTools::getNextNitroPort());
+                $insereHotel->bindValue(":dat", time());
+                $insereHotel->execute();
+                $serverId = $dbp->lastInsertId();
+
+                if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome']))
+                    echo 'Erro ao criar conta de hospedagem!';
+
+                if (!PHBVestaCP::addDominio($serverId, $_POST['url']))
+                    echo 'Erro ao adicionar domínio na hospedagem!';
+
+                if (!PHBVestaCP::criarDatabase($serverId, "h"))
+                    echo 'Erro ao criar banco de dados!';
+
+                if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
+                    echo 'Erro ao enviar CMS!';
+
+                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
+
+                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
+
+                PHBCmsConfig::configuraBrainCmsSSH($serverId);
+
+                sleep(1);
+                
+                /// Instala HK
+                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+                PHBTools::descompactarTarSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
+                PHBTools::apagarArquivoSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+
+                PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+
+                PHBEmulador::copiarEmulador($serverId);
+
+                die("OK");
+            } else {
+                die("Já existe um hotel com esse domínio!");
+            }
+        } else {
+            die('Já existe um hotel com esse usuário!');
+        }
+    } else {
+        die("Api Key inválida!");
+        return;
+    }
+} else {
+    die("Api Key não informada!");
+    return;
+}
