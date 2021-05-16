@@ -5,7 +5,140 @@ if (!defined("PHB_HK")) die("Arquivo bloqueado.");
 class PHBVestaCP
 {
 
-    public static function removerConta($id_servidor)
+    public static function criarDominioDns(int $id_servidor, string $dominio){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-add-dns-domain',
+            'returncode' => 'yes',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio,
+            'arg3' => $config['VestaServerIP']
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        } 
+    }
+
+    public static function apagarDominioDns(int $id_servidor, string $dominio){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-delete-dns-domain',
+            'returncode' => 'yes',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        } 
+    }
+
+    public static function addRegistroDns(int $id_servidor, string $dominio, string $registro, string $valor, string $tipo, string $prioridade){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-add-dns-record',
+            'returncode' => 'yes',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio,
+            'arg3' => $registro,
+            'arg4' => $tipo,
+            'arg5' => $valor,
+            'arg6' => $prioridade
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        return $answer;
+    }
+
+    public static function recriarDnsDominio(int $id_servidor, string $dominio){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-rebuild-dns-domain',
+            'returncode' => 'yes',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        } 
+    }
+    
+    public static function removerDnsDominio(int $id_servidor, string $dominio, int $dns_id){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-delete-dns-record',
+            'returncode' => 'yes',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio,
+            'arg3' => $dns_id,
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+
+        if ($answer == 0) {
+            return true;
+        } else {
+            return false;
+        } 
+    }
+
+    public static function removerConta(int $id_servidor)
     {
         global $config;
         global $dbp;
@@ -150,6 +283,30 @@ class PHBVestaCP
             'cmd' => 'v-list-web-domains',
             'arg1' => $server['usuario'],
             'arg2' => "json",
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+
+        return $answer;
+    }
+
+    public static function obtemDominioDns(int $id_servidor, string $dominio)
+    {
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-list-dns-records',
+            'arg1' => $server['usuario'],
+            'arg2' => $dominio,
+            'arg3' => "json",
         );
 
         $answer = PHBVestaCP::sendCurl($postvars);

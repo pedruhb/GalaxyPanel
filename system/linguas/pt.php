@@ -1086,3 +1086,34 @@ $lingua['gerenciamento-adddominio-sucesso'] = "O domínio foi adicionado com suc
 $lingua['gerenciamento-adddominio-erro2'] = "O domínio já está em uso!";
 $lingua['gerenciamento-adddominio-erro3'] = "Erro com o Webserver, entre em contato com o administrador do sistema.";
 $lingua['gerenciamento-adddominio-erro4'] = "Você atingiu o limite de domínios em sua hospedagem.";
+
+/// gerenciamento-dominos-dns.php
+$lingua['gerenciamento-dns-titulo'] = "Gerenciar Domínio";
+$lingua['gerenciamento-dns-texto1'] = "Gerenciar Domínio";
+$lingua['gerenciamento-dns-texto2'] = "Gerencie o DNS do seu domínio";
+$lingua['gerenciamento-dns-type'] = "Tipo";
+$lingua['gerenciamento-dns-adicionar'] = "Adicionar Registro";
+$lingua['gerenciamento-dns-prioridade'] = "Prioridade";
+$lingua['gerenciamento-dns-registro'] = "Registro";
+$lingua['gerenciamento-dns-valor'] = "Valor";
+$lingua['gerenciamento-dns-data'] = "Data";
+$lingua['gerenciamento-dns-remover'] = "Remover";
+$lingua['gerenciamento-dns-remover-sucesso'] = "Registro DNS removido com sucesso";
+$lingua['gerenciamento-dns-remover-erro'] = "Erro ao remover registro dns.";
+$lingua['gerenciamento-dns-remover-log'] = "Removeu um registro dns.";
+$lingua['gerenciamento-dns-recriardns'] = "Recriar DNS";
+$lingua['gerenciamento-dns-recriar-sucesso'] = "As configurações do seu domínio foi refeita, aguarde alguns minutos para entrar em vigor.";
+$lingua['gerenciamento-dns-recriar-log'] = "Recriou a DNS do domínio ";
+
+/// gerenciamento-dominios-dns-adicionar.php 
+$lingua['gerenciamento-dnsadd-titulo'] = "Adicionar registro DNS";
+$lingua['gerenciamento-dnsadd-texto1'] = "Adicionar registro Dns";
+$lingua['gerenciamento-dnsadd-texto2'] = "Adicione um registro dns ao seu domínio.";
+$lingua['gerenciamento-dnsadd-registro'] = "Registro";
+$lingua['gerenciamento-dnsadd-valor'] = "Valor";
+$lingua['gerenciamento-dnsadd-tipo'] = "Tipo";
+$lingua['gerenciamento-dnsadd-botao'] = "Adicionar Registro";
+$lingua['gerenciamento-dnsadd-prioridade'] = "Prioridade (opcional)";
+$lingua['gerenciamento-dnsadd-sucesso'] = "Registro DNS adicionado com sucesso.";
+$lingua['gerenciamento-dnsadd-log'] = "Adicionou um Registro DNS ao domínio ";
+$lingua['gerenciamento-dnsadd-erro'] = "Há um campo inválido, verifique as informações e tente novamente.";

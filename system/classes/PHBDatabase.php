@@ -60,6 +60,8 @@ class PHBDatabase
         PHBDatabase::addPermissao("gerenciamento_addplugins", 0);
         PHBDatabase::addPermissao("gerenciamento_dominios", 0);
         PHBDatabase::addPermissao("gerenciamento_adicionardominio", 0);
+        PHBDatabase::addPermissao("gerenciamento_dns", 0);
+        PHBDatabase::addPermissao("gerenciamento_dnsadd", 0);
 
         /// Emblema
         PHBDatabase::addPermissao("emblema_hospedar", 1);

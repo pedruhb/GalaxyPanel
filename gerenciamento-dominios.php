@@ -116,6 +116,7 @@ if (!PHBPermissoes::Check("gerenciamento_dominios")) {
 													<th class="wd-15p"><?= $lingua['gerenciamento-dominios-principal']; ?></th>
 													<th class="wd-15p"></th>
 													<th class="wd-15p"></th>
+													<th class="wd-15p"></th>
 												</tr>
 											</thead>
 											<tbody>
@@ -135,6 +136,11 @@ if (!PHBPermissoes::Check("gerenciamento_dominios")) {
 															<form method="post">
 																<input type="hidden" name="definir_principal" value="<?= $dominio; ?>">
 																<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='<?= $lingua['gerenciamento-dominios-defprincipal']; ?>'>
+															</form>
+														</td>
+														<td class="text-primary">
+															<form method="post" action="/gerenciamento-dominios-dns/<?= $dominio; ?>">
+																<input type="submit" style="background-color: transparent!important;border: none;padding: 0!important;color: #9B92FD;cursor: pointer;box-sizing: border-box;" value='DNS'>
 															</form>
 														</td>
 														<td class="text-primary">
