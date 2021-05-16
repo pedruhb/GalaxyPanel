@@ -356,8 +356,9 @@ class PHBVestaCP
             'password' => $config["VestaPassword"],
             'returncode' => 'yes',
             'cmd' => 'v-change-database-password',
-            'arg1' => $server['usuario'] . "_" . $nome_db,
-            'arg2' => $server['senha']
+            'arg1' => $server['usuario'],
+            'arg2' => $server['usuario'] . "_" . $nome_db,
+            'arg3' => $server['senha']
         );
 
         $answer = PHBVestaCP::sendCurl($postvars);

@@ -97,11 +97,6 @@
 										<a class="nav-sub-link" href="/gerenciamento-plugins"><?= $lingua['menu-gerenciamento-config-plugins']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("gerenciamento_emuladorplugins")) { ?>
-									<li class="nav-sub-item">
-										<a class="nav-sub-link" href="/gerenciamento-addplugins"><?= $lingua['menu-gerenciamento-config-addplugins']; ?></a>
-									</li>
-								<?php } ?>
 							</ul>
 						</li>
 					<?php } ?>
@@ -287,6 +282,11 @@
 								<?php if (PHBPermissoes::Check("gerenciamento_dominios")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-dominios"><?= $lingua['menu-gerenciamento-dominios']; ?></a>
+									</li>
+								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_trocarsenha")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-trocar-senha"><?= $lingua['menu-gerenciamento-trocarsenha']; ?></a>
 									</li>
 								<?php } ?>
 							</ul>

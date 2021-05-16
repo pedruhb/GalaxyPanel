@@ -62,6 +62,7 @@ class PHBDatabase
         PHBDatabase::addPermissao("gerenciamento_adicionardominio", 0);
         PHBDatabase::addPermissao("gerenciamento_dns", 0);
         PHBDatabase::addPermissao("gerenciamento_dnsadd", 0);
+        PHBDatabase::addPermissao("gerenciamento_trocarsenha", 0);
 
         /// Emblema
         PHBDatabase::addPermissao("emblema_hospedar", 1);

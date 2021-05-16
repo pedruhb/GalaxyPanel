@@ -5,6 +5,20 @@ if (!defined("PHB_HK")) die("Arquivo bloqueado.");
 class PHBEmulador
 {
 
+    public static function configurarEmulador($id_servidor){
+
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+        $pasta = $_SERVER['DOCUMENT_ROOT'] . "/system/emuladores/" . $server['usuario'] . "/";
+        $fp = fopen($pasta . "config.ini", "w");
+        fwrite($fp, PHBEmulador::gerarConfig($id_servidor));
+        fclose($fp);
+    }
+    
     public static function apagarEmulador($id_servidor)
     {
 

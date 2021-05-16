@@ -1117,3 +1117,23 @@ $lingua['gerenciamento-dnsadd-prioridade'] = "Prioridade (opcional)";
 $lingua['gerenciamento-dnsadd-sucesso'] = "Registro DNS adicionado com sucesso.";
 $lingua['gerenciamento-dnsadd-log'] = "Adicionou um Registro DNS ao domínio ";
 $lingua['gerenciamento-dnsadd-erro'] = "Há um campo inválido, verifique as informações e tente novamente.";
+
+// gerenciamento_trocarsenha.php 
+$lingua['menu-gerenciamento-trocarsenha'] = "Trocar senha";
+
+$lingua['gerenciamento-trocarsenha-titulo'] = "Alterar senha";
+$lingua['gerenciamento-trocarsenha-texto1'] = "Alterar senha";
+$lingua['gerenciamento-trocarsenha-texto2'] = "Altere a senha do seu servidor a baixo.";
+$lingua['gerenciamento-trocarsenha-antiga'] = "Senha antiga";
+$lingua['gerenciamento-trocarsenha-nova'] = "Senha nova";
+$lingua['gerenciamento-trocarsenha-nova2'] = "Repita a senha nova";
+$lingua['gerenciamento-trocarsenha-email'] = "Confirme seu email";
+$lingua['gerenciamento-trocarsenha-botao'] = "Alterar senha";
+$lingua['gerenciamento-trocarsenha-erro1'] = "O email informado não está correto!";
+$lingua['gerenciamento-trocarsenha-erro2'] = "Preencha todos os dados para trocar a senha";
+$lingua['gerenciamento-trocarsenha-erro3'] = "A senha antiga não está correta!";
+$lingua['gerenciamento-trocarsenha-erro4'] = "O repetimento da nova senha não está correto!";
+$lingua['gerenciamento-trocarsenha-erro5'] = "A nova senha deve ter no mínimo 5 caracteres!";
+$lingua['gerenciamento-trocarsenha-sucesso'] = "A senha foi alterada!";
+$lingua['gerenciamento-trocarsenha-log'] = "Alterou a senha do painel.";
+$lingua['gerenciamento-trocarsenha-erro6'] = "A nova senha é a mesma senha que você está usando agora!";

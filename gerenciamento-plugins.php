@@ -65,6 +65,7 @@ if (!PHBPermissoes::Check("gerenciamento_plugins")) {
 						<div class="col-lg-12 mt-xl-4">
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
+								<button type="button" class="btn btn-primary my-2 btn-icon-text" style="float: right;" onclick="location.href='/gerenciamento-plugins-add'"><i class="fa fa-plus" aria-hidden="true"></i> <?= $lingua['menu-gerenciamento-config-addplugins']; ?></button>
 									<div>
 										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-plugins-texto1']; ?></h6>
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-plugins-texto2']; ?></p>
