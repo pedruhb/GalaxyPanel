@@ -2,8 +2,6 @@
 
 /// By Emmanuel Restrepo
 
-$lingua = array();
-
 /// Palabras genéricas
 $lingua['generico-ontem'] = "Ayer";
 $lingua['generico-hoje-vs-ontem'] = "Hoy vs Ayer";

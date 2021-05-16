@@ -284,6 +284,11 @@
 										<a class="nav-sub-link" href="/gerenciamento-enviaralertastaff"><?= $lingua['menu-gerenciamento-alerta-staff']; ?></a>
 									</li>
 								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_dominios")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-dominios"><?= $lingua['menu-gerenciamento-dominios']; ?></a>
+									</li>
+								<?php } ?>
 							</ul>
 						</li>
 					<?php } ?>

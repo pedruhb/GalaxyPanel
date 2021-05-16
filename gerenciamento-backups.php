@@ -4,12 +4,12 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("logs_login")) {
+if (!PHBPermissoes::Check("gerenciamento_backups")) {
 	header("Location: /index");
 	die();
 }
 
-if (isset($_POST['baixar_backup'])) {
+if (isset($_POST['baixar_backup']) && PHBPermissoes::Check("gerenciamento_backups")) {
 	@mkdir($_SERVER['DOCUMENT_ROOT'] . '/system/temp/');
 	PHBTools::receberArquivosSSH("/backup/" . $_POST['baixar_backup'], $_SERVER['DOCUMENT_ROOT'] . '/system/temp/' . $_POST['baixar_backup']);
 	PHBTools::downloadLocalFile($_SERVER['DOCUMENT_ROOT'] . '/system/temp/' . $_POST['baixar_backup']);
@@ -77,7 +77,7 @@ if (isset($_POST['baixar_backup'])) {
 									</div>
 									<div class="table-responsive">
 										<?php
-										if (isset($_POST['restaurar_backup'])) {
+										if (isset($_POST['restaurar_backup']) && PHBPermissoes::Check("gerenciamento_backups")) {
 											if(PHBVestaCP::restaurarBackup($_SESSION['id_painel'], $_POST['restaurar_backup'])){
 												echo "OK";
 											} else {

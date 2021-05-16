@@ -83,7 +83,7 @@ if (isset($_GET['api']) && $_GET['api'] != "") {
                 if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome']))
                     echo 'Erro ao criar conta de hospedagem!';
 
-                if (!PHBVestaCP::addDominio($serverId, $_POST['url']))
+                if (!PHBVestaCP::addDominio($serverId, $_POST['url']) != 0)
                     echo 'Erro ao adicionar domínio na hospedagem!';
 
                 if (!PHBVestaCP::criarDatabase($serverId, "h"))

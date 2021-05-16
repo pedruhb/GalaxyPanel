@@ -38,16 +38,20 @@ if(isset($_SESSION['id_painel'])){
     try {
         $db = new PDO('mysql:host='.$config['VestaServerIP'].';dbname='.$myServer['usuario'].'_h;charset=utf8', $myServer['usuario'].'_h', $myServer['senha']);
     } catch (PDOException $e){
-        die("Erro ao obter uma conexão com o servidor MySQL de seu hotel<br> ".$e);
+        echo "<script>alert('Erro ao obter uma conexão com o servidor MySQL de seu hotel, esse problema pode ser com o servidor ou com seu hotel, por favor, tente novamente mais tarde ou solicite a reinstalação do seu banco de dados.');</script>";
+        $db = array();
     }
     
 }
 
 /// Carrega arquivo de linguagem
+$lingua = array();
+require_once $_SERVER['DOCUMENT_ROOT'].'/system/linguas/pt.php';
 $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
-$acceptLang = ['pt', 'es'];
-$lang = in_array($lang, $acceptLang) ? $lang : 'pt';
-require_once $_SERVER['DOCUMENT_ROOT'].'/system/linguas/'.$lang.'.php';
+$linguasAceitas = ['es', 'en'];
+if(in_array($lang, $linguasAceitas)){
+    require_once $_SERVER['DOCUMENT_ROOT'].'/system/linguas/'.$lang.'.php';
+}
 
 /// Carrega todas as classes
 foreach (glob($_SERVER['DOCUMENT_ROOT']."/system/classes/*.php") as $arquivo) {

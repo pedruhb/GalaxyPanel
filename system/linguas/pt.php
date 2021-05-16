@@ -1,7 +1,5 @@
 <?php
 
-$lingua = array();
-
 /// Palavras genéricas
 $lingua['generico-ontem'] = "Ontem";
 $lingua['generico-hoje-vs-ontem'] = "Hoje vs Ontem";
@@ -1054,3 +1052,37 @@ $lingua['gerenciamento-reinstalar-hk-texto2'] = "Reinstale o Painel de controle 
 $lingua['gerenciamento-reinstalar-hk-titulo'] = "Reinstalar HK";
 
 $lingua['menu-reinstalar-hk'] = "Reinstalar HK";
+
+
+//gerenciamento-dominios.php
+$lingua['menu-gerenciamento-dominios'] = "Gerenciar domínios";
+
+$lingua['gerenciamento-dominios-titulo'] = "Gerenciar domínios";
+$lingua['gerenciamento-dominios-texto1'] = "Gerenciar domínios";
+$lingua['gerenciamento-dominios-adicionar'] = "Adicionar domínio";
+$lingua['gerenciamento-dominios-texto2'] = "Gerencie os domínios do seu hotel por aqui.";
+$lingua['gerenciamento-dominios-dominio'] = "Domínio";
+$lingua['gerenciamento-dominios-ip'] = "IP";
+$lingua['gerenciamento-dominios-udisk'] = "Uso de disco";
+$lingua['gerenciamento-dominios-uband'] = "Uso de banda";
+$lingua['gerenciamento-dominios-data'] = "Data";
+$lingua['gerenciamento-dominios-principal'] = "Principal";
+$lingua['gerenciamento-dominios-defprincipal'] = "Definir como principal";
+$lingua['gerenciamento-dominios-remover'] = "Remover";
+$lingua['gerenciamento-dominios-dp-sucesso'] = "O domínio foi definido como principal, pode ser necessário configurar a sua cms.";
+$lingua['gerenciamento-dominios-dp-log'] = "Alterou o domínio principal do hotel.";
+$lingua['gerenciamento-dominios-remover-sucesso'] = "O domínio foi removido com sucesso.";
+$lingua['gerenciamento-dominios-remover-log'] = "Removeu um domínio";
+$lingua['gerenciamento-dominios-remover-erro'] = "Não foi possível remover esse domínio.";
+
+/// gerenciamento-dominios-adicionar.php
+$lingua['gerenciamento-adddominio-titulo'] = "Adicionar Domínio";
+$lingua['gerenciamento-adddominio-texto1'] = "Adicionar Domínio";
+$lingua['gerenciamento-adddominio-texto2'] = "Adicione um domínio à sua hospedagem";
+$lingua['gerenciamento-adddominio-botao'] = "Adicionar Domínio";
+$lingua['gerenciamento-adddominio-dominio'] = "Domínio";
+$lingua['gerenciamento-adddominio-erro1'] = "O domínio informado não é válido!";
+$lingua['gerenciamento-adddominio-sucesso'] = "O domínio foi adicionado com sucesso em sua hospedagem.";
+$lingua['gerenciamento-adddominio-erro2'] = "O domínio já está em uso!";
+$lingua['gerenciamento-adddominio-erro3'] = "Erro com o Webserver, entre em contato com o administrador do sistema.";
+$lingua['gerenciamento-adddominio-erro4'] = "Você atingiu o limite de domínios em sua hospedagem.";

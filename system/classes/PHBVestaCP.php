@@ -134,6 +134,29 @@ class PHBVestaCP
         return $answer;
     }
 
+    public static function obtemDominios(int $id_servidor)
+    {
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-list-web-domains',
+            'arg1' => $server['usuario'],
+            'arg2' => "json",
+        );
+
+        $answer = PHBVestaCP::sendCurl($postvars);
+
+        return $answer;
+    }
+
     public static function mudarSenhaConta(int $id_servidor)
     {
         global $config;
@@ -284,12 +307,7 @@ class PHBVestaCP
             'arg1' => $server['usuario'],
             'arg2' => PHBTools::limparDominio($dominio)
         );
-        $answer = PHBVestaCP::sendCurl($postvars);
-        if ($answer == 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return PHBVestaCP::sendCurl($postvars);
     }
 
     public static function removerDominio(int $id_servidor, string $dominio)
