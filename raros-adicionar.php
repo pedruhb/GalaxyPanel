@@ -96,7 +96,7 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 											} else {
 
 												if ($_POST['emblema'] != "") {
-													$adicionabadge = $db->prepare("INSERT INTO `items_base` (`public_name`, `item_name`, `type`, `customparams`, `interaction_type`) VALUES (:emb1, :emb2, 'b', :emb3, 'badge');");
+													$adicionabadge = $db->prepare("INSERT INTO `items_base` (`public_name`, `item_name`, `type`, `interaction_type`) VALUES (:emb1, :emb2, 'b', 'badge');");
 													$adicionabadge->bindValue(':emb1', $_POST['emblema']);
 													$adicionabadge->bindValue(':emb2', $_POST['emblema']);
 													$adicionabadge->bindValue(':emb3', $_POST['emblema']);
