@@ -118,7 +118,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updateCameraThumbFolder->execute();
 
 									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
-									$updateCameraUrl->bindValue(":folder", "http://cdn.galaxyservers.com.br/camera/" . $_SESSION['id_painel'] . "/");
+									$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $_SESSION['id_painel'] . "/");
 									$updateCameraUrl->execute();
 
 

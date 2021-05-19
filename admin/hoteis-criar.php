@@ -138,7 +138,8 @@ if (!isset($_SESSION['id_admin'])) {
 												PHBCmsConfig::configuraBrainCmsSSH($serverId);
 
 												/// Cria pasta da câmera
-												mkdir("C:\\inetpub\\wwwroot\\Camera\\".$_SESSION['id_painel']."\\");
+												mkdir("C:\inetpub\wwwroot\CDN\camera\\".$_SESSION['id_painel']."\\");
+												mkdir("C:\inetpub\wwwroot\CDN\camera\\".$_SESSION['id_painel']."\\thumbnails\\");
 
 												/// Instala HK
 												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
