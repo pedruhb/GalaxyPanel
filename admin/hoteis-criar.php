@@ -152,15 +152,15 @@ if (!isset($_SESSION['id_admin'])) {
 												$updatePort->execute();
 			
 												$updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
-												$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\".$serverId."\\");
+												$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\".$serverId."\\");
 												$updateCameraFolder->execute();
 
 												$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
-												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\".$serverId."\\thumbnails");
+												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\".$serverId."\\thumbnails");
 												$updateCameraThumbFolder->execute();
 
 												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
-												$updateCameraUrl->bindValue(":folder", "http://camera.galaxyservers.com.br/".$serverId."/");
+												$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/".$serverId."/");
 												$updateCameraUrl->execute();
 
 												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
