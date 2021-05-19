@@ -114,7 +114,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updateCameraFolder->execute();
 
 									$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
-									$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $_SESSION['id_painel'] . "\\thumbnails");
+									$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $_SESSION['id_painel'] . "\\thumbnails\\");
 									$updateCameraThumbFolder->execute();
 
 									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");

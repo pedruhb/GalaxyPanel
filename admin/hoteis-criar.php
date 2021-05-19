@@ -157,7 +157,7 @@ if (!isset($_SESSION['id_admin'])) {
 												$updateCameraFolder->execute();
 
 												$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
-												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\".$serverId."\\thumbnails");
+												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\".$serverId."\\thumbnails\\");
 												$updateCameraThumbFolder->execute();
 
 												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
