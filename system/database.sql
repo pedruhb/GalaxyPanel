@@ -16316,6 +16316,46 @@ INSERT INTO `chatlogs_room` (`room_id`, `user_from_id`, `user_to_id`, `message`,
 	(201, 2, 0, ' ', 1621323417);
 /*!40000 ALTER TABLE `chatlogs_room` ENABLE KEYS */;
 
+CREATE TABLE IF NOT EXISTS `cms_news` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(100) NOT NULL,
+  `image` varchar(100) NOT NULL DEFAULT '0',
+  `shortstory` text NOT NULL,
+  `longstory` text NOT NULL,
+  `author` varchar(100) NOT NULL DEFAULT 'Tom',
+  `date` int(11) NOT NULL DEFAULT 0,
+  `type` varchar(100) NOT NULL DEFAULT '1',
+  `roomid` varchar(100) NOT NULL DEFAULT '1',
+  `updated` enum('0','1') NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `cms_news` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cms_news` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `cms_news_like` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` int(255) DEFAULT NULL,
+  `newsid` int(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `cms_news_like` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cms_news_like` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `cms_news_message` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `date` int(11) NOT NULL DEFAULT 0,
+  `newsid` int(11) DEFAULT NULL,
+  `userid` int(11) DEFAULT NULL,
+  `message` varchar(250) DEFAULT NULL,
+  `hash` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `cms_news_message` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cms_news_message` ENABLE KEYS */;
+
 CREATE TABLE IF NOT EXISTS `commandlogs` (
   `user_id` int(11) NOT NULL,
   `timestamp` int(11) NOT NULL,
@@ -35294,6 +35334,29 @@ CREATE TABLE IF NOT EXISTS `polls_questions` (
 /*!40000 ALTER TABLE `polls_questions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `polls_questions` ENABLE KEYS */;
 
+CREATE TABLE IF NOT EXISTS `ranks` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `badgeid` varchar(5) NOT NULL,
+  `title` varchar(50) NOT NULL,
+  `tab_colour` enum('red','green','pixeldarkblue','orange','blue','settings','pixellightblue') NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `ranks` DISABLE KEYS */;
+INSERT INTO `ranks` (`id`, `name`, `badgeid`, `title`, `tab_colour`) VALUES
+	(1, 'User', 'VIP', 'User', 'red'),
+	(2, 'Trial Moderators', 'TMOD', 'Trial Moderation Staff', 'green'),
+	(3, 'Moderators', 'ADM', 'Community Moderation Staff', 'settings'),
+	(4, 'Senior Moderators', 'SMOD', 'Moderator Coordinators/Leaders', 'orange'),
+	(5, 'Administrators', 'ADM', 'Administrative Staff', 'pixeldarkblue'),
+	(6, 'Managers', 'MNGR', 'Head Administrative Staff', 'green'),
+	(7, 'Community Leaders', 'ADM', 'Lead Administrative Staff', 'settings'),
+	(8, 'Developers', 'DEV', '', 'pixellightblue'),
+	(9, 'Owners', 'OWNR', 'Backend Administrators/Hotel Creators', 'red');
+/*!40000 ALTER TABLE `ranks` ENABLE KEYS */;
+
 CREATE TABLE IF NOT EXISTS `recycler_prizes` (
   `rarity` int(11) NOT NULL,
   `item_id` int(11) NOT NULL
@@ -35301,6 +35364,38 @@ CREATE TABLE IF NOT EXISTS `recycler_prizes` (
 
 /*!40000 ALTER TABLE `recycler_prizes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `recycler_prizes` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `referrer` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` decimal(10,0) DEFAULT NULL,
+  `refid` decimal(10,0) DEFAULT NULL,
+  `diamonds` decimal(10,0) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `referrer` DISABLE KEYS */;
+/*!40000 ALTER TABLE `referrer` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `referrerbank` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` varchar(255) DEFAULT NULL,
+  `diamonds` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `referrerbank` DISABLE KEYS */;
+/*!40000 ALTER TABLE `referrerbank` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `resetpassword` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` int(11) DEFAULT NULL,
+  `resetkey` varchar(255) DEFAULT NULL,
+  `enable` enum('0','1') DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `resetpassword` DISABLE KEYS */;
+/*!40000 ALTER TABLE `resetpassword` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `rooms` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -35719,6 +35814,27 @@ RETURN REPLACE(SUBSTRING(SUBSTRING_INDEX(x, delim, pos),
        delim, '')//
 DELIMITER ;
 
+CREATE TABLE IF NOT EXISTS `staffapplication` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` text DEFAULT NULL,
+  `realname` text DEFAULT NULL,
+  `skype` text DEFAULT NULL,
+  `age` text DEFAULT NULL,
+  `functie` text DEFAULT NULL,
+  `onlinetime` text DEFAULT NULL,
+  `experience` text DEFAULT NULL,
+  `quarrel` text DEFAULT NULL,
+  `serious` text DEFAULT NULL,
+  `improve` text DEFAULT NULL,
+  `microphone` text DEFAULT NULL,
+  `ip` text DEFAULT NULL,
+  `date` text DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `staffapplication` DISABLE KEYS */;
+/*!40000 ALTER TABLE `staffapplication` ENABLE KEYS */;
+
 CREATE TABLE IF NOT EXISTS `support_cfh_categories` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name_internal` varchar(255) DEFAULT NULL,
@@ -35866,6 +35982,23 @@ CREATE TABLE IF NOT EXISTS `support_tickets` (
 /*!40000 ALTER TABLE `support_tickets` DISABLE KEYS */;
 /*!40000 ALTER TABLE `support_tickets` ENABLE KEYS */;
 
+CREATE TABLE IF NOT EXISTS `teams` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `badgeid` varchar(5) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `id` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `teams` DISABLE KEYS */;
+INSERT INTO `teams` (`id`, `name`, `badgeid`) VALUES
+	(1, 'Spam Team', 'SPAM'),
+	(3, 'Bouw Team', 'BOUW'),
+	(4, 'Event Team', 'EVENT'),
+	(5, 'Pixelaar', 'PIXEL'),
+	(6, 'Gok Team', 'GOK');
+/*!40000 ALTER TABLE `teams` ENABLE KEYS */;
+
 CREATE TABLE IF NOT EXISTS `trax_playlist` (
   `trax_item_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL
@@ -35873,6 +36006,16 @@ CREATE TABLE IF NOT EXISTS `trax_playlist` (
 
 /*!40000 ALTER TABLE `trax_playlist` DISABLE KEYS */;
 /*!40000 ALTER TABLE `trax_playlist` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `uotw` (
+  `userid` varchar(255) DEFAULT NULL,
+  `text` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `uotw` DISABLE KEYS */;
+INSERT INTO `uotw` (`userid`, `text`) VALUES
+	('1', 'I love Brain');
+/*!40000 ALTER TABLE `uotw` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -35912,6 +36055,11 @@ CREATE TABLE IF NOT EXISTS `users` (
   `sex_enabled` enum('true','false') NOT NULL DEFAULT 'true',
   `nitro_enabled` enum('true','false') NOT NULL DEFAULT 'false',
   `loginstaff_pin` varchar(110) DEFAULT '123',
+  `user_likes` int(11) DEFAULT 0,
+  `pin` varchar(4) DEFAULT NULL,
+  `teamrank` int(1) DEFAULT 0,
+  `fbid` varchar(255) DEFAULT NULL,
+  `fbenable` enum('0','1','2') DEFAULT '1',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `username` (`username`) USING BTREE,
   UNIQUE KEY `id` (`id`) USING BTREE,
@@ -35925,9 +36073,9 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` (`id`, `username`, `real_name`, `password`, `mail`, `mail_verified`, `account_created`, `account_day_of_birth`, `last_login`, `last_online`, `motto`, `look`, `gender`, `rank`, `credits`, `pixels`, `points`, `online`, `auth_ticket`, `ip_register`, `ip_current`, `machine_id`, `home_room`, `secret_key`, `pincode`, `extra_rank`, `game_level`, `game_total_level`, `promo_level`, `prefixo`, `prefixo_cor`, `nome_cor`, `texto_cor`, `event_alert`, `sex_enabled`, `nitro_enabled`, `loginstaff_pin`) VALUES
-	(1, 'Systemaccount', 'SYSTEMACC', '', 'mail@hoster.de', '1', 1, 1, 1621320024, 1621409601, '', 'he-3884-92-93.ch-4004-92.hr-3251-39-49.hd-3100-5.lg-3078-110', 'F', 1, 0, 0, 0, '0', 'grafx-C1ZW4a4GSxNhv0VyeikONMtdX', '127.0.0.1', '127.0.0.1', '7588f18461507e03cb157d78de6116152b8ebe059b35ac5170c791481b1ef083', 75322, NULL, NULL, NULL, 0, 0, 0, 'off', '', '', 'black', 'true', 'true', 'false', '123'),
-	(2, 'PHB', 'Pedro', '$2y$10$Y3CWFc1zvwwaDjNXash6r.4VsgWCA7pQhoH80.Q97oaw/oz1NKllS', 'pedrohenriquebottoni@gmail.com', '0', 1532651551, 0, 1621409107, 1621408124, '@pedrohbottoni twitch.tv/pedruhb', 'fa-1202-71.ch-3050-63-71.hr-3163-45.he-990000250-63-62.hd-180-10.wa-990000249-71.lg-990000277-63-71', 'M', 7, 10000, 10000, 10000, '0', 'grafx-zrXGd2rjmzeDrwhbu6kv5ageD', '127.0.0.1', '127.0.0.1', '7588f18461507e03cb157d78de6116152b8ebe059b35ac5170c791481b1ef083', 75322, NULL, NULL, NULL, 0, 0, 0, 'LINDÃO', '#9E1C25', '#6e1ed1', 'black', 'true', 'true', 'false', '123');
+INSERT INTO `users` (`id`, `username`, `real_name`, `password`, `mail`, `mail_verified`, `account_created`, `account_day_of_birth`, `last_login`, `last_online`, `motto`, `look`, `gender`, `rank`, `credits`, `pixels`, `points`, `online`, `auth_ticket`, `ip_register`, `ip_current`, `machine_id`, `home_room`, `secret_key`, `pincode`, `extra_rank`, `game_level`, `game_total_level`, `promo_level`, `prefixo`, `prefixo_cor`, `nome_cor`, `texto_cor`, `event_alert`, `sex_enabled`, `nitro_enabled`, `loginstaff_pin`, `user_likes`, `pin`, `teamrank`, `fbid`, `fbenable`) VALUES
+	(1, 'Systemaccount', 'SYSTEMACC', '', 'mail@hoster.de', '1', 1, 1, 1621320024, 1621409601, '', 'he-3884-92-93.ch-4004-92.hr-3251-39-49.hd-3100-5.lg-3078-110', 'F', 1, 0, 0, 0, '0', 'grafx-C1ZW4a4GSxNhv0VyeikONMtdX', '127.0.0.1', '127.0.0.1', '7588f18461507e03cb157d78de6116152b8ebe059b35ac5170c791481b1ef083', 75322, NULL, NULL, NULL, 0, 0, 0, 'off', '', '', 'black', 'true', 'true', 'false', '123', 0, NULL, 0, NULL, '1'),
+	(2, 'PHB', 'Pedro', '$2y$10$Y3CWFc1zvwwaDjNXash6r.4VsgWCA7pQhoH80.Q97oaw/oz1NKllS', 'pedrohenriquebottoni@gmail.com', '0', 1532651551, 0, 1621409107, 1621408124, '@pedrohbottoni twitch.tv/pedruhb', 'fa-1202-71.ch-3050-63-71.hr-3163-45.he-990000250-63-62.hd-180-10.wa-990000249-71.lg-990000277-63-71', 'M', 7, 10000, 10000, 10000, '0', 'grafx-zrXGd2rjmzeDrwhbu6kv5ageD', '127.0.0.1', '127.0.0.1', '7588f18461507e03cb157d78de6116152b8ebe059b35ac5170c791481b1ef083', 75322, NULL, NULL, NULL, 0, 0, 0, 'LINDÃO', '#9E1C25', '#6e1ed1', 'black', 'true', 'true', 'false', '123', 0, NULL, 0, NULL, '1');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `users_achievements` (
@@ -36033,6 +36181,16 @@ CREATE TABLE IF NOT EXISTS `users_ignored` (
 
 /*!40000 ALTER TABLE `users_ignored` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_ignored` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `users_like` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` varchar(255) DEFAULT NULL,
+  `likefrom` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `users_like` DISABLE KEYS */;
+/*!40000 ALTER TABLE `users_like` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `users_loteria` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -36242,6 +36400,18 @@ CREATE TABLE IF NOT EXISTS `users_wardrobe` (
 /*!40000 ALTER TABLE `users_wardrobe` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_wardrobe` ENABLE KEYS */;
 
+CREATE TABLE IF NOT EXISTS `user_session_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userid` varchar(255) DEFAULT NULL,
+  `ip` varchar(255) DEFAULT NULL,
+  `date` varchar(255) DEFAULT NULL,
+  `browser` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*!40000 ALTER TABLE `user_session_log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `user_session_log` ENABLE KEYS */;
+
 CREATE TABLE IF NOT EXISTS `user_window_settings` (
   `user_id` int(11) NOT NULL,
   `x` int(16) NOT NULL DEFAULT 100,
@@ -36306,6 +36476,213 @@ CREATE TABLE IF NOT EXISTS `wordfilter` (
 INSERT INTO `wordfilter` (`key`, `replacement`, `hide`, `report`, `mute`) VALUES
 	('com', 'bobba', '0', '0', 0);
 /*!40000 ALTER TABLE `wordfilter` ENABLE KEYS */;
+
+CREATE TABLE IF NOT EXISTS `wordfilter_characters` (
+  `character` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL DEFAULT '',
+  `replacement` varchar(255) NOT NULL DEFAULT ''
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+/*!40000 ALTER TABLE `wordfilter_characters` DISABLE KEYS */;
+INSERT INTO `wordfilter_characters` (`character`, `replacement`) VALUES
+	('Ã†', 'A'),
+	('Ã', 'A'),
+	('Ã‚', 'A'),
+	('Ãƒ', 'A'),
+	('Ã€', 'A'),
+	('Ä‚', 'A'),
+	('Ä„', 'A'),
+	('Ç¼', 'A'),
+	('Ä€', 'A'),
+	('Ã…', 'A'),
+	('Ã„', 'A'),
+	('Ã ', 'a'),
+	('Ã¡', 'a'),
+	('Ã¢', 'a'),
+	('Ã£', 'a'),
+	('Ã¤', 'a'),
+	('Ã¥', 'a'),
+	('Äƒ', 'a'),
+	('Ä', 'a'),
+	('Ä…', 'a'),
+	('Ã¦', 'a'),
+	('Ç½', 'a'),
+	('Ãž', 'b'),
+	('Ã¾', 'b'),
+	('ÃŸ', 's'),
+	('Ã‡', 'C'),
+	('ÄŒ', 'C'),
+	('Ä†', 'C'),
+	('Äˆ', 'C'),
+	('ÄŠ', 'C'),
+	('Ã§', 'c'),
+	('Ä', 'c'),
+	('Ä‡', 'c'),
+	('Ä‰', 'c'),
+	('Ä‹', 'c'),
+	('Ä', 'D'),
+	('ÄŽ', 'D'),
+	('Ä‘', 'd'),
+	('Ä', 'd'),
+	('Ãˆ', 'E'),
+	('Ã‰', 'E'),
+	('ÃŠ', 'E'),
+	('Ã‹', 'E'),
+	('Ä”', 'E'),
+	('Ä’', 'E'),
+	('Ä˜', 'E'),
+	('Ä–', 'E'),
+	('Ã¨', 'e'),
+	('Ã©', 'e'),
+	('Ãª', 'e'),
+	('Ã«', 'e'),
+	('Ä•', 'e'),
+	('Ä“', 'e'),
+	('Ä™', 'e'),
+	('Ä—', 'e'),
+	('Äœ', 'G'),
+	('Äž', 'G'),
+	('Ä ', 'G'),
+	('Ä¢', 'G'),
+	('Ä', 'g'),
+	('ÄŸ', 'g'),
+	('Ä¡', 'g'),
+	('Ä£', 'g'),
+	('Ä¤', 'H'),
+	('Ä¦', 'H'),
+	('Ä¥', 'h'),
+	('Ä§', 'h'),
+	('ÃŒ', 'I'),
+	('Ã', 'I'),
+	('ÃŽ', 'I'),
+	('Ã', 'I'),
+	('Ä°', 'I'),
+	('Ä¨', 'I'),
+	('Äª', 'I'),
+	('Ä¬', 'I'),
+	('Ä®', 'I'),
+	('Ã¬', 'i'),
+	('Ã­', 'i'),
+	('Ã®', 'i'),
+	('Ã¯', 'i'),
+	('Ä¯', 'i'),
+	('Ä©', 'i'),
+	('Ä«', 'i'),
+	('Ä­', 'i'),
+	('Ä±', 'i'),
+	('Ä´', 'J'),
+	('Äµ', 'j'),
+	('Ä¶', '?'),
+	('Ä·', 'k'),
+	('Ä¸', 'k'),
+	('Ä¹', 'L'),
+	('Ä»', 'L'),
+	('Ä½', 'L'),
+	('Ä¿', 'L'),
+	('Å', 'L'),
+	('Äº', 'l'),
+	('Ä¼', 'l'),
+	('Ä¾', 'l'),
+	('Å€', 'l'),
+	('Å‚', 'l'),
+	('Ã‘', 'N'),
+	('Åƒ', 'N'),
+	('Å‡', 'N'),
+	('Å…', 'N'),
+	('ÅŠ', 'N'),
+	('Ã±', 'n'),
+	('Å„', 'n'),
+	('Åˆ', 'n'),
+	('Å†', 'n'),
+	('Å‹', 'n'),
+	('Å‰', 'n'),
+	('Ã’', 'O'),
+	('Ã“', 'O'),
+	('Ã”', 'O'),
+	('Ã–', 'O'),
+	('Ã•', 'O'),
+	('Ã˜', 'O'),
+	('ÅŒ', 'O'),
+	('ÅŽ', 'O'),
+	('Å', 'O'),
+	('Å’', 'o'),
+	('Ã²', 'o'),
+	('Ã³', 'o'),
+	('Ã´', 'o'),
+	('Ãµ', 'o'),
+	('Ã¶', 'o'),
+	('Ã¸', 'o'),
+	('Å', 'o'),
+	('Å', 'o'),
+	('Å‘', 'o'),
+	('Å“', 'o'),
+	('Ã°', 'o'),
+	('Å”', 'R'),
+	('Å˜', 'R'),
+	('Å•', 'r'),
+	('Å™', 'r'),
+	('Å—', 'r'),
+	('Å ', 'S'),
+	('Åœ', 'S'),
+	('Åš', 'S'),
+	('Åž', 'S'),
+	('Å¡', 's'),
+	('Å¤', 'T'),
+	('Å›', 's'),
+	('Å', 's'),
+	('ÅŸ', 's'),
+	('Å¦', 'T'),
+	('Å¢', 'T'),
+	('Å§', 't'),
+	('Å£', 't'),
+	('Å¥', 't'),
+	('Ã™', 'U'),
+	('Ãš', 'U'),
+	('Ã›', 'U'),
+	('Ãœ', 'U'),
+	('Å¨', 'U'),
+	('Åª', 'U'),
+	('Å¬', 'U'),
+	('Å®', 'U'),
+	('Å°', 'U'),
+	('Å²', 'U'),
+	('Ã¹', 'u'),
+	('Ãº', 'u'),
+	('Ã»', 'u'),
+	('Ã¼', 'u'),
+	('Å©', 'u'),
+	('Å«', 'u'),
+	('Å­', 'u'),
+	('Å¯', 'u'),
+	('Å³', 'W'),
+	('Å´', 'W'),
+	('áº€', 'W'),
+	('áº‚', 'W'),
+	('áº„', 'W'),
+	('Åµ', 'w'),
+	('áº', 'w'),
+	('áºƒ', 'w'),
+	('áº…', 'w'),
+	('Ã', 'Y'),
+	('Å¸', 'Y'),
+	('Å¶', 'Y'),
+	('Ã½', 'y'),
+	('Ã¿', 'y'),
+	('Å·', 'y'),
+	('Å½', 'Z'),
+	('Å¹', 'Z'),
+	('Å»', 'Z'),
+	('Å¾', 'z'),
+	('Åº', 'z'),
+	('Å¼', 'z'),
+	('â€œ', '\\'),
+	('â€', '\\'),
+	('â€¦', '.'),
+	('â€”', '-'),
+	('â€“', '-'),
+	('Â¿', '?'),
+	('Â¡', '!'),
+	('é', 'e');
+/*!40000 ALTER TABLE `wordfilter_characters` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `youtube_playlists` (
   `item_id` int(11) NOT NULL,
