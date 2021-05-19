@@ -293,7 +293,7 @@ class PHBTools
         if (($port = @$getPort->fetch()['porta_tcp']))
             return $port + 3;
         else
-            return 100;
+            return 3500;
     }
 
     public static function getNextMusPort()
@@ -304,7 +304,7 @@ class PHBTools
         if (($port = @$getPort->fetch()['porta_mus']))
             return $port + 3;
         else
-            return 101;
+            return 3501;
     }
 
     public static function getNextNitroPort()
@@ -315,6 +315,6 @@ class PHBTools
         if (($port = @$getPort->fetch()['porta_nitro']))
             return $port + 3;
         else
-            return 102;
+            return 3502;
     }
 }
