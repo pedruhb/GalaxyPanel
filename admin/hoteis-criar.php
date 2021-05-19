@@ -160,7 +160,7 @@ if (!isset($_SESSION['id_admin'])) {
 												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\".$serverId."\\thumbnails");
 												$updateCameraThumbFolder->execute();
 
-												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
 												$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/".$serverId."/");
 												$updateCameraUrl->execute();
 
