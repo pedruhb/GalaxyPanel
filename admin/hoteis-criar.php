@@ -107,12 +107,14 @@ if (!isset($_SESSION['id_admin'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar conta de hospedagem!
 												</div>';
 
-												if (!PHBVestaCP::addDominio($serverId, $_POST['url']) != 0)
+												if (!PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
+												} else {
 													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao adicionar domínio na hospedagem!
 												</div>';
+												}
 
 												if (!PHBVestaCP::criarDatabase($serverId, "h"))
 													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
@@ -134,9 +136,9 @@ if (!isset($_SESSION['id_admin'])) {
 
 
 												/// Instala HK
-												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
-												PHBTools::descompactarTarSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
-												PHBTools::apagarArquivoSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
+												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/");
+												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
 
 												PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
 
