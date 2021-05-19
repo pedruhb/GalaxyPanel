@@ -1137,3 +1137,6 @@ $lingua['gerenciamento-trocarsenha-erro5'] = "A nova senha deve ter no mínimo 5
 $lingua['gerenciamento-trocarsenha-sucesso'] = "A senha foi alterada!";
 $lingua['gerenciamento-trocarsenha-log'] = "Alterou a senha do painel.";
 $lingua['gerenciamento-trocarsenha-erro6'] = "A nova senha é a mesma senha que você está usando agora!";
+
+$lingua['principal-uso-espaço'] = "Uso de espaço";
+$lingua['principal-uso-espaço-total'] = "Espaço total:";

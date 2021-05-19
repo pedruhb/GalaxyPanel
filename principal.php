@@ -295,6 +295,25 @@ if (!isset($_SESSION['id_painel'])) {
 							</div><!-- Row end -->
 						</div><!-- col end -->
 						<div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
+							<?php
+							$jsonUserInfo = PHBVestaCP::obtemInformacoesUsuario($_SESSION['id_painel']);
+							if ($userInfo = json_decode($jsonUserInfo)) {
+							?>
+								<div class="card custom-card">
+									<div class="row row-sm">
+										<div class="col-sm-12 col-lg-12">
+											<div class="card-body iconfont text-center">
+												<h6 class=""><?= $lingua['principal-uso-espaço']; ?></h6>
+												<h2 class="mt-1"><?= $userInfo->{$myServer['usuario']}->U_DISK; ?>MB</h2>
+												<p class="text-muted"><?= $lingua['principal-uso-espaço-total'];?> <?= $userInfo->{$myServer['usuario']}->DISK_QUOTA; ?>MB</p>
+												<div class="progress progress-sm mb-0">
+													<div class="progress-bar progress-bar-striped progress-bar-animated bg-info wd-<?= floor($userInfo->{$myServer['usuario']}->U_DISK / $userInfo->{$myServer['usuario']}->DISK_QUOTA * 100); ?>p"></div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							<?php } ?>
 							<div class="card custom-card card-dashboard-calendar pb-0">
 								<label class="main-content-label mb-2 pt-1"><?= $lingua['principal-mensagens']; ?></label>
 								<span class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-mensagens-desc']; ?></span>

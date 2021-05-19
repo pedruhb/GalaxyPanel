@@ -63,83 +63,83 @@ if (!isset($_SESSION['id_admin'])) {
 										<h6 class="main-content-label mb-1">Hotéis hospedados</h6>
 										<p class="text-muted card-sub-title">Veja abaixo os hotéis hospedados no servidor.</p>
 									</div>
-									<div class="table-responsive">
-										<?php
-										if (isset($_POST['suspender'])) {
-											if (PHBVestaCP::suspenderConta($_POST['suspender'])) {
+									<?php
+									if (isset($_POST['suspender'])) {
+										if (PHBVestaCP::suspenderConta($_POST['suspender'])) {
 
-												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+											echo '<div class="alert alert-solid-success mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi suspenso!
 												</div>';
 
-												$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
-												$updateServer->bindValue(":id", $_POST['suspender']);
-												$updateServer->execute();
+											$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
+											$updateServer->bindValue(":id", $_POST['suspender']);
+											$updateServer->execute();
 
-												PHBLogger::AddAdminLog("Suspendeu o hotel " . $_POST['suspender']);
-											} else {
-												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+											PHBLogger::AddAdminLog("Suspendeu o hotel " . $_POST['suspender']);
+										} else {
+											echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao suspender hotel
 												</div>';
-											}
 										}
+									}
 
-										if (isset($_POST['ativar'])) {
-											if (PHBVestaCP::reativarConta($_POST['ativar'])) {
+									if (isset($_POST['ativar'])) {
+										if (PHBVestaCP::reativarConta($_POST['ativar'])) {
 
-												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+											echo '<div class="alert alert-solid-success mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi ativo!
 												</div>';
 
-												$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'nao' WHERE id = :id;");
-												$updateServer->bindValue(":id", $_POST['ativar']);
-												$updateServer->execute();
+											$updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'nao' WHERE id = :id;");
+											$updateServer->bindValue(":id", $_POST['ativar']);
+											$updateServer->execute();
 
-												PHBLogger::AddAdminLog("Reativou o hotel " . $_POST['ativar']);
-											} else {
-												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+											PHBLogger::AddAdminLog("Reativou o hotel " . $_POST['ativar']);
+										} else {
+											echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao reativar hotel
 												</div>';
-											}
 										}
+									}
 
-										if (isset($_POST['apagar'])) {
+									if (isset($_POST['apagar'])) {
 
-											PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $_POST['apagar']);
+										PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $_POST['apagar']);
 
-											$deletaLogs = $dbp->prepare("DELETE FROM logs WHERE servidor = :id;");
-											$deletaLogs->bindValue(":id", $_POST['apagar']);
-											$deletaLogs->execute();
+										$deletaLogs = $dbp->prepare("DELETE FROM logs WHERE servidor = :id;");
+										$deletaLogs->bindValue(":id", $_POST['apagar']);
+										$deletaLogs->execute();
 
-											$deletaEmblemas = $dbp->prepare("DELETE FROM emblemas WHERE habbo_id = :id;");
-											$deletaEmblemas->bindValue(":id", $_POST['apagar']);
-											$deletaEmblemas->execute();
+										$deletaEmblemas = $dbp->prepare("DELETE FROM emblemas WHERE habbo_id = :id;");
+										$deletaEmblemas->bindValue(":id", $_POST['apagar']);
+										$deletaEmblemas->execute();
 
-											PHBVestaCP::removerConta($_POST['apagar']);
+										PHBVestaCP::removerConta($_POST['apagar']);
 
-											PHBEmulador::apagarEmulador($_POST['apagar']);
+										PHBEmulador::apagarEmulador($_POST['apagar']);
 
-											PHBLogger::AddAdminLog("Apagou o hotel " . $_POST['apagar']);
+										PHBLogger::AddAdminLog("Apagou o hotel " . $_POST['apagar']);
 
-											echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+										echo '<div class="alert alert-solid-success mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi apagado!
 												</div>';
 
-											$deleteServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id;");
-											$deleteServer->bindValue(":id", $_POST['apagar']);
-											$deleteServer->execute();
-										}
-										?>
+										$deleteServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id;");
+										$deleteServer->bindValue(":id", $_POST['apagar']);
+										$deleteServer->execute();
+									}
+									?>
+									<div class="table-responsive">
 										<table class="table" id="example1">
 											<thead>
 												<tr>

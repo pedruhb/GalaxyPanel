@@ -58,7 +58,9 @@ if (isset($_POST['login'])) {
                     $_SESSION['last_login_error'] = 0;
                     header("Location: /admin/principal");
                 } else {
-                    $mensagem_erro = $lingua['index-erro-senha'];
+                    $_SESSION['last_login_error'] = time();
+                    $_SESSION['count_login_error'] = $_SESSION['count_login_error'] + 1;
+                    $mensagem_erro = $lingua['index-erro-dados'] . " (" . $_SESSION['count_login_error'] . ")";
                 }
             } else {
                 $_SESSION['last_login_error'] = time();

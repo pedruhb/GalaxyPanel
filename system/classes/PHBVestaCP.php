@@ -5,6 +5,27 @@ if (!defined("PHB_HK")) die("Arquivo bloqueado.");
 class PHBVestaCP
 {
 
+    
+    public static function obtemInformacoesUsuario(int $id_servidor){
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'cmd' => 'v-list-user',
+            'arg1' => $server['usuario'],
+            'arg2' => "json"
+        );
+
+        return PHBVestaCP::sendCurl($postvars);  
+    }
+
     public static function criarDominioDns(int $id_servidor, string $dominio){
         global $config;
         global $dbp;
