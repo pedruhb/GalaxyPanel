@@ -55,10 +55,10 @@ class PHBCmsConfig
         $brainconfig .= "\n";
         $brainconfig .= "/* GalaxyServers Setting */";
         $brainconfig .= "\n";
-        $brainconfig .= '$config[\'avatarImageUrl\'] = "https://avatar.grafx.me/habbo-imaging/avatarimage";'. "\n";
-        $brainconfig .= '$config[\'idHotel\'] = \'' . $id_servidor . '\';'. "\n";
-        $brainconfig .= '$config[\'galaxyApiUrl\'] = \'https://painel.galaxyservers.com.br/system/api/\';'. "\n";
-        $brainconfig .= '$config[\'galaxyApiKey\'] = \'' . md5($server['id'].$server['usuario'].$server['senha']) . '\';'. "\n";
+        $brainconfig .= '$config[\'avatarImageUrl\'] = "https://avatar.grafx.me/habbo-imaging/avatarimage";' . "\n";
+        $brainconfig .= '$config[\'idHotel\'] = \'' . $id_servidor . '\';' . "\n";
+        $brainconfig .= '$config[\'galaxyApiUrl\'] = \'https://painel.galaxyservers.com.br/system/api/\';' . "\n";
+        $brainconfig .= '$config[\'galaxyApiKey\'] = \'' . md5($server['id'] . $server['usuario'] . $server['senha']) . '\';' . "\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Emu Settings */";
         $brainconfig .= "\n";
@@ -70,7 +70,7 @@ class PHBCmsConfig
         $brainconfig .= '$hotel[\'emuPort\'] = "' . $server['porta_tcp'] . '";  //Port of VPS//Port of Proxy' . "\n";
         $brainconfig .= '$hotel[\'staffCheckClient\'] = false; //Enable the staff pin in the client (true) or disable it (false)' . "\n";
         $brainconfig .= '$hotel[\'staffCheckClientMinimumRank\'] = 3; //Minium staff rank to get the staff pin in the client' . "\n";
-        $brainconfig .= '$hotel[\'homeRoom\'] = \'0\'; //Set the start room when you get in the hotel';
+        $brainconfig .= '$hotel[\'homeRoom\'] = \'0\'; //Set the start room when you get in the hotel' . "\n";
         $brainconfig .= '$hotel[\'external_Variables\'] = "https://cdn.galaxyservers.com.br/swf/gamedata/external_variables.php?id=' . $id_servidor . '";' . "\n";
         $brainconfig .= '$hotel[\'external_Variables_Override\'] = "https://cdn.galaxyservers.com.br/swf/gamedata/override/external_override_variables.txt?v=6";' . "\n";
         $brainconfig .= '$hotel[\'external_Texts\'] = "https://cdn.galaxyservers.com.br/swf/gamedata/external_flash_texts.php?id=' . $id_servidor . '";' . "\n";
