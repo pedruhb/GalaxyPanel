@@ -108,7 +108,7 @@ if (!isset($_SESSION['id_admin'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar conta de hospedagem!
 												</div>';
 
-												if (!PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
+												if (PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
 												} else {
 													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
