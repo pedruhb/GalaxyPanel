@@ -103,15 +103,15 @@ class PHBEmulador
         $emuconfig .= "#Game Configuration." . "\n";
         $emuconfig .= "\n";
         $emuconfig .= "#Host IP. Most likely just 0.0.0.0 Use 127.0.0.1 if you want to play on LAN." . "\n";
-        $emuconfig .= "game.host=127.0.0.1" . "\n";
+        $emuconfig .= "game.host=" . $config['EmuladorIP'] ."\n";
         $emuconfig .= "game.port=" . $server['porta_tcp'] . "\n";
         $emuconfig .= "\n";
         $emuconfig .= "#RCON Configuration." . "\n";
         $emuconfig .= "\n";
         $emuconfig .= "#RCON Host IP. Leave this at 127.0.0.1 if you're running your website on the same server as the emulator." . "\n";
-        $emuconfig .= "rcon.host=127.0.0.1" . "\n";
+        $emuconfig .= "rcon.host=" . $config['EmuladorIP'] ."\n";
         $emuconfig .= "rcon.port=" . $server['porta_mus'] . "" . "\n";
-        $emuconfig .= "rcon.allowed=127.0.0.1" . "\n";
+        $emuconfig .= "rcon.allowed=" . $config['EmuladorIP'] ."\n";
         $emuconfig .= "\n";
         $emuconfig .= "enc.enabled=true" . "\n";
         $emuconfig .= "enc.e=3" . "\n";

@@ -104,6 +104,11 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-emulador-texto2']; ?></p>
 									</div>
 									<?php
+
+									$updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+									$updatePort->bindValue(":porta", $myServer['porta_nitro']);
+									$updatePort->execute();
+
 									if (isset($_POST['desligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'desligar', 'data' => ['' => '']]))) {
 											PHBLogger::AddLog($lingua['gerenciamento-emulador-desligar-log']);
@@ -131,7 +136,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-reiniciar-erro'] . '</div>';
 										}
 									} else if (isset($_POST['ligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
-										chdir($_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/'.$myServer['usuario'].'/');
+										chdir($_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/' . $myServer['usuario'] . '/');
 										if (popen("Arcturus.exe", "r")) {
 											PHBLogger::AddLog($lingua['gerenciamento-emulador-ligar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">
