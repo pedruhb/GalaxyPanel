@@ -81,7 +81,7 @@ class PHBCmsConfig
         $brainconfig .= '$hotel[\'figuredata\'] = "https://cdn.galaxyservers.com.br/swf/gamedata/figuredata.xml";' . "\n";
         $brainconfig .= '$hotel[\'swfFolder\'] = "https://cdn.galaxyservers.com.br/swf/gordon/GALAXYSERVERS";' . "\n";
         $brainconfig .= '$hotel[\'swfFolderSwf\'] = "https://cdn.galaxyservers.com.br/swf/gordon/GALAXYSERVERS/Habbo.swf";' . "\n";
-        $brainconfig .= '$hotel[\'onlineCounter\'] = true; // Enable the user count in the client.' . "\n";
+        $brainconfig .= '$hotel[\'onlineCounter\'] = false; // Enable the user count in the client.' . "\n";
         $brainconfig .= '$hotel[\'diamonds.enabled\'] = true; // Enable diamonds in the hotel.' . "\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Website Setting */";
