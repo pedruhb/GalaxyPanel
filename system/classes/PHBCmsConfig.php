@@ -59,6 +59,7 @@ class PHBCmsConfig
         $brainconfig .= '$config[\'idHotel\'] = \'' . $id_servidor . '\';' . "\n";
         $brainconfig .= '$config[\'galaxyApiUrl\'] = \'https://painel.galaxyservers.com.br/system/api/\';' . "\n";
         $brainconfig .= '$config[\'galaxyApiKey\'] = \'' . md5($server['id'] . $server['usuario'] . $server['senha']) . '\';' . "\n";
+        $brainconfig .= '$config[\'nitroUrl\'] = "https://cdn.galaxyservers.com.br/nitro/index.html";'."\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Emu Settings */";
         $brainconfig .= "\n";
