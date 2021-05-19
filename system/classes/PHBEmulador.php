@@ -54,6 +54,7 @@ class PHBEmulador
 
         @mkdir($pasta);
         @mkdir($pasta . "plugins");
+        @mkdir($pasta . "ssl");
 
         if (
             copy($pasta_original . "Habbo.jar", $pasta . "Habbo.jar") &&
@@ -65,7 +66,9 @@ class PHBEmulador
             copy($pasta_original . "/plugins/CopyRooms.jar", $pasta . "/plugins/CopyRooms.jar") &&
             copy($pasta_original . "/plugins/CustomWired-1.0-PREVIEW.jar", $pasta . "/plugins/CustomWired-1.0-PREVIEW.jar") &&
             copy($pasta_original . "/plugins/NitroWebsockets-3.0.jar", $pasta . "/plugins/NitroWebsockets-3.0.jar") &&
-            copy($pasta_original . "/plugins/galaxyservers-1.jar", $pasta . "/plugins/galaxyservers-1.jar")
+            copy($pasta_original . "/plugins/galaxyservers-1.jar", $pasta . "/plugins/galaxyservers-1.jar") &&
+            copy($pasta_original . "/ssl/cert.pem", $pasta . "/ssl/cert.pem") && 
+            copy($pasta_original . "/ssl/privkey.pem", $pasta . "/ssl/privkey.pem")
         ) {
 
             $fp = fopen($pasta . "config.ini", "w");
