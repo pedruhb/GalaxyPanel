@@ -117,7 +117,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $_SESSION['id_painel'] . "\\thumbnails");
 									$updateCameraThumbFolder->execute();
 
-									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
 									$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $_SESSION['id_painel'] . "/");
 									$updateCameraUrl->execute();
 
