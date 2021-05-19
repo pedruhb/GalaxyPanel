@@ -89,7 +89,7 @@ class PHBCmsConfig
         $brainconfig .= "\n";
         $brainconfig .= '$config[\'hotelUrl\'] = "http://' . $server['hotel_url'] . '";//Address of your hotel. Does not end with a "/"' . "\n";
         $brainconfig .= '$config[\'skin\'] = "brain"; //Skin/template of your website' . "\n";
-        $brainconfig .= '$config[\'lang\'] = "en"; //Language of your website en/nl/es' . "\n";
+        $brainconfig .= '$config[\'lang\'] = "auto"; //Language of your website en/nl/es/pt/auto' . "\n";
         $brainconfig .= '$config[\'hotelName\'] = "' . $server['hotel_nome'] . '"; //Name of your hotel' . "\n";
         $brainconfig .= '$config[\'favicon\'] = "http://127.0.0.1/templates/brain/style/images/favicon/favicon.ico";' . "\n";
         $brainconfig .= '$config[\'staffCheckHk\'] = false; //Enable the staff pin in the housekeeping (true) or disable it (false)' . "\n";
