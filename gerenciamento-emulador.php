@@ -121,6 +121,8 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $_SESSION['id_painel'] . "/");
 									$updateCameraUrl->execute();
 
+									$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
+									$updateWhitelist->execute();
 
 									if (isset($_POST['desligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'desligar', 'data' => ['' => '']]))) {
