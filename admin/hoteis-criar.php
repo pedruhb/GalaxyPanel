@@ -86,6 +86,7 @@ if (!isset($_SESSION['id_admin'])) {
 												$pegaPlano->execute();
 												$plano = $pegaPlano->fetch();
 
+												$nitroPort = PHBTools::getNextNitroPort();
 												$insereHotel = $dbp->prepare("INSERT INTO `servidores` (`cliente_email`, `usuario`, `senha`, `plano`, `hotel_url`, `hotel_nome`, `porta_tcp`, `porta_mus`, `porta_nitro`, `data_criacao`) VALUES (:email, :usuario, :senha, :plano, :hurl, :nome, :tcp, :mus, :nitro, :dat);");
 												$insereHotel->bindValue(":email", $_POST['email']);
 												$insereHotel->bindValue(":usuario", $_POST['usuario']);
@@ -95,7 +96,7 @@ if (!isset($_SESSION['id_admin'])) {
 												$insereHotel->bindValue(":nome", $_POST['nome']);
 												$insereHotel->bindValue(":tcp", PHBTools::getNextTcpPort());
 												$insereHotel->bindValue(":mus", PHBTools::getNextMusPort());
-												$insereHotel->bindValue(":nitro", PHBTools::getNextNitroPort());
+												$insereHotel->bindValue(":nitro", $nitroPort);
 												$insereHotel->bindValue(":dat", time());
 												$insereHotel->execute();
 												$serverId = $dbp->lastInsertId();
@@ -130,19 +131,37 @@ if (!isset($_SESSION['id_admin'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao enviar CMS!
 												</div>';
 
+												PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+
 												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
 												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
 												PHBCmsConfig::configuraBrainCmsSSH($serverId);
 
+												/// Cria pasta da câmera
+												mkdir("C:\\inetpub\\wwwroot\\Camera\\".$_SESSION['id_painel']."\\");
 
 												/// Instala HK
 												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
 												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 
-												PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
-
 												PHBEmulador::copiarEmulador($serverId);
+
+												$updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+												$updatePort->bindValue(":porta", $nitroPort);
+												$updatePort->execute();
+			
+												$updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+												$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\".$serverId."\\");
+												$updateCameraFolder->execute();
+
+												$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
+												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\".$serverId."\\thumbnails");
+												$updateCameraThumbFolder->execute();
+
+												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+												$updateCameraUrl->bindValue(":folder", "http://camera.galaxyservers.com.br/".$serverId."/");
+												$updateCameraUrl->execute();
 
 												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">

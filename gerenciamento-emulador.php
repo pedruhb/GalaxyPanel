@@ -109,6 +109,19 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updatePort->bindValue(":porta", $myServer['porta_nitro']);
 									$updatePort->execute();
 
+									$updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+									$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\" . $_SESSION['id_painel'] . "\\");
+									$updateCameraFolder->execute();
+
+									$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
+									$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\Camera\\" . $_SESSION['id_painel'] . "\\thumbnails");
+									$updateCameraThumbFolder->execute();
+
+									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+									$updateCameraUrl->bindValue(":folder", "http://camera.galaxyservers.com.br/" . $_SESSION['id_painel'] . "/");
+									$updateCameraUrl->execute();
+
+
 									if (isset($_POST['desligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'desligar', 'data' => ['' => '']]))) {
 											PHBLogger::AddLog($lingua['gerenciamento-emulador-desligar-log']);
