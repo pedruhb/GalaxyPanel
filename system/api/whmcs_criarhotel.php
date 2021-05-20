@@ -80,8 +80,16 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $insereHotel->execute();
                 $serverId = $dbp->lastInsertId();
 
-                if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome']))
+                if ($plano['vesta_nome'] == null || $plano['vesta_nome'] == "")
+                    die("Plano inválido!");
+
+                if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome'])) {
                     echo 'Erro ao criar conta de hospedagem!';
+                    $deletaServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id");
+                    $deletaServer->bindValue(":id", $serverId);
+                    $deletaServer->execute();
+                    return;
+                }
 
                 if (!PHBVestaCP::addDominio($serverId, $_POST['url']) != 0)
                     echo 'Erro ao adicionar domínio na hospedagem!';
@@ -99,7 +107,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
 
                 PHBCmsConfig::configuraBrainCmsSSH($serverId);
-                
+
                 /// Cria pasta da câmera
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");

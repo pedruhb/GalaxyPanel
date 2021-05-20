@@ -101,83 +101,88 @@ if (!isset($_SESSION['id_admin'])) {
 												$insereHotel->execute();
 												$serverId = $dbp->lastInsertId();
 
-												if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome']))
+												if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome'])) {
 													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar conta de hospedagem!
 												</div>';
-
-												if (PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
+													$deletaServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id");
+													$deletaServer->bindValue(":id", $serverId);
+													$deletaServer->execute();
 												} else {
-													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+
+													if (PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
+													} else {
+														echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao adicionar domínio na hospedagem!
 												</div>';
-												}
+													}
 
-												if (!PHBVestaCP::criarDatabase($serverId, "h"))
-													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+													if (!PHBVestaCP::criarDatabase($serverId, "h"))
+														echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar banco de dados!
 												</div>';
 
-												if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
-													echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
+													if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
+														echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao enviar CMS!
 												</div>';
 
-												PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+													PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
 
-												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
-												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
-												PHBCmsConfig::configuraBrainCmsSSH($serverId);
+													PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
+													PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
+													PHBCmsConfig::configuraBrainCmsSSH($serverId);
 
-												/// Cria pasta da câmera
-												mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
-												mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
+													/// Cria pasta da câmera
+													mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
+													mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
 
-												/// Instala HK
-												PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
-												PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
-												PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
+													/// Instala HK
+													PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
+													PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
+													PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 
-												PHBEmulador::copiarEmulador($serverId);
+													PHBEmulador::copiarEmulador($serverId);
 
-												try {
-													$db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $_POST['usuario'] . '_h;charset=utf8', $_POST['usuario'] . '_h', $_POST['senha']);
-												} catch (PDOException $e) {
-													echo "Erro ao obter uma conexão com o servidor MySQL do hotel";
-												}
+													try {
+														$db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $_POST['usuario'] . '_h;charset=utf8', $_POST['usuario'] . '_h', $_POST['senha']);
+													} catch (PDOException $e) {
+														echo "Erro ao obter uma conexão com o servidor MySQL do hotel";
+													}
 
-												$updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
-												$updatePort->bindValue(":porta", $nitroPort);
-												$updatePort->execute();
+													$updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+													$updatePort->bindValue(":porta", $nitroPort);
+													$updatePort->execute();
 
-												$updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
-												$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\");
-												$updateCameraFolder->execute();
+													$updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+													$updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\");
+													$updateCameraFolder->execute();
 
-												$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
-												$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails\\");
-												$updateCameraThumbFolder->execute();
+													$updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
+													$updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails\\");
+													$updateCameraThumbFolder->execute();
 
-												$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
-												$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $serverId . "/");
-												$updateCameraUrl->execute();
+													$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
+													$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $serverId . "/");
+													$updateCameraUrl->execute();
 
-												$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
-												$updateWhitelist->execute();
+													$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
+													$updateWhitelist->execute();
 
-												echo '<div class="alert alert-solid-success mg-b-0" role="alert">
+													echo '<div class="alert alert-solid-success mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> O hotel foi criado com sucesso!
 												</div>';
+												}
 											} else {
 												echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
