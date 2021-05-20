@@ -434,7 +434,7 @@ class PHBVestaCP
             'cmd' => 'v-unsuspend-user',
             'arg1' => $server['usuario']
         );
-
+        PHBVestaCP::mudarSenhaDatabase($id_servidor, "h");
         $answer = PHBVestaCP::sendCurl($postvars);
         if ($answer == 0) {
             return true;
