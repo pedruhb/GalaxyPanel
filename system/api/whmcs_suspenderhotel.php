@@ -28,7 +28,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBVestaCP.php';
         if (PHBVestaCP::suspenderConta($servidor['id'])) {
             $updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
-            $updateServer->bindValue(":id", $_POST['suspender']);
+            $updateServer->bindValue(":id", $servidor['id']);
             $updateServer->execute();
             echo "OK";
         } else {
