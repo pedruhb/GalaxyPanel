@@ -27,6 +27,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         $servidor = $pegaServidor->fetch();
         require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBVestaCP.php';
         require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBSocket.php';
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBEmulador.php';
         @PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $servidor['id']);
         $deletaLogs = $dbp->prepare("DELETE FROM logs WHERE servidor = :id;");
         $deletaLogs->bindValue(":id", $servidor['id']);
