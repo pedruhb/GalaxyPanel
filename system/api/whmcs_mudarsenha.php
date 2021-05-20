@@ -21,7 +21,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
             die("Usuário não informado.");
         if (!isset($_POST['senha']))
             die("Senha não informada.");
-            
+
         $pegaServidor = $dbp->prepare("SELECT * FROM servidores WHERE usuario = :usuario");
         $pegaServidor->bindValue(":usuario", $_POST['usuario']);
         $pegaServidor->execute();
@@ -34,7 +34,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
 
         $updateSenha = $dbp->prepare("UPDATE servidores SET senha = :senha WHERE id = :id");
         $updateSenha->bindValue(":senha", $_POST['senha']);
-        $updateSenha->bindValue(":id", $mySerservidorver['id']);
+        $updateSenha->bindValue(":id", $servidor['id']);
         $updateSenha->execute();
 
         PHBVestaCP::mudarSenhaConta($servidor['id']);
