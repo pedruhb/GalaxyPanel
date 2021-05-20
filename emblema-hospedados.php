@@ -94,7 +94,6 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 													<th class="wd-25p"><?= $lingua['emblemas-hospedados-codigo'];?></th>
 													<th class="wd-25p"><?= $lingua['emblemas-hospedados-nome'];?></th>
 													<th class="wd-25p"><?= $lingua['emblemas-hospedados-descricao'];?></th>
-													<th class="wd-15p"><?= $lingua['emblemas-hospedados-usuario'];?></th>
 													<?php if (PHBPermissoes::Check("emblema_editar")) { ?><th class="wd-20p"></th><?php } ?>
 													<?php if (PHBPermissoes::Check("emblema_apagar")) { ?><th class="wd-20p"></th><?php } ?>
 												</tr>
@@ -111,7 +110,6 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 														<td class="text-primary"><?= $log['codigo']; ?></td>
 														<td class="text-primary"><?= $log['nome']; ?></td>
 														<td class="text-primary"><?= $log['descricao']; ?></td>
-														<td class="text-primary"><?= $log['username']; ?></td>
 														<?php if (PHBPermissoes::Check("emblema_editar")) { ?><td class="text-primary"><b><a href="/emblema-editar/<?= $log['codigo']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></b></td><?php } ?>
 														<?php if (PHBPermissoes::Check("emblema_apagar")) { ?><td class="text-primary">
 																<form method="post"><input type="hidden" name="codigo_emblema" value="<?= $log['codigo']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['emblemas-hospedados-apagar-confirmacao'];?>')"></form>
