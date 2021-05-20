@@ -36,7 +36,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         $deletaEmblemas->bindValue(":id", $servidor['id']);
         $deletaEmblemas->execute();
         PHBVestaCP::removerConta($servidor['id']);
-        PHBEmulador::apagarEmulador($servidor['id']);
+        @PHBEmulador::apagarEmulador($servidor['id']);
         $deleteServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id;");
         $deleteServer->bindValue(":id", $servidor['id']);
         $deleteServer->execute();
