@@ -91,8 +91,10 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                     return;
                 }
 
-                if (!PHBVestaCP::addDominio($serverId, $_POST['url']) != 0)
+                if (PHBVestaCP::addDominio($serverId, $_POST['url']) == 0) {
+                } else {
                     echo 'Erro ao adicionar domínio na hospedagem!';
+                }
 
                 if (!PHBVestaCP::criarDatabase($serverId, "h"))
                     echo 'Erro ao criar banco de dados!';
@@ -113,9 +115,9 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
 
                 /// Instala HK
-                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
-                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/");
-                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
+                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
+                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
+                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 
                 try {
                     $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $_POST['usuario'] . '_h;charset=utf8', $_POST['usuario'] . '_h', $_POST['senha']);
