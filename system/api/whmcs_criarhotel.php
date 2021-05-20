@@ -9,7 +9,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
     try {
         $dbp = new PDO('mysql:host=' . $database['host'] . ':' . $database['porta'] . ';dbname=' . $database['db'] . ';charset=utf8', $database['usuario'], $database['senha']);
     } catch (PDOException $e) {
-        die(1); /// Erro de conexão com o servidor Mysql Painel
+        die("Erro de conexão com o servidor MySQL do GalaxyPanel."); /// Erro de conexão com o servidor Mysql Painel
         return;
     }
 
