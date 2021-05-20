@@ -25,6 +25,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         if ($pegaServidor->rowCount() != 1)
             die("O hotel informado não existe!");
         $servidor = $pegaServidor->fetch();
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBVestaCP.php';
         if (PHBVestaCP::suspenderConta($servidor['id'])) {
             $updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
             $updateServer->bindValue(":id", $_POST['suspender']);
