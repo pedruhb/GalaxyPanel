@@ -66,6 +66,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $pegaPlano->execute();
                 $plano = $pegaPlano->fetch();
 
+                $nitroPort = PHBTools::getNextNitroPort();
                 $insereHotel = $dbp->prepare("INSERT INTO `servidores` (`cliente_email`, `usuario`, `senha`, `plano`, `hotel_url`, `hotel_nome`, `porta_tcp`, `porta_mus`, `porta_nitro`, `data_criacao`) VALUES (:email, :usuario, :senha, :plano, :hurl, :nome, :tcp, :mus, :nitro, :dat);");
                 $insereHotel->bindValue(":email", $_POST['email']);
                 $insereHotel->bindValue(":usuario", $_POST['usuario']);
@@ -75,7 +76,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $insereHotel->bindValue(":nome", $_POST['nome']);
                 $insereHotel->bindValue(":tcp", PHBTools::getNextTcpPort());
                 $insereHotel->bindValue(":mus", PHBTools::getNextMusPort());
-                $insereHotel->bindValue(":nitro", PHBTools::getNextNitroPort());
+                $insereHotel->bindValue(":nitro", $nitroPort);
                 $insereHotel->bindValue(":dat", time());
                 $insereHotel->execute();
                 $serverId = $dbp->lastInsertId();
