@@ -92,20 +92,47 @@ if (isset($_GET['api']) && $_GET['api'] != "") {
                 if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
                     echo 'Erro ao enviar CMS!';
 
+                PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+
                 PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
 
                 PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
 
                 PHBCmsConfig::configuraBrainCmsSSH($serverId);
-
-                sleep(1);
                 
-                /// Instala HK
-                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
-                PHBTools::descompactarTarSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
-                PHBTools::apagarArquivoSSH($serverId, "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+                /// Cria pasta da câmera
+                @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
+                @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
 
-                PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
+                /// Instala HK
+                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
+                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/");
+                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['hotel_url'] . "/public_html/hk.tar");
+
+                try {
+                    $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $_POST['usuario'] . '_h;charset=utf8', $_POST['usuario'] . '_h', $_POST['senha']);
+                } catch (PDOException $e) {
+                    echo "Erro ao obter uma conexão com o servidor MySQL do hotel";
+                }
+
+                $updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+                $updatePort->bindValue(":porta", $nitroPort);
+                $updatePort->execute();
+
+                $updateCameraFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.camera';");
+                $updateCameraFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\");
+                $updateCameraFolder->execute();
+
+                $updateCameraThumbFolder = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'imager.location.output.thumbnail';");
+                $updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails\\");
+                $updateCameraThumbFolder->execute();
+
+                $updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
+                $updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $serverId . "/");
+                $updateCameraUrl->execute();
+
+                $updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
+                $updateWhitelist->execute();
 
                 PHBEmulador::copiarEmulador($serverId);
 
