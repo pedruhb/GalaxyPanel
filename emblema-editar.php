@@ -8,6 +8,18 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 	header("Location: /index");
 	die();
 }
+
+$pegaTextos = $dbp->prepare("SELECT * FROM emblemas WHERE codigo = :codigo AND habbo_id = :id");
+$pegaTextos->bindValue(':codigo', $_GET['codigo']);
+$pegaTextos->bindValue(':id', $_SESSION['id_painel']);
+$pegaTextos->execute();
+if ($pegaTextos->rowCount() == 0) {
+	header("Location: /index");
+	return;
+} else {
+	$textos = $pegaTextos->fetch();
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -81,7 +93,7 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-extensao'] . '</div>';
 											} else {
 
-												$VerificaHospedados = $db->prepare("UPDATE emblemas SET nome = :nome, descricao = :descricao WHERE codigo = :codigo AND habbo_id = :id");
+												$VerificaHospedados = $dbp->prepare("UPDATE emblemas SET nome = :nome, descricao = :descricao WHERE codigo = :codigo AND habbo_id = :id");
 												$VerificaHospedados->bindParam(':codigo', $codigo);
 												$VerificaHospedados->bindParam(':nome', $nome);
 												$VerificaHospedados->bindParam(':descricao', $descricao);
@@ -110,18 +122,15 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-preencha'] . '</div>';
 										}
 									}
-
-									$pegaTextos = $db->prepare("SELECT * FROM emblemas WHERE codigo = :codigo AND habbo_id = :id");
+									$pegaTextos = $dbp->prepare("SELECT * FROM emblemas WHERE codigo = :codigo AND habbo_id = :id");
 									$pegaTextos->bindValue(':codigo', $_GET['codigo']);
 									$pegaTextos->bindValue(':id', $_SESSION['id_painel']);
 									$pegaTextos->execute();
 									if ($pegaTextos->rowCount() == 0) {
-										header("Location: /index");
 										return;
 									} else {
 										$textos = $pegaTextos->fetch();
 									}
-
 									?>
 									<form method="post" enctype="multipart/form-data">
 										<div class="row row-sm">
