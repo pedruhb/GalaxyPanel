@@ -81,10 +81,11 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['emblemas-editar-erro-extensao'] . '</div>';
 											} else {
 
-												$VerificaHospedados = $db->prepare("UPDATE phb_hk_emblemas SET nome = :nome, descricao = :descricao WHERE codigo = :codigo");
+												$VerificaHospedados = $db->prepare("UPDATE emblemas SET nome = :nome, descricao = :descricao WHERE codigo = :codigo AND habbo_id = :id");
 												$VerificaHospedados->bindParam(':codigo', $codigo);
 												$VerificaHospedados->bindParam(':nome', $nome);
 												$VerificaHospedados->bindParam(':descricao', $descricao);
+												$VerificaHospedados->bindParam(':id', $_SESSION['id_painel']);
 												$VerificaHospedados->execute();
 
 												if ($arquivo['tmp_name'] != null) {
@@ -110,8 +111,9 @@ if (!PHBPermissoes::Check("emblema_editar") || !isset($_GET['codigo'])) {
 										}
 									}
 
-									$pegaTextos = $db->prepare("SELECT * FROM phb_hk_emblemas WHERE codigo = :codigo");
+									$pegaTextos = $db->prepare("SELECT * FROM emblemas WHERE codigo = :codigo AND habbo_id = :id");
 									$pegaTextos->bindValue(':codigo', $_GET['codigo']);
+									$pegaTextos->bindValue(':id', $_SESSION['id_painel']);
 									$pegaTextos->execute();
 									if ($pegaTextos->rowCount() == 0) {
 										header("Location: /index");
