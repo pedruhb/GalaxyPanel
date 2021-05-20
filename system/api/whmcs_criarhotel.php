@@ -66,6 +66,9 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $pegaPlano->execute();
                 $plano = $pegaPlano->fetch();
 
+                if ($plano['vesta_nome'] == null || $plano['vesta_nome'] == "")
+                    die("Plano inválido!");
+
                 $nitroPort = PHBTools::getNextNitroPort();
                 $insereHotel = $dbp->prepare("INSERT INTO `servidores` (`cliente_email`, `usuario`, `senha`, `plano`, `hotel_url`, `hotel_nome`, `porta_tcp`, `porta_mus`, `porta_nitro`, `data_criacao`) VALUES (:email, :usuario, :senha, :plano, :hurl, :nome, :tcp, :mus, :nitro, :dat);");
                 $insereHotel->bindValue(":email", $_POST['email']);
@@ -80,9 +83,6 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $insereHotel->bindValue(":dat", time());
                 $insereHotel->execute();
                 $serverId = $dbp->lastInsertId();
-
-                if ($plano['vesta_nome'] == null || $plano['vesta_nome'] == "")
-                    die("Plano inválido!");
 
                 if (!PHBVestaCP::criarConta($_POST['usuario'], $_POST['senha'], $_POST['email'], $plano['vesta_nome'])) {
                     echo 'Erro ao criar conta de hospedagem!';
