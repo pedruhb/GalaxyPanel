@@ -1,6 +1,6 @@
 <?php
 
-if (isset($_GET['api']) && $_GET['api'] != "") {
+if (isset($_POST['api']) && $_POST['api'] != "") {
 
     define('PHB_HK', 1);
     require_once $_SERVER['DOCUMENT_ROOT'] . '/system/config.php';
@@ -20,7 +20,7 @@ if (isset($_GET['api']) && $_GET['api'] != "") {
         $config[$dbConfig['chave']] = $dbConfig['valor'];
     }
 
-    if ($config['AdminApiKey'] == $_GET['api']) {
+    if ($config['AdminApiKey'] == $_POST['api']) {
 
         if (!isset($_POST['email']))
             die("Email do cliente não informado.");
