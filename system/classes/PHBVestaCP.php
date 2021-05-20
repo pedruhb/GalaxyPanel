@@ -5,8 +5,9 @@ if (!defined("PHB_HK")) die("Arquivo bloqueado.");
 class PHBVestaCP
 {
 
-    
-    public static function obtemInformacoesUsuario(int $id_servidor){
+
+    public static function obtemInformacoesUsuario(int $id_servidor)
+    {
         global $config;
         global $dbp;
 
@@ -23,10 +24,11 @@ class PHBVestaCP
             'arg2' => "json"
         );
 
-        return PHBVestaCP::sendCurl($postvars);  
+        return PHBVestaCP::sendCurl($postvars);
     }
 
-    public static function criarDominioDns(int $id_servidor, string $dominio){
+    public static function criarDominioDns(int $id_servidor, string $dominio)
+    {
         global $config;
         global $dbp;
 
@@ -50,10 +52,11 @@ class PHBVestaCP
             return true;
         } else {
             return false;
-        } 
+        }
     }
 
-    public static function apagarDominioDns(int $id_servidor, string $dominio){
+    public static function apagarDominioDns(int $id_servidor, string $dominio)
+    {
         global $config;
         global $dbp;
 
@@ -76,10 +79,11 @@ class PHBVestaCP
             return true;
         } else {
             return false;
-        } 
+        }
     }
 
-    public static function addRegistroDns(int $id_servidor, string $dominio, string $registro, string $valor, string $tipo, string $prioridade){
+    public static function addRegistroDns(int $id_servidor, string $dominio, string $registro, string $valor, string $tipo, string $prioridade)
+    {
         global $config;
         global $dbp;
 
@@ -105,7 +109,8 @@ class PHBVestaCP
         return $answer;
     }
 
-    public static function recriarDnsDominio(int $id_servidor, string $dominio){
+    public static function recriarDnsDominio(int $id_servidor, string $dominio)
+    {
         global $config;
         global $dbp;
 
@@ -128,10 +133,11 @@ class PHBVestaCP
             return true;
         } else {
             return false;
-        } 
+        }
     }
-    
-    public static function removerDnsDominio(int $id_servidor, string $dominio, int $dns_id){
+
+    public static function removerDnsDominio(int $id_servidor, string $dominio, int $dns_id)
+    {
         global $config;
         global $dbp;
 
@@ -156,7 +162,7 @@ class PHBVestaCP
             return true;
         } else {
             return false;
-        } 
+        }
     }
 
     public static function removerConta(int $id_servidor)
@@ -467,6 +473,19 @@ class PHBVestaCP
         } else {
             return false;
         }
+    }
+
+    public static function listUsers()
+    {
+        global $config;
+        $postvars = array(
+            'user' => $config["VestaUsername"],
+            'password' => $config["VestaPassword"],
+            'returncode' => 'yes',
+            'cmd' => 'v-list-users',
+            'arg1' => 'json'
+        );
+        echo PHBVestaCP::sendCurl($postvars);
     }
 
     public static function addDominio(int $id_servidor, string $dominio)
