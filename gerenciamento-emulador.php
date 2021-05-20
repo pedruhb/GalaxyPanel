@@ -123,6 +123,9 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 
 									$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
 									$updateWhitelist->execute();
+									
+									$updateHotelName = $db->prepare("UPDATE catalog_pages SET caption = REPLACE(caption, \"HOTELNAME\", \"".$myServer['hotel_nome']."\");");
+									$updateHotelName->execute();
 
 									if (isset($_POST['desligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										if (PHBSocket::SendMessage(json_encode(['key' => 'desligar', 'data' => ['' => '']]))) {
