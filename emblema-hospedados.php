@@ -77,7 +77,7 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 											$apagaTexto->bindValue(':codigo', $_POST['codigo_emblema']);
 											$apagaTexto->execute();
 
-											PHBTools::removerArquivo($config[' '] . $_POST['codigo_emblema'] . '.gif');
+											PHBTools::removerArquivo($config['CaminhoUploadEmblema'] . $_POST['codigo_emblema'] . '.gif');
 
 											PHBLogger::AddLog($lingua['emblemas-hospedados-apagar-log']." \"" . $_POST['codigo_emblema'] . "\".");
 
@@ -101,7 +101,8 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 											</thead>
 											<tbody>
 												<?php
-												$obtemLogs = $db->prepare("SELECT phb_hk_emblemas.*, users.username FROM phb_hk_emblemas, users WHERE users.id = phb_hk_emblemas.user_id ORDER BY phb_hk_emblemas.id DESC");
+												$obtemLogs = $dbp->prepare("SELECT * FROM emblemas WHERE habbo_id = :id ORDER BY id DESC");
+												$obtemLogs->bindValue(":id", $_SESSION['id_painel']);
 												$obtemLogs->execute();
 												while ($log = $obtemLogs->fetch()) {
 												?>
