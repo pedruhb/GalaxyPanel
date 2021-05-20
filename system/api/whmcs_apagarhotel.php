@@ -26,7 +26,8 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
             die("O hotel informado não existe!");
         $servidor = $pegaServidor->fetch();
         require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBVestaCP.php';
-        PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $servidor['id']);
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/system/classes/PHBSocket.php';
+        @PHBSocket::SendMessageToHotel(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]), $servidor['id']);
         $deletaLogs = $dbp->prepare("DELETE FROM logs WHERE servidor = :id;");
         $deletaLogs->bindValue(":id", $servidor['id']);
         $deletaLogs->execute();
