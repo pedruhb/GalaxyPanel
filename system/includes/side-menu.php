@@ -264,11 +264,6 @@
 										<a class="nav-sub-link" href="/gerenciamento-bancodedados"><?= $lingua['menu-gerenciamento-gerenciar-bancodedados']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("gerenciamento_permissoes")) { ?>
-									<li class="nav-sub-item">
-										<a class="nav-sub-link" href="/gerenciamento-permissoes"><?= $lingua['menu-gerenciamento-gerenciar-permissoes']; ?></a>
-									</li>
-								<?php } ?>
 								<?php if (PHBPermissoes::Check("gerenciamento_catalogo_paginas")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-catalogo-paginas"><?= $lingua['menu-gerenciamento-gerenciar-catalogo']; ?></a>
