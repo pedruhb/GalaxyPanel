@@ -279,13 +279,12 @@ $userSettings = $pegaUsersSettings->fetch();
 												<strong>'.$lingua['generico-erro'].'</strong> ' . $lingua['usuarios-editar-erro-simesmo'] . '</div>';
 												} else {
 
-													$editarUsuario = $db->prepare("UPDATE `users` SET `motto`= :motto, `mail`= :mail, `game_level`= :game_level, `game_total_level`= :game_total_level, `prefixo`= :prefixo, `promo_level`= :promo_level WHERE `username`= :username");
+													$editarUsuario = $db->prepare("UPDATE `users` SET `motto`= :motto, `mail`= :mail, `game_level`= :game_level, `game_total_level`= :game_total_level, `prefixo`= :prefixo WHERE `username`= :username");
 													$editarUsuario->bindValue(':motto', $_POST['motto']);
 													$editarUsuario->bindValue(':mail', $_POST['mail']);
 													$editarUsuario->bindValue(':game_level', $_POST['game_level']);
 													$editarUsuario->bindValue(':game_total_level', $_POST['game_total_level']);
 													$editarUsuario->bindValue(':prefixo', $_POST['prefixo']);
-													$editarUsuario->bindValue(':promo_level', $_POST['promo_level']);
 													$editarUsuario->bindValue(':username', $_GET['username']);
 													$editarUsuario->execute();
 													PHBSocket::SendMessage(json_encode(['key' => 'setmotto', 'data' => ['user_id' => $userId, 'motto' => $_POST['motto']]]));
@@ -394,12 +393,6 @@ $userSettings = $pegaUsersSettings->fetch();
 													<div class="form-group">
 														<p class="mg-b-10"><?= $lingua['usuarios-editar-pontoseventototal']; ?></p>
 														<input type="number" class="form-control" name="game_total_level" value="<?= $user['game_total_level']; ?>">
-													</div>
-												</div>
-												<div class="col-md-2">
-													<div class="form-group">
-														<p class="mg-b-10"><?= $lingua['usuarios-editar-pontospromocao']; ?></p>
-														<input type="number" class="form-control" name="promo_level" value="<?= $user['promo_level']; ?>">
 													</div>
 												</div>
 												<div class="col-md-2">
