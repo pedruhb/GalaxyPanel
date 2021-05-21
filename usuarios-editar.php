@@ -265,7 +265,7 @@ $userSettings = $pegaUsersSettings->fetch();
 										<?php
 										if (isset($_POST['editar-usuario']) && PHBPermissoes::Check("usuarios_editar")) {
 
-											if (isset($_POST['motto']) && isset($_POST['mail']) && isset($_POST['prefixo']) && isset($_POST['game_level']) && isset($_POST['game_total_level']) && isset($_POST['promo_level']) && isset($_POST['respects_received']) && isset($_POST['achievement_score']) &&  $_POST['mail'] != "" && $_POST['game_level'] != "" && $_POST['game_total_level'] != "" && $_POST['promo_level'] != "" && $_POST['respects_received'] != "" && $_POST['achievement_score'] != "") {
+											if (isset($_POST['motto']) && isset($_POST['mail']) && isset($_POST['prefixo']) && isset($_POST['game_level']) && isset($_POST['game_total_level']) && isset($_POST['respects_received']) && isset($_POST['achievement_score']) &&  $_POST['mail'] != "" && $_POST['game_level'] != "" && $_POST['game_total_level'] != "" && $_POST['respects_received'] != "" && $_POST['achievement_score'] != "") {
 
 												$getUserId = $db->prepare("SELECT id FROM users WHERE `username`= :username");
 												$getUserId->bindValue(':username', $_GET['username']);
