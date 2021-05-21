@@ -147,12 +147,7 @@ $userSettings = $pegaUsersSettings->fetch();
 												</div>
 											</div>
 
-											<div class="col-md-2">
-												<div class="form-group">
-													<p class="mg-b-10">&nbsp;</p>
-													<a href="<?= str_replace("%id%", $user['id'], $config['AcessarContaUsuarioUrl']); ?>" class="btn ripple btn-light"><?= $lingua['usuarios-editar-entrarnaconta']; ?></a>
-												</div>
-											</div>
+					
 
 											<?php if ($apiIpCurrent['status'] == "success") { ?>
 												<div class="col-md-2">
