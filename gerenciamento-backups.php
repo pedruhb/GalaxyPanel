@@ -12,7 +12,9 @@ if (!PHBPermissoes::Check("gerenciamento_backups")) {
 if (isset($_POST['baixar_backup']) && PHBPermissoes::Check("gerenciamento_backups")) {
 	@mkdir($_SERVER['DOCUMENT_ROOT'] . '/system/temp/');
 	PHBTools::receberArquivosSSH("/backup/" . $_POST['baixar_backup'], $_SERVER['DOCUMENT_ROOT'] . '/system/temp/' . $_POST['baixar_backup']);
-	PHBTools::downloadLocalFile($_SERVER['DOCUMENT_ROOT'] . '/system/temp/' . $_POST['baixar_backup']);
+	//PHBTools::downloadLocalFile($_SERVER['DOCUMENT_ROOT'] . '/system/temp/' . $_POST['baixar_backup']);
+	header("Location: /system/temp/download.php?file=".$_POST['baixar_backup']);
+	
 }
 ?>
 <!DOCTYPE html>
