@@ -82,6 +82,12 @@
 										<a class="nav-sub-link" href="/reinstalar-catalogo"><?= $lingua['menu-reinstalar-catalogo']; ?></a>
 									</li>
 								<?php } ?>
+								<?php if (PHBPermissoes::Check("reinstalacao_configurarcms")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/configurar-cms"><?= $lingua['menu-configurarcms']; ?></a>
+									</li>
+								<?php } ?>
+								
 								<?php /* if (PHBPermissoes::Check("reinstalacao_player")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/reinstalar-player"><?= $lingua['menu-reinstalar-player-radio']; ?></a>

@@ -1153,3 +1153,13 @@ $lingua['gerenciamento-reinstalar-catalogo-erro'] = "Houve um erro ao reinstalar
 $lingua['gerenciamento-reinstalar-catalogo-atencao'] = "Atenção!";
 $lingua['gerenciamento-reinstalar-catalogo-atencao2'] = "Ao reinstalar o catálogo do seu hotel, todas as edições realizadas nele serão perdidas!";
 $lingua['gerenciamento-reinstalar-catalogo-atencao3'] = "Tem certeza que deseja continuar?";
+
+/// configurar-cms
+$lingua['menu-configurarcms'] = "Configurar CMS";
+$lingua['gerenciamento-reinstalar-configurarcms-botao'] = "Configurar CMS";
+$lingua['gerenciamento-reinstalar-configurarcms-texto2'] = "Ao apertar no botão, o arquivo brain-config.php de sua cms será refeito.";
+$lingua['gerenciamento-reinstalar-configurarcms-atencao'] = "Tem certeza que deseja configurar sua cms?";
+$lingua['gerenciamento-reinstalar-configurarcms-texto1'] = "Configurar CMS";
+$lingua['gerenciamento-reinstalar-configurarcms-titulo'] = "Configurar CMS";
+$lingua['gerenciamento-reinstalar-configurarcms-log'] = "Configurou a CMS";
+$lingua['gerenciamento-reinstalar-configurarcms-sucesso'] = "A CMS foi configurada com sucesso.";
