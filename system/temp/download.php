@@ -2,15 +2,15 @@
 
 session_start();
 
-if (!isset($_SESSION['id_painel'])) header("location: https://painel.galaxyservers.com.br/gerenciamento-backups");
+if (!isset($_SESSION['id_painel'])) header("location: https://painel.galaxyservers.host/gerenciamento-backups");
 	
-if(!isset($_GET['file'])) header("location: https://painel.galaxyservers.com.br/gerenciamento-backups");
+if(!isset($_GET['file'])) header("location: https://painel.galaxyservers.host/gerenciamento-backups");
 
-if(!file_exists($_GET['file'])) header("location: https://painel.galaxyservers.com.br/gerenciamento-backups");
+if(!file_exists($_GET['file'])) header("location: https://painel.galaxyservers.host/gerenciamento-backups");
 
 $extensao = explode(".", $_GET['file'])[2];
 
-if($extensao != "tar" && $extensao != "tar.gz" && $extensao != "zip") header("location: https://painel.galaxyservers.com.br/gerenciamento-backups");
+if($extensao != "tar" && $extensao != "tar.gz" && $extensao != "zip") header("location: https://painel.galaxyservers.host/gerenciamento-backups");
 
 header($_SERVER['SERVER_PROTOCOL'] . ' 200 OK');
 header("Content-Type: application/zip");

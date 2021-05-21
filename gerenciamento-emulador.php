@@ -118,7 +118,7 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									$updateCameraThumbFolder->execute();
 
 									$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
-									$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $_SESSION['id_painel'] . "/");
+									$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.host/camera/" . $_SESSION['id_painel'] . "/");
 									$updateCameraUrl->execute();
 
 									$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");

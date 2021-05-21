@@ -171,7 +171,7 @@ if (!isset($_SESSION['id_admin'])) {
 													$updateCameraThumbFolder->execute();
 
 													$updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
-													$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.com.br/camera/" . $serverId . "/");
+													$updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.host/camera/" . $serverId . "/");
 													$updateCameraUrl->execute();
 
 													$updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
