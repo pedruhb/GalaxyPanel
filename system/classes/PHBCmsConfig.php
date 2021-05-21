@@ -39,6 +39,9 @@ class PHBCmsConfig
         $getServer->execute();
         $server = $getServer->fetch();
 
+        $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0);
+        if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+
         $brainconfig = '<?php' . "\n";
         $brainconfig .= 'if(!defined(\'BRAIN_CMS\')) ' . "\n";
         $brainconfig .= '{';
@@ -70,7 +73,7 @@ class PHBCmsConfig
         $brainconfig .= "\n";
         $brainconfig .= '$config[\'hotelUrl\'] = "http://' . $server['hotel_url'] . '";//Address of your hotel. Does not end with a "/"' . "\n";
         $brainconfig .= '$config[\'skin\'] = "brain"; //Skin/template of your website' . "\n";
-        $brainconfig .= '$config[\'lang\'] = "auto"; //Language of your website en/nl/es/pt/auto' . "\n";
+        $brainconfig .= '$config[\'lang\'] = "'.$lang.'"; //Language of your website en/es/pt/auto' . "\n";
         $brainconfig .= '$config[\'hotelName\'] = "' . $server['hotel_nome'] . '"; //Name of your hotel' . "\n";
         $brainconfig .= '$config[\'favicon\'] = "/favicon.ico";' . "\n";
         $brainconfig .= '$config[\'staffCheckHk\'] = false; //Enable the staff pin in the housekeeping (true) or disable it (false)' . "\n";

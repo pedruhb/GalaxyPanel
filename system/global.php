@@ -25,6 +25,7 @@ $getConfigs->execute();
 while ($dbConfig = $getConfigs->fetch()) {
     $config[$dbConfig['chave']] = $dbConfig['valor'];
 }
+$config['linguasAceitas'] = ['es', 'en', 'pt'];
 
 /// Obtem dados do usuário na variável myServer
 if (isset($_SESSION['id_painel'])) {
@@ -59,8 +60,7 @@ if (isset($_SESSION['id_painel'])) {
 $lingua = array();
 require_once $_SERVER['DOCUMENT_ROOT'] . '/system/linguas/pt.php';
 $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
-$linguasAceitas = ['es', 'en'];
-if (in_array($lang, $linguasAceitas)) {
+if (in_array($lang, $config['linguasAceitas'])) {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/system/linguas/' . $lang . '.php';
 }
 
