@@ -12,12 +12,6 @@ class PHBDatabase
 
         /* Insere dados de permissões */
 
-        /// Notícias
-        PHBDatabase::addPermissao("noticia_escrever", 1);
-        PHBDatabase::addPermissao("noticia_historico", 1);
-        PHBDatabase::addPermissao("noticia_apagar", 1);
-        PHBDatabase::addPermissao("noticia_editar", 1);
-
         /// Log's
         PHBDatabase::addPermissao("logs_conversas", 1);
         PHBDatabase::addPermissao("logs_console", 1);
@@ -121,6 +115,7 @@ class PHBDatabase
         PHBDatabase::addPermissao("reinstalacao_player", 1);
         PHBDatabase::addPermissao("reinstalacao_emu", 1);
         PHBDatabase::addPermissao("reinstalacao_hk", 1);
+        PHBDatabase::addPermissao("reinstalacao_catalogo", 1);
     }
 
     private static function addPermissao($nome, $padrao)
