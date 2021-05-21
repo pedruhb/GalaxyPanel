@@ -87,7 +87,7 @@ if (!PHBPermissoes::Check("reinstalacao_db")) {
 
 											/// Importa banco de dados
 											$importar = PHBDatabase::importarSql($_SESSION['id_painel'],  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
-											
+
 											if ($apagar && $criar && $importar) {
 
 												/// Log
@@ -97,6 +97,10 @@ if (!PHBPermissoes::Check("reinstalacao_db")) {
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-sucesso'] . '</div>';
+
+												$updateHotelName = $db->prepare("UPDATE catalog_pages SET caption = REPLACE(caption, \"HOTELNAME\", \"".$myServer['hotel_nome']."\");");
+												$updateHotelName->execute();
+												
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">

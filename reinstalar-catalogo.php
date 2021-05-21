@@ -89,13 +89,17 @@ if (!PHBPermissoes::Check("reinstalacao_catalogo")) {
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-reinstalar-catalogo-sucesso'] . '</div>';
+
+												$updateHotelName = $db->prepare("UPDATE catalog_pages SET caption = REPLACE(caption, \"HOTELNAME\", \"".$myServer['hotel_nome']."\");");
+												$updateHotelName->execute();
+												
 											} else {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-catalogo-erro'] . '</div>';
 											}
-											
+
 									}
 									?>
 									<center>
