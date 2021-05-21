@@ -73,8 +73,9 @@ if (!PHBPermissoes::Check("emblema_hospedados")) {
 									<?php
 										if (isset($_POST['codigo_emblema']) && PHBPermissoes::Check("emblema_apagar")) {
 
-											$apagaTexto = $db->prepare("DELETE FROM phb_hk_emblemas WHERE codigo = :codigo");
+											$apagaTexto = $dbp->prepare("DELETE FROM emblemas WHERE codigo = :codigo AND habbo_id = :id");
 											$apagaTexto->bindValue(':codigo', $_POST['codigo_emblema']);
+											$apagaTexto->bindValue(':id', $_SESSION['id_painel']);
 											$apagaTexto->execute();
 
 											PHBTools::removerArquivo($config['CaminhoUploadEmblema'] . $_POST['codigo_emblema'] . '.gif');
