@@ -1114,7 +1114,7 @@ $lingua['gerenciamento-dnsadd-valor'] = "Valor";
 $lingua['gerenciamento-dnsadd-tipo'] = "Tipo";
 $lingua['gerenciamento-dnsadd-botao'] = "Adicionar Registro";
 $lingua['gerenciamento-dnsadd-prioridade'] = "Prioridade (opcional)";
-$lingua['gerenciamento-dnsadd-sucesso'] = "Registro DNS adicionado com sucesso.";
+$lingua['gerenciamento-dnsadd-sucesso']  = "Registro DNS adicionado com sucesso.";
 $lingua['gerenciamento-dnsadd-log'] = "Adicionou um Registro DNS ao domínio ";
 $lingua['gerenciamento-dnsadd-erro'] = "Há um campo inválido, verifique as informações e tente novamente.";
 
@@ -1140,3 +1140,17 @@ $lingua['gerenciamento-trocarsenha-erro6'] = "A nova senha é a mesma senha que 
 
 $lingua['principal-uso-espaço'] = "Uso de espaço";
 $lingua['principal-uso-espaço-total'] = "Espaço total:";
+
+/// reinstalar-catalogo
+$lingua['menu-reinstalar-catalogo'] = "Reinstalar Catálogo";
+$lingua['gerenciamento-reinstalar-catalogo-titulo'] = "Reinstalar Catálogo";
+$lingua['gerenciamento-reinstalar-catalogo-texto1'] = "Reinstalar Catálogo";
+$lingua['gerenciamento-reinstalar-catalogo-texto2'] = "Reinstale o catálogo do seu hotel.";
+$lingua['gerenciamento-reinstalar-catalogo-botao'] = "Reinstalar";
+$lingua['gerenciamento-reinstalar-catalogo-erro-emu'] = "Desligue seu emulador antes de reinstalar o catálogo.";
+$lingua['gerenciamento-reinstalar-catalogo-sucesso']  = "Seu catálogo foi reinstalado com sucesso.";
+$lingua['gerenciamento-reinstalar-catalogo-log']  = "Reinstalou o catálogo.";
+$lingua['gerenciamento-reinstalar-catalogo-erro'] = "Houve um erro ao reinstalar o catálogo.";
+$lingua['gerenciamento-reinstalar-catalogo-atencao'] = "Atenção!";
+$lingua['gerenciamento-reinstalar-catalogo-atencao2'] = "Ao reinstalar o catálogo do seu hotel, todas as edições realizadas nele serão perdidas!";
+$lingua['gerenciamento-reinstalar-catalogo-atencao3'] = "Tem certeza que deseja continuar?";

@@ -57,6 +57,11 @@
 										<a class="nav-sub-link" href="/reinstalar-hk"><?= $lingua['menu-reinstalar-hk']; ?></a>
 									</li>
 								<?php } ?>
+								<?php if (PHBPermissoes::Check("reinstalacao_catalogo")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/reinstalar-catalogo"><?= $lingua['menu-reinstalar-catalogo']; ?></a>
+									</li>
+								<?php } ?>
 								<?php /* if (PHBPermissoes::Check("reinstalacao_player")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/reinstalar-player"><?= $lingua['menu-reinstalar-player-radio']; ?></a>
