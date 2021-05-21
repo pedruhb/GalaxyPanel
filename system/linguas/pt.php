@@ -1147,7 +1147,6 @@ $lingua['gerenciamento-reinstalar-catalogo-titulo'] = "Reinstalar Catálogo";
 $lingua['gerenciamento-reinstalar-catalogo-texto1'] = "Reinstalar Catálogo";
 $lingua['gerenciamento-reinstalar-catalogo-texto2'] = "Reinstale o catálogo do seu hotel.";
 $lingua['gerenciamento-reinstalar-catalogo-botao'] = "Reinstalar";
-$lingua['gerenciamento-reinstalar-catalogo-erro-emu'] = "Desligue seu emulador antes de reinstalar o catálogo.";
 $lingua['gerenciamento-reinstalar-catalogo-sucesso']  = "Seu catálogo foi reinstalado com sucesso.";
 $lingua['gerenciamento-reinstalar-catalogo-log']  = "Reinstalou o catálogo.";
 $lingua['gerenciamento-reinstalar-catalogo-erro'] = "Houve um erro ao reinstalar o catálogo.";

@@ -72,14 +72,6 @@ if (!PHBPermissoes::Check("reinstalacao_catalogo")) {
 									<?php
 									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_db")) {
 
-										if (PHBSocket::SendMessage(json_encode(['key' => 'serverinfo', 'data' => ['' => '']]))) {
-											echo '<div class="alert alert-solid-danger" role="alert">
-											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
-											<span aria-hidden="true">&times;</span></button>
-											<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-db-erro-emu'] . '</div>';
-										} else {
-
-
 											$db->query("DROP TABLE `items_base`;");
 											$db->query("DROP TABLE `catalog_items`;");
 											$db->query("DROP TABLE `catalog_pages`;");
@@ -103,7 +95,7 @@ if (!PHBPermissoes::Check("reinstalacao_catalogo")) {
 												<span aria-hidden="true">&times;</span></button>
 												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-reinstalar-catalogo-erro'] . '</div>';
 											}
-										}
+											
 									}
 									?>
 									<center>
