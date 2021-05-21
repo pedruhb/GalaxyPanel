@@ -86,7 +86,7 @@ class PHBCmsConfig
         $brainconfig .= '$config[\'newsCommandEnable\'] = true; //Enable news commands' . "\n";
         $brainconfig .= '$config[\'newsCommandFilter\'] = true; //Enable wordfilter on news commands (the filter use the db tabels wordfilter and wordfilter_characters)' . "\n";
         $brainconfig .= '$config[\'alertReferrer\'] = true;' . "\n";
-        $brainconfig .= '$config[\'alert\'] = \'BrainCMS Beta\'; //Alert message. If you don\'t want a alert, you fill in \'nomessage\' or you do leave it blank.' . "\n";
+        $brainconfig .= '$config[\'alert\'] = \'\'; //Alert message. If you don\'t want a alert, you fill in \'nomessage\' or you do leave it blank.' . "\n";
         $brainconfig .= '$config[\'brainversion\'] = \'1.8.1\'; // Please do not change.' . "\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Client Setting */";
