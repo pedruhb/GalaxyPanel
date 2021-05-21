@@ -117,7 +117,7 @@ if (!isset($_GET['id'])) {
 												$selectRanks->execute();
 												return $selectRanks->fetch()[0];
 											}
-											$selectRanks = $db->prepare("SELECT * FROM `information_schema`.`COLUMNS` WHERE TABLE_SCHEMA='" . $database['db'] . "' AND TABLE_NAME='permissions' ORDER BY ORDINAL_POSITION;");
+											$selectRanks = $db->prepare("SELECT * FROM `information_schema`.`COLUMNS` WHERE TABLE_SCHEMA='" . $myServer['usuario'] . "_h' AND TABLE_NAME='permissions' ORDER BY ORDINAL_POSITION;");
 											$selectRanks->bindParam(':id', $id);
 											$selectRanks->execute();
 											while ($rank = $selectRanks->fetch()) {
