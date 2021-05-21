@@ -98,7 +98,7 @@ class PHBCmsConfig
         $brainconfig .= '$hotel[\'homeRoom\'] = \'0\'; //Set the start room when you get in the hotel' . "\n";
         $brainconfig .= '$hotel[\'external_Variables\'] = "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=' . $id_servidor . '";' . "\n";
         $brainconfig .= '$hotel[\'external_Variables_Override\'] = "https://cdn.galaxyservers.host/swf/gamedata/override/external_override_variables.txt?v=6";' . "\n";
-        $brainconfig .= '$hotel[\'external_Texts\'] = "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=' . $id_servidor . '&lang=".$config[\'lang\'];' . "\n";
+        $brainconfig .= '$hotel[\'external_Texts\'] = "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=' . $id_servidor . '&amp;lang=".$config[\'lang\'];' . "\n";
         $brainconfig .= '$hotel[\'external_Texts_Override\'] = "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=' . $id_servidor . '";' . "\n";
         $brainconfig .= '$hotel[\'productdata\'] = "https://cdn.galaxyservers.host/swf/gamedata/productdata.txt";' . "\n";
         $brainconfig .= '$hotel[\'furnidata\'] = "https://cdn.galaxyservers.host/swf/gamedata/furnidata.xml";' . "\n";
