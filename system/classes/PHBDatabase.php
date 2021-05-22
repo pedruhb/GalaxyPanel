@@ -52,11 +52,12 @@ class PHBDatabase
         PHBDatabase::addPermissao("gerenciamento_backups", 0);
         PHBDatabase::addPermissao("gerenciamento_plugins", 0);
         PHBDatabase::addPermissao("gerenciamento_addplugins", 0);
-        PHBDatabase::addPermissao("gerenciamento_dominios", 0);
-        PHBDatabase::addPermissao("gerenciamento_adicionardominio", 0);
-        PHBDatabase::addPermissao("gerenciamento_dns", 0);
-        PHBDatabase::addPermissao("gerenciamento_dnsadd", 0);
-        PHBDatabase::addPermissao("gerenciamento_trocarsenha", 0);
+        PHBDatabase::addPermissao("gerenciamento_dominios", 1);
+        PHBDatabase::addPermissao("gerenciamento_adicionardominio", 1);
+        PHBDatabase::addPermissao("gerenciamento_dns", 1);
+        PHBDatabase::addPermissao("gerenciamento_dnsadd", 1);
+        PHBDatabase::addPermissao("gerenciamento_trocarsenha", 1);
+        PHBDatabase::addPermissao("gerenciamento_catalogo_hospedaricone", 0);
 
         /// Emblema
         PHBDatabase::addPermissao("emblema_hospedar", 1);

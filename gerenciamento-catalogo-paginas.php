@@ -65,6 +65,7 @@ if (!PHBPermissoes::Check("gerenciamento_catalogo_paginas")) {
 						<div class="col-lg-12 mt-xl-4">
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
+								<?php if(PHBPermissoes::Check("gerenciamento_catalogo_hospedaricone")){ ?><button type="button" class="btn btn-primary my-2 btn-icon-text" style="float: right;" onclick="location.href='/gerenciamento-catalogo-hospedaricone'"><i class="fa fa-plus" aria-hidden="true"></i> <?= $lingua['gerenciamento-catalogo-paginas-hospicone']; ?></button><?php }?>
 									<div>
 										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-catalogo-paginas-texto1']; ?></h6>
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-catalogo-paginas-texto2']; ?></p>

@@ -1163,3 +1163,16 @@ $lingua['gerenciamento-reinstalar-configurarcms-texto1'] = "Configurar CMS";
 $lingua['gerenciamento-reinstalar-configurarcms-titulo'] = "Configurar CMS";
 $lingua['gerenciamento-reinstalar-configurarcms-log'] = "Configurou a CMS";
 $lingua['gerenciamento-reinstalar-configurarcms-sucesso'] = "A CMS foi configurada com sucesso.";
+
+$lingua['gerenciamento-catalogo-paginas-hospicone'] = "Hospedar ícone";
+
+// gerenciamento-hospedaricone.php
+$lingua['gerenciamento-hospedaricone-titulo'] = "Hospedar Ícone";
+$lingua['gerenciamento-hospedaricone-texto1'] = "Hospedando um Ícone";
+$lingua['gerenciamento-hospedaricone-texto2'] = "Ao hospedar, você receberá uma série de números que deverá ser usada em seu icon_image.";
+$lingua['gerenciamento-hospedaricone-erro1'] = "A extensão do arquivo tem que ser em .png";
+$lingua['gerenciamento-hospedaricone-erro2'] = "Não foi possível mover a imagem para a pasta configurada, verifique as permissões da pasta e tente novamente.";
+$lingua['gerenciamento-hospedaricone-erro3'] = "Preencha todos os dados para hospedar o ícone.";
+$lingua['gerenciamento-hospedaricone-botao'] = "Hospedar Ícone";
+$lingua['gerenciamento-hospedaricone-log'] = "Hospedou o ícone ";
+$lingua['gerenciamento-hospedaricone-sucesso'] = "O ícone foi hospedado: ";

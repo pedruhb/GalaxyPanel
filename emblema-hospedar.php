@@ -74,7 +74,12 @@ if (!PHBPermissoes::Check("emblema_hospedar")) {
 											$descricao = $_POST['descricao'];
 											$arquivo = $_FILES['arquivo'];
 											$extensao_arquivo = strrchr($arquivo['name'], '.');
-											if ($extensao_arquivo != ".gif") {
+											if ($arquivo['size'] > 1000000) {
+												echo '<div class="alert alert-solid-danger" role="alert">
+												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+												<span aria-hidden="true">&times;</span></button>
+												<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['upload-limit-erro'] . '</div>';
+											} else if ($extensao_arquivo != ".gif") {
 												echo '<div class="alert alert-solid-danger" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
