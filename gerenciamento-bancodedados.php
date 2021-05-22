@@ -126,7 +126,7 @@ $_SESSION['gerenciamento_bancodedados_ip'] = $config['VestaServerIP'];
 	<script src="/assets/js/index.js"></script>
 	<script>
 		$(document).ready(function() {
-			document.getElementById("divPhpMyAdmin").innerHTML = "<iframe id=\"iframe\" src=\"/assets/phpMyAdmin-5.1.0-all-languages/index.php\">";
+			document.getElementById("divPhpMyAdmin").innerHTML = "<iframe id=\"iframe\" src=\"<?= $config['LinkPHPMyAdminIframe']; ?>\">";
 		});
 	</script>
 </body>
