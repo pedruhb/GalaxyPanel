@@ -10,9 +10,10 @@ if (!PHBPermissoes::Check("gerenciamento_arquivos")) {
 }
 
 $_SESSION['gerenciamento_arquivos_ip'] = $config['VestaServerIP'];
+$_SESSION['gerenciamento_arquivos_porta'] = $config['VestaServerSSHPort'];
 $_SESSION['gerenciamento_arquivos_user'] = $myServer['usuario'];
 $_SESSION['gerenciamento_arquivos_pass'] = $myServer['senha'];
-$_SESSION['gerenciamento_arquivos_path'] = '/home/'.$myServer['usuario'].'/web/'.$myServer['hotel_url'].'/public_html/';
+$_SESSION['gerenciamento_arquivos_path'] = '/home/'.$myServer['usuario'].'/web/';
 
 ?>
 <!DOCTYPE html>
