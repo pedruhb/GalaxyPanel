@@ -1,5 +1,5 @@
 <?php
-
+set_time_limit(0);
 if (isset($_POST['api']) && $_POST['api'] != "") {
 
     define('PHB_HK', 1);
