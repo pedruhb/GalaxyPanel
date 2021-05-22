@@ -40,7 +40,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         $deleteServer = $dbp->prepare("DELETE FROM servidores WHERE id = :id;");
         $deleteServer->bindValue(":id", $servidor['id']);
         $deleteServer->execute();
-        echo "OK";
+        echo "success";
     } else {
         die("Api Key inválida!");
         return;

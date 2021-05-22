@@ -47,7 +47,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         $atualizaPlano->execute();
 
         if (PHBVestaCP::mudarPacoteConta($servidor['id'], $plano['vesta_nome'])) {
-            echo "OK";
+            echo "success";
         } else
             echo "Erro ao mudar plano";
             

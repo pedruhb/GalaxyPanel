@@ -40,7 +40,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
         PHBVestaCP::mudarSenhaConta($servidor['id']);
         PHBVestaCP::mudarSenhaDatabase($servidor['id'], "h");
         PHBEmulador::configurarEmulador($servidor['id']);
-        echo "OK";
+        echo "success";
 
     } else {
         die("Api Key inválida!");

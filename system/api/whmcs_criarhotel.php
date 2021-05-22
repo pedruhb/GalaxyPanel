@@ -147,7 +147,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
 
                 PHBEmulador::copiarEmulador($serverId);
 
-                die("OK");
+                die("success");
             } else {
                 die("Já existe um hotel com esse domínio!");
             }

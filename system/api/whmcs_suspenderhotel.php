@@ -30,7 +30,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
             $updateServer = $dbp->prepare("UPDATE servidores SET bloqueado = 'sim' WHERE id = :id;");
             $updateServer->bindValue(":id", $servidor['id']);
             $updateServer->execute();
-            echo "OK";
+            echo "success";
         } else {
             echo "Erro ao suspender hotel";
         }
