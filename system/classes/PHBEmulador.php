@@ -76,7 +76,7 @@ class PHBEmulador
             fclose($fp);
 
             $fp = fopen($pasta . "run.bat", "w");
-            fwrite($fp, "title \"".$server['usuario']." - ".$server['hotel_url']." ".$server['hotel nome']."\" && cd \"".$pasta."\" && java -Dfile.encoding=UTF-8 -jar Habbo.jar");
+            fwrite($fp, "title \"".$server['usuario']." - ".$server['hotel_url']." ".$server['hotel_nome']."\" && cd \"".$pasta."\" && java -Dfile.encoding=UTF-8 -jar Habbo.jar");
             fclose($fp);
 
             PHBEmulador::updateEmuNitroPort($id_servidor);
