@@ -186,7 +186,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             if (ssh2_scp_send($conexao, $arquivo,  $destino, 0644)) {
                 ssh2_exec($conexao, 'exit');
@@ -201,7 +201,7 @@ class PHBTools
         global $config;
         global $dbp;
 
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $config['RootSSHUser'], $config['RootSSHPass'])) {
             if (ssh2_scp_recv($conexao, $arquivo, $destino)) {
                 return true;
@@ -218,7 +218,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo.'    2>tar.'.time().'.log');
            // stream_set_blocking($stream, true);
@@ -235,7 +235,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && rm -r public_html ');
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/ && mkdir public_html ');
@@ -250,7 +250,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/public_html/ && rm -r adminpan ');
             ssh2_exec($conexao, 'cd /home/' . $myServer['usuario'] . '/web/' . $myServer['hotel_url'] . '/public_html/ && mkdir adminpan ');
@@ -265,7 +265,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             ssh2_exec($conexao, 'mkdir '.$path);
         }
@@ -279,7 +279,7 @@ class PHBTools
         $getServer->bindValue(":id", $id_servidor);
         $getServer->execute();
         $myServer = $getServer->fetch();
-        $conexao = ssh2_connect($config['VestaServerIP'], 22);
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
             ssh2_exec($conexao, 'rm ' . $arquivo);
         }
