@@ -150,7 +150,8 @@ $opts = array(
 		// Items volume
 		array(
 			'driver'      => 'SFTPphpseclib',
-			'host'        => $_SESSION['gerenciamento_arquivos_ip'].":".$_SESSION['gerenciamento_arquivos_porta'],
+			'host'        => $_SESSION['gerenciamento_arquivos_ip'],
+			'port'        => $_SESSION['gerenciamento_arquivos_porta'],
 			'path'        => $_SESSION['gerenciamento_arquivos_path'], // or folder id as root
 			'user'        => $_SESSION['gerenciamento_arquivos_user'],  // @JSON String access token including refresh token
 			'pass'        => $_SESSION['gerenciamento_arquivos_pass'],
