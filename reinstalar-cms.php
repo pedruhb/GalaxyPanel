@@ -81,7 +81,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 										if ($pegaCms->rowCount() > 0) {
 											$cms = $pegaCms->fetch();
 
-											if ($cms['plano_minimo'] >= $myServer['plano']) {
+											if ($myServer['plano'] >= $cms['plano_minimo']) {
 
 												/// Reinstala CMS
 												PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
