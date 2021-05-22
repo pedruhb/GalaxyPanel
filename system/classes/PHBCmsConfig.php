@@ -39,8 +39,12 @@ class PHBCmsConfig
         $getServer->execute();
         $server = $getServer->fetch();
 
-        $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);	
-        if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+        if(isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])){
+             $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);	
+             if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+        } else {
+            $lang = "auto";
+        }
 
         $brainconfig = '<?php' . "\n";
         $brainconfig .= 'if(!defined(\'BRAIN_CMS\')) ' . "\n";
