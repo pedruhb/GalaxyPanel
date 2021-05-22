@@ -75,6 +75,10 @@ class PHBEmulador
             fwrite($fp, PHBEmulador::gerarConfig($id_servidor));
             fclose($fp);
 
+            $fp = fopen($pasta . "run.bat", "w");
+            fwrite($fp, "cd \"".$pasta."\" && java -Dfile.encoding=UTF-8 -jar Habbo.jar");
+            fclose($fp);
+
             PHBEmulador::updateEmuNitroPort($id_servidor);
             
             return true;

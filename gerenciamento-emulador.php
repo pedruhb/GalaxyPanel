@@ -154,19 +154,18 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-reiniciar-erro'] . '</div>';
 										}
 									} else if (isset($_POST['ligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
-										chdir($_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/' . $myServer['usuario'] . '/');
-										if (popen("Arcturus.exe", "r")) {
-											PHBLogger::AddLog($lingua['gerenciamento-emulador-ligar-log']);
+										
+										$taskName = "emu".time();
+										shell_exec('SCHTASKS /F /Create /TN '.$taskName.' /TR "' . $_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/' . $myServer['usuario'] . '/run.bat' . '"" /SC DAILY /RU INTERACTIVE');
+										shell_exec('SCHTASKS /RUN /TN "'.$taskName.'');
+										shell_exec('SCHTASKS /DELETE /TN "'.$taskName.'" /F');
+										
+										PHBLogger::AddLog($lingua['gerenciamento-emulador-ligar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">
 										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 										<span aria-hidden="true">&times;</span></button>
 										<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-emulador-ligar-sucesso'] . '</div>';
-										} else {
-											echo '<div class="alert alert-solid-danger" role="alert">
-										<button aria-label="Close" class="close" data-dismiss="alert" type="button">
-										<span aria-hidden="true">&times;</span></button>
-										<strong>' . $lingua['generico-erro'] . '</strong> ' . $lingua['gerenciamento-emulador-ligar-erro'] . '</div>';
-										}
+										
 									}
 									?>
 									<center>
