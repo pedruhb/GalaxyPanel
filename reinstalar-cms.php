@@ -141,7 +141,8 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 												$pegaCms = $dbp->prepare("SELECT * FROM cms ORDER BY id DESC");
 												$pegaCms->execute();
 												while ($cms = $pegaCms->fetch()) {
-													echo '<option value ="' . $cms['id'] . '">' . $cms['nome'] . '</option>';
+													if($cms['plano_minimo'] > $myServer['plano']) $disabled="disabled";else $disabled="";
+													echo '<option value ="' . $cms['id'] . '" '.$disabled.'>' . $cms['nome'] . '</option>';
 												}
 												?>
 											</select>
