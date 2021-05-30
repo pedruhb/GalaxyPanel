@@ -1176,3 +1176,5 @@ $lingua['gerenciamento-hospedaricone-erro3'] = "Preencha todos os dados para hos
 $lingua['gerenciamento-hospedaricone-botao'] = "Hospedar Ícone";
 $lingua['gerenciamento-hospedaricone-log'] = "Hospedou o ícone ";
 $lingua['gerenciamento-hospedaricone-sucesso'] = "O ícone foi hospedado: ";
+
+$lingua['reinstalar-cms-plano-minimo'] = "Plano mínimo para uso:";
