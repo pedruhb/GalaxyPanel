@@ -67,11 +67,10 @@ class PHBCmsConfig
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'galaxyApiKey', md5($server['id'] . $server['usuario'] . $server['senha']));
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelUrl', "http://" . $server['hotel_url']);
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelName', $server['hotel_nome']);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=%idhotel%");
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=%idhotel%&lang=%lang%");
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=%idhotel%");
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'startMotto', $server['hotel_nome']." ƒ|");
-        
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=" . $id_servidor);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=" . $id_servidor . "&lang=" . $lang);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=" . $id_servidor);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'startMotto', $server['hotel_nome'] . " ƒ|");
     }
 
     public static function alteraConfigCmsDb(int $id_servidor, string $chave, string $valor)
@@ -89,7 +88,6 @@ class PHBCmsConfig
         $update->bindParam(":valor", $valor);
         $update->bindParam(":chave", $chave);
         $update->execute();
-
     }
 
     public static function geraBrainConfig(int $id_servidor)
