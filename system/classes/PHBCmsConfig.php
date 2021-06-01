@@ -68,7 +68,7 @@ class PHBCmsConfig
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelUrl', "http://" . $server['hotel_url']);
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelName', $server['hotel_nome']);
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=" . $id_servidor);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=" . $id_servidor . "&lang=" . $lang);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts/" . $id_servidor . "/" . $lang);
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=" . $id_servidor);
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'startMotto', $server['hotel_nome'] . " ƒ|");
         PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'emuHost', $config['EmuladorIP']);
