@@ -1200,3 +1200,12 @@ $lingua['gerenciamento-configuracoes-hk-salvar'] = "Salvar alterações";
 $lingua['gerenciamento-configuracoes-hk-log'] = "Editou as configurações do HK";
 
 $lingua['menu-gerenciamento-config-hk'] = "Configurações do HK";
+
+/// gerenciamento-config-cms
+$lingua['gerenciamento-config-cms-titulo'] =  "Configurações do CMS";
+$lingua['gerenciamento-config-cms-texto1']  =  "Configurações do CMS";
+$lingua['gerenciamento-config-cms-texto2'] = "Configure a CMS de seu hotel.";
+$lingua['menu-gerenciamento-config-cms'] = "Configurações da CMS";
+$lingua['gerenciamento-config-cms-log'] = "Alterou as configurações da CMS";
+$lingua['gerenciamento-config-cms-sucesso'] = "As configurações foram salvas com sucesso!";
+$lingua['gerenciamento-config-cms-salvar'] = "Salvar alterações";

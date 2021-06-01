@@ -120,6 +120,7 @@ class PHBDatabase
         PHBDatabase::addPermissao("reinstalacao_configurarcms", 1);
 
         PHBDatabase::addPermissao("gerenciamento_configuracoes_hk", 1);
+        PHBDatabase::addPermissao("gerenciamento_configuracoes_cms", 1);
 
     }
 
