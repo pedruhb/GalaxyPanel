@@ -109,7 +109,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
 
                 PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
 
-                PHBCmsConfig::configuraBrainCmsSSH($serverId);
+                PHBCmsConfig::configuraBrainCmsDbSSH($serverId);
 
                 /// Cria pasta da câmera
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
