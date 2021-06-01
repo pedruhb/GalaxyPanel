@@ -1178,3 +1178,25 @@ $lingua['gerenciamento-hospedaricone-log'] = "Hospedou o ícone ";
 $lingua['gerenciamento-hospedaricone-sucesso'] = "O ícone foi hospedado: ";
 
 $lingua['reinstalar-cms-plano-minimo'] = "Plano mínimo para uso:";
+
+/// gerenciamento-config-hk
+$lingua['gerenciamento-configuracoes-hk-titulo'] =  "Configurações do HK";
+$lingua['gerenciamento-configuracoes-hk-texto1']  =  "Configurações do HK";
+$lingua['gerenciamento-configuracoes-hk-texto2'] = "Configure o HK de seu hotel.";
+$lingua['gerenciamento-configuracoes-hk-sucesso'] = "Configurações salvas com sucesso.";
+$lingua['gerenciar-configuracoes-hk-discordwh'] = "Ativar Discord Webhook?";
+$lingua['gerenciar-configuracoes-hk-discordwhlink'] = "Link do WebHook";
+$lingua['gerenciar-configuracoes-hk-logs'] = "Permissão Log's";
+$lingua['gerenciar-configuracoes-hk-noticias'] = "Permissão Notícias";
+$lingua['gerenciar-configuracoes-hk-emblemas'] = "Permissão Emblemas";
+$lingua['gerenciar-configuracoes-hk-filtro'] = "Permissão Filtro";
+$lingua['gerenciar-configuracoes-hk-bans'] = "Permissão Bans";
+$lingua['gerenciar-configuracoes-hk-infracoes'] = "Permissão Infrações";
+$lingua['gerenciar-configuracoes-hk-usuario'] = "Permissão Usuários";
+$lingua['gerenciar-configuracoes-hk-quartos'] = "Permissão Quartos";
+$lingua['gerenciar-configuracoes-hk-raros'] = "Permissão Raros";
+$lingua['gerenciar-configuracoes-hk-avancado'] = "Permissão Avançada";
+$lingua['gerenciamento-configuracoes-hk-salvar'] = "Salvar alterações";
+$lingua['gerenciamento-configuracoes-hk-log'] = "Editou as configurações do HK";
+
+$lingua['menu-gerenciamento-config-hk'] = "Configurações do HK";

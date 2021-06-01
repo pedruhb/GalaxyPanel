@@ -118,6 +118,9 @@ class PHBDatabase
         PHBDatabase::addPermissao("reinstalacao_hk", 1);
         PHBDatabase::addPermissao("reinstalacao_catalogo", 1);
         PHBDatabase::addPermissao("reinstalacao_configurarcms", 1);
+
+        PHBDatabase::addPermissao("gerenciamento_configuracoes_hk", 1);
+
     }
 
     private static function addPermissao($nome, $padrao)

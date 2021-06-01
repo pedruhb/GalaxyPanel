@@ -249,6 +249,11 @@
 										<a class="nav-sub-link" href="/gerenciamento-hospedarimagem"><?= $lingua['menu-gerenciamento-hospedar-imagem']; ?></a>
 									</li>
 								<?php } ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_configuracoes_hk")) { ?>
+									<li class="nav-sub-item">
+										<a class="nav-sub-link" href="/gerenciamento-config-hk"><?= $lingua['menu-gerenciamento-config-hk']; ?></a>
+									</li>
+								<?php } ?>
 								<?php if (PHBPermissoes::Check("gerenciamento_arquivos")) { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-arquivos"><?= $lingua['menu-gerenciamento-gerenciar-arquivos']; ?></a>
