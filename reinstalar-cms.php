@@ -88,7 +88,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 												PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
 												PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
 												PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
-												PHBCmsConfig::configuraBrainCmsSSH($_SESSION['id_painel']);
+												PHBCmsConfig::configuraBrainCmsDbSSH($_SESSION['id_painel']);
 
 												/// Instala HK
 												PHBTools::criarPastaSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/adminpan/");

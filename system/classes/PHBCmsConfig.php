@@ -7,7 +7,6 @@ class PHBCmsConfig
 
     public static function configuraBrainCmsSSH(int $id_servidor)
     {
-        global $config;
         global $dbp;
 
         $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
@@ -28,6 +27,71 @@ class PHBCmsConfig
         unlink($arquivo_temp);
     }
 
+    public static function configuraBrainCmsDbSSH(int $id_servidor)
+    {
+        global $dbp;
+        global $config;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        @mkdir($_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/");
+
+        $configcms = PHBCmsConfig::geraBrainConfigDb($id_servidor);
+        $arquivo_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/brain-config-" . time() . ".php";
+
+        $fp = fopen($arquivo_temp, "w");
+        fwrite($fp, $configcms);
+        fclose($fp);
+
+        PHBTools::enviarArquivoSSH($id_servidor, $arquivo_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/system/brain-config.php");
+        unlink($arquivo_temp);
+
+        /// Deleta tabela de configurações e importa a nova.
+
+        $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $server['usuario'] . '_h;charset=utf8', $server['usuario'] . '_h', $server['senha']);
+        $db->query("DROP TABLE IF EXISTS `brain_config_galaxy`;");
+        PHBDatabase::importarSql($id_servidor,  $_SERVER['DOCUMENT_ROOT'] . "/system/brain_config_galaxy.sql");
+
+        if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+            $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+            if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+        } else {
+            $lang = "auto";
+        }
+
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'idHotel', $id_servidor);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'lang', $lang);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'galaxyApiKey', md5($server['id'] . $server['usuario'] . $server['senha']));
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelUrl', "http://" . $server['hotel_url']);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelName', $server['hotel_nome']);
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=%idhotel%");
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts.php?id=%idhotel%&lang=%lang%");
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=%idhotel%");
+        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'startMotto', $server['hotel_nome']." ƒ|");
+        
+    }
+
+    public static function alteraConfigCmsDb(int $id_servidor, string $chave, string $valor)
+    {
+        global $dbp;
+        global $config;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+        $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $server['usuario'] . '_h;charset=utf8', $server['usuario'] . '_h', $server['senha']);
+
+        $update = $db->prepare("UPDATE `brain_config_galaxy` SET `valor`= :valor WHERE `chave`= :chave  LIMIT 1;");
+        $update->bindParam(":valor", $valor);
+        $update->bindParam(":chave", $chave);
+        $update->execute();
+
+    }
+
     public static function geraBrainConfig(int $id_servidor)
     {
 
@@ -39,9 +103,9 @@ class PHBCmsConfig
         $getServer->execute();
         $server = $getServer->fetch();
 
-        if(isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])){
-             $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);	
-             if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+        if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+            $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+            if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
         } else {
             $lang = "auto";
         }
@@ -66,7 +130,7 @@ class PHBCmsConfig
         $brainconfig .= '$config[\'idHotel\'] = \'' . $id_servidor . '\';' . "\n";
         $brainconfig .= '$config[\'galaxyApiUrl\'] = \'https://painel.galaxyservers.host/system/api/\';' . "\n";
         $brainconfig .= '$config[\'galaxyApiKey\'] = \'' . md5($server['id'] . $server['usuario'] . $server['senha']) . '\';' . "\n";
-        $brainconfig .= '$config[\'nitroUrl\'] = "https://cdn.galaxyservers.host/nitro/index.html";'."\n";
+        $brainconfig .= '$config[\'nitroUrl\'] = "https://cdn.galaxyservers.host/nitro/index.html";' . "\n";
         $brainconfig .= "\n";
         $brainconfig .= "/* Emu Settings */";
         $brainconfig .= "\n";
@@ -77,7 +141,7 @@ class PHBCmsConfig
         $brainconfig .= "\n";
         $brainconfig .= '$config[\'hotelUrl\'] = "http://' . $server['hotel_url'] . '";//Address of your hotel. Does not end with a "/"' . "\n";
         $brainconfig .= '$config[\'skin\'] = "brain"; //Skin/template of your website' . "\n";
-        $brainconfig .= '$config[\'lang\'] = "'.$lang.'"; //Language of your website en/es/pt/auto' . "\n";
+        $brainconfig .= '$config[\'lang\'] = "' . $lang . '"; //Language of your website en/es/pt/auto' . "\n";
         $brainconfig .= '$config[\'hotelName\'] = "' . $server['hotel_nome'] . '"; //Name of your hotel' . "\n";
         $brainconfig .= '$config[\'favicon\'] = "/favicon.ico";' . "\n";
         $brainconfig .= '$config[\'staffCheckHk\'] = false; //Enable the staff pin in the housekeeping (true) or disable it (false)' . "\n";
@@ -182,6 +246,93 @@ class PHBCmsConfig
         $brainconfig .= 'break;' . "\n";
         $brainconfig .= '}' . "\n";
         $brainconfig .= ' ?>';
+        return $brainconfig;
+    }
+
+    public static function geraBrainConfigDb(int $id_servidor)
+    {
+
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+            $lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
+            if (!in_array($lang, $config['linguasAceitas'])) $lang = "auto";
+        } else {
+            $lang = "auto";
+        }
+
+        $brainconfig = '<?php' . "\n";
+        $brainconfig .= 'if(!defined(\'BRAIN_CMS\')) ' . "\n";
+        $brainconfig .= '{';
+        $brainconfig .= 'die(\'Sorry but you cannot access this file!\'); ' . "\n";
+        $brainconfig .= '}' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Configurações do Banco de Dados */";
+        $brainconfig .= "\n";
+        $brainconfig .= '$db[\'host\'] = \'' . $config['VestaServerIP'] . '\'; //Mysql\'s Host' . "\n";
+        $brainconfig .= '$db[\'port\'] = \'3306\'; //Mysql\'s port' . "\n";
+        $brainconfig .= '$db[\'user\'] = "' . $server['usuario'] . '_h"; //Mysql\'s user' . "\n";
+        $brainconfig .= '$db[\'pass\'] = \'' . $server['senha'] . '\'; //Mysql\'s password' . "\n";
+        $brainconfig .= '$db[\'db\'] = "' . $server['usuario'] . '_h"; //Mysql\'s database' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= "/* Obtém configurações diretamente da database */";
+        $brainconfig .= "\n";
+        $brainconfig .= 'try {' . "\n";
+        $brainconfig .= '    $dbh = new PDO(\'mysql:host=\' . $db[\'host\'] . \':\' . $db[\'port\'] . \';charset=utf8;dbname=\' . $db[\'db\'] . \'\', $db[\'user\'], $db[\'pass\']);' . "\n";
+        $brainconfig .= '} catch (PDOException $e) {' . "\n";
+        $brainconfig .= '    die("Erro ao conectar no servidor MySQL!");' . "\n";
+        $brainconfig .= '}' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= ' $obtemBrainConfig = $dbh->prepare("SELECT * FROM brain_config_galaxy ORDER BY tipo");' . "\n";
+        $brainconfig .= '$obtemBrainConfig->execute();' . "\n";
+        $brainconfig .= ' while ($brainConfig = $obtemBrainConfig->fetch()) {' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= '  if ($brainConfig[\'valor\'] == "true")' . "\n";
+        $brainconfig .= '     $brainConfig[\'valor\'] = true;' . "\n";
+        $brainconfig .= ' else if ($brainConfig[\'valor\'] == "false")' . "\n";
+        $brainconfig .= '     $brainConfig[\'valor\'] = false;' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= ' switch ($brainConfig[\'tipo\']) {' . "\n";
+        $brainconfig .= '    case "config":';
+        $brainconfig .= '       $config[$brainConfig[\'chave\']] = $brainConfig[\'valor\'];' . "\n";
+        $brainconfig .= '       break;' . "\n";
+        $brainconfig .= '     case "hotel":' . "\n";
+        $brainconfig .= '        $hotel[$brainConfig[\'chave\']] = $brainConfig[\'valor\'];' . "\n";
+        $brainconfig .= '         break;' . "\n";
+        $brainconfig .= '    case "email":' . "\n";
+        $brainconfig .= '          $email[$brainConfig[\'chave\']] = $brainConfig[\'valor\'];' . "\n";
+        $brainconfig .= '          break;' . "\n";
+        $brainconfig .= ' }' . "\n";
+        $brainconfig .= '  }' . "\n";
+        $brainconfig .= "\n";
+        $brainconfig .= ' switch ($config[\'hotelEmu\']) {' . "\n";
+        $brainconfig .= '    case "arcturus":' . "\n";
+        $brainconfig .= '       $emuUse[\'user_wardrobe\']  = \'users_wardrobe\';' . "\n";
+        $brainconfig .= '       $emuUse[\'ip_last\'] = \'ip_current\';' . "\n";
+        $brainconfig .= '      $emuUse[\'respect\'] = \'respects_received\';' . "\n";
+        $brainconfig .= '      $emuUse[\'user_stats\'] = \'users_settings\';' . "\n";
+        $brainconfig .= '   $emuUse[\'user_stats_user_id\'] = \'user_id\';' . "\n";
+        $brainconfig .= '    $emuUse[\'OnlineTime\'] = \'online_time\';' . "\n";
+        $brainconfig .= '    break;' . "\n";
+        $brainconfig .= ' case "plusemu":' . "\n";
+        $brainconfig .= '   $emuUse[\'user_wardrobe\']  = \'user_wardrobe\';' . "\n";
+        $brainconfig .= '    $emuUse[\'ip_last\'] = \'ip_last\';' . "\n";
+        $brainconfig .= '   $emuUse[\'respect\'] = \'Respect\';' . "\n";
+        $brainconfig .= '    $emuUse[\'user_stats\'] = \'user_stats\';' . "\n";
+        $brainconfig .= '    $emuUse[\'user_stats_user_id\'] = \'id\';' . "\n";
+        $brainconfig .= '     $emuUse[\'OnlineTime\'] = \'OnlineTime\';' . "\n";
+        $brainconfig .= '     break;' . "\n";
+        $brainconfig .= ' default:' . "\n";
+        $brainconfig .= '    //Nothing' . "\n";
+        $brainconfig .= '    break;' . "\n";
+        $brainconfig .= '   }' . "\n";
+
         return $brainconfig;
     }
 }

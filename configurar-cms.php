@@ -72,7 +72,7 @@ if (!PHBPermissoes::Check("reinstalacao_configurarcms")) {
 									<?php
 									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_configurarcms")) {
 
-										PHBCmsConfig::configuraBrainCmsSSH($_SESSION['id_painel']);
+										PHBCmsConfig::configuraBrainCmsDbSSH($_SESSION['id_painel']);
 										PHBLogger::AddLog($lingua['gerenciamento-reinstalar-configurarcms-log']);
 												echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
