@@ -329,7 +329,7 @@ if (!isset($_SESSION['id_painel'])) {
 													<div class="d-flex align-middle ml-3">
 														<div class="d-inline-block">
 															<h6 class="mb-1"><?= $msg['usuario']; ?></h6>
-															<p class="mb-0 tx-13 text-muted"><?= mb_strimwidth($msg['mensagem'], 0, 60, "..."); ?></p>
+															<p class="mb-0 tx-13 text-muted"><?= $msg['mensagem']; /*mb_strimwidth($msg['mensagem'], 0, 60, "...");*/ ?></p>
 														</div>
 													</div>
 												</td>
