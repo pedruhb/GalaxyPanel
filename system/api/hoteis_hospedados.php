@@ -24,7 +24,6 @@ while ($dbConfig = $getConfigs->fetch()) {
 $hoteisArray = array();
 
 $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.bloqueado = 'nao';");
-$getServer->bindValue(":id", $_SESSION['id_painel']);
 $getServer->execute();
 while ($server = $getServer->fetch()) {
     $hoteisArray[$server['usuario']]['nome'] = $server['hotel_nome'];
