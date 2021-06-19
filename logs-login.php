@@ -88,7 +88,7 @@ if (!PHBPermissoes::Check("logs_login")) {
 													<tr>
 														<td class="text-primary"><?= $log['username']; ?></td>
 														<td class="text-primary"><?= $log['ip']; ?></td>
-														<td class="text-primary"><?= $log['browser']; ?></td>
+														<td class="text-primary"><?= strip_tags($log['browser']); ?></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['date']); ?></td>
 													</tr>
 												<?php } ?>

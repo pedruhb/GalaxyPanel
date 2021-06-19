@@ -104,7 +104,7 @@ if (!PHBPermissoes::Check("logs_escolhermobis")) {
 														<td class="text-primary"><?= $log['staff']; ?></td>
 														<td class="text-primary"><?= $log['dono']; ?></td>
 														<td class="text-primary"><?= $log['public_name']; ?></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['quarto_id'], $config['HotelRoomURL']); ?>"><?= $roomName; ?></a></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['quarto_id'], $config['HotelRoomURL']); ?>"><?= strip_tags($roomName); ?></a></td>
 														<td class="text-primary"><?= explode(":", $log['limited_data'])[1]; ?> de <?= explode(":", $log['limited_data'])[0]; ?></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['time']); ?></td>
 													</tr>

@@ -88,7 +88,7 @@ if (!PHBPermissoes::Check("logs_console")) {
 													<tr>
 														<td class="text-primary"><?= $log['de']; ?></td>
 														<td class="text-primary"><?= $log['para']; ?></td>
-														<td class="text-primary"><?= $log['message']; ?></td>
+														<td class="text-primary"><?= strip_tags($log['message']); ?></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['timestamp']); ?></td>
 													</tr>
 												<?php } ?>

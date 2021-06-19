@@ -87,8 +87,8 @@ if (!PHBPermissoes::Check("logs_conversas")) {
 												?>
 													<tr>
 														<td class="text-primary"><?= $log['username']; ?></td>
-														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= $log['name'];?></a></td>
-														<td class="text-primary"><?= $log['message']; ?></td>
+														<td class="text-primary"><a target="_blank" href="<?= str_replace("%id%", $log['room_id'], $config['HotelRoomURL']); ?>"><?= strip_tags($log['name']);?></a></td>
+														<td class="text-primary"><?= strip_tags($log['message']); ?></td>
 														<td class="text-primary"><?= date("d/m/y H:i", $log['timestamp']); ?></td>
 													</tr>
 												<?php } ?>
