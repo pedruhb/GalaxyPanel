@@ -90,6 +90,10 @@ if (!PHBPermissoes::Check("reinstalacao_db")) {
 
 											if ($apagar && $criar && $importar) {
 
+												$updatePort = $db->prepare("UPDATE `emulator_settings` SET `value`= :porta WHERE `key`='ws.nitro.port';");
+												$updatePort->bindValue(":porta", $myServer['porta_nitro']);
+												$updatePort->execute();
+												
 												/// Log
 												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-db-log']);
 
