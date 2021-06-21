@@ -759,7 +759,7 @@ CREATE TABLE IF NOT EXISTS `achievements_talents` (
   `reward_perks` varchar(100) NOT NULL DEFAULT '',
   `reward_badges` varchar(100) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `achievements_talents` DISABLE KEYS */;
 INSERT INTO `achievements_talents` (`id`, `type`, `level`, `achievement_ids`, `achievement_levels`, `reward_furni`, `reward_perks`, `reward_badges`) VALUES
@@ -783,7 +783,7 @@ CREATE TABLE IF NOT EXISTS `bans` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `user_data` (`user_id`,`ip`,`machine_id`,`ban_expire`,`timestamp`,`ban_reason`) USING BTREE,
   KEY `general` (`id`,`type`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `bans` DISABLE KEYS */;
 /*!40000 ALTER TABLE `bans` ENABLE KEYS */;
@@ -811,17 +811,17 @@ CREATE TABLE IF NOT EXISTS `bots` (
   `bubble_id` int(3) DEFAULT 31,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `general_data` (`id`,`user_id`,`room_id`,`name`,`motto`,`gender`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `bots` DISABLE KEYS */;
 INSERT INTO `bots` (`id`, `user_id`, `room_id`, `name`, `motto`, `figure`, `gender`, `x`, `y`, `z`, `rot`, `chat_lines`, `chat_auto`, `chat_random`, `chat_delay`, `dance`, `freeroam`, `type`, `effect`, `bubble_id`) VALUES
-	(1, 2, 201, 'Belle', 'Visitor Counter', 'sh-3064-91.lg-3166-82.ch-3076-82-73.hr-3251-31-1355.hd-3096-1', 'F', 4, 12, 0.0, 4, '\r', '1', '1', 5, 0, '0', 'visitor_log', 0, 31);
+	(1, 2, 201, 'Belle', 'Visitor Counter', 'sh-3064-91.lg-3166-82.ch-3076-82-73.hr-3251-31-1355.hd-3096-1', 'F', 4, 12, 0.0, 4, '', '1', '1', 5, 0, '0', 'visitor_log', 0, 31);
 /*!40000 ALTER TABLE `bots` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `bot_serves` (
   `keys` varchar(128) NOT NULL,
   `item` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `bot_serves` DISABLE KEYS */;
 /*!40000 ALTER TABLE `bot_serves` ENABLE KEYS */;
@@ -835,7 +835,7 @@ CREATE TABLE IF NOT EXISTS `brain_config_galaxy` (
   `descricao` varchar(250) DEFAULT NULL,
   UNIQUE KEY `chave` (`chave`),
   KEY `id` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `brain_config_galaxy` DISABLE KEYS */;
 INSERT INTO `brain_config_galaxy` (`id`, `chave`, `tipo`, `tipo_valor`, `valor`, `descricao`) VALUES
@@ -915,7 +915,7 @@ CREATE TABLE IF NOT EXISTS `calendar_rewards` (
   `badge` varchar(25) NOT NULL DEFAULT '',
   `item_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=32 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=32 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `calendar_rewards` DISABLE KEYS */;
 INSERT INTO `calendar_rewards` (`id`, `custom_image`, `credits`, `points`, `points_type`, `badge`, `item_id`) VALUES
@@ -956,7 +956,7 @@ CREATE TABLE IF NOT EXISTS `calendar_rewards_claimed` (
   `user_id` int(11) NOT NULL,
   `reward_id` int(11) NOT NULL,
   `timestamp` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `calendar_rewards_claimed` DISABLE KEYS */;
 /*!40000 ALTER TABLE `calendar_rewards_claimed` ENABLE KEYS */;
@@ -970,7 +970,7 @@ CREATE TABLE IF NOT EXISTS `camera_web` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `id` (`id`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `camera_web` DISABLE KEYS */;
 /*!40000 ALTER TABLE `camera_web` ENABLE KEYS */;
@@ -980,7 +980,7 @@ CREATE TABLE IF NOT EXISTS `catalog_clothing` (
   `name` varchar(75) NOT NULL,
   `setid` varchar(75) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=845 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=845 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `catalog_clothing` DISABLE KEYS */;
 INSERT INTO `catalog_clothing` (`id`, `name`, `setid`) VALUES
@@ -1587,7 +1587,7 @@ CREATE TABLE IF NOT EXISTS `catalog_club_offers` (
   `deal` enum('0','1') NOT NULL DEFAULT '0',
   `giftable` enum('1','0') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `catalog_club_offers` DISABLE KEYS */;
 INSERT INTO `catalog_club_offers` (`id`, `enabled`, `name`, `days`, `credits`, `points`, `points_type`, `type`, `deal`, `giftable`) VALUES
@@ -1639,7 +1639,7 @@ CREATE TABLE IF NOT EXISTS `catalog_items` (
   KEY `cost_credits` (`cost_credits`),
   KEY `cost_points` (`cost_points`),
   KEY `points_type` (`points_type`)
-) ENGINE=InnoDB AUTO_INCREMENT=13898 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=13898 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `catalog_items` DISABLE KEYS */;
 INSERT INTO `catalog_items` (`id`, `item_ids`, `page_id`, `catalog_name`, `cost_credits`, `cost_points`, `points_type`, `amount`, `limited_sells`, `limited_stack`, `order_number`, `offer_id`, `song_id`, `extradata`, `have_offer`, `club_only`) VALUES
@@ -15505,7 +15505,7 @@ CREATE TABLE IF NOT EXISTS `catalog_items_bc` (
   `order_number` int(11) NOT NULL DEFAULT 1,
   `extradata` varchar(500) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `catalog_items_bc` DISABLE KEYS */;
 /*!40000 ALTER TABLE `catalog_items_bc` ENABLE KEYS */;
@@ -15518,7 +15518,7 @@ CREATE TABLE IF NOT EXISTS `catalog_items_limited` (
   `item_id` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `catalog_item_id` (`catalog_item_id`,`number`) USING BTREE,
   KEY `user_timestamp_index` (`user_id`,`timestamp`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `catalog_items_limited` DISABLE KEYS */;
 INSERT INTO `catalog_items_limited` (`catalog_item_id`, `number`, `user_id`, `timestamp`, `item_id`) VALUES
@@ -34527,29 +34527,29 @@ INSERT INTO `catalog_items_limited` (`catalog_item_id`, `number`, `user_id`, `ti
 CREATE TABLE IF NOT EXISTS `catalog_pages` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `parent_id` int(11) NOT NULL DEFAULT -1,
-  `caption_save` varchar(35) COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
-  `caption` varchar(128) COLLATE utf8_unicode_ci NOT NULL,
-  `page_layout` enum('default_3x3','club_buy','club_gift','frontpage','spaces','recycler','recycler_info','recycler_prizes','trophies','plasto','marketplace','marketplace_own_items','spaces_new','soundmachine','guilds','guild_furni','info_duckets','info_rentables','info_pets','roomads','single_bundle','sold_ltd_items','badge_display','bots','pets','pets2','pets3','productpage1','room_bundle','recent_purchases','default_3x3_color_grouping','guild_forum','vip_buy','info_loyalty','loyalty_vip_buy','collectibles','petcustomization','frontpage_featured') COLLATE utf8_unicode_ci NOT NULL DEFAULT 'default_3x3',
+  `caption_save` varchar(35) NOT NULL DEFAULT '',
+  `caption` varchar(128) NOT NULL,
+  `page_layout` enum('default_3x3','club_buy','club_gift','frontpage','spaces','recycler','recycler_info','recycler_prizes','trophies','plasto','marketplace','marketplace_own_items','spaces_new','soundmachine','guilds','guild_furni','info_duckets','info_rentables','info_pets','roomads','single_bundle','sold_ltd_items','badge_display','bots','pets','pets2','pets3','productpage1','room_bundle','recent_purchases','default_3x3_color_grouping','guild_forum','vip_buy','info_loyalty','loyalty_vip_buy','collectibles','petcustomization','frontpage_featured') NOT NULL DEFAULT 'default_3x3',
   `icon_image` int(5) NOT NULL DEFAULT 1,
   `icon_color` int(5) NOT NULL DEFAULT 1,
   `min_rank` int(11) unsigned NOT NULL DEFAULT 1,
   `order_num` int(11) NOT NULL DEFAULT 1,
-  `visible` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '1',
-  `enabled` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '1',
-  `club_only` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `vip_only` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `page_headline` varchar(1024) COLLATE utf8_unicode_ci DEFAULT '',
-  `page_teaser` varchar(1024) COLLATE utf8_unicode_ci DEFAULT '',
-  `page_special` varchar(1024) COLLATE utf8_unicode_ci DEFAULT '' COMMENT 'Gold Bubble: catalog_special_txtbg1 // Speech Bubble: catalog_special_txtbg2 // Place normal text in page_text_teaser',
-  `page_text1` mediumtext COLLATE utf8_unicode_ci DEFAULT NULL,
-  `page_text2` mediumtext COLLATE utf8_unicode_ci DEFAULT NULL,
-  `page_text_details` mediumtext COLLATE utf8_unicode_ci DEFAULT NULL,
-  `page_text_teaser` mediumtext COLLATE utf8_unicode_ci DEFAULT NULL,
+  `visible` enum('0','1') NOT NULL DEFAULT '1',
+  `enabled` enum('0','1') NOT NULL DEFAULT '1',
+  `club_only` enum('0','1') NOT NULL DEFAULT '0',
+  `vip_only` enum('0','1') NOT NULL DEFAULT '0',
+  `page_headline` varchar(1024) DEFAULT '',
+  `page_teaser` varchar(1024) DEFAULT '',
+  `page_special` varchar(1024) DEFAULT '' COMMENT 'Gold Bubble: catalog_special_txtbg1 // Speech Bubble: catalog_special_txtbg2 // Place normal text in page_text_teaser',
+  `page_text1` mediumtext DEFAULT NULL,
+  `page_text2` mediumtext DEFAULT NULL,
+  `page_text_details` mediumtext DEFAULT NULL,
+  `page_text_teaser` mediumtext DEFAULT NULL,
   `room_id` int(5) DEFAULT 0,
-  `includes` varchar(128) COLLATE utf8_unicode_ci DEFAULT '' COMMENT 'Example usage: 1;2;3',
+  `includes` varchar(128) DEFAULT '' COMMENT 'Example usage: 1;2;3',
   KEY `order_num` (`order_num`) USING BTREE,
   KEY `id` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1425622090 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1425622090 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `catalog_pages` DISABLE KEYS */;
 INSERT INTO `catalog_pages` (`id`, `parent_id`, `caption_save`, `caption`, `page_layout`, `icon_image`, `icon_color`, `min_rank`, `order_num`, `visible`, `enabled`, `club_only`, `vip_only`, `page_headline`, `page_teaser`, `page_special`, `page_text1`, `page_text2`, `page_text_details`, `page_text_teaser`, `room_id`, `includes`) VALUES
@@ -35321,12 +35321,12 @@ CREATE TABLE IF NOT EXISTS `catalog_pages_bc` (
   `page_headline` varchar(1024) NOT NULL DEFAULT '',
   `page_teaser` varchar(64) NOT NULL DEFAULT '',
   `page_special` varchar(2048) DEFAULT '' COMMENT 'Gold Bubble: catalog_special_txtbg1 // Speech Bubble: catalog_special_txtbg2 // Place normal text in page_text_teaser',
-  `page_text1` text DEFAULT NULL,
-  `page_text2` text DEFAULT NULL,
-  `page_text_details` text DEFAULT NULL,
-  `page_text_teaser` text DEFAULT NULL,
+  `page_text1` mediumtext DEFAULT NULL,
+  `page_text2` mediumtext DEFAULT NULL,
+  `page_text_details` mediumtext DEFAULT NULL,
+  `page_text_teaser` mediumtext DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `catalog_pages_bc` DISABLE KEYS */;
 INSERT INTO `catalog_pages_bc` (`id`, `parent_id`, `caption`, `page_layout`, `icon_color`, `icon_image`, `order_num`, `visible`, `enabled`, `page_headline`, `page_teaser`, `page_special`, `page_text1`, `page_text2`, `page_text_details`, `page_text_teaser`) VALUES
@@ -35349,7 +35349,7 @@ CREATE TABLE IF NOT EXISTS `catalog_target_offers` (
   `catalog_item` int(11) NOT NULL,
   `vars` varchar(1024) NOT NULL DEFAULT '' COMMENT 'List of strings seperated by a ;',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `catalog_target_offers` DISABLE KEYS */;
 INSERT INTO `catalog_target_offers` (`id`, `offer_code`, `title`, `description`, `image`, `icon`, `end_timestamp`, `credits`, `points`, `points_type`, `purchase_limit`, `catalog_item`, `vars`) VALUES
@@ -35367,7 +35367,7 @@ CREATE TABLE IF NOT EXISTS `chatlogs_private` (
   KEY `user_from_id` (`user_from_id`) USING BTREE,
   KEY `user_to_id` (`user_to_id`) USING BTREE,
   KEY `message` (`message`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `chatlogs_private` DISABLE KEYS */;
 /*!40000 ALTER TABLE `chatlogs_private` ENABLE KEYS */;
@@ -35383,7 +35383,7 @@ CREATE TABLE IF NOT EXISTS `chatlogs_room` (
   KEY `user_to_id` (`user_to_id`) USING BTREE,
   KEY `message` (`message`) USING BTREE,
   KEY `room_id` (`room_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `chatlogs_room` DISABLE KEYS */;
 INSERT INTO `chatlogs_room` (`room_id`, `user_from_id`, `user_to_id`, `message`, `timestamp`) VALUES
@@ -35405,15 +35405,15 @@ CREATE TABLE IF NOT EXISTS `cms_news` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) NOT NULL,
   `image` varchar(100) NOT NULL DEFAULT '0',
-  `shortstory` text NOT NULL,
-  `longstory` text NOT NULL,
+  `shortstory` mediumtext NOT NULL,
+  `longstory` mediumtext NOT NULL,
   `author` varchar(100) NOT NULL DEFAULT 'Tom',
   `date` int(11) NOT NULL DEFAULT 0,
   `type` varchar(100) NOT NULL DEFAULT '1',
   `roomid` varchar(100) NOT NULL DEFAULT '1',
   `updated` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `cms_news` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cms_news` ENABLE KEYS */;
@@ -35423,7 +35423,7 @@ CREATE TABLE IF NOT EXISTS `cms_news_comments_likes` (
   `userid` int(255) DEFAULT NULL,
   `commentid` int(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `cms_news_comments_likes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cms_news_comments_likes` ENABLE KEYS */;
@@ -35433,7 +35433,7 @@ CREATE TABLE IF NOT EXISTS `cms_news_like` (
   `userid` int(255) DEFAULT NULL,
   `newsid` int(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `cms_news_like` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cms_news_like` ENABLE KEYS */;
@@ -35446,7 +35446,7 @@ CREATE TABLE IF NOT EXISTS `cms_news_message` (
   `message` varchar(250) DEFAULT NULL,
   `hash` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `cms_news_message` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cms_news_message` ENABLE KEYS */;
@@ -35460,7 +35460,7 @@ CREATE TABLE IF NOT EXISTS `commandlogs` (
   KEY `user_id` (`user_id`) USING BTREE,
   KEY `user_data` (`user_id`,`timestamp`) USING BTREE,
   KEY `command` (`command`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `commandlogs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `commandlogs` ENABLE KEYS */;
@@ -35469,7 +35469,7 @@ CREATE TABLE IF NOT EXISTS `config_hk_galaxy` (
   `chave` varchar(50) DEFAULT NULL,
   `valor` varchar(200) DEFAULT NULL,
   UNIQUE KEY `chave` (`chave`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `config_hk_galaxy` DISABLE KEYS */;
 INSERT INTO `config_hk_galaxy` (`chave`, `valor`) VALUES
@@ -35492,7 +35492,7 @@ CREATE TABLE IF NOT EXISTS `crafting_altars_recipes` (
   `altar_id` int(11) NOT NULL,
   `recipe_id` int(11) NOT NULL,
   UNIQUE KEY `altar_id` (`altar_id`,`recipe_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `crafting_altars_recipes` DISABLE KEYS */;
 INSERT INTO `crafting_altars_recipes` (`altar_id`, `recipe_id`) VALUES
@@ -35753,7 +35753,7 @@ CREATE TABLE IF NOT EXISTS `crafting_recipes` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `id` (`id`) USING BTREE,
   UNIQUE KEY `name` (`product_name`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `crafting_recipes` DISABLE KEYS */;
 INSERT INTO `crafting_recipes` (`id`, `product_name`, `reward`, `enabled`, `achievement`, `secret`, `limited`, `remaining`) VALUES
@@ -36009,7 +36009,7 @@ CREATE TABLE IF NOT EXISTS `crafting_recipes_ingredients` (
   `recipe_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL,
   `amount` int(11) NOT NULL DEFAULT 1
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `crafting_recipes_ingredients` DISABLE KEYS */;
 /*!40000 ALTER TABLE `crafting_recipes_ingredients` ENABLE KEYS */;
@@ -36022,16 +36022,16 @@ CREATE TABLE IF NOT EXISTS `emulator_errors` (
   `type` varchar(32) NOT NULL DEFAULT 'Exception',
   `stacktrace` blob NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `emulator_errors` DISABLE KEYS */;
 /*!40000 ALTER TABLE `emulator_errors` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `emulator_settings` (
   `key` varchar(100) NOT NULL,
-  `value` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` varchar(512) NOT NULL,
   PRIMARY KEY (`key`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `emulator_settings` DISABLE KEYS */;
 INSERT INTO `emulator_settings` (`key`, `value`) VALUES
@@ -36412,7 +36412,7 @@ CREATE TABLE IF NOT EXISTS `emulator_texts` (
   `key` varchar(100) NOT NULL,
   `value` varchar(4096) NOT NULL,
   PRIMARY KEY (`key`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `emulator_texts` DISABLE KEYS */;
 INSERT INTO `emulator_texts` (`key`, `value`) VALUES
@@ -37689,7 +37689,7 @@ CREATE TABLE IF NOT EXISTS `gift_wrappers` (
   `item_id` int(11) NOT NULL,
   `type` enum('gift','wrapper') NOT NULL DEFAULT 'wrapper',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=18 DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM AUTO_INCREMENT=18 DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `gift_wrappers` DISABLE KEYS */;
 INSERT INTO `gift_wrappers` (`id`, `sprite_id`, `item_id`, `type`) VALUES
@@ -37718,7 +37718,7 @@ CREATE TABLE IF NOT EXISTS `graficos_phbplugin` (
   `timestamp` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `timestamp` (`timestamp`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=2912 DEFAULT CHARSET=latin1 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=2928 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `graficos_phbplugin` DISABLE KEYS */;
 INSERT INTO `graficos_phbplugin` (`id`, `onlines`, `timestamp`) VALUES
@@ -37744,7 +37744,23 @@ INSERT INTO `graficos_phbplugin` (`id`, `onlines`, `timestamp`) VALUES
 	(2908, 1, 1621951740),
 	(2909, 1, 1622576743),
 	(2910, 1, 1622576767),
-	(2911, 1, 1622578176);
+	(2911, 1, 1622578176),
+	(2912, 1, 1622662490),
+	(2913, 1, 1622662715),
+	(2914, 1, 1622663186),
+	(2915, 1, 1622663383),
+	(2916, 1, 1622663879),
+	(2917, 1, 1622664086),
+	(2918, 1, 1622664290),
+	(2919, 1, 1622665137),
+	(2920, 1, 1622666589),
+	(2921, 1, 1622676060),
+	(2922, 1, 1622677623),
+	(2923, 1, 1622678434),
+	(2924, 1, 1622678595),
+	(2925, 1, 1622678860),
+	(2926, 1, 1622679484),
+	(2927, 1, 1622679695);
 /*!40000 ALTER TABLE `graficos_phbplugin` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `groups_items` (
@@ -37756,7 +37772,7 @@ CREATE TABLE IF NOT EXISTS `groups_items` (
   PRIMARY KEY (`id`,`type`) USING BTREE,
   KEY `type` (`type`) USING BTREE,
   KEY `id` (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `groups_items` DISABLE KEYS */;
 INSERT INTO `groups_items` (`type`, `id`, `firstvalue`, `secondvalue`, `enabled`) VALUES
@@ -38264,7 +38280,7 @@ CREATE TABLE IF NOT EXISTS `guilds` (
   KEY `data` (`room_id`,`user_id`) USING BTREE,
   KEY `name` (`name`) USING BTREE,
   KEY `description` (`description`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `guilds` DISABLE KEYS */;
 INSERT INTO `guilds` (`id`, `user_id`, `name`, `description`, `room_id`, `state`, `rights`, `color_one`, `color_two`, `badge`, `date_created`, `forum`, `read_forum`, `post_messages`, `post_threads`, `mod_forum`) VALUES
@@ -38279,7 +38295,7 @@ CREATE TABLE IF NOT EXISTS `guilds_elements` (
   `enabled` enum('0','1') NOT NULL DEFAULT '1',
   UNIQUE KEY `id` (`id`,`type`) USING BTREE,
   UNIQUE KEY `data` (`id`,`type`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `guilds_elements` DISABLE KEYS */;
 INSERT INTO `guilds_elements` (`id`, `firstvalue`, `secondvalue`, `type`, `enabled`) VALUES
@@ -38769,14 +38785,14 @@ CREATE TABLE IF NOT EXISTS `guilds_forums_comments` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `thread_id` int(11) NOT NULL DEFAULT 0,
   `user_id` int(11) NOT NULL DEFAULT 0,
-  `message` text COLLATE utf8mb4_bin NOT NULL,
+  `message` text NOT NULL,
   `created_at` int(11) NOT NULL DEFAULT 0,
   `state` int(11) NOT NULL DEFAULT 0,
   `admin_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `id` (`id`) USING BTREE,
   KEY `thread_data` (`thread_id`,`user_id`,`created_at`,`state`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `guilds_forums_comments` DISABLE KEYS */;
 /*!40000 ALTER TABLE `guilds_forums_comments` ENABLE KEYS */;
@@ -38785,7 +38801,7 @@ CREATE TABLE IF NOT EXISTS `guilds_forums_threads` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `guild_id` int(11) DEFAULT 0,
   `opener_id` int(11) DEFAULT 0,
-  `subject` varchar(255) COLLATE utf8mb4_bin DEFAULT '',
+  `subject` varchar(255) DEFAULT '',
   `posts_count` int(11) DEFAULT 0,
   `created_at` int(11) DEFAULT 0,
   `updated_at` int(11) DEFAULT 0,
@@ -38794,7 +38810,7 @@ CREATE TABLE IF NOT EXISTS `guilds_forums_threads` (
   `locked` tinyint(4) DEFAULT 0,
   `admin_id` int(11) DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `guilds_forums_threads` DISABLE KEYS */;
 /*!40000 ALTER TABLE `guilds_forums_threads` ENABLE KEYS */;
@@ -38812,7 +38828,7 @@ CREATE TABLE IF NOT EXISTS `guilds_members` (
   KEY `userdata` (`user_id`,`guild_id`) USING BTREE,
   KEY `level_id` (`level_id`) USING BTREE,
   KEY `member_since` (`member_since`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `guilds_members` DISABLE KEYS */;
 INSERT INTO `guilds_members` (`id`, `guild_id`, `user_id`, `level_id`, `member_since`) VALUES
@@ -38825,7 +38841,7 @@ CREATE TABLE IF NOT EXISTS `guild_forum_views` (
   `guild_id` int(11) NOT NULL,
   `timestamp` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `guild_forum_views` DISABLE KEYS */;
 /*!40000 ALTER TABLE `guild_forum_views` ENABLE KEYS */;
@@ -38849,21 +38865,21 @@ CREATE TABLE IF NOT EXISTS `items` (
   `user_id` int(11) NOT NULL DEFAULT 0,
   `room_id` int(11) NOT NULL DEFAULT 0,
   `item_id` int(11) DEFAULT 0,
-  `wall_pos` varchar(20) CHARACTER SET latin1 NOT NULL DEFAULT '',
+  `wall_pos` varchar(20) NOT NULL DEFAULT '',
   `x` int(11) NOT NULL DEFAULT 0,
   `y` int(11) NOT NULL DEFAULT 0,
   `z` double(10,6) NOT NULL DEFAULT 0.000000,
   `rot` int(11) NOT NULL DEFAULT 0,
-  `extra_data` varchar(1024) CHARACTER SET latin1 NOT NULL DEFAULT '',
-  `wired_data` varchar(10000) CHARACTER SET latin1 NOT NULL DEFAULT '',
-  `limited_data` varchar(10) CHARACTER SET latin1 NOT NULL DEFAULT '0:0',
+  `extra_data` varchar(1024) NOT NULL DEFAULT '',
+  `wired_data` varchar(10000) NOT NULL DEFAULT '',
+  `limited_data` varchar(10) NOT NULL DEFAULT '0:0',
   `guild_id` int(32) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `room_id` (`user_id`,`room_id`) USING BTREE,
   KEY `itemsdata` (`room_id`,`item_id`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE,
   KEY `extra_data` (`extra_data`) USING BTREE,
-  KEY `wired_data` (`wired_data`(3072)) USING BTREE,
+  KEY `wired_data` (`wired_data`(1024)) USING BTREE,
   KEY `id` (`id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=384 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
@@ -39244,7 +39260,7 @@ INSERT INTO `items` (`id`, `user_id`, `room_id`, `item_id`, `wall_pos`, `x`, `y`
 	(380, 2, 201, 900099, '', 1, 10, 0.000000, 2, '', '', '0:0', 15),
 	(381, 2, -1, 1007, '', 0, 0, 0.000000, 0, 'PHB\n1\n6\n2021\n168\nKO\n22557', '', '0:0', 0),
 	(382, 2, 201, 1139, '', 12, 6, 0.000000, 2, '0', '', '0:0', 0),
-	(383, 2, 201, 2785109, '', 6, 8, 0.000000, 0, '30	30', '', '0:0', 0);
+	(383, 2, 201, 2785109, '', 6, 8, 0.000000, 0, '120	180', '', '0:0', 0);
 /*!40000 ALTER TABLE `items` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `items_base` (
@@ -39274,7 +39290,7 @@ CREATE TABLE IF NOT EXISTS `items_base` (
   `effect_id_female` int(3) NOT NULL DEFAULT 0,
   `clothing_on_walk` varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1425622653 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=1425622653 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `items_base` DISABLE KEYS */;
 INSERT INTO `items_base` (`id`, `sprite_id`, `public_name`, `item_name`, `type`, `width`, `length`, `stack_height`, `allow_stack`, `allow_sit`, `allow_lay`, `allow_walk`, `allow_gift`, `allow_trade`, `allow_recycle`, `allow_marketplace_sell`, `allow_inventory_stack`, `interaction_type`, `interaction_modes_count`, `vending_ids`, `multiheight`, `customparams`, `effect_id_male`, `effect_id_female`, `clothing_on_walk`) VALUES
@@ -44977,7 +44993,7 @@ INSERT INTO `items_base` (`id`, `sprite_id`, `public_name`, `item_name`, `type`,
 	(92603, 92603, 'Android 92603', 'Android 92603', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'default_type', 1, '0', '0', '0', 0, 0, '0'),
 	(92604, 92604, 'Android 92604', 'Android 92604', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'default_type', 1, '0', '0', '0', 0, 0, '0'),
 	(92605, 92605, 'Android 92605', 'Android 92605', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'default_type', 1, '0', '0', '0', 0, 0, '0'),
-	(92644, 92644, 'Dragão Celestial', 'dracocelestial', 's', 1, 1, 1, '1', '', '0', '', '0', '0', '0', '1', '0', 'default', 2, '0', '0', '0', 0, 0, '0'),
+	(92644, 92644, 'Dragão Celestial', 'dracocelestial', 's', 1, 1, 1, '1', '0', '0', '0', '0', '0', '0', '1', '0', 'default', 2, '0', '0', '0', 0, 0, '0'),
 	(92673, 92673, 'Dino Hologram', 'holo_Dino_Synstir', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'default', 2, '0', '0', '0', 0, 0, '0'),
 	(93562, 47329, 'Pepsi Egg', 'pepsi', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '0', '1', '1', 'default', 1, '0', '0', '0', 0, 0, '0'),
 	(93730, 93730, 'Dragão Guerreiro', 'sparta_dragonlamp', 's', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'default', 2, '0', '0', '0', 0, 0, '0'),
@@ -50447,7 +50463,7 @@ INSERT INTO `items_base` (`id`, `sprite_id`, `public_name`, `item_name`, `type`,
 	(88805110, 4605, 'diamond_painting17', 'diamond_painting17', 'i', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'Default', 1, '0', '0', '0', 0, 0, '0'),
 	(88805111, 4604, 'diamond_painting18', 'diamond_painting18', 'i', 1, 1, 1, '1', '0', '0', '0', '1', '1', '1', '1', '1', 'Default', 1, '0', '0', '0', 0, 0, '0'),
 	(88805112, 8012, 'room_info15_bench', 'room_info15_bench', 's', 2, 1, 1.105, '1', '1', '0', '0', '1', '1', '1', '1', '1', 'Default', 1, '0', '0', '0', 0, 0, '0'),
-	(88805113, 8020, 'room_info15_bg', 'room_info15_bg', 's', 1, 1, 0, '1', '0', '0', '1', '1', '1', '1', '1', '1', 'roombg', 2, '0', '0', '0', 0, 0, '0'),
+	(88805113, 8020, 'room_info15_bg', 'room_info15_bg', 's', 1, 1, 0, '1', '0', '0', '1', '1', '1', '1', '1', '1', 'background_toner', 2, '0', '0', '0', 0, 0, '0'),
 	(88805114, 8008, 'room_info15_bridge1', 'room_info15_bridge1', 's', 1, 2, 0.4, '1', '0', '0', '1', '1', '1', '1', '1', '1', 'Default', 1, '0', '0', '0', 0, 0, '0'),
 	(88805115, 8009, 'room_info15_bridge2', 'room_info15_bridge2', 's', 2, 2, 0.6, '1', '0', '0', '1', '1', '1', '1', '1', '1', 'Default', 1, '0', '0', '0', 0, 0, '0'),
 	(88805116, 8010, 'room_info15_clouds', 'room_info15_clouds', 's', 1, 1, 0.01, '1', '0', '0', '1', '1', '1', '1', '1', '1', 'Default', 2, '0', '0', '0', 0, 0, '0'),
@@ -52853,7 +52869,7 @@ CREATE TABLE IF NOT EXISTS `items_highscore_data` (
   KEY `id` (`id`) USING BTREE,
   KEY `data` (`item_id`,`user_ids`) USING BTREE,
   KEY `status` (`is_win`,`score`,`timestamp`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `items_highscore_data` DISABLE KEYS */;
 /*!40000 ALTER TABLE `items_highscore_data` ENABLE KEYS */;
@@ -52861,7 +52877,7 @@ CREATE TABLE IF NOT EXISTS `items_highscore_data` (
 CREATE TABLE IF NOT EXISTS `items_hoppers` (
   `item_id` int(11) NOT NULL,
   `base_item` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `items_hoppers` DISABLE KEYS */;
 /*!40000 ALTER TABLE `items_hoppers` ENABLE KEYS */;
@@ -52869,7 +52885,7 @@ CREATE TABLE IF NOT EXISTS `items_hoppers` (
 CREATE TABLE IF NOT EXISTS `items_presents` (
   `item_id` int(11) NOT NULL,
   `base_item_reward` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `items_presents` DISABLE KEYS */;
 /*!40000 ALTER TABLE `items_presents` ENABLE KEYS */;
@@ -52879,7 +52895,7 @@ CREATE TABLE IF NOT EXISTS `items_teleports` (
   `teleport_two_id` int(11) NOT NULL,
   KEY `teleport_one_id` (`teleport_one_id`) USING BTREE,
   KEY `teleport_two_id` (`teleport_two_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `items_teleports` DISABLE KEYS */;
 /*!40000 ALTER TABLE `items_teleports` ENABLE KEYS */;
@@ -52898,7 +52914,7 @@ CREATE TABLE IF NOT EXISTS `logs_hc_payday` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `timestamp` (`timestamp`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `logs_hc_payday` DISABLE KEYS */;
 /*!40000 ALTER TABLE `logs_hc_payday` ENABLE KEYS */;
@@ -52909,7 +52925,7 @@ CREATE TABLE IF NOT EXISTS `logs_hk` (
   `user` int(11) DEFAULT NULL,
   `data` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=51 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=51 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `logs_hk` DISABLE KEYS */;
 /*!40000 ALTER TABLE `logs_hk` ENABLE KEYS */;
@@ -52928,7 +52944,7 @@ CREATE TABLE IF NOT EXISTS `logs_shop_purchases` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `timestamp` (`timestamp`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `logs_shop_purchases` DISABLE KEYS */;
 INSERT INTO `logs_shop_purchases` (`id`, `timestamp`, `user_id`, `catalog_item_id`, `item_ids`, `catalog_name`, `cost_credits`, `cost_points`, `points_type`, `amount`) VALUES
@@ -52994,7 +53010,7 @@ CREATE TABLE IF NOT EXISTS `marketplace_items` (
   KEY `price` (`price`) USING BTREE,
   KEY `time` (`timestamp`,`sold_timestamp`) USING BTREE,
   KEY `status` (`state`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `marketplace_items` DISABLE KEYS */;
 /*!40000 ALTER TABLE `marketplace_items` ENABLE KEYS */;
@@ -53022,9 +53038,12 @@ CREATE TABLE IF NOT EXISTS `messenger_friendships` (
   KEY `user_one_id` (`user_one_id`) USING BTREE,
   KEY `user_two_id` (`user_two_id`) USING BTREE,
   KEY `userdata` (`user_one_id`,`user_two_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `messenger_friendships` DISABLE KEYS */;
+INSERT INTO `messenger_friendships` (`id`, `user_one_id`, `user_two_id`, `relation`, `friends_since`) VALUES
+	(1, 1, 2, 1, 0),
+	(2, 2, 1, 0, 0);
 /*!40000 ALTER TABLE `messenger_friendships` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `messenger_offline` (
@@ -53044,7 +53063,7 @@ CREATE TABLE IF NOT EXISTS `namechange_log` (
   `old_name` varchar(32) NOT NULL,
   `new_name` varchar(32) NOT NULL,
   `timestamp` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `namechange_log` DISABLE KEYS */;
 /*!40000 ALTER TABLE `namechange_log` ENABLE KEYS */;
@@ -53055,7 +53074,7 @@ CREATE TABLE IF NOT EXISTS `navigator_filter` (
   `compare` enum('equals','equals_ignore_case','contains') NOT NULL,
   `database_query` varchar(1024) NOT NULL,
   PRIMARY KEY (`key`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `navigator_filter` DISABLE KEYS */;
 INSERT INTO `navigator_filter` (`key`, `field`, `compare`, `database_query`) VALUES
@@ -53101,7 +53120,7 @@ CREATE TABLE IF NOT EXISTS `navigator_publiccats` (
   `visible` enum('0','1') NOT NULL DEFAULT '1',
   `order_num` int(3) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=7 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `navigator_publiccats` DISABLE KEYS */;
 INSERT INTO `navigator_publiccats` (`id`, `name`, `image`, `visible`, `order_num`) VALUES
@@ -53117,7 +53136,7 @@ CREATE TABLE IF NOT EXISTS `navigator_publics` (
   `public_cat_id` int(11) NOT NULL,
   `room_id` int(11) NOT NULL,
   `visible` enum('0','1') NOT NULL DEFAULT '1'
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `navigator_publics` DISABLE KEYS */;
 /*!40000 ALTER TABLE `navigator_publics` ENABLE KEYS */;
@@ -53128,7 +53147,7 @@ CREATE TABLE IF NOT EXISTS `nux_gifts` (
   `value` varchar(32) NOT NULL COMMENT 'If type item then items.item_name. If type room then room id to copy.',
   `image` varchar(256) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `nux_gifts` DISABLE KEYS */;
 INSERT INTO `nux_gifts` (`id`, `type`, `value`, `image`) VALUES
@@ -53141,7 +53160,7 @@ CREATE TABLE IF NOT EXISTS `old_guilds_forums` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `guild_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `subject` mediumtext NOT NULL,
+  `subject` longtext NOT NULL,
   `message` longtext NOT NULL,
   `state` enum('OPEN','CLOSED','HIDDEN_BY_ADMIN','HIDDEN_BY_STAFF') NOT NULL DEFAULT 'OPEN',
   `admin_id` int(11) NOT NULL DEFAULT 0,
@@ -53149,7 +53168,7 @@ CREATE TABLE IF NOT EXISTS `old_guilds_forums` (
   `locked` enum('0','1') NOT NULL DEFAULT '0',
   `timestamp` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `old_guilds_forums` DISABLE KEYS */;
 /*!40000 ALTER TABLE `old_guilds_forums` ENABLE KEYS */;
@@ -53163,7 +53182,7 @@ CREATE TABLE IF NOT EXISTS `old_guilds_forums_comments` (
   `state` enum('OPEN','CLOSED','HIDDEN_BY_ADMIN','HIDDEN_BY_STAFF') NOT NULL DEFAULT 'OPEN',
   `admin_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `old_guilds_forums_comments` DISABLE KEYS */;
 /*!40000 ALTER TABLE `old_guilds_forums_comments` ENABLE KEYS */;
@@ -53442,7 +53461,7 @@ CREATE TABLE IF NOT EXISTS `pet_actions` (
   `random_actions` varchar(100) NOT NULL DEFAULT '',
   `can_swim` enum('1','0') DEFAULT '0',
   PRIMARY KEY (`pet_type`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=41 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=41 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `pet_actions` DISABLE KEYS */;
 INSERT INTO `pet_actions` (`pet_type`, `pet_name`, `offspring_type`, `happy_actions`, `tired_actions`, `random_actions`, `can_swim`) VALUES
@@ -53490,7 +53509,7 @@ INSERT INTO `pet_actions` (`pet_type`, `pet_name`, `offspring_type`, `happy_acti
 CREATE TABLE IF NOT EXISTS `pet_breeding` (
   `pet_id` int(2) NOT NULL,
   `offspring_id` int(2) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_breeding` DISABLE KEYS */;
 /*!40000 ALTER TABLE `pet_breeding` ENABLE KEYS */;
@@ -53499,7 +53518,7 @@ CREATE TABLE IF NOT EXISTS `pet_breeding_races` (
   `pet_type` int(2) NOT NULL,
   `rarity_level` int(2) NOT NULL,
   `breed` int(2) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_breeding_races` DISABLE KEYS */;
 INSERT INTO `pet_breeding_races` (`pet_type`, `rarity_level`, `breed`) VALUES
@@ -53532,7 +53551,7 @@ CREATE TABLE IF NOT EXISTS `pet_breeds` (
   `has_color_one` enum('0','1') NOT NULL DEFAULT '0',
   `has_color_two` enum('0','1') NOT NULL DEFAULT '0',
   UNIQUE KEY `idx_name` (`race`,`color_one`,`color_two`,`has_color_one`,`has_color_two`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_breeds` DISABLE KEYS */;
 INSERT INTO `pet_breeds` (`race`, `color_one`, `color_two`, `has_color_one`, `has_color_two`) VALUES
@@ -53949,7 +53968,7 @@ INSERT INTO `pet_breeds` (`race`, `color_one`, `color_two`, `has_color_one`, `ha
 CREATE TABLE IF NOT EXISTS `pet_commands` (
   `pet_id` int(11) NOT NULL,
   `command_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_commands` DISABLE KEYS */;
 INSERT INTO `pet_commands` (`pet_id`, `command_id`) VALUES
@@ -53985,7 +54004,7 @@ CREATE TABLE IF NOT EXISTS `pet_commands_data` (
   `cost_happyness` int(3) NOT NULL DEFAULT 0,
   `cost_energy` int(3) NOT NULL DEFAULT 0,
   PRIMARY KEY (`command_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `pet_commands_data` DISABLE KEYS */;
 INSERT INTO `pet_commands_data` (`command_id`, `text`, `required_level`, `reward_xp`, `cost_happyness`, `cost_energy`) VALUES
@@ -54040,7 +54059,7 @@ INSERT INTO `pet_commands_data` (`command_id`, `text`, `required_level`, `reward
 CREATE TABLE IF NOT EXISTS `pet_drinks` (
   `pet_id` int(11) NOT NULL DEFAULT 0 COMMENT 'Leave 0 to have it affect all pet types.',
   `item_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_drinks` DISABLE KEYS */;
 /*!40000 ALTER TABLE `pet_drinks` ENABLE KEYS */;
@@ -54048,7 +54067,7 @@ CREATE TABLE IF NOT EXISTS `pet_drinks` (
 CREATE TABLE IF NOT EXISTS `pet_foods` (
   `pet_id` int(11) NOT NULL DEFAULT 0 COMMENT 'Leave 0 to have it affect all pet types.',
   `item_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_foods` DISABLE KEYS */;
 /*!40000 ALTER TABLE `pet_foods` ENABLE KEYS */;
@@ -54056,7 +54075,7 @@ CREATE TABLE IF NOT EXISTS `pet_foods` (
 CREATE TABLE IF NOT EXISTS `pet_items` (
   `pet_id` int(11) NOT NULL COMMENT 'Leave 0 to have it affect all pet types.',
   `item_id` int(11) NOT NULL COMMENT 'Item id of a item having one of the following interactions: nest, pet_food, pet_drink'
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `pet_items` DISABLE KEYS */;
 /*!40000 ALTER TABLE `pet_items` ENABLE KEYS */;
@@ -54065,7 +54084,7 @@ CREATE TABLE IF NOT EXISTS `pet_vocals` (
   `pet_id` int(11) NOT NULL DEFAULT 0 COMMENT 'Leave 0 to have it apply to all pet types.',
   `type` enum('DISOBEY','DRINKING','EATING','GENERIC_HAPPY','GENERIC_NEUTRAL','GENERIC_SAD','GREET_OWNER','HUNGRY','LEVEL_UP','MUTED','PLAYFUL','SLEEPING','THIRSTY','TIRED','UNKNOWN_COMMAND') NOT NULL DEFAULT 'GENERIC_HAPPY',
   `message` varchar(100) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `pet_vocals` DISABLE KEYS */;
 INSERT INTO `pet_vocals` (`pet_id`, `type`, `message`) VALUES
@@ -54086,7 +54105,7 @@ CREATE TABLE IF NOT EXISTS `phbcommandlogs` (
   KEY `user_id` (`user_id`) USING BTREE,
   KEY `user_data` (`user_id`,`timestamp`) USING BTREE,
   KEY `command` (`command`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `phbcommandlogs` DISABLE KEYS */;
 INSERT INTO `phbcommandlogs` (`user_id`, `room_id`, `timestamp`, `command`, `params`, `succes`) VALUES
@@ -54186,7 +54205,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_arcas` (
   `premio` int(11) NOT NULL DEFAULT 0,
   `premio_tipo` enum('moedas','duckets','diamantes','gotw','item') NOT NULL DEFAULT 'moedas',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_arcas` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_arcas` ENABLE KEYS */;
@@ -54201,7 +54220,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_marketplace_logs` (
   `limited_stack` int(11) DEFAULT 0,
   `time` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_marketplace_logs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_marketplace_logs` ENABLE KEYS */;
@@ -54214,7 +54233,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_paylogs` (
   `currency` int(11) NOT NULL DEFAULT 0,
   `time` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_paylogs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_paylogs` ENABLE KEYS */;
@@ -54227,7 +54246,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_pegarmobis_logs` (
   `quarto_id` int(11) DEFAULT NULL,
   `time` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_pegarmobis_logs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_pegarmobis_logs` ENABLE KEYS */;
@@ -54239,7 +54258,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_roomblockcmd` (
   `timestamp` int(11) DEFAULT NULL,
   `user` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_roomblockcmd` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_roomblockcmd` ENABLE KEYS */;
@@ -54252,7 +54271,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_wired_givefurni` (
   `wired_id` int(11) NOT NULL,
   `timestamp` varchar(50) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='Tabela responsável por salvar dados do Wired de dar mobis somente uma vez.';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Tabela responsável por salvar dados do Wired de dar mobis somente uma vez.';
 
 /*!40000 ALTER TABLE `phbplugin_wired_givefurni` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_wired_givefurni` ENABLE KEYS */;
@@ -54264,7 +54283,7 @@ CREATE TABLE IF NOT EXISTS `phbplugin_youtubetv` (
   `video_titulo` varchar(150) DEFAULT NULL,
   `video_canal` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phbplugin_youtubetv` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phbplugin_youtubetv` ENABLE KEYS */;
@@ -54272,12 +54291,12 @@ CREATE TABLE IF NOT EXISTS `phbplugin_youtubetv` (
 CREATE TABLE IF NOT EXISTS `phb_hk_emblemas` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
-  `codigo` varchar(50) CHARACTER SET utf8 NOT NULL,
-  `nome` varchar(50) CHARACTER SET utf8 NOT NULL,
-  `descricao` varchar(120) CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
+  `codigo` varchar(50) NOT NULL,
+  `nome` varchar(50) NOT NULL,
+  `descricao` varchar(120) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `codigo` (`codigo`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `phb_hk_emblemas` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phb_hk_emblemas` ENABLE KEYS */;
@@ -54288,7 +54307,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_logs` (
   `log` varchar(200) DEFAULT NULL,
   `data` int(100) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=latin1 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `phb_hk_logs` DISABLE KEYS */;
 INSERT INTO `phb_hk_logs` (`id`, `usuario`, `log`, `data`) VALUES
@@ -54331,8 +54350,8 @@ CREATE TABLE IF NOT EXISTS `phb_hk_news` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) NOT NULL,
   `image` varchar(100) NOT NULL DEFAULT '0',
-  `shortstory` text NOT NULL,
-  `longstory` text NOT NULL,
+  `shortstory` mediumtext NOT NULL,
+  `longstory` mediumtext NOT NULL,
   `author` varchar(100) NOT NULL DEFAULT 'Tom',
   `date` int(11) NOT NULL DEFAULT 0,
   `curtidas` varchar(100) DEFAULT '0',
@@ -54340,7 +54359,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_news` (
   `tipo` enum('noticia','promocao') DEFAULT 'noticia',
   `apagada` enum('0','1') DEFAULT '0',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `phb_hk_news` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phb_hk_news` ENABLE KEYS */;
@@ -54424,7 +54443,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_permissoes` (
   `vips_usuarios_editar` enum('0','1') DEFAULT '0',
   `vips_logs` enum('0','1') DEFAULT '0',
   `vips_usuarios_remover` enum('0','1') DEFAULT '0'
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phb_hk_permissoes` DISABLE KEYS */;
 INSERT INTO `phb_hk_permissoes` (`id`, `login`, `noticia_escrever`, `noticia_historico`, `noticia_apagar`, `noticia_editar`, `logs_conversas`, `logs_console`, `logs_login`, `logs_comprasdequarto`, `logs_pay`, `logs_staffs`, `logs_trocas`, `logs_raros`, `logs_hk`, `logs_marketplace`, `logs_escolhermobis`, `logs_trocadenome`, `logs_eventos`, `gerenciamento_catalogo_paginas`, `gerenciamento_catalogo_items`, `gerenciamento_catalogo_paginas_apagar`, `gerenciamento_hospedarimagem`, `gerenciamento_catalogo_paginas_editar`, `gerenciamento_catalogo_item_editar`, `gerenciamento_catalogo_item_apagar`, `gerenciamento_enviaralertastaff`, `gerenciamento_textos`, `gerenciamento_textos_editar`, `gerenciamento_addmobis`, `gerenciamento_emulador`, `gerenciamento_arquivos`, `gerenciamento_bancodedados`, `gerenciamento_permissoes`, `gerenciamento_permissoes_editar`, `gerenciamento_permissoespainel`, `gerenciamento_permissoespainel_editar`, `gerenciamento_configuracoespainel`, `gerenciamento_configuracoesemulador`, `emblema_hospedar`, `emblema_hospedados`, `emblema_editar`, `emblema_apagar`, `mod_filtro`, `mod_filtro_adicionar`, `mod_filtro_apagar`, `mod_bans`, `mod_bans_apagar`, `mod_ip`, `mod_contasip`, `usuarios_buscar`, `usuarios_emblemas`, `usuarios_emblemas_apagar`, `usuarios_quartos`, `usuarios_editar`, `usuarios_informacoes`, `usuarios_editar_rank`, `usuarios_editar_creditos`, `usuarios_online`, `usuarios_staffs`, `usuarios_inventario`, `usuarios_items`, `usuarios_grupos`, `usuarios_ltds`, `usuarios_fakes`, `usuarios_darcreditos`, `raros_adicionar`, `raros_adicionados`, `raros_adicionados_apagar`, `raros_editar`, `raros_apagar`, `relatorio_onlines`, `relatorio_eventos`, `vips_adicionar`, `vips_usuarios`, `vips_usuarios_editar`, `vips_logs`, `vips_usuarios_remover`) VALUES
@@ -54436,7 +54455,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_promocoes` (
   `timestamp_inicio` int(11) DEFAULT NULL,
   `timestamp_fim` int(11) DEFAULT NULL,
   UNIQUE KEY `news_id` (`news_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phb_hk_promocoes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phb_hk_promocoes` ENABLE KEYS */;
@@ -54446,7 +54465,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_settings` (
   `valor` varchar(1000) DEFAULT 'Habbo',
   `descricao` varchar(500) DEFAULT 'Habbo',
   UNIQUE KEY `chave` (`chave`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phb_hk_settings` DISABLE KEYS */;
 INSERT INTO `phb_hk_settings` (`chave`, `valor`, `descricao`) VALUES
@@ -54503,7 +54522,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_vips` (
   `desativar_automaticamente` enum('0','1') DEFAULT '1',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `user_id` (`user_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phb_hk_vips` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phb_hk_vips` ENABLE KEYS */;
@@ -54515,7 +54534,7 @@ CREATE TABLE IF NOT EXISTS `phb_hk_vips_logs` (
   `log` varchar(1000) DEFAULT NULL,
   `time` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `phb_hk_vips_logs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `phb_hk_vips_logs` ENABLE KEYS */;
@@ -54526,7 +54545,7 @@ CREATE TABLE IF NOT EXISTS `polls` (
   `thanks_message` varchar(255) NOT NULL,
   `reward_badge` varchar(10) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `polls` DISABLE KEYS */;
 /*!40000 ALTER TABLE `polls` ENABLE KEYS */;
@@ -54537,7 +54556,7 @@ CREATE TABLE IF NOT EXISTS `polls_answers` (
   `question_id` int(11) NOT NULL,
   `answer` varchar(255) NOT NULL,
   UNIQUE KEY `unique_index` (`poll_id`,`user_id`,`question_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `polls_answers` DISABLE KEYS */;
 /*!40000 ALTER TABLE `polls_answers` ENABLE KEYS */;
@@ -54552,7 +54571,7 @@ CREATE TABLE IF NOT EXISTS `polls_questions` (
   `min_selections` int(11) NOT NULL DEFAULT 1,
   `options` varchar(255) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `polls_questions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `polls_questions` ENABLE KEYS */;
@@ -54565,7 +54584,7 @@ CREATE TABLE IF NOT EXISTS `ranks` (
   `tab_colour` enum('red','green','pixeldarkblue','orange','blue','settings','pixellightblue') NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `id` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `ranks` DISABLE KEYS */;
 INSERT INTO `ranks` (`id`, `name`, `badgeid`, `title`, `tab_colour`) VALUES
@@ -54583,7 +54602,7 @@ INSERT INTO `ranks` (`id`, `name`, `badgeid`, `title`, `tab_colour`) VALUES
 CREATE TABLE IF NOT EXISTS `recycler_prizes` (
   `rarity` int(11) NOT NULL,
   `item_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `recycler_prizes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `recycler_prizes` ENABLE KEYS */;
@@ -54624,7 +54643,7 @@ CREATE TABLE IF NOT EXISTS `rooms` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `owner_id` int(11) NOT NULL DEFAULT 0,
   `owner_name` varchar(25) NOT NULL DEFAULT '',
-  `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL DEFAULT '',
+  `name` varchar(50) NOT NULL DEFAULT '',
   `description` varchar(512) NOT NULL DEFAULT '',
   `model` varchar(20) NOT NULL DEFAULT 'model_a',
   `password` varchar(20) NOT NULL DEFAULT '',
@@ -54696,7 +54715,7 @@ CREATE TABLE IF NOT EXISTS `room_bans` (
   `room_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `ends` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `room_bans` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_bans` ENABLE KEYS */;
@@ -54712,7 +54731,7 @@ CREATE TABLE IF NOT EXISTS `room_enter_log` (
   KEY `exit_timestamp` (`exit_timestamp`) USING BTREE,
   KEY `timestamps` (`timestamp`,`exit_timestamp`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `room_enter_log` DISABLE KEYS */;
 INSERT INTO `room_enter_log` (`room_id`, `user_id`, `timestamp`, `exit_timestamp`) VALUES
@@ -54771,7 +54790,25 @@ INSERT INTO `room_enter_log` (`room_id`, `user_id`, `timestamp`, `exit_timestamp
 	(201, 2, 1622578310, 1622578457),
 	(201, 2, 1622578457, 1622578477),
 	(201, 2, 1622578477, 1622578600),
-	(201, 2, 1622578600, 0);
+	(201, 2, 1622578600, 1622662210),
+	(201, 2, 1622662497, 1622662501),
+	(201, 2, 1622662522, 0),
+	(201, 2, 1622662747, 0),
+	(201, 2, 1622663197, 1622663220),
+	(201, 2, 1622663418, 0),
+	(201, 2, 1622663916, 1622663921),
+	(201, 2, 1622664093, 1622664160),
+	(201, 2, 1622664300, 1622664350),
+	(201, 2, 1622665148, 1622665156),
+	(201, 2, 1622666598, 1622666612),
+	(201, 2, 1622676072, 1622676075),
+	(201, 2, 1622676359, 1622676367),
+	(201, 2, 1622677636, 0),
+	(201, 2, 1622678444, 0),
+	(201, 2, 1622678655, 0),
+	(201, 2, 1622678903, 0),
+	(201, 2, 1622679495, 1622679500),
+	(201, 2, 1622679705, 0);
 /*!40000 ALTER TABLE `room_enter_log` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `room_game_scores` (
@@ -54782,7 +54819,7 @@ CREATE TABLE IF NOT EXISTS `room_game_scores` (
   `team_id` int(11) NOT NULL,
   `score` int(11) NOT NULL,
   `team_score` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_game_scores` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_game_scores` ENABLE KEYS */;
@@ -54792,11 +54829,11 @@ CREATE TABLE IF NOT EXISTS `room_models` (
   `door_x` int(11) NOT NULL,
   `door_y` int(11) NOT NULL,
   `door_dir` int(4) NOT NULL DEFAULT 2,
-  `heightmap` text NOT NULL,
-  `public_items` text NOT NULL,
+  `heightmap` mediumtext NOT NULL,
+  `public_items` mediumtext NOT NULL,
   `club_only` enum('0','1') NOT NULL DEFAULT '0',
   PRIMARY KEY (`name`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_models` DISABLE KEYS */;
 INSERT INTO `room_models` (`name`, `door_x`, `door_y`, `door_dir`, `heightmap`, `public_items`, `club_only`) VALUES
@@ -54868,9 +54905,9 @@ CREATE TABLE IF NOT EXISTS `room_models_custom` (
   `door_x` int(11) NOT NULL,
   `door_y` int(11) NOT NULL,
   `door_dir` int(11) NOT NULL,
-  `heightmap` text NOT NULL,
+  `heightmap` mediumtext NOT NULL,
   UNIQUE KEY `id` (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_models_custom` DISABLE KEYS */;
 INSERT INTO `room_models_custom` (`id`, `name`, `door_x`, `door_y`, `door_dir`, `heightmap`) VALUES
@@ -54887,7 +54924,7 @@ CREATE TABLE IF NOT EXISTS `room_mutes` (
   `room_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `ends` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `room_mutes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_mutes` ENABLE KEYS */;
@@ -54900,7 +54937,7 @@ CREATE TABLE IF NOT EXISTS `room_promotions` (
   `start_timestamp` int(11) NOT NULL DEFAULT -1,
   `category` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `room_id` (`room_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_promotions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_promotions` ENABLE KEYS */;
@@ -54908,7 +54945,7 @@ CREATE TABLE IF NOT EXISTS `room_promotions` (
 CREATE TABLE IF NOT EXISTS `room_rights` (
   `room_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `room_rights` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_rights` ENABLE KEYS */;
@@ -54925,7 +54962,7 @@ CREATE TABLE IF NOT EXISTS `room_trade_log` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `user_one_id` (`user_one_id`) USING BTREE,
   KEY `user_two_id` (`user_two_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_trade_log` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_trade_log` ENABLE KEYS */;
@@ -54938,7 +54975,7 @@ CREATE TABLE IF NOT EXISTS `room_trade_log_items` (
   KEY `id_2` (`id`) USING BTREE,
   KEY `user_id` (`user_id`) USING BTREE,
   KEY `id_3` (`id`,`user_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_trade_log_items` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_trade_log_items` ENABLE KEYS */;
@@ -54946,7 +54983,7 @@ CREATE TABLE IF NOT EXISTS `room_trade_log_items` (
 CREATE TABLE IF NOT EXISTS `room_trax` (
   `room_id` int(11) NOT NULL,
   `trax_item_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=armscii8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `room_trax` DISABLE KEYS */;
 INSERT INTO `room_trax` (`room_id`, `trax_item_id`) VALUES
@@ -54957,7 +54994,7 @@ CREATE TABLE IF NOT EXISTS `room_trax_playlist` (
   `room_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL,
   KEY `room_id` (`room_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_trax_playlist` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_trax_playlist` ENABLE KEYS */;
@@ -54965,7 +55002,7 @@ CREATE TABLE IF NOT EXISTS `room_trax_playlist` (
 CREATE TABLE IF NOT EXISTS `room_votes` (
   `user_id` int(11) NOT NULL,
   `room_id` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `room_votes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_votes` ENABLE KEYS */;
@@ -54974,7 +55011,7 @@ CREATE TABLE IF NOT EXISTS `room_wordfilter` (
   `room_id` int(11) NOT NULL,
   `word` varchar(25) NOT NULL,
   UNIQUE KEY `unique_index` (`room_id`,`word`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `room_wordfilter` DISABLE KEYS */;
 /*!40000 ALTER TABLE `room_wordfilter` ENABLE KEYS */;
@@ -54989,7 +55026,7 @@ CREATE TABLE IF NOT EXISTS `sanctions` (
   `is_muted` tinyint(1) NOT NULL DEFAULT 0,
   `mute_duration` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `sanctions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `sanctions` ENABLE KEYS */;
@@ -55000,7 +55037,7 @@ CREATE TABLE IF NOT EXISTS `sanction_levels` (
   `hour_length` int(12) NOT NULL,
   `probation_days` int(12) NOT NULL,
   PRIMARY KEY (`level`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `sanction_levels` DISABLE KEYS */;
 INSERT INTO `sanction_levels` (`level`, `type`, `hour_length`, `probation_days`) VALUES
@@ -55256,7 +55293,7 @@ CREATE TABLE IF NOT EXISTS `special_enables` (
   `effect_id` int(5) NOT NULL,
   `min_rank` int(2) NOT NULL,
   UNIQUE KEY `effect_id` (`effect_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `special_enables` DISABLE KEYS */;
 INSERT INTO `special_enables` (`effect_id`, `min_rank`) VALUES
@@ -55291,7 +55328,7 @@ CREATE TABLE IF NOT EXISTS `support_cfh_categories` (
   `name_internal` varchar(255) DEFAULT NULL,
   `name_external` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `support_cfh_categories` DISABLE KEYS */;
 INSERT INTO `support_cfh_categories` (`id`, `name_internal`, `name_external`) VALUES
@@ -55310,10 +55347,10 @@ CREATE TABLE IF NOT EXISTS `support_cfh_topics` (
   `name_external` varchar(255) DEFAULT NULL,
   `action` enum('mods','auto_ignore','auto_reply') DEFAULT 'mods',
   `ignore_target` enum('0','1') NOT NULL DEFAULT '0',
-  `auto_reply` text DEFAULT NULL,
+  `auto_reply` mediumtext DEFAULT NULL,
   `default_sanction` int(3) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `support_cfh_topics` DISABLE KEYS */;
 INSERT INTO `support_cfh_topics` (`id`, `category_id`, `name_internal`, `name_external`, `action`, `ignore_target`, `auto_reply`, `default_sanction`) VALUES
@@ -55355,7 +55392,7 @@ CREATE TABLE IF NOT EXISTS `support_issue_categories` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL DEFAULT 'PII',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `support_issue_categories` DISABLE KEYS */;
 INSERT INTO `support_issue_categories` (`id`, `name`) VALUES
@@ -55439,7 +55476,7 @@ CREATE TABLE IF NOT EXISTS `teams` (
   `badgeid` varchar(5) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `id` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `teams` DISABLE KEYS */;
 INSERT INTO `teams` (`id`, `name`, `badgeid`) VALUES
@@ -55453,7 +55490,7 @@ INSERT INTO `teams` (`id`, `name`, `badgeid`) VALUES
 CREATE TABLE IF NOT EXISTS `trax_playlist` (
   `trax_item_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=armscii8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 /*!40000 ALTER TABLE `trax_playlist` DISABLE KEYS */;
 INSERT INTO `trax_playlist` (`trax_item_id`, `item_id`) VALUES
@@ -55489,7 +55526,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `pixels` int(11) NOT NULL DEFAULT 500,
   `points` int(11) NOT NULL DEFAULT 10,
   `online` enum('0','1','2') NOT NULL DEFAULT '0',
-  `auth_ticket` varchar(256) CHARACTER SET latin1 NOT NULL DEFAULT '',
+  `auth_ticket` varchar(256) NOT NULL DEFAULT '',
   `ip_register` varchar(45) NOT NULL,
   `ip_current` varchar(45) NOT NULL COMMENT 'Have your CMS update this IP. If you do not do this IP banning won''t work!',
   `machine_id` varchar(64) NOT NULL DEFAULT '',
@@ -55510,6 +55547,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `texto_cor` varchar(110) DEFAULT 'black',
   `event_alert` enum('true','false') NOT NULL DEFAULT 'true',
   `sex_enabled` enum('true','false') NOT NULL DEFAULT 'true',
+  `template` enum('light','dark') DEFAULT 'light',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `username` (`username`) USING BTREE,
   UNIQUE KEY `id` (`id`) USING BTREE,
@@ -55523,9 +55561,9 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` (`id`, `username`, `real_name`, `password`, `mail`, `mail_verified`, `account_created`, `account_day_of_birth`, `last_login`, `last_online`, `motto`, `look`, `gender`, `rank`, `credits`, `pixels`, `points`, `online`, `auth_ticket`, `ip_register`, `ip_current`, `machine_id`, `home_room`, `secret_key`, `pincode`, `extra_rank`, `user_likes`, `pin`, `teamrank`, `fbid`, `fbenable`, `game_level`, `game_total_level`, `prefixo`, `prefixo_cor`, `nome_cor`, `texto_cor`, `event_alert`, `sex_enabled`) VALUES
-	(1, 'Systemaccount', 'SYSTEMACC', '', 'mail@hoster.de', '1', 1, 1, 1621951611, 1622576672, '', 'he-3884-92-93.ch-4004-92.hr-3251-39-49.hd-3100-5.lg-3078-110', 'F', 1, 100, 0, 0, '0', 'grafx-j8XwLKIHXFBAH9s7NtvndQwrg', '127.0.0.1', '127.0.0.1', '741f64629fc27ac37510700b8022dca1b0cfc62ca0f56478e5d20618afba7121', 75322, NULL, NULL, NULL, 0, NULL, 0, NULL, '1', 1, 1, 'off', '', '', 'black', 'true', 'true'),
-	(2, 'PHB', 'Pedro', '$2y$10$Y3CWFc1zvwwaDjNXash6r.4VsgWCA7pQhoH80.Q97oaw/oz1NKllS', 'pedrohenriquebottoni@gmail.com', '0', 1532651551, 0, 1622578181, 1622578174, '@pedrohbottoni twitch.tv/pedruhb', 'sh-295-62.hd-180-10.ch-255-1193.lg-275-81.hr-3163-45.0', 'M', 7, 9990, 10000, 10000, '1', 'grafx-m7VpkCjQuznda3pZO34zWqdrm', '127.0.0.1', '127.0.0.1', '741f64629fc27ac37510700b8022dca1b0cfc62ca0f56478e5d20618afba7121', 75322, NULL, NULL, NULL, 0, NULL, 0, NULL, '1', 0, 0, 'off', '', '', 'black', 'true', 'true');
+INSERT INTO `users` (`id`, `username`, `real_name`, `password`, `mail`, `mail_verified`, `account_created`, `account_day_of_birth`, `last_login`, `last_online`, `motto`, `look`, `gender`, `rank`, `credits`, `pixels`, `points`, `online`, `auth_ticket`, `ip_register`, `ip_current`, `machine_id`, `home_room`, `secret_key`, `pincode`, `extra_rank`, `user_likes`, `pin`, `teamrank`, `fbid`, `fbenable`, `game_level`, `game_total_level`, `prefixo`, `prefixo_cor`, `nome_cor`, `texto_cor`, `event_alert`, `sex_enabled`, `template`) VALUES
+	(1, 'Systemaccount', 'SYSTEMACC', '', 'mail@hoster.de', '1', 1, 1, 1621951611, 1622576672, '', 'he-3884-92-93.ch-4004-92.hr-3251-39-49.hd-3100-5.lg-3078-110', 'F', 1, 100, 0, 0, '0', 'grafx-j8XwLKIHXFBAH9s7NtvndQwrg', '127.0.0.1', '127.0.0.1', '741f64629fc27ac37510700b8022dca1b0cfc62ca0f56478e5d20618afba7121', 75322, NULL, NULL, NULL, 0, NULL, 0, NULL, '1', 1, 1, 'off', '', '', 'black', 'true', 'true', 'light'),
+	(2, 'PHB', 'Pedro', '$2y$10$Y3CWFc1zvwwaDjNXash6r.4VsgWCA7pQhoH80.Q97oaw/oz1NKllS', 'pedrohenriquebottoni@gmail.com', '0', 1532651551, 0, 1622679693, 1622774397, '@pedrohbottoni twitch.tv/pedruhb', 'sh-295-62.hd-180-10.ch-255-1193.lg-275-81.hr-3163-45.0', 'M', 7, 9990, 10000, 10000, '1', 'grafx-NyzmeZJeZU2OxuzFNSBAwasjG', '127.0.0.1', '127.0.0.1', '7e3f11048ddaf1ca1e32dfe33fa9fb1daae9f52797e4554343b9986ad06b7427', 75322, NULL, NULL, NULL, 0, NULL, 0, NULL, '1', 0, 0, 'off', '', '', 'black', 'true', 'true', 'light');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `users_achievements` (
@@ -55535,7 +55573,7 @@ CREATE TABLE IF NOT EXISTS `users_achievements` (
   KEY `user_id` (`user_id`) USING BTREE,
   KEY `achievement_name` (`achievement_name`) USING BTREE,
   KEY `progress` (`progress`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_achievements` DISABLE KEYS */;
 INSERT INTO `users_achievements` (`user_id`, `achievement_name`, `progress`) VALUES
@@ -55543,10 +55581,10 @@ INSERT INTO `users_achievements` (`user_id`, `achievement_name`, `progress`) VAL
 	(1, 'RegistrationDuration', 18765),
 	(1, 'TraderPass', 1),
 	(2, 'FriendListSize', 1),
-	(2, 'RegistrationDuration', 1040),
+	(2, 'RegistrationDuration', 1041),
 	(2, 'TraderPass', 1),
-	(2, 'AllTimeHotelPresence', 421),
-	(2, 'RoomDecoFurniCount', 69),
+	(2, 'AllTimeHotelPresence', 1829),
+	(2, 'RoomDecoFurniCount', 110),
 	(2, 'AvatarLooks', 1),
 	(2, 'CameraPhotoCount', 2),
 	(2, 'RoomDecoWallpaper', 1),
@@ -55563,7 +55601,7 @@ CREATE TABLE IF NOT EXISTS `users_achievements_queue` (
   `amount` int(11) NOT NULL,
   UNIQUE KEY `unique_index` (`user_id`,`achievement_id`) USING BTREE,
   UNIQUE KEY `data` (`user_id`,`achievement_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_achievements_queue` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_achievements_queue` ENABLE KEYS */;
@@ -55583,7 +55621,7 @@ INSERT INTO `users_badges` (`id`, `user_id`, `slot_id`, `badge_code`) VALUES
 	(3, 2, 0, 'ACH_TraderPass1'),
 	(4, 2, 0, 'ACH_RegistrationDuration15'),
 	(9, 2, 0, 'UK034'),
-	(10, 2, 0, 'ACH_AllTimeHotelPresence3'),
+	(10, 2, 0, 'ACH_AllTimeHotelPresence4'),
 	(11, 2, 0, 'ACH_AvatarLooks1'),
 	(12, 2, 0, 'ACH_CameraPhotoCount1'),
 	(13, 2, 0, 'habbo_club_vip'),
@@ -55598,7 +55636,7 @@ CREATE TABLE IF NOT EXISTS `users_clothing` (
   `user_id` int(11) NOT NULL,
   `clothing_id` int(11) NOT NULL,
   UNIQUE KEY `user_id` (`user_id`,`clothing_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_clothing` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_clothing` ENABLE KEYS */;
@@ -55610,12 +55648,12 @@ CREATE TABLE IF NOT EXISTS `users_currency` (
   PRIMARY KEY (`user_id`,`type`) USING BTREE,
   UNIQUE KEY `userdata` (`user_id`,`type`) USING BTREE,
   KEY `amount` (`amount`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_currency` DISABLE KEYS */;
 INSERT INTO `users_currency` (`user_id`, `type`, `amount`) VALUES
 	(1, 0, 205),
-	(2, 0, 120),
+	(2, 0, 140),
 	(1, 5, 10);
 /*!40000 ALTER TABLE `users_currency` ENABLE KEYS */;
 
@@ -55626,7 +55664,7 @@ CREATE TABLE IF NOT EXISTS `users_effects` (
   `activation_timestamp` int(11) NOT NULL DEFAULT -1,
   `total` int(2) NOT NULL DEFAULT 1,
   UNIQUE KEY `user_id` (`user_id`,`effect`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_effects` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_effects` ENABLE KEYS */;
@@ -55635,7 +55673,7 @@ CREATE TABLE IF NOT EXISTS `users_favorite_rooms` (
   `user_id` int(11) NOT NULL,
   `room_id` int(11) NOT NULL,
   UNIQUE KEY `user_id` (`user_id`,`room_id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_favorite_rooms` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_favorite_rooms` ENABLE KEYS */;
@@ -55644,7 +55682,7 @@ CREATE TABLE IF NOT EXISTS `users_ignored` (
   `user_id` int(11) NOT NULL,
   `target_id` int(11) NOT NULL,
   KEY `user_id` (`user_id`,`target_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_ignored` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_ignored` ENABLE KEYS */;
@@ -55664,7 +55702,7 @@ CREATE TABLE IF NOT EXISTS `users_loteria` (
   `user_id` int(11) DEFAULT NULL,
   `timestamp` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COMMENT='PHB PLUGIN';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='PHB PLUGIN';
 
 /*!40000 ALTER TABLE `users_loteria` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_loteria` ENABLE KEYS */;
@@ -55677,7 +55715,7 @@ CREATE TABLE IF NOT EXISTS `users_navigator_settings` (
   UNIQUE KEY `userid` (`user_id`) USING BTREE,
   KEY `list_type` (`list_type`) USING BTREE,
   KEY `display` (`display`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_navigator_settings` DISABLE KEYS */;
 INSERT INTO `users_navigator_settings` (`user_id`, `caption`, `list_type`, `display`) VALUES
@@ -55722,7 +55760,7 @@ CREATE TABLE IF NOT EXISTS `users_pets` (
   `mp_is_dead` tinyint(1) NOT NULL DEFAULT 0,
   `saddle_item_id` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_pets` DISABLE KEYS */;
 INSERT INTO `users_pets` (`id`, `user_id`, `room_id`, `name`, `race`, `type`, `color`, `happyness`, `experience`, `energy`, `hunger`, `thirst`, `respect`, `created`, `x`, `y`, `z`, `rot`, `hair_style`, `hair_color`, `saddle`, `ride`, `mp_type`, `mp_color`, `mp_nose`, `mp_nose_color`, `mp_eyes`, `mp_eyes_color`, `mp_mouth`, `mp_mouth_color`, `mp_death_timestamp`, `mp_breedable`, `mp_allow_breed`, `gnome_data`, `mp_is_dead`, `saddle_item_id`) VALUES
@@ -55733,7 +55771,7 @@ CREATE TABLE IF NOT EXISTS `users_recipes` (
   `user_id` int(11) NOT NULL,
   `recipe` int(11) NOT NULL,
   UNIQUE KEY `user_id` (`user_id`,`recipe`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `users_recipes` DISABLE KEYS */;
 /*!40000 ALTER TABLE `users_recipes` ENABLE KEYS */;
@@ -55744,7 +55782,7 @@ CREATE TABLE IF NOT EXISTS `users_saved_searches` (
   `filter` varchar(255) DEFAULT NULL,
   `user_id` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_saved_searches` DISABLE KEYS */;
 INSERT INTO `users_saved_searches` (`id`, `search_code`, `filter`, `user_id`) VALUES
@@ -55766,9 +55804,9 @@ CREATE TABLE IF NOT EXISTS `users_settings` (
   `respects_given` int(11) NOT NULL DEFAULT 0,
   `respects_received` int(11) NOT NULL DEFAULT 0,
   `guild_id` int(16) NOT NULL DEFAULT 0,
-  `can_change_name` enum('0','1') CHARACTER SET utf8 NOT NULL DEFAULT '0',
-  `can_trade` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '1',
-  `is_citizen` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
+  `can_change_name` enum('0','1') NOT NULL DEFAULT '0',
+  `can_trade` enum('0','1') NOT NULL DEFAULT '1',
+  `is_citizen` enum('0','1') NOT NULL DEFAULT '0',
   `citizen_level` int(2) NOT NULL DEFAULT 0,
   `helper_level` int(2) NOT NULL DEFAULT 0,
   `tradelock_amount` int(11) NOT NULL DEFAULT 0,
@@ -55776,32 +55814,32 @@ CREATE TABLE IF NOT EXISTS `users_settings` (
   `cfh_abusive` int(8) NOT NULL DEFAULT 0 COMMENT 'Amount of abusive CFHs have been send.',
   `cfh_warnings` int(8) NOT NULL DEFAULT 0 COMMENT 'Amount of warnings a user has received.',
   `cfh_bans` int(8) NOT NULL DEFAULT 0 COMMENT 'Amount of bans a user has received.',
-  `block_following` enum('0','1') CHARACTER SET utf8 NOT NULL DEFAULT '0',
-  `block_friendrequests` enum('0','1') CHARACTER SET utf8 NOT NULL DEFAULT '0',
-  `block_roominvites` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
+  `block_following` enum('0','1') NOT NULL DEFAULT '0',
+  `block_friendrequests` enum('0','1') NOT NULL DEFAULT '0',
+  `block_roominvites` enum('0','1') NOT NULL DEFAULT '0',
   `volume_system` int(3) NOT NULL DEFAULT 100,
   `volume_furni` int(3) NOT NULL DEFAULT 100,
   `volume_trax` int(3) NOT NULL DEFAULT 100,
-  `old_chat` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `block_camera_follow` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
+  `old_chat` enum('0','1') NOT NULL DEFAULT '0',
+  `block_camera_follow` enum('0','1') NOT NULL DEFAULT '0',
   `chat_color` int(2) NOT NULL DEFAULT 0,
   `home_room` int(32) NOT NULL DEFAULT 0,
   `online_time` int(32) NOT NULL DEFAULT 0 COMMENT 'Total online time in seconds.',
-  `tags` varchar(255) COLLATE utf8_unicode_ci NOT NULL DEFAULT 'Arcturus Emulator;',
+  `tags` varchar(255) NOT NULL DEFAULT 'Arcturus Emulator;',
   `club_expire_timestamp` int(11) NOT NULL DEFAULT 0,
   `login_streak` int(11) NOT NULL DEFAULT 0,
   `rent_space_id` int(32) NOT NULL DEFAULT 0,
   `rent_space_endtime` int(11) NOT NULL DEFAULT 0,
   `hof_points` int(16) NOT NULL DEFAULT 0,
-  `block_alerts` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
+  `block_alerts` enum('0','1') NOT NULL DEFAULT '0',
   `talent_track_citizenship_level` int(2) NOT NULL DEFAULT -1,
   `talent_track_helpers_level` int(2) NOT NULL DEFAULT -1,
-  `ignore_bots` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `ignore_pets` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `nux` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
+  `ignore_bots` enum('0','1') NOT NULL DEFAULT '0',
+  `ignore_pets` enum('0','1') NOT NULL DEFAULT '0',
+  `nux` enum('0','1') NOT NULL DEFAULT '0',
   `mute_end_timestamp` int(11) NOT NULL DEFAULT 0,
-  `allow_name_change` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0',
-  `perk_trade` enum('0','1') COLLATE utf8_unicode_ci NOT NULL DEFAULT '0' COMMENT 'Defines if a player has obtained the perk TRADE. When hotel.trading.requires.perk is set to 1, this perk is required in order to trade. Perk is obtained from the talen track.',
+  `allow_name_change` enum('0','1') NOT NULL DEFAULT '0',
+  `perk_trade` enum('0','1') NOT NULL DEFAULT '0' COMMENT 'Defines if a player has obtained the perk TRADE. When hotel.trading.requires.perk is set to 1, this perk is required in order to trade. Perk is obtained from the talen track.',
   `forums_post_count` int(11) DEFAULT 0,
   `ui_flags` int(11) NOT NULL DEFAULT 1,
   `has_gotten_default_saved_searches` tinyint(1) NOT NULL DEFAULT 0,
@@ -55815,12 +55853,12 @@ CREATE TABLE IF NOT EXISTS `users_settings` (
   KEY `guild_id` (`guild_id`) USING BTREE,
   KEY `can_trade` (`can_trade`) USING BTREE,
   KEY `online_time` (`online_time`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_settings` DISABLE KEYS */;
 INSERT INTO `users_settings` (`id`, `user_id`, `credits`, `achievement_score`, `daily_respect_points`, `daily_pet_respect_points`, `respects_given`, `respects_received`, `guild_id`, `can_change_name`, `can_trade`, `is_citizen`, `citizen_level`, `helper_level`, `tradelock_amount`, `cfh_send`, `cfh_abusive`, `cfh_warnings`, `cfh_bans`, `block_following`, `block_friendrequests`, `block_roominvites`, `volume_system`, `volume_furni`, `volume_trax`, `old_chat`, `block_camera_follow`, `chat_color`, `home_room`, `online_time`, `tags`, `club_expire_timestamp`, `login_streak`, `rent_space_id`, `rent_space_endtime`, `hof_points`, `block_alerts`, `talent_track_citizenship_level`, `talent_track_helpers_level`, `ignore_bots`, `ignore_pets`, `nux`, `mute_end_timestamp`, `allow_name_change`, `perk_trade`, `forums_post_count`, `ui_flags`, `has_gotten_default_saved_searches`, `hc_gifts_claimed`, `last_hc_payday`, `max_rooms`, `max_friends`) VALUES
 	(1, 1, 0, 98, 3, 3, 0, 0, 0, '0', '1', '0', 0, 0, 0, 0, 0, 0, 0, '0', '0', '0', 100, 100, 100, '0', '0', 0, 0, 139, 'Arcturus Emulator;', 0, 0, 0, 0, 0, '0', 0, -1, '0', '0', '0', 0, '0', '0', 0, 1, 1, 0, 0, 50, 300),
-	(2, 2, 0, 95, 3, 3, 0, 0, 0, '0', '1', '0', 0, 0, 0, 0, 0, 0, 0, '0', '0', '0', 100, 100, 100, '0', '0', 0, 0, 30407, 'Arcturus Emulator;', 0, 0, 0, 0, 0, '0', 0, -1, '0', '0', '1', 0, '0', '0', 0, 3, 1, 0, 0, 50, 300);
+	(2, 2, 0, 110, 3, 3, 0, 0, 0, '0', '1', '0', 0, 0, 0, 0, 0, 0, 0, '0', '0', '0', 100, 100, 100, '0', '0', 0, 0, 115708, 'Arcturus Emulator;Teste', 0, 0, 0, 0, 0, '0', 0, -1, '0', '0', '1', 0, '0', '0', 0, 3, 1, 0, 0, 50, 300);
 /*!40000 ALTER TABLE `users_settings` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `users_subscriptions` (
@@ -55835,7 +55873,7 @@ CREATE TABLE IF NOT EXISTS `users_subscriptions` (
   KEY `subscription_type` (`subscription_type`) USING BTREE,
   KEY `timestamp_start` (`timestamp_start`) USING BTREE,
   KEY `active` (`active`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_subscriptions` DISABLE KEYS */;
 INSERT INTO `users_subscriptions` (`id`, `user_id`, `subscription_type`, `timestamp_start`, `duration`, `active`) VALUES
@@ -55850,7 +55888,7 @@ CREATE TABLE IF NOT EXISTS `users_target_offer_purchases` (
   `amount` int(11) NOT NULL DEFAULT 0,
   `last_purchase` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `use_id` (`user_id`,`offer_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `users_target_offer_purchases` DISABLE KEYS */;
 INSERT INTO `users_target_offer_purchases` (`user_id`, `offer_id`, `state`, `amount`, `last_purchase`) VALUES
@@ -55876,7 +55914,7 @@ CREATE TABLE IF NOT EXISTS `user_session_log` (
   `date` varchar(255) DEFAULT NULL,
   `browser` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `user_session_log` DISABLE KEYS */;
 INSERT INTO `user_session_log` (`id`, `userid`, `ip`, `date`, `browser`) VALUES
@@ -55886,7 +55924,9 @@ INSERT INTO `user_session_log` (`id`, `userid`, `ip`, `date`, `browser`) VALUES
 	(4, '2', '::1', '1621717949', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/89.0.4389.128 Safari/537.36 OPR/75.0.3969.259'),
 	(5, '2', '::1', '1622395299', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/89.0.4389.128 Safari/537.36 OPR/75.0.3969.279'),
 	(6, '2', '::1', '1622507470', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/89.0.4389.128 Safari/537.36 OPR/75.0.3969.279'),
-	(7, '2', '::1', '1622576682', 'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) MxNitro/1.0.1.3000 Chrome/35.0.1849.0 Safari/537.36');
+	(7, '2', '::1', '1622576682', 'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) MxNitro/1.0.1.3000 Chrome/35.0.1849.0 Safari/537.36'),
+	(8, '2', '::1', '1622662196', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Hubbiz/1.0.1 Chrome/87.0.4280.88 Electron/11.1.0 Safari/537.36'),
+	(9, '2', '::1', '1622662199', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Hubbiz/1.0.1 Chrome/87.0.4280.88 Electron/11.1.0 Safari/537.36');
 /*!40000 ALTER TABLE `user_session_log` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `user_window_settings` (
@@ -55896,12 +55936,12 @@ CREATE TABLE IF NOT EXISTS `user_window_settings` (
   `width` int(16) NOT NULL DEFAULT 435,
   `height` int(16) NOT NULL DEFAULT 535,
   `open_searches` enum('0','1') NOT NULL DEFAULT '0'
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `user_window_settings` DISABLE KEYS */;
 INSERT INTO `user_window_settings` (`user_id`, `x`, `y`, `width`, `height`, `open_searches`) VALUES
 	(1, 100, 100, 425, 535, '0'),
-	(2, 745, 0, 425, 535, '0');
+	(2, 1062, 170, 425, 535, '0');
 /*!40000 ALTER TABLE `user_window_settings` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `vouchers` (
@@ -55914,7 +55954,7 @@ CREATE TABLE IF NOT EXISTS `vouchers` (
   `amount` int(11) NOT NULL DEFAULT 1,
   `limit` int(11) NOT NULL DEFAULT -1,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `vouchers` DISABLE KEYS */;
 /*!40000 ALTER TABLE `vouchers` ENABLE KEYS */;
@@ -55925,7 +55965,7 @@ CREATE TABLE IF NOT EXISTS `voucher_history` (
   `user_id` int(11) NOT NULL,
   `timestamp` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `voucher_history` DISABLE KEYS */;
 /*!40000 ALTER TABLE `voucher_history` ENABLE KEYS */;
@@ -55935,7 +55975,7 @@ CREATE TABLE IF NOT EXISTS `wired_rewards_given` (
   `user_id` int(32) NOT NULL,
   `reward_id` int(11) NOT NULL,
   `timestamp` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `wired_rewards_given` DISABLE KEYS */;
 /*!40000 ALTER TABLE `wired_rewards_given` ENABLE KEYS */;
@@ -55947,15 +55987,15 @@ CREATE TABLE IF NOT EXISTS `wordfilter` (
   `report` enum('0','1') NOT NULL DEFAULT '0' COMMENT 'Wether the message should be reported as auto-report to the moderators.',
   `mute` int(3) NOT NULL DEFAULT 0 COMMENT 'Time user gets muted for mentioning this word.',
   UNIQUE KEY `key` (`key`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=DYNAMIC;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC;
 
 /*!40000 ALTER TABLE `wordfilter` DISABLE KEYS */;
 /*!40000 ALTER TABLE `wordfilter` ENABLE KEYS */;
 
 CREATE TABLE IF NOT EXISTS `wordfilter_characters` (
-  `character` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL DEFAULT '',
+  `character` varchar(255) NOT NULL DEFAULT '',
   `replacement` varchar(255) NOT NULL DEFAULT ''
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 /*!40000 ALTER TABLE `wordfilter_characters` DISABLE KEYS */;
 INSERT INTO `wordfilter_characters` (`character`, `replacement`) VALUES
@@ -56164,7 +56204,7 @@ CREATE TABLE IF NOT EXISTS `youtube_playlists` (
   `playlist_id` varchar(255) NOT NULL COMMENT 'YouTube playlist ID',
   `order` int(11) NOT NULL,
   UNIQUE KEY `item_id` (`item_id`,`playlist_id`,`order`) USING BTREE
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 ROW_FORMAT=FIXED;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 ROW_FORMAT=FIXED;
 
 /*!40000 ALTER TABLE `youtube_playlists` DISABLE KEYS */;
 /*!40000 ALTER TABLE `youtube_playlists` ENABLE KEYS */;
