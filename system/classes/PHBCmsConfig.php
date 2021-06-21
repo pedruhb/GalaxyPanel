@@ -426,6 +426,7 @@ class PHBCmsConfig
         $cosmicConfig .= "const apiEnabled = true;\n";
         $cosmicConfig .= "const debug = true;\n";
         $cosmicConfig .= "const vpnLocation = \"/../ASN.mmdb\"; \n";
+        $cosmicConfig .= "}";
         
         return $cosmicConfig;
 }
