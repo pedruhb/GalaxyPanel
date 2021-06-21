@@ -1157,7 +1157,7 @@ $lingua['gerenciamento-reinstalar-catalogo-atencao3'] = "Tem certeza que deseja 
 /// configurar-cms
 $lingua['menu-configurarcms'] = "Configurar CMS";
 $lingua['gerenciamento-reinstalar-configurarcms-botao'] = "Configurar CMS";
-$lingua['gerenciamento-reinstalar-configurarcms-texto2'] = "Ao apertar no botão, o arquivo brain-config.php de sua cms será refeito.";
+$lingua['gerenciamento-reinstalar-configurarcms-texto2'] = "Ao apertar no botão, o arquivo de configuração da sua cms será refeito.";
 $lingua['gerenciamento-reinstalar-configurarcms-atencao'] = "Tem certeza que deseja configurar sua cms?";
 $lingua['gerenciamento-reinstalar-configurarcms-texto1'] = "Configurar CMS";
 $lingua['gerenciamento-reinstalar-configurarcms-titulo'] = "Configurar CMS";
