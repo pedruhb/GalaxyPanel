@@ -62,20 +62,20 @@ class PHBCmsConfig
             $lang = "auto";
         }
 
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'idHotel', $id_servidor);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'lang', $lang);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'galaxyApiKey', md5($server['id'] . $server['usuario'] . $server['senha']));
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelUrl', "http://" . $server['hotel_url']);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'hotelName', $server['hotel_nome']);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=" . $id_servidor);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts/" . $id_servidor . "/" . $lang);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=" . $id_servidor);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'startMotto', $server['hotel_nome'] . " ƒ|");
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'emuHost', $config['EmuladorIP']);
-        PHBCmsConfig::alteraConfigCmsDb($id_servidor, 'emuPort', $server['porta_tcp']);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'idHotel', $id_servidor);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'lang', $lang);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'galaxyApiKey', md5($server['id'] . $server['usuario'] . $server['senha']));
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'hotelUrl', "http://" . $server['hotel_url']);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'hotelName', $server['hotel_nome']);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'external_Variables', "https://cdn.galaxyservers.host/swf/gamedata/external_variables.php?id=" . $id_servidor);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'external_Texts', "https://cdn.galaxyservers.host/swf/gamedata/external_flash_texts/" . $id_servidor . "/" . $lang);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'external_Texts_Override', "https://cdn.galaxyservers.host/swf/gamedata/override/external_flash_override_texts.php?id=" . $id_servidor);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'startMotto', $server['hotel_nome'] . " ƒ|");
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'emuHost', $config['EmuladorIP']);
+        PHBCmsConfig::alteraConfigBrainCmsDb($id_servidor, 'emuPort', $server['porta_tcp']);
     }
 
-    public static function alteraConfigCmsDb(int $id_servidor, string $chave, string $valor)
+    public static function alteraConfigBrainCmsDb(int $id_servidor, string $chave, string $valor)
     {
         global $dbp;
         global $config;
@@ -335,4 +335,28 @@ class PHBCmsConfig
 
         return $brainconfig;
     }
+
+
+    public static function gerarEnvCosmicCms(int $id_servidor)
+    {
+
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $envFile  = "DB_DRIVER=mysql\n";
+        $envFile .= "DB_HOST=".$config['VestaServerIP']."\n";
+        $envFile .= "DB_NAME=" . $server['usuario'] . "_h\n";
+        $envFile .= "DB_USER=" . $server['usuario'] . "_h\n";
+        $envFile .= "DB_PASS=" . $server['senha'] . "\n";
+        $envFile .= "DB_CHARSET=utf8\n";
+        $envFile .= "DB_COLLATION=collation\n";
+        
+        return $envFile;
+    }
+
 }
