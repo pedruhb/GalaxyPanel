@@ -1,5 +1,6 @@
 		<?php if (!defined("PHB_HK")) die("Arquivo bloqueado."); ?>
 		<!-- Sidemenu -->
+		<!-- CMS: "<?= PHBTools::qualCMS($_SESSION['id_painel']);?>" -->
 		<div class="main-sidebar main-sidebar-sticky side-menu">
 			<div class="sidemenu-logo">
 				<a class="main-logo" href="/principal">
