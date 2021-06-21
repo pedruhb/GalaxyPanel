@@ -359,4 +359,75 @@ class PHBCmsConfig
         return $envFile;
     }
 
+    public static function gerarCosmicConfigFile(int $id_servidor)
+    {
+
+        global $config;
+        global $dbp;
+
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $server = $getServer->fetch();
+
+        $cosmicConfig .= "<?php\n";
+        $cosmicConfig .= "namespace App;\n";
+        $cosmicConfig .= "use App\Models\Core;\n";
+        $cosmicConfig .= "class Config\n";
+        $cosmicConfig .= "{\n";
+        $cosmicConfig .= "const client = [\n";
+        $cosmicConfig .= "  'external_override_variables' => 'gamedata/override/external_override_variables.txt',\n";
+        $cosmicConfig .= "  'external_override_texts'     => 'gamedata/override/external_flash_override_texts.php?id=".$id_servidor."',\n";
+        $cosmicConfig .= "  'external_variables'          => 'gamedata/external_variables.php?id=".$id_servidor."',\n";
+        $cosmicConfig .= "  'external_texts'              => 'gamedata/external_flash_texts/".$id_servidor."/pt',\n";
+        $cosmicConfig .= "  'external_figurepartlist'     => 'gamedata/figuredata.xml',\n";
+        $cosmicConfig .= "  'external_figuremap'          => 'gamedata/figuremap.xml',\n";
+        $cosmicConfig .= "  'external_productdata'        => 'gamedata/productdata.txt',\n";
+        $cosmicConfig .= "  'external_figuredata'         => 'gamedata/furnidata.xml',\n";
+        $cosmicConfig .= "  'external_base'               => 'gordon/GALAXYSERVERS',\n";
+        $cosmicConfig .= "  'client_swf'                  => 'Habbo.swf',\n";
+        $cosmicConfig .= "  'client_host'                 => '".$config['EmuladorIP']."',\n";
+        $cosmicConfig .= "  'client_port'                 => '".$server['porta_tcp']."',\n";
+        $cosmicConfig .= "  \"client_radio\"              => \"\",\n";
+        $cosmicConfig .= "  \"nitro_path\"                => \"https://cdn.galaxyservers.host/nitro/client/".$id_servidor."/pt/\",\n";
+        $cosmicConfig .= " ];\n";
+        $cosmicConfig .= "const site = [\n"
+        $cosmicConfig .= "  \"domain\"      => \"".$server['hotel_url']."\",\n";
+        $cosmicConfig .= "  \"cpath\"       => \"https://cdn.galaxyservers.host/swf\",\n";
+        $cosmicConfig .= "  \"fpath\"       => \"https://avatar.galaxyservers.host/habbo-imaging\",\n";
+        $cosmicConfig .= "  \"shortname\"   => \"".$server['hotel_nome']."\",\n";
+        $cosmicConfig .= "  \"sitename\"    => \"".$server['hotel_nome']."\"\n";
+        $cosmicConfig .= " ];\n";
+        $cosmicConfig .= "const language = \"PT\";\n";
+        $cosmicConfig .= "const region = \"America/Sao_Paulo\";\n";
+        $cosmicConfig .= "const SECRET_TOKEN = \"COSMIC-shdl3w5rvb4ef141spbed\";\n";
+        $cosmicConfig .= "const mailHost      = \"mail.cosmicproject.nl\";\n";
+        $cosmicConfig .= "const mailFrom      = \"info@cosmicproject.nl\";\n";
+        $cosmicConfig .= "const mailUser      = \"info@cosmicproject.nl\";\n";
+        $cosmicConfig .= "const mailPass      = \"\";\n";
+        $cosmicConfig .= "const mailPort      = 587;\n";
+        $cosmicConfig .= "const look = array(\n";
+        $cosmicConfig .= "   \"male\" => array(\n";
+        $cosmicConfig .= "       \"hr-802-37.hd-185-1.ch-804-82.lg-280-73.sh-3068-1408-1408.wa-2001\",\n";
+        $cosmicConfig .= "       \"hr-893-36.hd-208-8.ch-225-73.lg-270-64.sh-300-64.ea-1406.wa-2001\",\n";
+        $cosmicConfig .= "       \"hr-170-35.hd-190-10.ch-267-72.lg-3290-64.sh-3068-1408-72.cp-3125-64\",\n";
+        $cosmicConfig .= "       \"hr-125-31.hd-209-14.ch-3030-64.lg-275-64.sh-295-64.ha-1020.fa-1201\",\n";
+        $cosmicConfig .= "       \"hr-125-31.hd-209-14.ch-3030-64.lg-275-64.sh-295-64.ha-1020.fa-1201\"\n";
+        $cosmicConfig .= "   ),\n";
+        $cosmicConfig .= " \"female\" => array(\n";
+        $cosmicConfig .= "     \"hr-890-35.hd-629-8.ch-665-76.lg-696-76.sh-730-64.ha-1003-64\",\n";
+        $cosmicConfig .= "     \"hr-890-37.hd-605-8.ch-650-76.lg-715-76.sh-907-71.he-3274-71.fa-3276-1408.ca-1812.wa-2008\",\n";
+        $cosmicConfig .= "     \"hr-545-45.hd-600-14.ch-650-76.lg-696-64.sh-907-76.he-1602-1408.wa-3210-1408-1408\",\n";
+        $cosmicConfig .= "     \"hr-890-42.hd-625-14.ch-3113-75-64.lg-720-64.sh-3115-75-64.he-1605-74\",\n";
+        $cosmicConfig .= "     \"hr-890-42.hd-625-14.ch-3113-75-64.lg-720-64.sh-3115-75-64.he-1605-74\"\n";
+        $cosmicConfig .= " )\n";
+        $cosmicConfig .= "  );\n";
+        $cosmicConfig .= "/* DONT CHANGE  */\n";
+        $cosmicConfig .= "const apiEnabled = true;\n";
+        $cosmicConfig .= "const debug = true;\n";
+        $cosmicConfig .= "const vpnLocation = \"/../ASN.mmdb\"; \n";
+        
+        return $cosmicConfig;
+}
+
 }
