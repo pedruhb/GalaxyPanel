@@ -370,7 +370,7 @@ class PHBCmsConfig
         $getServer->execute();
         $server = $getServer->fetch();
 
-        $cosmicConfig .= "<?php\n";
+        $cosmicConfig = "<?php\n";
         $cosmicConfig .= "namespace App;\n";
         $cosmicConfig .= "use App\Models\Core;\n";
         $cosmicConfig .= "class Config\n";
@@ -391,7 +391,7 @@ class PHBCmsConfig
         $cosmicConfig .= "  \"client_radio\"              => \"\",\n";
         $cosmicConfig .= "  \"nitro_path\"                => \"https://cdn.galaxyservers.host/nitro/client/".$id_servidor."/pt/\",\n";
         $cosmicConfig .= " ];\n";
-        $cosmicConfig .= "const site = [\n"
+        $cosmicConfig .= "const site = [\n"; 
         $cosmicConfig .= "  \"domain\"      => \"".$server['hotel_url']."\",\n";
         $cosmicConfig .= "  \"cpath\"       => \"https://cdn.galaxyservers.host/swf\",\n";
         $cosmicConfig .= "  \"fpath\"       => \"https://avatar.galaxyservers.host/habbo-imaging\",\n";
@@ -428,6 +428,35 @@ class PHBCmsConfig
         $cosmicConfig .= "const vpnLocation = \"/../ASN.mmdb\"; \n";
         
         return $cosmicConfig;
+}
+
+public static function configurarCosmicSSH(int $id_servidor)
+{
+    global $dbp;
+
+    $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+    $getServer->bindValue(":id", $id_servidor);
+    $getServer->execute();
+    $server = $getServer->fetch();
+
+    @mkdir($_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/");
+
+    $env_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/env-" . time() . ".php";
+    $fp = fopen($env_temp, "w");
+    fwrite($fp, PHBCmsConfig::gerarEnvCosmicCms($id_servidor));
+    fclose($fp);
+
+    $config_temp = $_SERVER['DOCUMENT_ROOT'] . "/system/cms/temp/config-" . time() . ".php";
+    $fp = fopen($config_temp, "w");
+    fwrite($fp, PHBCmsConfig::gerarCosmicConfigFile($id_servidor));
+    fclose($fp);
+
+    PHBTools::enviarArquivoSSH($id_servidor, $env_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/.env");
+    unlink($env_temp);
+
+    PHBTools::enviarArquivoSSH($id_servidor, $config_temp, "/home/" . $server['usuario'] . "/web/" . $server['hotel_url'] . "/public_html/App/Config.php");
+    unlink($config_temp);
+
 }
 
 }

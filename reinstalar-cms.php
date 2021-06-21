@@ -83,6 +83,7 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 
 											if ($myServer['plano'] >= $cms['plano_minimo']) {
 
+												if($cms['tipo'] == "brain"){
 												/// Reinstala CMS
 												PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
 												PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
@@ -95,6 +96,20 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 												PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
 												PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/adminpan/");
 												PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/hk.tar");
+
+												} else if($cms['tipo'] == "cosmic"){
+													PHBTools::recriarPublicHtmlSSH($_SESSION['id_painel']);
+													PHBTools::enviarArquivoSSH($_SESSION['id_painel'], $_SERVER['DOCUMENT_ROOT'] . '/system/cms/' . $cms['nome_arquivo'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+													PHBTools::descompactarTarSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar", "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/");
+													PHBTools::apagarArquivoSSH($_SESSION['id_painel'], "/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/cms.tar");
+													PHBCmsConfig::configurarCosmicSSH($_SESSION['id_painel']);
+
+													$conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
+													if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+														ssh2_exec($conexao, "cd \"/home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/\" && composer update");
+													}
+													
+												}
 
 												/// Log
 												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-cms-log']);
