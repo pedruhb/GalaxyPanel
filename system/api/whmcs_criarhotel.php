@@ -116,6 +116,7 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
 
                 /// Instala HK
+                PHBTools::criarPastaSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
                 PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
                 PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
                 PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
