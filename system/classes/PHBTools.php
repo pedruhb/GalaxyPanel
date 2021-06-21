@@ -220,10 +220,10 @@ class PHBTools
         $myServer = $getServer->fetch();
         $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
-            $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo.'    2>tar.'.time().'.log');
-           // stream_set_blocking($stream, true);
+            $stream = ssh2_exec($conexao, 'cd ' . $path_output . ' && tar xf ' . $path_arquivo . '    2>tar.' . time() . '.log');
+            // stream_set_blocking($stream, true);
             /////$stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-           // echo stream_get_contents($stream_out);
+            // echo stream_get_contents($stream_out);
         }
     }
 
@@ -267,7 +267,7 @@ class PHBTools
         $myServer = $getServer->fetch();
         $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
-            ssh2_exec($conexao, 'mkdir '.$path);
+            ssh2_exec($conexao, 'mkdir ' . $path);
         }
     }
 
@@ -317,4 +317,24 @@ class PHBTools
         else
             return 3502;
     }
+
+    public static function qualCMS($id_servidor)
+    {
+
+        global $config;
+        global $dbp;
+        $getServer = $dbp->prepare("SELECT servidores.*, planos.espaco FROM servidores,planos WHERE planos.id = servidores.plano AND servidores.id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+
+        $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
+        if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
+            $stream = ssh2_exec($conexao, "if [ -d /home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/system/ ]; then echo 'brain'; else echo 'cosmic'; fi");
+            stream_set_blocking($stream, true);
+            $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
+            echo stream_get_contents($stream_out);
+        }
+    }
+
 }

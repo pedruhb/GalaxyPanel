@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_painel'])) {
 	header("Location: /index");
 	die();
 }
-if (!PHBPermissoes::Check("gerenciamento_configuracoes_cms")) {
+if (!PHBPermissoes::Check("gerenciamento_configuracoes_cms") || PHBTools::qualCMS($_SESSION['id_painel']) == "cosmic") {
 	header("Location: /index");
 	die();
 }

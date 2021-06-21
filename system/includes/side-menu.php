@@ -72,7 +72,7 @@
 										<a class="nav-sub-link" href="/reinstalar-emu"><?= $lingua['menu-reinstalar-emulador']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("reinstalacao_hk")) { ?>
+								<?php if (PHBPermissoes::Check("reinstalacao_hk") && PHBTools::qualCMS($_SESSION['id_painel']) == "brain") { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/reinstalar-hk"><?= $lingua['menu-reinstalar-hk']; ?></a>
 									</li>
@@ -161,7 +161,7 @@
 										<a class="nav-sub-link" href="/logs-eventos"><?= $lingua['menu-logs-eventosrealizados']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("logs_login")) { ?>
+								<?php if (PHBPermissoes::Check("logs_login") && PHBTools::qualCMS($_SESSION['id_painel']) == "brain") { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/logs-login"><?= $lingua['menu-logs-login']; ?></a>
 									</li>
@@ -250,12 +250,12 @@
 									</li>
 								<?php } ?>
 							
-								<?php if (PHBPermissoes::Check("gerenciamento_configuracoes_cms")) { ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_configuracoes_cms") && PHBTools::qualCMS($_SESSION['id_painel']) == "brain") { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-config-cms"><?= $lingua['menu-gerenciamento-config-cms']; ?></a>
 									</li>
 								<?php } ?>
-								<?php if (PHBPermissoes::Check("gerenciamento_configuracoes_hk")) { ?>
+								<?php if (PHBPermissoes::Check("gerenciamento_configuracoes_hk") && PHBTools::qualCMS($_SESSION['id_painel']) == "brain") { ?>
 									<li class="nav-sub-item">
 										<a class="nav-sub-link" href="/gerenciamento-config-hk"><?= $lingua['menu-gerenciamento-config-hk']; ?></a>
 									</li>

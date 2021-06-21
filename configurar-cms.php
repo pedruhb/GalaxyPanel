@@ -70,11 +70,16 @@ if (!PHBPermissoes::Check("reinstalacao_configurarcms")) {
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-reinstalar-configurarcms-texto2']; ?></p>
 									</div>
 									<?php
+
 									if (isset($_POST['reinstalar']) && PHBPermissoes::Check("reinstalacao_configurarcms")) {
 
-										PHBCmsConfig::configuraBrainCmsDbSSH($_SESSION['id_painel']);
+										if (PHBTools::qualCMS($_SESSION['id_painel']) == "cosmic")
+											PHBCmsConfig::configurarCosmicSSH($_SESSION['id_painel']);
+										else
+											PHBCmsConfig::configuraBrainCmsDbSSH($_SESSION['id_painel']);
+
 										PHBLogger::AddLog($lingua['gerenciamento-reinstalar-configurarcms-log']);
-												echo '<div class="alert alert-solid-success" role="alert">
+										echo '<div class="alert alert-solid-success" role="alert">
 														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 														<span aria-hidden="true">&times;</span></button>
 														<strong>' . $lingua['generico-sucesso'] . '</strong> ' . $lingua['gerenciamento-reinstalar-configurarcms-sucesso'] . '</div>';
