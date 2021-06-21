@@ -333,7 +333,7 @@ class PHBTools
             $stream = ssh2_exec($conexao, "if [ -d /home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/system/ ]; then echo 'brain'; else echo 'cosmic'; fi");
             stream_set_blocking($stream, true);
             $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-            echo stream_get_contents($stream_out);
+            return stream_get_contents($stream_out);
         }
     }
 
