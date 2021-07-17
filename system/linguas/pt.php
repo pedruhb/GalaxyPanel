@@ -1234,3 +1234,13 @@ $lingua['cosmic-permissions-adicionada'] = "A permissão foi adicionada com suce
 $lingua['cosmic-permissions-titulo'] = "Permissões da Cosmic";
 $lingua['gerenciamento-permissoes-permissoes'] = "Qnt. de Permissões";
 $lingua['cosmic-permissions-apagar-confirmar'] = "Tem certeza que deseja apagar a permissão? a ação não pode ser desfeita!";
+$lingua['gerenciamento-permissoes-invalido'] = "Rank inválido!";
+// cosmic permissions ver
+$lingua['cosmic-permissions-ver-titulo'] = "Permissões da Cosmic";  
+$lingua['cosmic-permissions-ver-1'] = "Permissões de um rank";
+$lingua['cosmic-permissions-ver-2'] = "Veja e apague as permissões de um determinado cargo.";
+$lingua['cosmic-permissions-ver-id'] = "ID";
+$lingua['cosmic-permissions-ver-permissao'] = "Permissão";
+$lingua['cosmic-permissions-ver-descricao'] = "Descrição";
+$lingua['cosmic-permissions-ver-log'] = "Apagou a permissão %pid%.";
+$lingua['cosmic-permissions-ver-sucesso'] = "A permissão foi apagada com sucesso!";
