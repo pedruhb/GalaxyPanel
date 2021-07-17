@@ -239,13 +239,10 @@
 
 					<?php if (PHBTools::qualCMS($_SESSION['id_painel']) == "cosmic") { ?>
 						<li class="nav-item">
-							<a class="nav-link with-sub" href="#"><span class="shape1"></span><span class="shape2"></span><i class="fas fa-users sidemenu-icon"></i><span class="sidemenu-label"><?= $lingua['menu-usuarios']; ?></span><i class="angle fe fe-chevron-right"></i></a>
+							<a class="nav-link with-sub" href="#"><span class="shape1"></span><span class="shape2"></span><i class="fas fa-users sidemenu-icon"></i><span class="sidemenu-label"><?= $lingua['menu-cosmic']; ?></span><i class="angle fe fe-chevron-right"></i></a>
 							<ul class="nav-sub">
 								<li class="nav-sub-item">
 									<a class="nav-sub-link" href="/cosmic-settings"><?= $lingua['menu-cosmic-settings']; ?></a>
-								</li>
-								<li class="nav-sub-item">
-										<a class="nav-sub-link" href="/cosmic-creditos-iniciais"><?= $lingua['menu-cosmic-creditosiniciais']; ?></a>
 								</li>
 								<li class="nav-sub-item">
 									<a class="nav-sub-link" href="/cosmic-permissions"><?= $lingua['menu-cosmic-permissions']; ?></a>
