@@ -16,13 +16,13 @@ if (!PHBPermissoes::Check("gerenciamento_configuracoes_cms")) {
 <head>
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-config-cms-titulo']; ?></title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['cosmic-settings-titulo']; ?></title>
 	<meta name="author" content="PHB">
 	<meta name="keywords" content="<?= $config['WebsiteKeywords']; ?> ">
 	<!-- Favicon -->
 	<link rel="icon" href="<?= $config['Favicon']; ?>" type="image/x-icon" />
 	<!-- Title -->
-	<title><?= $config['NomeHotel']; ?> - <?= $lingua['gerenciamento-config-cms-titulo']; ?></title>
+	<title><?= $config['NomeHotel']; ?> - <?= $lingua['cosmic-settings-titulo']; ?></title>
 	<!-- Bootstrap css-->
 	<link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
 	<!-- Icons css-->
