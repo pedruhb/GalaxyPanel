@@ -1219,7 +1219,7 @@ $lingua['gerenciamento-permissoes-apagar-log'] = "Apagou a permissão ";
 $lingua['gerenciamento-permissoes-apagar-sucesso'] = "A permissão foi apagada com sucesso.";
 
 /// cosmic 
-$lingua['menu-cosmic'] = "Configurações Cosmic";
+$lingua['menu-cosmic'] = "Cosmic CMS";
 $lingua['menu-cosmic-settings'] = "Configurações";
 $lingua['menu-cosmic-permissions'] = "Permissões";
 $lingua['cosmic-settings-titulo'] = "Configurações da Cosmic";

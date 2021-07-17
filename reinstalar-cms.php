@@ -114,6 +114,8 @@ if (!PHBPermissoes::Check("reinstalacao_cms")) {
 												/// Log
 												PHBLogger::AddLog($lingua['gerenciamento-reinstalar-cms-log']);
 
+												PHBTools::atualizaQualCms($_SESSION['id_painel']);
+
 												echo '<div class="alert alert-solid-success" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>

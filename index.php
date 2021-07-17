@@ -58,6 +58,7 @@ if (isset($_POST['login'])) {
                     $mensagem_erro = "Não foi possível se comunicar com o servidor da hospedagem";
                 } else {
                     $_SESSION['id_painel'] = $userdb['id'];
+                    PHBTools::atualizaQualCms($_SESSION['id_painel']);
                     $_SESSION['senha_painel'] = $userdb['senha'];
                     PHBLogger::AddLog($lingua['index-login-log']);
                     $_SESSION['count_login_error'] = 0;

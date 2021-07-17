@@ -320,6 +320,30 @@ class PHBTools
 
     public static function qualCMS($id_servidor)
     {
+        global $dbp;
+        $cms = null;
+        $getServer = $dbp->prepare("SELECT cms FROM servidores WHERE id = :id;");
+        $getServer->bindValue(":id", $id_servidor);
+        $getServer->execute();
+        $myServer = $getServer->fetch();
+
+        switch ($myServer['cms']) {
+            case "cosmic":
+                $cms = "cosmic";
+                break;
+            case "brain":
+                $cms = "brain";
+                break;
+            default:
+                $cms = PHBTools::atualizaQualCms($id_servidor);
+                break;
+        }
+
+        return $cms;
+    }
+
+    public static function atualizaQualCms($id_servidor)
+    {
 
         global $config;
         global $dbp;
@@ -333,8 +357,15 @@ class PHBTools
             $stream = ssh2_exec($conexao, "if [ -d /home/" . $myServer['usuario'] . "/web/" . $myServer['hotel_url'] . "/public_html/system/ ]; then echo 'brain'; else echo 'cosmic'; fi");
             stream_set_blocking($stream, true);
             $stream_out = ssh2_fetch_stream($stream, SSH2_STREAM_STDIO);
-            return preg_replace( "/\r|\n/", "", stream_get_contents($stream_out));
+            $cms = preg_replace("/\r|\n/", "", stream_get_contents($stream_out));
         }
-    }
 
+        $updateCms = $dbp->prepare("UPDATE servidores SET cms = ? WHERE id = ?;");
+        $updateCms->bindValue(1, $cms);
+        $updateCms->bindValue(2, $id_servidor);
+        $updateCms->execute();
+
+        return $cms;
+
+    }
 }
