@@ -107,8 +107,10 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 													$emuPermission = $db->prepare("SELECT rank_name FROM permissions WHERE id = ?");
 													$emuPermission->bindValue(1, $permissao['rank_id']);
 													$emuPermission->execute();
-													if ($emuPermission->rowCount() > 0)
+													if ($emuPermission->rowCount() > 0){
+														$emuPermission = $emuPermission->fetch();
 														$rankName = $emuPermission["rank_name"];
+													}
 													else
 														$rankName = "Rank inválido!";
 
