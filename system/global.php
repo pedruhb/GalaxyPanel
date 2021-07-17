@@ -2,6 +2,11 @@
 
 if (!function_exists("ssh2_connect")) die("Missing php ssh2 function.");
 if (!function_exists("socket_create")) die("Missing php sockets function.");
+if (!function_exists('str_contains')) {
+    function str_contains($haystack, $needle) {
+        return $needle !== '' && mb_strpos($haystack, $needle) !== false;
+    }
+}
 
 $sess_name = session_name();
 if (session_start()) {

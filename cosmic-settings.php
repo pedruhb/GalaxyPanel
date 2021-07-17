@@ -79,10 +79,18 @@ if (!PHBPermissoes::Check("gerenciamento_configuracoes_cms")) {
 												if ($key == "salvar")
 													continue;
 
-												$atualiza = $db->prepare("UPDATE brain_config_galaxy SET `valor` = :v WHERE `chave` = :k");
-												$atualiza->bindParam(":v", $val);
-												$atualiza->bindParam(":k", $key);
-												$atualiza->execute();
+												if(str_contains($key, "website_settings_currency_")){
+													$currencyId = str_replace("website_settings_currency_", "", $key);
+													$atualiza = $db->prepare("UPDATE website_settings_currencys SET `amount` = :v WHERE `type` = :t");
+													$atualiza->bindParam(":v", $val);
+													$atualiza->bindParam(":t", $currencyId);
+													$atualiza->execute();
+												} else {
+													$atualiza = $db->prepare("UPDATE website_settings SET `value` = :v WHERE `key` = :k");
+													$atualiza->bindParam(":v", $val);
+													$atualiza->bindParam(":k", $key);
+													$atualiza->execute();
+												}
 											}
 
 											PHBLogger::AddLog($lingua['gerenciamento-config-cms-log']);
