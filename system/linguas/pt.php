@@ -1209,3 +1209,11 @@ $lingua['menu-gerenciamento-config-cms'] = "Configurações da CMS";
 $lingua['gerenciamento-config-cms-log'] = "Alterou as configurações da CMS";
 $lingua['gerenciamento-config-cms-sucesso'] = "As configurações foram salvas com sucesso!";
 $lingua['gerenciamento-config-cms-salvar'] = "Salvar alterações";
+
+/// gerenciamento-permissoes
+$lingua['gerenciamento-permissoes-apagar-confirmacao'] = "Tem certeza que deseja apagar essa permissão? a ação não pode ser desfeita.";
+$lingua['gerenciamento-permissoes-criar-log'] = "Criou a permissão ";
+$lingua['gerenciamento-permissoes-criar-sucesso'] = "A permissão foi criada com sucesso.";
+$lingua['gerenciamento-permissoes-criar'] = "Criar Permissão";
+$lingua['gerenciamento-permissoes-apagar-log'] = "Apagou a permissão ";
+$lingua['gerenciamento-permissoes-apagar-sucesso'] = "A permissão foi apagada com sucesso.";
