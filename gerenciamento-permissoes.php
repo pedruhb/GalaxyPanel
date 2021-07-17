@@ -122,6 +122,7 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 													<th><?= $lingua['gerenciamento-permissoes-diamantes']; ?></th>
 													<th><?= $lingua['gerenciamento-permissoes-gotw']; ?></th>
 													<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><th></th><?php } ?>
+													<th></th>
 												</tr>
 											</thead>
 											<tbody>
