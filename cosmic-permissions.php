@@ -157,7 +157,7 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 										<?php
 										if (isset($_POST['permissao_id'])) {
 
-											$apagaTexto = $db->prepare("DELETE FROM permissions WHERE id = ?");
+											$apagaTexto = $db->prepare("DELETE FROM website_permissions_ranks WHERE rank_id = ?");
 											$apagaTexto->bindValue(1, $_POST['permissao_id']);
 											$apagaTexto->execute();
 
@@ -201,9 +201,9 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 														<td class="text-primary"><?= $permissao['rank_id']; ?></td>
 														<td class="text-primary"><?= $rankName; ?></td>
 														<td class="text-primary"><?= $permissao['totalPermissoes']; ?></td>
-														<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><td class="text-primary"><a href="/cosmic-permissions-ver/<?= $permissao['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
+														<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><td class="text-primary"><a href="/cosmic-permissions-ver/<?= $permissao['rank_id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
 														<td class="text-primary">
-															<form method="post"><input type="hidden" name="permissao_id" value="<?= $lingua['gerenciamento-permissoes-apagar-confirmacao']; ?>')"></form>
+															<form method="post"><input type="hidden" name="permissao_id" value="<?= $permissao['rank_id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['emblemas-hospedados-apagar-confirmacao'];?>')"></form>
 														</td>
 													</tr>
 												<?php } ?>
