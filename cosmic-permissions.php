@@ -60,6 +60,88 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 		<div class="main-content side-content pt-0">
 			<div class="container-fluid">
 				<div class="inner-body">
+
+
+				
+						<!-- Row -->
+						<div class="row row-sm mt-xl-4">
+							<div class="col-lg-12 col-md-12">
+								<div class="card custom-card">
+									<div class="card-body">
+										<div>
+											<h6 class="main-content-label mb-1">Adicionar Permissão</h6>
+											<p class="text-muted card-sub-title">Adicione uma permissão a um determinado cargo na cosmic.</p>
+										</div>
+										<?php
+										if (isset($_POST['adicionar']) ) {
+											if (isset($_POST['rankId']) && isset($_POST['permissionId']) && $_POST['rankId'] != ""  && $_POST['permissionId'] != "") {
+
+												$addPermission = $db->prepare("INSERT INTO `website_permissions_ranks` (`permission_id`, `rank_id`) VALUES (?, ?);");
+												$addPermission->bindValue(1, $_POST['permissionId']);
+												$addPermission->bindValue(2, $_POST['rankId']);
+												$addPermission->execute();
+
+												PHBLogger::AddLog("Adicionou uma permissão à Cosmic.");
+
+												echo '<div class="alert alert-solid-success" role="alert">
+														<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+														<span aria-hidden="true">&times;</span></button>
+														<strong>'.$lingua['generico-sucesso'].'</strong> A permissão foi adicionada com sucesso!</div>';
+
+											} else {
+												echo '<div class="alert alert-solid-danger" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>'.$lingua['generico-erro'].'</strong> '.$lingua['mod-filtro-erro-preencha'].'</div>';
+											}
+										}
+										?>
+										<form method="post">
+
+										<div class="row row-sm">
+												<div class="col-md-6">
+													<div class="form-group">
+														<p class="mg-b-10">Permissão</p>
+														<select class="form-control" name="permissionId">
+															<?php
+															$selecionaPermissoes = $db->prepare("SELECT * FROM website_permissions ORDER BY id DESC");
+															$selecionaPermissoes->execute();
+															while($permissao = $selecionaPermissoes->fetch()){
+																echo '<option value="'.$permissao['id'].'">'.$permissao['permission'].' ('.$permissao['id'].')</option>';
+															}
+															?>
+														</select>
+													</div>
+												</div>
+											</div>
+
+											<div class="row row-sm">
+												<div class="col-md-6">
+													<div class="form-group">
+														<p class="mg-b-10">Rank</p>
+														<select class="form-control" name="rankId">
+															<?php
+															$selecionaPermissoes = $db->prepare("SELECT id, rank_name FROM permissions ORDER BY id DESC");
+															$selecionaPermissoes->execute();
+															while($permissao = $selecionaPermissoes->fetch()){
+																echo '<option value="'.$permissao['id'].'">'.$permissao['rank_name'].' ('.$permissao['id'].')</option>';
+															}
+															?>
+														</select>
+													</div>
+												</div>
+											</div>
+
+											<button type="submit" class="btn ripple btn-primary" name="adicionar" style="float: right;margin-top: 15px;">Adicionar</button>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- End Row -->
+		
+
+
 					<!-- Row -->
 					<div class="row row-sm">
 						<div class="col-lg-12 mt-xl-4">
@@ -119,7 +201,7 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 														<td class="text-primary"><?= $permissao['rank_id']; ?></td>
 														<td class="text-primary"><?= $rankName; ?></td>
 														<td class="text-primary"><?= $permissao['totalPermissoes']; ?></td>
-														<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><td class="text-primary"><a href="/gerenciamento-editarpermissao/<?= $permissao['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
+														<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><td class="text-primary"><a href="/cosmic-permissions-ver/<?= $permissao['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
 														<td class="text-primary">
 															<form method="post"><input type="hidden" name="permissao_id" value="<?= $lingua['gerenciamento-permissoes-apagar-confirmacao']; ?>')"></form>
 														</td>
@@ -133,6 +215,9 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 						</div>
 					</div>
 					<!-- End Row -->
+
+
+					
 				</div>
 			</div>
 		</div>
