@@ -65,11 +65,50 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 						<div class="col-lg-12 mt-xl-4">
 							<div class="card custom-card overflow-hidden">
 								<div class="card-body">
+								<form method="post"><button type="button" name="nova_permissao" class="btn btn-primary my-2 btn-icon-text" style="float: right;"><i class="fa fa-plus" aria-hidden="true"></i> Criar Permissão</button></form>
 									<div>
 										<h6 class="main-content-label mb-1"><?= $lingua['gerenciamento-permissoes-titulo']; ?></h6>
 										<p class="text-muted card-sub-title"><?= $lingua['gerenciamento-permissoes-texto2']; ?></p>
 									</div>
 									<div class="table-responsive">
+
+									<?php
+										if (isset($_POST['permissao_id'])) {
+
+											$apagaTexto = $db->prepare("DELETE FROM permissions WHERE id = ?");
+											$apagaTexto->bindValue(1, $_POST['permissao_id']);
+											$apagaTexto->execute();
+
+											PHBLogger::AddLog("Apagou a permissão ".$_POST['permissao_id']);
+
+											echo '<div class="alert alert-solid-success" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>'.$lingua['generico-sucesso'].'</strong> A permissão foi apagada com sucesso.</div>';
+										}
+
+										if (isset($_POST['nova_permissao'])) {
+
+											$criaPermissao = $db->prepare("INSERT INTO `permissions` (`rank_name`, `prefix`, `prefix_color`) VALUES ('new permission', ' ', ' ');");
+											$criaPermissao->execute();
+											$permissionId = $db->lastInsertId();
+											$editaPermissao = $db->prepare("UPDATE `permissions` SET rank_name = ?, level = ? WHERE id = ?");
+											$editaPermissao->bindValue(1, "Permission ".$permissionId);
+											$editaPermissao->bindValue(2, $permissionId);
+											$editaPermissao->bindValue(3, $permissionId);
+											$editaPermissao->execute();
+
+											PHBLogger::AddLog("Criou a permissão ".$permissionId);
+
+											echo '<div class="alert alert-solid-success" role="alert">
+											<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+											<span aria-hidden="true">&times;</span></button>
+											<strong>'.$lingua['generico-sucesso'].'</strong> A permissão foi criada com sucesso.</div>';
+										}
+
+
+										?>
+
 										<table class="table" id="example1">
 											<thead>
 												<tr>
@@ -102,6 +141,7 @@ if (!PHBPermissoes::Check("gerenciamento_permissoes")) {
 														<td class="text-primary"><?= $permissao['premiar_diamantes']; ?></td>
 														<td class="text-primary"><?= $permissao['premiar_gotw']; ?></td>
 														<?php if (PHBPermissoes::Check("gerenciamento_permissoes_editar")) { ?><td class="text-primary"><a href="/gerenciamento-editarpermissao/<?= $permissao['id']; ?>"><img draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoElEQVQ4jcWTOw4DIQxEh2jPRG13PhU1vhEV4mbeCuQQVssmRVwivZnxh4CbIiKb31pr4Y4bcK3Vaq1mZpZztpXgT/CxI6aqKKW8Re9ir604i3QpJWwLxBgH6OFHCVJKEBF0mJmvBYjIROQyCTNDVddOfvo557EFX34jxwz7/rzjXB/H5J2969bh/A/GtIXeKzNvf5gh8A0MAGGO+gQGgBNnXrPwXhYvmQAAAABJRU5ErkJggg=="></a></td><?php } ?>
+														<form method="post"><input type="hidden" name="permissao_id" value="<?= $permissao['id']; ?>"><input type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVQ4jWP0is/8zzCkAeMw9cK2hdMZqWbDfwaG//8bGzEs+d/Y+P8/AwPh8IMpRDYEWQxnLCB7439j43+G+noGhsZGiACUzVhfT7xX4baiuYaJaBNwANp7gVAgEjaAQDRSnJAALgpiF4bpNiMAAAAASUVORK5CYII=" onclick="return confirm('<?= $lingua['emblemas-hospedados-apagar-confirmacao'];?>')"></form>
 													</tr>
 												<?php } ?>
 											</tbody>
