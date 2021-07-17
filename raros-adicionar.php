@@ -99,7 +99,6 @@ if (!PHBPermissoes::Check("raros_adicionar")) {
 													$adicionabadge = $db->prepare("INSERT INTO `items_base` (`public_name`, `item_name`, `type`, `interaction_type`) VALUES (:emb1, :emb2, 'b', 'badge');");
 													$adicionabadge->bindValue(':emb1', $_POST['emblema']);
 													$adicionabadge->bindValue(':emb2', $_POST['emblema']);
-													$adicionabadge->bindValue(':emb3', $_POST['emblema']);
 													$adicionabadge->execute();
 													$badge_item_id = $db->lastInsertId();
 													$itemids = $itemids . ";" . $badge_item_id;

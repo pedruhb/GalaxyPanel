@@ -128,7 +128,7 @@ if (!isset($_SESSION['id_admin'])) {
 												<strong>' . $lingua['generico-erro'] . '</strong> Erro ao criar banco de dados!
 												</div>';
 
-													if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
+													if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/cosmic.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
 														echo '<div class="alert alert-solid-danger mg-b-0" role="alert">
 												<button aria-label="Close" class="close" data-dismiss="alert" type="button">
 												<span aria-hidden="true">&times;</span></button>
@@ -137,18 +137,20 @@ if (!isset($_SESSION['id_admin'])) {
 
 													PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
 
+
+													/// Configura CMS
 													PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
 													PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
-													PHBCmsConfig::configuraBrainCmsSSH($serverId);
+													PHBCmsConfig::configurarCosmicSSH($serverId);
+													$conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
+													if (ssh2_auth_password($conexao, $_POST['usuario'], $_POST['senha'])) {
+															ssh2_exec($conexao, "cd \"/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/\" && composer update");
+													}
+
 
 													/// Cria pasta da câmera
 													mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
 													mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
-
-													/// Instala HK
-													PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
-													PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
-													PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 
 													PHBEmulador::copiarEmulador($serverId);
 

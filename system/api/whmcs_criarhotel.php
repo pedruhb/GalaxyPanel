@@ -100,26 +100,23 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 if (!PHBVestaCP::criarDatabase($serverId, "h"))
                     echo 'Erro ao criar banco de dados!';
 
-                if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/brain.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
+                if (!PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/cosmic.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar"))
                     echo 'Erro ao enviar CMS!';
 
                 PHBDatabase::importarSql($serverId,  $_SERVER['DOCUMENT_ROOT'] . "/system/database.sql");
 
-                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
-
-                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
-
-                PHBCmsConfig::configuraBrainCmsDbSSH($serverId);
+                /// Instala CMS
+				PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/");
+				PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/cms.tar");
+				PHBCmsConfig::configurarCosmicSSH($serverId);
+				$conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
+				if (ssh2_auth_password($conexao, $_POST['usuario'], $_POST['senha'])) {
+						ssh2_exec($conexao, "cd \"/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/\" && composer update");
+				}
 
                 /// Cria pasta da câmera
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId);
                 @mkdir("C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails");
-
-                /// Instala HK
-                PHBTools::criarPastaSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
-                PHBTools::enviarArquivoSSH($serverId, $_SERVER['DOCUMENT_ROOT'] . '/system/cms/hk.tar', "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
-                PHBTools::descompactarTarSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar", "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/adminpan/");
-                PHBTools::apagarArquivoSSH($serverId, "/home/" . $_POST['usuario'] . "/web/" . $_POST['url'] . "/public_html/hk.tar");
 
                 try {
                     $db = new PDO('mysql:host=' . $config['VestaServerIP'] . ';dbname=' . $_POST['usuario'] . '_h;charset=utf8', $_POST['usuario'] . '_h', $_POST['senha']);
@@ -139,8 +136,8 @@ if (isset($_POST['api']) && $_POST['api'] != "") {
                 $updateCameraThumbFolder->bindValue(":folder", "C:\inetpub\wwwroot\CDN\camera\\" . $serverId . "\\thumbnails\\");
                 $updateCameraThumbFolder->execute();
 
-                $updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :folder WHERE `emulator_settings`.`key` = 'camera.url';");
-                $updateCameraUrl->bindValue(":folder", "https://cdn.galaxyservers.host/camera/" . $serverId . "/");
+                $updateCameraUrl = $db->prepare("UPDATE `emulator_settings` SET `value` = :cameraurl WHERE `emulator_settings`.`key` = 'camera.url';");
+                $updateCameraUrl->bindValue(":cameraurl", "https://cdn.galaxyservers.host/camera/" . $serverId . "/");
                 $updateCameraUrl->execute();
 
                 $updateWhitelist = $db->prepare("UPDATE `emulator_settings` SET `value` = '*' WHERE `emulator_settings`.`key` = 'websockets.whitelist';");
