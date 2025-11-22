@@ -1,0 +1,48 @@
+[Unit]
+Description=GalaxyPanel v2.0.0 - Habbo Hotel Server Management Panel
+Documentation=https://github.com/your-org/galaxy-panel
+After=network.target mysql.service mariadb.service redis.service
+Wants=mysql.service mariadb.service redis.service
+Requires=network.target
+
+[Service]
+Type=exec
+User=galaxypanel
+Group=galaxypanel
+WorkingDirectory=/opt/galaxy-panel/backend
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/node dist/index.js
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Security settings
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/galaxy-panel
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+# Resource limits
+MemoryLimit=1G
+CPUQuota=200%
+TasksMax=1000
+LimitNOFILE=65536
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=galaxypanel
+
+# Restart settings
+Restart=on-failure
+RestartSec=5s
+StartLimitInterval=300
+StartLimitBurst=5
+
+[Install]
+WantedBy=multi-user.target
+Alias=galaxypanel.service

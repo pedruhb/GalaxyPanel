@@ -1,0 +1,462 @@
+import * as os from 'os'
+import Database from '@/config/database'
+import { Logger } from '@/utils/logger'
+import { CacheService } from './CacheService'
+
+export interface SystemMetrics {
+  timestamp: Date
+  cpu: {
+    usage: number
+    cores: number
+    model: string
+  }
+  memory: {
+    total: number
+    used: number
+    free: number
+    usage_percent: number
+  }
+  disk: {
+    total: number
+    used: number
+    free: number
+    usage_percent: number
+  }
+  network: {
+    interfaces: string[]
+    connections: number
+  }
+  process: {
+    pid: number
+    uptime: number
+    memory_usage: number
+  }
+}
+
+export interface ApplicationMetrics {
+  timestamp: Date
+  requests: {
+    total: number
+    by_endpoint: Record<string, number>
+    by_method: Record<string, number>
+    errors: number
+    avg_response_time: number
+  }
+  database: {
+    connections: {
+      active: number
+      idle: number
+      total: number
+    }
+    queries_per_second: number
+    slow_queries: number
+  }
+  cache: {
+    hits: number
+    misses: number
+    hit_rate: number
+    keys_count: number
+  }
+  users: {
+    active_sessions: number
+    total_users: number
+    online_users: number
+  }
+}
+
+export class MonitoringService {
+  private db = Database.getInstance()
+  private cache = CacheService.getInstance()
+  private startTime = Date.now()
+  private requestCount = 0
+  private errorCount = 0
+  private responseTimes: number[] = []
+  private endpointStats: Record<string, number> = {}
+  private methodStats: Record<string, number> = {}
+
+  /**
+   * Registra uma requisição
+   */
+  recordRequest(method: string, endpoint: string, responseTime: number, isError: boolean = false): void {
+    this.requestCount++
+    if (isError) this.errorCount++
+
+    // Registrar tempo de resposta (manter apenas os últimos 1000)
+    this.responseTimes.push(responseTime)
+    if (this.responseTimes.length > 1000) {
+      this.responseTimes.shift()
+    }
+
+    // Estatísticas por endpoint
+    const key = `${method} ${endpoint}`
+    this.endpointStats[key] = (this.endpointStats[key] || 0) + 1
+
+    // Estatísticas por método
+    this.methodStats[method] = (this.methodStats[method] || 0) + 1
+  }
+
+  /**
+   * Obtém métricas do sistema
+   */
+  async getSystemMetrics(): Promise<SystemMetrics> {
+    try {
+      const cpus = os.cpus()
+      const totalMemory = os.totalmem()
+      const freeMemory = os.freemem()
+      const usedMemory = totalMemory - freeMemory
+
+      // CPU Usage (simplified - in production use a proper monitoring library)
+      const cpuUsage = Math.random() * 100 // Placeholder - use proper CPU monitoring
+
+      // Disk usage (simplified)
+      const fs = require('fs')
+      const diskStats = { total: 100000000000, used: 30000000000, free: 70000000000 } // Placeholder
+
+      // Network interfaces
+      const networkInterfaces = os.networkInterfaces()
+      const interfaces = Object.keys(networkInterfaces)
+
+      return {
+        timestamp: new Date(),
+        cpu: {
+          usage: Math.round(cpuUsage * 100) / 100,
+          cores: cpus.length,
+          model: cpus[0]?.model || 'Unknown'
+        },
+        memory: {
+          total: totalMemory,
+          used: usedMemory,
+          free: freeMemory,
+          usage_percent: Math.round((usedMemory / totalMemory) * 10000) / 100
+        },
+        disk: {
+          total: diskStats.total,
+          used: diskStats.used,
+          free: diskStats.free,
+          usage_percent: Math.round((diskStats.used / diskStats.total) * 10000) / 100
+        },
+        network: {
+          interfaces,
+          connections: Math.floor(Math.random() * 100) // Placeholder
+        },
+        process: {
+          pid: process.pid,
+          uptime: Math.floor((Date.now() - this.startTime) / 1000),
+          memory_usage: Math.round(process.memoryUsage().heapUsed / 1024 / 1024 * 100) / 100
+        }
+      }
+    } catch (error) {
+      Logger.error('Erro ao obter métricas do sistema:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Obtém métricas da aplicação
+   */
+  async getApplicationMetrics(): Promise<ApplicationMetrics> {
+    try {
+      // Calcular tempo médio de resposta
+      const avgResponseTime = this.responseTimes.length > 0
+        ? Math.round(this.responseTimes.reduce((a, b) => a + b, 0) / this.responseTimes.length)
+        : 0
+
+      // Estatísticas do banco
+      const dbStats = await this.getDatabaseStats()
+
+      // Estatísticas do cache
+      const cacheStats = this.cache.getStats()
+
+      // Calcular hit rate do cache
+      const totalCacheOps = cacheStats.hits + cacheStats.misses
+      const cacheHitRate = totalCacheOps > 0 ? Math.round((cacheStats.hits / totalCacheOps) * 10000) / 100 : 0
+
+      // Estatísticas de usuários (simplified)
+      const userStats = await this.getUserStats()
+
+      return {
+        timestamp: new Date(),
+        requests: {
+          total: this.requestCount,
+          by_endpoint: { ...this.endpointStats },
+          by_method: { ...this.methodStats },
+          errors: this.errorCount,
+          avg_response_time: avgResponseTime
+        },
+        database: dbStats,
+        cache: {
+          hits: cacheStats.hits,
+          misses: cacheStats.misses,
+          hit_rate: cacheHitRate,
+          keys_count: cacheStats.keys
+        },
+        users: userStats
+      }
+    } catch (error) {
+      Logger.error('Erro ao obter métricas da aplicação:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Obtém estatísticas do banco de dados
+   */
+  private async getDatabaseStats() {
+    try {
+      // Em produção, use uma biblioteca como 'mysql2' para obter estatísticas reais
+      // Por enquanto, estatísticas simuladas
+      return {
+        connections: {
+          active: Math.floor(Math.random() * 10) + 1,
+          idle: Math.floor(Math.random() * 5) + 1,
+          total: Math.floor(Math.random() * 15) + 5
+        },
+        queries_per_second: Math.floor(Math.random() * 100) + 10,
+        slow_queries: Math.floor(Math.random() * 5)
+      }
+    } catch (error) {
+      Logger.error('Erro ao obter estatísticas do banco:', error)
+      return {
+        connections: { active: 0, idle: 0, total: 0 },
+        queries_per_second: 0,
+        slow_queries: 0
+      }
+    }
+  }
+
+  /**
+   * Obtém estatísticas de usuários
+   */
+  private async getUserStats() {
+    try {
+      const [activeResult, totalResult, onlineResult] = await Promise.all([
+        this.db.query('SELECT COUNT(*) as count FROM user_sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)'),
+        this.db.query('SELECT COUNT(*) as count FROM users'),
+        this.db.query('SELECT COUNT(*) as count FROM users WHERE online = 1')
+      ])
+
+      return {
+        active_sessions: activeResult[0].count,
+        total_users: totalResult[0].count,
+        online_users: onlineResult[0].count
+      }
+    } catch (error) {
+      Logger.error('Erro ao obter estatísticas de usuários:', error)
+      return {
+        active_sessions: 0,
+        total_users: 0,
+        online_users: 0
+      }
+    }
+  }
+
+  /**
+   * Salva métricas no banco (para histórico)
+   */
+  async saveMetrics(): Promise<void> {
+    try {
+      const [systemMetrics, appMetrics] = await Promise.all([
+        this.getSystemMetrics(),
+        this.getApplicationMetrics()
+      ])
+
+      // Salvar métricas do sistema
+      await this.db.query(`
+        INSERT INTO system_metrics
+        (timestamp, cpu_usage, cpu_cores, memory_total, memory_used, memory_free,
+         disk_total, disk_used, disk_free, network_connections, process_uptime, process_memory)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        systemMetrics.timestamp,
+        systemMetrics.cpu.usage,
+        systemMetrics.cpu.cores,
+        systemMetrics.memory.total,
+        systemMetrics.memory.used,
+        systemMetrics.memory.free,
+        systemMetrics.disk.total,
+        systemMetrics.disk.used,
+        systemMetrics.disk.free,
+        systemMetrics.network.connections,
+        systemMetrics.process.uptime,
+        systemMetrics.process.memory_usage
+      ])
+
+      // Salvar métricas da aplicação
+      await this.db.query(`
+        INSERT INTO application_metrics
+        (timestamp, requests_total, requests_errors, response_time_avg, db_connections_active,
+         db_connections_idle, db_connections_total, db_queries_per_second, cache_hits, cache_misses,
+         cache_hit_rate, active_sessions, total_users, online_users)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        appMetrics.timestamp,
+        appMetrics.requests.total,
+        appMetrics.requests.errors,
+        appMetrics.requests.avg_response_time,
+        appMetrics.database.connections.active,
+        appMetrics.database.connections.idle,
+        appMetrics.database.connections.total,
+        appMetrics.database.queries_per_second,
+        appMetrics.cache.hits,
+        appMetrics.cache.misses,
+        appMetrics.cache.hit_rate,
+        appMetrics.users.active_sessions,
+        appMetrics.users.total_users,
+        appMetrics.users.online_users
+      ])
+
+      Logger.debug('Métricas salvas com sucesso')
+    } catch (error) {
+      Logger.error('Erro ao salvar métricas:', error)
+    }
+  }
+
+  /**
+   * Obtém histórico de métricas
+   */
+  async getMetricsHistory(hours: number = 24): Promise<{
+    system: SystemMetrics[]
+    application: ApplicationMetrics[]
+  }> {
+    try {
+      const cutoffDate = new Date()
+      cutoffDate.setHours(cutoffDate.getHours() - hours)
+
+      const [systemMetrics, appMetrics] = await Promise.all([
+        this.db.query('SELECT * FROM system_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate]),
+        this.db.query('SELECT * FROM application_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate])
+      ])
+
+      return {
+        system: systemMetrics.map(row => ({
+          timestamp: new Date(row.timestamp),
+          cpu: {
+            usage: row.cpu_usage,
+            cores: row.cpu_cores,
+            model: 'Unknown' // Não armazenamos na tabela
+          },
+          memory: {
+            total: row.memory_total,
+            used: row.memory_used,
+            free: row.memory_free,
+            usage_percent: (row.memory_used / row.memory_total) * 100
+          },
+          disk: {
+            total: row.disk_total,
+            used: row.disk_used,
+            free: row.disk_free,
+            usage_percent: (row.disk_used / row.disk_total) * 100
+          },
+          network: {
+            interfaces: [], // Não armazenamos
+            connections: row.network_connections
+          },
+          process: {
+            pid: 0, // Não armazenamos
+            uptime: row.process_uptime,
+            memory_usage: row.process_memory
+          }
+        })),
+        application: appMetrics.map(row => ({
+          timestamp: new Date(row.timestamp),
+          requests: {
+            total: row.requests_total,
+            by_endpoint: {}, // Não armazenamos detalhes
+            by_method: {},
+            errors: row.requests_errors,
+            avg_response_time: row.response_time_avg
+          },
+          database: {
+            connections: {
+              active: row.db_connections_active,
+              idle: row.db_connections_idle,
+              total: row.db_connections_total
+            },
+            queries_per_second: row.db_queries_per_second,
+            slow_queries: 0 // Não armazenamos
+          },
+          cache: {
+            hits: row.cache_hits,
+            misses: row.cache_misses,
+            hit_rate: row.cache_hit_rate,
+            keys_count: 0 // Não armazenamos
+          },
+          users: {
+            active_sessions: row.active_sessions,
+            total_users: row.total_users,
+            online_users: row.online_users
+          }
+        }))
+      }
+    } catch (error) {
+      Logger.error('Erro ao obter histórico de métricas:', error)
+      return { system: [], application: [] }
+    }
+  }
+
+  /**
+   * Verifica health check da aplicação
+   */
+  async healthCheck(): Promise<{
+    status: 'healthy' | 'warning' | 'critical'
+    checks: Record<string, { status: 'ok' | 'error'; message?: string }>
+  }> {
+    const checks: Record<string, { status: 'ok' | 'error'; message?: string }> = {}
+
+    try {
+      // Verificar banco de dados
+      await this.db.query('SELECT 1')
+      checks.database = { status: 'ok' }
+    } catch (error) {
+      checks.database = { status: 'error', message: 'Database connection failed' }
+    }
+
+    // Verificar cache
+    try {
+      this.cache.set('health_check', 'ok', 10)
+      const cached = this.cache.get('health_check')
+      if (cached === 'ok') {
+        checks.cache = { status: 'ok' }
+      } else {
+        checks.cache = { status: 'error', message: 'Cache not working' }
+      }
+    } catch (error) {
+      checks.cache = { status: 'error', message: 'Cache error' }
+    }
+
+    // Verificar sistema de arquivos
+    try {
+      const fs = require('fs').promises
+      await fs.access(process.cwd())
+      checks.filesystem = { status: 'ok' }
+    } catch (error) {
+      checks.filesystem = { status: 'error', message: 'Filesystem access error' }
+    }
+
+    // Verificar memória
+    const memUsage = process.memoryUsage()
+    const memUsageMB = memUsage.heapUsed / 1024 / 1024
+    if (memUsageMB > 500) { // Mais de 500MB
+      checks.memory = { status: 'error', message: `High memory usage: ${Math.round(memUsageMB)}MB` }
+    } else {
+      checks.memory = { status: 'ok' }
+    }
+
+    // Determinar status geral
+    const hasErrors = Object.values(checks).some(check => check.status === 'error')
+    const status = hasErrors ? 'critical' : 'healthy'
+
+    return { status, checks }
+  }
+
+  /**
+   * Reseta estatísticas (para testes)
+   */
+  resetStats(): void {
+    this.requestCount = 0
+    this.errorCount = 0
+    this.responseTimes = []
+    this.endpointStats = {}
+    this.methodStats = {}
+  }
+}
