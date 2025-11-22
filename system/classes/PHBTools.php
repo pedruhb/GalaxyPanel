@@ -1,6 +1,7 @@
 <?php
 
-if (!defined("PHB_HK")) die("Arquivo bloqueado.");
+if (!defined("PHB_HK"))
+    die("Arquivo bloqueado.");
 
 class PHBTools
 {
@@ -20,17 +21,27 @@ class PHBTools
     public static function UsuariosOnlines()
     {
         global $db;
-        $stmt = $db->prepare("SELECT id FROM users WHERE online = '1'");
-        $stmt->execute();
-        return $stmt->rowCount();
+
+        try {
+            $stmt = $db->prepare("SELECT id FROM users WHERE online = '1'");
+            $stmt->execute();
+            return $stmt->rowCount();
+        } catch (PDOException $e) {
+            return 0;
+        }
     }
 
     public static function QuartosAtivos()
     {
         global $db;
-        $stmt = $db->prepare("SELECT id FROM rooms WHERE users > 0");
-        $stmt->execute();
-        return $stmt->rowCount();
+
+        try {
+            $stmt = $db->prepare("SELECT id FROM rooms WHERE users > 0");
+            $stmt->execute();
+            return $stmt->rowCount();
+        } catch (PDOException $e) {
+            return 0;
+        }
     }
 
     public static function mover_arquivo_upado($arquivo, $path)
@@ -188,7 +199,7 @@ class PHBTools
         $myServer = $getServer->fetch();
         $conexao = ssh2_connect($config['VestaServerIP'], $config['VestaServerSSHPort']);
         if (ssh2_auth_password($conexao, $myServer['usuario'], $myServer['senha'])) {
-            if (ssh2_scp_send($conexao, $arquivo,  $destino, 0644)) {
+            if (ssh2_scp_send($conexao, $arquivo, $destino, 0644)) {
                 ssh2_exec($conexao, 'exit');
                 return true;
             }

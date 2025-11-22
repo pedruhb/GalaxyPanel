@@ -1,16 +1,19 @@
 <?php
 
-if (!function_exists("ssh2_connect")) die("Missing php ssh2 function.");
-if (!function_exists("socket_create")) die("Missing php sockets function.");
+if (!function_exists("ssh2_connect"))
+    die("Missing php ssh2 function.");
+if (!function_exists("socket_create"))
+    die("Missing php sockets function.");
 if (!function_exists('str_contains')) {
-    function str_contains($haystack, $needle) {
+    function str_contains($haystack, $needle)
+    {
         return $needle !== '' && mb_strpos($haystack, $needle) !== false;
     }
 }
 
 $sess_name = session_name();
 if (session_start()) {
-    setcookie($sess_name, session_id(), null, '/', null, true, true);
+    setcookie($sess_name, session_id(), 0, '/', '', true, true);
 }
 
 define('PHB_HK', 1);
@@ -76,3 +79,28 @@ foreach (glob($_SERVER['DOCUMENT_ROOT'] . "/system/classes/*.php") as $arquivo) 
 
 /// Database
 PHBDatabase::CheckDB();
+
+function customErrorHandler($severity, $message, $file, $line)
+{
+    // Se o erro for um Warning (2), Deprecated (8192) ou Notice (8),
+    // apenas o registre, mas não o lance como uma exceção fatal.
+    if (!(error_reporting() & $severity)) {
+        // Este erro não foi incluído no error_reporting
+        return;
+    }
+
+    // Se o erro for um Warning (2) ou Deprecated (8192), apenas registre,
+    // mas retorne 'true' para indicar que o erro foi tratado e o PHP
+    // não deve executar o handler interno (que pode ser fatal).
+    if ($severity === E_WARNING || $severity === E_DEPRECATED) {
+        // Você pode registrar o erro aqui, por exemplo:
+        error_log("AVISO (Tratado): $message em $file na linha $line");
+        return true; // Retornar true evita que o PHP tente tratá-lo como fatal
+    }
+
+    // Para todos os outros erros (Parse, Fatal, etc.), deixe o PHP cuidar.
+    return true;
+}
+
+// Define a função customizada para capturar os erros
+set_error_handler("customErrorHandler");

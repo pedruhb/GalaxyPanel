@@ -61,40 +61,50 @@ if (!isset($_SESSION['id_painel'])) {
 		$maxEventosHoje = 0;
 		$maxEventosOntem = 0;
 
-		/// Obtém o máximo de onlines de hoje.
-		$obtemOnlinesHoje = $db->prepare("SELECT onlines FROM graficos_phbplugin WHERE TIMESTAMP >= :menor AND TIMESTAMP <= :maior ORDER BY onlines DESC LIMIT 1");
-		$obtemOnlinesHoje->bindParam(":maior", $maior_timestamp_hoje);
-		$obtemOnlinesHoje->bindParam(":menor", $menor_timestamp_hoje);
-		$obtemOnlinesHoje->execute();
-		if ($fetch = $obtemOnlinesHoje->fetch())
-			$maxOnlinesHoje = $fetch['onlines'];
-		else
-			$maxOnlinesHoje = 0;
+		$checkTabelaExiste = $db->prepare("SHOW TABLES LIKE 'graficos_phbplugin'");
+		$checkTabelaExiste->execute();
+		if ($checkTabelaExiste->rowCount() == 1) {
 
-		/// Obtém o máximo de onlines de ontem.
-		$obtemOnlinesOntem = $db->prepare("SELECT onlines FROM graficos_phbplugin WHERE TIMESTAMP >= :menor AND TIMESTAMP <= :maior ORDER BY onlines DESC LIMIT 1");
-		$obtemOnlinesOntem->bindParam(":maior", $maior_timestamp_ontem);
-		$obtemOnlinesOntem->bindParam(":menor", $menor_timestamp_ontem);
-		$obtemOnlinesOntem->execute();
+			/// Obtém o máximo de onlines de hoje.
+			$obtemOnlinesHoje = $db->prepare("SELECT onlines FROM graficos_phbplugin WHERE TIMESTAMP >= :menor AND TIMESTAMP <= :maior ORDER BY onlines DESC LIMIT 1");
+			$obtemOnlinesHoje->bindParam(":maior", $maior_timestamp_hoje);
+			$obtemOnlinesHoje->bindParam(":menor", $menor_timestamp_hoje);
+			$obtemOnlinesHoje->execute();
+			if ($fetch = $obtemOnlinesHoje->fetch())
+				$maxOnlinesHoje = $fetch['onlines'];
+			else
+				$maxOnlinesHoje = 0;
 
-		if ($fetch = $obtemOnlinesOntem->fetch())
-			$maxOnlinesOntem = $fetch['onlines'];
-		else
-			$maxOnlinesOntem = 0;
+			/// Obtém o máximo de onlines de ontem.
+			$obtemOnlinesOntem = $db->prepare("SELECT onlines FROM graficos_phbplugin WHERE TIMESTAMP >= :menor AND TIMESTAMP <= :maior ORDER BY onlines DESC LIMIT 1");
+			$obtemOnlinesOntem->bindParam(":maior", $maior_timestamp_ontem);
+			$obtemOnlinesOntem->bindParam(":menor", $menor_timestamp_ontem);
+			$obtemOnlinesOntem->execute();
 
-		/// Obtém o máximo de eventos de ontem.
-		$obtemEventosOntem = $db->prepare("SELECT phbcommandlogs.timestamp FROM phbcommandlogs,commandlogs WHERE commandlogs.timestamp = phbcommandlogs.timestamp AND commandlogs.user_id = phbcommandlogs.user_id AND commandlogs.command = :command AND commandlogs.succes = 'yes' AND DATE_FORMAT(FROM_UNIXTIME(phbcommandlogs.timestamp), '%Y-%m-%d') = :data");
-		$obtemEventosOntem->bindValue(":data", date("Y-m-d", strtotime('- 1 day')));
-		$obtemEventosOntem->bindParam(":command", $config['ClasseComandoEventAlert']);
-		$obtemEventosOntem->execute();
-		$maxEventosOntem = $obtemEventosOntem->rowCount();
+			if ($fetch = $obtemOnlinesOntem->fetch())
+				$maxOnlinesOntem = $fetch['onlines'];
+			else
+				$maxOnlinesOntem = 0;
 
-		/// Obtém o máximo de eventos de hoje.
-		$obtemEventosHoje = $db->prepare("SELECT phbcommandlogs.timestamp FROM phbcommandlogs,commandlogs WHERE commandlogs.timestamp = phbcommandlogs.timestamp AND commandlogs.user_id = phbcommandlogs.user_id AND commandlogs.command = :command AND commandlogs.succes = 'yes' AND DATE_FORMAT(FROM_UNIXTIME(phbcommandlogs.timestamp), '%Y-%m-%d') = :data");
-		$obtemEventosHoje->bindValue(":data", date("Y-m-d"));
-		$obtemEventosHoje->bindParam(":command", $config['ClasseComandoEventAlert']);
-		$obtemEventosHoje->execute();
-		$maxEventosHoje = $obtemEventosHoje->rowCount();
+		}
+
+		$checkTabelaExiste = $db->prepare("SHOW TABLES LIKE 'phbcommandlogs'");
+		$checkTabelaExiste->execute();
+		if ($checkTabelaExiste->rowCount() == 1) {
+			/// Obtém o máximo de eventos de ontem.
+			$obtemEventosOntem = $db->prepare("SELECT phbcommandlogs.timestamp FROM phbcommandlogs,commandlogs WHERE commandlogs.timestamp = phbcommandlogs.timestamp AND commandlogs.user_id = phbcommandlogs.user_id AND commandlogs.command = :command AND commandlogs.succes = 'yes' AND DATE_FORMAT(FROM_UNIXTIME(phbcommandlogs.timestamp), '%Y-%m-%d') = :data");
+			$obtemEventosOntem->bindValue(":data", date("Y-m-d", strtotime('- 1 day')));
+			$obtemEventosOntem->bindParam(":command", $config['ClasseComandoEventAlert']);
+			$obtemEventosOntem->execute();
+			$maxEventosOntem = $obtemEventosOntem->rowCount();
+
+			/// Obtém o máximo de eventos de hoje.
+			$obtemEventosHoje = $db->prepare("SELECT phbcommandlogs.timestamp FROM phbcommandlogs,commandlogs WHERE commandlogs.timestamp = phbcommandlogs.timestamp AND commandlogs.user_id = phbcommandlogs.user_id AND commandlogs.command = :command AND commandlogs.succes = 'yes' AND DATE_FORMAT(FROM_UNIXTIME(phbcommandlogs.timestamp), '%Y-%m-%d') = :data");
+			$obtemEventosHoje->bindValue(":data", date("Y-m-d"));
+			$obtemEventosHoje->bindParam(":command", $config['ClasseComandoEventAlert']);
+			$obtemEventosHoje->execute();
+			$maxEventosHoje = $obtemEventosHoje->rowCount();
+		}
 
 		?>
 		<div class="main-content side-content pt-0">
@@ -113,15 +123,17 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fas fa-users" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-pico-usuarios']; ?></label>
-													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
+													<label
+														   class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-pico-usuarios']; ?></label>
+													<span
+														  class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
 														<?php
 														if ($maxOnlinesOntem > $maxOnlinesHoje) {
 															$porcentagem = $lingua['principal-pico-usuarios-queda'] . " <b class=\"text-danger\">";
-															$time = @floor(((($maxOnlinesOntem - $maxOnlinesHoje) * 100) / $maxOnlinesOntem));
+															$time = @floor(((($maxOnlinesOntem - $maxOnlinesHoje) * 100) / ($maxOnlinesOntem > 0 ? $maxOnlinesOntem : 1)));
 															if ($time > 0)
 																$porcentagem .= $time;
 															else
@@ -129,7 +141,7 @@ if (!isset($_SESSION['id_painel'])) {
 															$porcentagem .= "%</b>";
 														} else {
 															$porcentagem = $lingua['principal-pico-usuarios-aumento'] . " <b class=\"text-success\">";
-															$time = @floor((($maxOnlinesHoje * 100) / $maxOnlinesOntem) - 100);
+															$time = @floor((($maxOnlinesHoje * 100) / ($maxOnlinesOntem > 0 ? $maxOnlinesOntem : 1)) - 100);
 															if ($time > 0)
 																$porcentagem .= $time;
 															else
@@ -138,7 +150,8 @@ if (!isset($_SESSION['id_painel'])) {
 														}
 														?>
 														<h4 class="font-weight-bold"><?= $maxOnlinesHoje; ?></h4>
-														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>: <?= $maxOnlinesOntem; ?></small>
+														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>:
+															<?= $maxOnlinesOntem; ?></small>
 													</div>
 												</div>
 											</div>
@@ -153,12 +166,15 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fa fa-bed" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-usuarios-online']; ?></label>
-													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-usuarios-online-tempo-real']; ?></span>
+													<label
+														   class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-usuarios-online']; ?></label>
+													<span
+														  class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-usuarios-online-tempo-real']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
-														<h4 class="font-weight-bold"><?= PHBTools::UsuariosOnlines(); ?></h4>
+														<h4 class="font-weight-bold"><?= PHBTools::UsuariosOnlines(); ?>
+														</h4>
 														<small><?= str_replace("%quartos%", PHBTools::QuartosAtivos(), $lingua['principal-usuarios-online-quartos']) ?></small>
 													</div>
 												</div>
@@ -174,15 +190,17 @@ if (!isset($_SESSION['id_painel'])) {
 													<i class="fa fa-smile-o" style="color: #9b92ff;"></i>
 												</div>
 												<div class="card-item-title  mb-2">
-													<label class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-eventos-realizados']; ?></label>
-													<span class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
+													<label
+														   class="main-content-label tx-13 font-weight-bold mb-1"><?= $lingua['principal-eventos-realizados']; ?></label>
+													<span
+														  class="d-block tx-12 mb-0 text-muted"><?= $lingua['generico-hoje-vs-ontem']; ?></span>
 												</div>
 												<div class="card-item-body">
 													<div class="card-item-stat">
 														<?php
 														if ($maxEventosOntem > $maxEventosHoje) {
 															$porcentagem = $lingua['principal-eventos-queda'] . " <b class=\"text-danger\">";
-															$time = @floor(((($maxEventosOntem - $maxEventosHoje) * 100) / $maxEventosOntem));
+															$time = @floor(((($maxEventosOntem - $maxEventosHoje) * 100) / ($maxEventosOntem > 0 ? $maxEventosOntem : 1)));
 															if ($time > 0)
 																$porcentagem .= $time;
 															else
@@ -190,7 +208,7 @@ if (!isset($_SESSION['id_painel'])) {
 															$porcentagem .= "%</b>";
 														} else {
 															$porcentagem = $lingua['principal-eventos-aumento'] . " <b class=\"text-success\">";
-															$time = @floor((($maxEventosHoje * 100) / $maxEventosOntem) - 100);
+															$time = @floor((($maxEventosHoje * 100) / ($maxEventosOntem > 0 ? $maxEventosOntem : 1)) - 100);
 															if ($time > 0)
 																$porcentagem .= $time;
 															else
@@ -199,7 +217,8 @@ if (!isset($_SESSION['id_painel'])) {
 														}
 														?>
 														<h4 class="font-weight-bold"><?= $maxEventosHoje; ?></h4>
-														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>: <?= $maxEventosOntem; ?></small>
+														<small><?= $porcentagem; ?> - <?= $lingua['generico-ontem']; ?>:
+															<?= $maxEventosOntem; ?></small>
 													</div>
 												</div>
 											</div>
@@ -214,7 +233,9 @@ if (!isset($_SESSION['id_painel'])) {
 									<div class="card custom-card overflow-hidden">
 										<div class="card-header border-bottom-0">
 											<div>
-												<label class="main-content-label mb-2"><?= $lingua['principal-grafico-de-onlines']; ?></label><span class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-grafico-de-onlines-desc']; ?></span>
+												<label
+													   class="main-content-label mb-2"><?= $lingua['principal-grafico-de-onlines']; ?></label><span
+													  class="d-block tx-12 mb-0 text-muted"><?= $lingua['principal-grafico-de-onlines-desc']; ?></span>
 											</div>
 										</div>
 										<div class="card-body pl-0">
@@ -232,59 +253,85 @@ if (!isset($_SESSION['id_painel'])) {
 										<div class="card-body">
 											<div class="card-header border-bottom-0 pt-0 pl-0 pr-0 d-flex">
 												<div>
-													<label class="main-content-label mb-2"><?= $lingua['principal-banimentos']; ?></label> <span class="d-block tx-12 mb-3 text-muted"><?= $lingua['principal-banimentos-desc']; ?></span>
+													<label
+														   class="main-content-label mb-2"><?= $lingua['principal-banimentos']; ?></label>
+													<span
+														  class="d-block tx-12 mb-3 text-muted"><?= $lingua['principal-banimentos-desc']; ?></span>
 												</div>
 											</div>
 											<div class="table-responsive tasks">
 												<table class="table card-table table-vcenter text-nowrap mb-0  border">
 													<thead>
 														<tr>
-															<th class="wd-lg-10p"><?= $lingua['principal-banimentos-tipo']; ?></th>
-															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-data']; ?></th>
-															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-expiracao']; ?></th>
-															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-razao']; ?></th>
-															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-staff']; ?></th>
-															<th class="wd-lg-20p"><?= $lingua['principal-banimentos-valor']; ?></th>
+															<th class="wd-lg-10p">
+																<?= $lingua['principal-banimentos-tipo']; ?>
+															</th>
+															<th class="wd-lg-20p">
+																<?= $lingua['principal-banimentos-data']; ?>
+															</th>
+															<th class="wd-lg-20p">
+																<?= $lingua['principal-banimentos-expiracao']; ?>
+															</th>
+															<th class="wd-lg-20p">
+																<?= $lingua['principal-banimentos-razao']; ?>
+															</th>
+															<th class="wd-lg-20p">
+																<?= $lingua['principal-banimentos-staff']; ?>
+															</th>
+															<th class="wd-lg-20p">
+																<?= $lingua['principal-banimentos-valor']; ?>
+															</th>
 														</tr>
 													</thead>
 													<tbody>
 														<?php
-														$getBans = $db->prepare("SELECT bans.timestamp, bans.ban_expire, bans.ip, bans.machine_id, bans.ban_reason, bans.type, users1.username AS banido, users2.username AS staff FROM bans, users users1, users users2 WHERE users1.id = bans.user_id AND users2.id = bans.user_staff_id GROUP BY bans.user_id ORDER BY bans.id DESC LIMIT 10;");
-														$getBans->execute();
-														while ($bans = $getBans->fetch()) {
 
-															switch ($bans['type']) {
-																case "ip":
-																	$tipo = $lingua['principal-banimentos-tipo-ip'];
-																	$valor = $bans['ip'];
-																	break;
-																case "account":
-																	$tipo = $lingua['principal-banimentos-tipo-conta'];
-																	$valor = $bans['banido'];
-																	break;
-																case "machine":
-																	$tipo = $lingua['principal-banimentos-tipo-maquina'];
-																	$valor = $bans['machine_id'];
-																	break;
-																case "super":
-																	$tipo = $lingua['principal-banimentos-tipo-super'];
-																	$valor = $bans['banido'];
-																	break;
-																default:
-																	$tipo = "?";
-																	$valor = $bans['banido'];
-																	break;
-															}
+														$checkTabelaExiste = $db->prepare("SHOW TABLES LIKE 'bans'");
+														$checkTabelaExiste->execute();
+														if ($checkTabelaExiste->rowCount() == 1) {
+															$getBans = $db->prepare("SELECT bans.timestamp, bans.ban_expire, bans.ip, bans.machine_id, bans.ban_reason, bans.type, users1.username AS banido, users2.username AS staff FROM bans, users users1, users users2 WHERE users1.id = bans.user_id AND users2.id = bans.user_staff_id GROUP BY bans.user_id ORDER BY bans.id DESC LIMIT 10;");
+															$getBans->execute();
+															while ($bans = $getBans->fetch()) {
 
-														?>
-															<tr>
-																<td><span class="badge badge-pill badge-primary-light"><?= $tipo; ?></span></td>
-																<td class="text-primary"><?= date("d/m/y H:i:s", $bans['timestamp']); ?></td>
-																<td class="text-primary"><?= date("d/m/y H:i:s", $bans['ban_expire']); ?></td>
-																<td class="text-primary"><?= $bans['ban_reason']; ?></td>
-																<td class="text-primary"><?= $bans['staff']; ?></td>
-																<td class="text-primary"><?= $valor; ?></td>
-															</tr>
+																switch ($bans['type']) {
+																	case "ip":
+																		$tipo = $lingua['principal-banimentos-tipo-ip'];
+																		$valor = $bans['ip'];
+																		break;
+																	case "account":
+																		$tipo = $lingua['principal-banimentos-tipo-conta'];
+																		$valor = $bans['banido'];
+																		break;
+																	case "machine":
+																		$tipo = $lingua['principal-banimentos-tipo-maquina'];
+																		$valor = $bans['machine_id'];
+																		break;
+																	case "super":
+																		$tipo = $lingua['principal-banimentos-tipo-super'];
+																		$valor = $bans['banido'];
+																		break;
+																	default:
+																		$tipo = "?";
+																		$valor = $bans['banido'];
+																		break;
+																}
+
+																?>
+																<tr>
+																	<td><span
+																			  class="badge badge-pill badge-primary-light"><?= $tipo; ?></span>
+																	</td>
+																	<td class="text-primary">
+																		<?= date("d/m/y H:i:s", $bans['timestamp']); ?>
+																	</td>
+																	<td class="text-primary">
+																		<?= date("d/m/y H:i:s", $bans['ban_expire']); ?>
+																	</td>
+																	<td class="text-primary"><?= $bans['ban_reason']; ?></td>
+																	<td class="text-primary"><?= $bans['staff']; ?></td>
+																	<td class="text-primary"><?= $valor; ?></td>
+																</tr>
+															<?php } ?>
 														<?php } ?>
 													</tbody>
 												</table>
@@ -298,16 +345,21 @@ if (!isset($_SESSION['id_painel'])) {
 							<?php
 							$jsonUserInfo = PHBVestaCP::obtemInformacoesUsuario($_SESSION['id_painel']);
 							if ($userInfo = json_decode($jsonUserInfo)) {
-							?>
+								?>
 								<div class="card custom-card">
 									<div class="row row-sm">
 										<div class="col-sm-12 col-lg-12">
 											<div class="card-body iconfont text-center">
 												<h6 class=""><?= $lingua['principal-uso-espaço']; ?></h6>
 												<h2 class="mt-1"><?= $userInfo->{$myServer['usuario']}->U_DISK; ?>MB</h2>
-												<p class="text-muted"><?= $lingua['principal-uso-espaço-total'];?> <?= $userInfo->{$myServer['usuario']}->DISK_QUOTA; ?>MB</p>
+												<p class="text-muted"><?= $lingua['principal-uso-espaço-total']; ?>
+													<?= $userInfo->{$myServer['usuario']}->DISK_QUOTA; ?>MB
+												</p>
 												<div class="progress progress-sm mb-0">
-													<div class="progress-bar progress-bar-striped progress-bar-animated bg-info wd-<?= floor($userInfo->{$myServer['usuario']}->U_DISK / $userInfo->{$myServer['usuario']}->DISK_QUOTA * 100); ?>p"></div>
+													<?php var_dump($userInfo->{$myServer['usuario']}->U_DISK); ?>
+													<div
+														 class="progress-bar progress-bar-striped progress-bar-animated bg-info wd-<?= 0/* floor($userInfo->{$myServer['usuario']}->U_DISK / $userInfo->{$myServer['usuario']}->DISK_QUOTA * 100); */ ?>p">
+													</div>
 												</div>
 											</div>
 										</div>
@@ -315,28 +367,34 @@ if (!isset($_SESSION['id_painel'])) {
 								</div>
 							<?php } ?>
 							<div class="card custom-card card-dashboard-calendar pb-0">
-								<label class="main-content-label mb-2 pt-1"><?= $lingua['principal-mensagens']; ?></label>
-								<span class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-mensagens-desc']; ?></span>
+								<label
+									   class="main-content-label mb-2 pt-1"><?= $lingua['principal-mensagens']; ?></label>
+								<span
+									  class="d-block tx-12 mb-2 text-muted"><?= $lingua['principal-mensagens-desc']; ?></span>
 								<table class="table table-hover m-b-0 transcations mt-2">
 									<tbody>
 										<?php
 										$pegarChatlog = $dbp->prepare("SELECT posts.*, administradores.usuario FROM posts,administradores WHERE administradores.id = posts.user ORDER BY posts.id DESC LIMIT 16");
 										$pegarChatlog->execute();
 										while ($msg = $pegarChatlog->fetch()) {
-										?>
+											?>
 											<tr>
 												<td>
 													<div class="d-flex align-middle ml-3">
 														<div class="d-inline-block">
 															<h6 class="mb-1"><?= $msg['usuario']; ?></h6>
-															<p class="mb-0 tx-13 text-muted"><?= $msg['mensagem']; /*mb_strimwidth($msg['mensagem'], 0, 60, "...");*/ ?></p>
+															<p class="mb-0 tx-13 text-muted">
+																<?= $msg['mensagem']; /*mb_strimwidth($msg['mensagem'], 0, 60, "...");*/ ?>
+															</p>
 														</div>
 													</div>
 												</td>
 												<td class="text-right">
 													<div class="d-inline-block">
 														<h6 class="mb-2 tx-15 font-weight-semibold"></h6>
-														<p class="mb-0 tx-11 text-muted"><?= date("d/m/y \á\s H:i", $msg['data']); ?></p>
+														<p class="mb-0 tx-11 text-muted">
+															<?= date("d/m/y \á\s H:i", $msg['data']); ?>
+														</p>
 													</div>
 												</td>
 											</tr>

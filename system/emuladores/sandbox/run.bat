@@ -1,0 +1,1 @@
+title "sandbox - sandbox.localhost Sandbox" && cd "C:\Users\pedro\OneDrive\Documentos\GitHub\VestaCP-Arcturus-Host-Habbo-Panel/system/emuladores/sandbox/" && java -Dfile.encoding=UTF-8 -jar Habbo.jar

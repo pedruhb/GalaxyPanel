@@ -596,8 +596,8 @@ class PHBVestaCP
             'arg2' => $senha
         );
         $answer = PHBVestaCP::sendCurl($postvars);
-        var_dump($answer);
-        if ($answer == 0) {
+        
+        if ($answer == 0 || $answer == "OK" || $answer == "true") {
             return true;
         } else {
             return false;

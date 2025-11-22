@@ -156,9 +156,9 @@ if (!PHBPermissoes::Check("gerenciamento_emulador")) {
 									} else if (isset($_POST['ligar']) && PHBPermissoes::Check("gerenciamento_emulador")) {
 										
 										$taskName = "emu".time();
-										shell_exec('SCHTASKS /F /Create /TN '.$taskName.' /TR "' . $_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/' . $myServer['usuario'] . '/run.bat' . '"" /SC DAILY /RU INTERACTIVE');
-										shell_exec('SCHTASKS /RUN /TN "'.$taskName.'');
-										shell_exec('SCHTASKS /DELETE /TN "'.$taskName.'" /F');
+										echo shell_exec('SCHTASKS /F /Create /TN '.$taskName.' /TR "' . $_SERVER['DOCUMENT_ROOT'] . '/system/emuladores/' . $myServer['usuario'] . '/run.bat' . '"" /SC DAILY /RU INTERACTIVE');
+										echo shell_exec('SCHTASKS /RUN /TN "'.$taskName.'');
+										echo shell_exec('SCHTASKS /DELETE /TN "'.$taskName.'" /F');
 										
 										PHBLogger::AddLog($lingua['gerenciamento-emulador-ligar-log']);
 											echo '<div class="alert alert-solid-success" role="alert">

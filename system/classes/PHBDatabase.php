@@ -126,16 +126,16 @@ class PHBDatabase
 
     private static function addPermissao($nome, $padrao)
     {
-        global $dbp;
+     /*    global $dbp;
         $insere = $dbp->prepare("ALTER TABLE `planos_permissoes` ADD COLUMN " . $nome . " ENUM('0','1') NULL DEFAULT '" . $padrao . "'");;
-        @$insere->execute();
+        @$insere->execute(); */
     }
 
     private static function criarTabela($sql)
     {
-        global $dbp;
+        /* global $dbp;
         $insere = $dbp->prepare($sql);
-        @$insere->execute();
+        @$insere->execute(); */
     }
 
     public static function importarSql(int $servidor, string $caminho_sql)
