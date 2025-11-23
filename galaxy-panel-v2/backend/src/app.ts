@@ -2,7 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
-import { config } from './config'
+import { config, databaseConfig } from './config'
 import Database from './config/database'
 import routes from './routes'
 import { Logger } from './utils/logger'
@@ -27,17 +27,14 @@ import {
 
 // Serviços de monitoramento
 import { MonitoringService } from './services/MonitoringService'
-import { AutoBackupService } from './services/AutoBackupService'
 
 class App {
   public app: express.Application
   private monitoringService: MonitoringService
-  private backupService: AutoBackupService
 
   constructor() {
     this.app = express()
     this.monitoringService = new MonitoringService()
-    this.backupService = new AutoBackupService()
 
     this.initializeMiddlewares()
     this.initializeRoutes()
@@ -227,41 +224,15 @@ class App {
       Logger.info(`Monitoramento habilitado - Intervalo: ${interval / 1000}s`)
     }
 
-    // Backup automático
-    if (config.backup?.enabled) {
-      // Backup diário às 2:00 AM
-      const now = new Date()
-      const nextBackup = new Date(now)
-      nextBackup.setHours(2, 0, 0, 0)
-
-      if (nextBackup <= now) {
-        nextBackup.setDate(now.getDate() + 1)
-      }
-
-      const timeUntilBackup = nextBackup.getTime() - now.getTime()
-
-      setTimeout(() => {
-        // Executar backup
-        this.backupService.createFullBackup('scheduled').catch(error => {
-          Logger.error('Erro no backup automático:', error)
-        })
-
-        // Agendar próximos backups diários
-        setInterval(() => {
-          this.backupService.createFullBackup('scheduled').catch(error => {
-            Logger.error('Erro no backup automático:', error)
-          })
-        }, 24 * 60 * 60 * 1000) // 24 horas
-      }, timeUntilBackup)
-
-      Logger.info(`Backup automático agendado - Próximo: ${nextBackup.toISOString()}`)
-    }
+    // Backup automático removido - usar sistema de backup do HestiaCP
+    // O HestiaCP já possui seu próprio sistema de backup automático configurável
+    Logger.info('Sistema de backup usando API do HestiaCP')
   }
 
   public async listen(port: number): Promise<void> {
     try {
       // Conectar ao banco
-      await Database.getInstance().connect(config.database)
+      await Database.getInstance().connect(databaseConfig)
 
       // Iniciar servidor
       this.app.listen(port, () => {

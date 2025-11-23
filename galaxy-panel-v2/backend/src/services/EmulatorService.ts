@@ -34,8 +34,7 @@ export class EmulatorService {
         status: 'stopped',
         screen_name: `emu_${username}`,
         config_path: path.join(emulatorDir, 'config.ini'),
-        plugins_path: path.join(emulatorDir, 'plugins'),
-        log_file: path.join(emulatorDir, 'emulator.log'),
+        log_file: path.join(emulatorDir, 'logging', 'debug.txt'),
         created_at: new Date(),
         updated_at: new Date()
       }
@@ -43,7 +42,7 @@ export class EmulatorService {
       // Insere no banco
       const sql = `
         INSERT INTO emulator_instances
-        (servidor_id, username, status, screen_name, config_path, plugins_path, log_file, created_at, updated_at)
+        (servidor_id, username, status, screen_name, config_path, log_file, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `
 
@@ -53,7 +52,6 @@ export class EmulatorService {
         instance.status,
         instance.screen_name,
         instance.config_path,
-        instance.plugins_path,
         instance.log_file,
         instance.created_at,
         instance.updated_at
@@ -97,7 +95,7 @@ export class EmulatorService {
 
       // Copia plugins
       const pluginsSource = path.join(basePath, 'plugins')
-      const pluginsDest = instance.plugins_path
+      const pluginsDest = path.join(emulatorDir, 'plugins')
 
       if (await this.fileService.exists(pluginsSource)) {
         await this.fileService.createDirectory(pluginsDest)
@@ -315,7 +313,7 @@ export class EmulatorService {
    */
   async listPlugins(instance: EmulatorInstance): Promise<string[]> {
     try {
-      return await this.fileService.listDirectory(instance.plugins_path)
+      return await this.fileService.listDirectory(path.join(emulatorDir, 'plugins'))
     } catch (error) {
       Logger.error(`Erro ao listar plugins de ${instance.username}:`, error)
       return []
@@ -370,7 +368,6 @@ export class EmulatorService {
         status: row.status,
         screen_name: row.screen_name,
         config_path: row.config_path,
-        plugins_path: row.plugins_path,
         log_file: row.log_file,
         pid: row.pid,
         started_at: row.started_at ? new Date(row.started_at) : undefined,
@@ -400,7 +397,6 @@ export class EmulatorService {
         status: row.status,
         screen_name: row.screen_name,
         config_path: row.config_path,
-        plugins_path: row.plugins_path,
         log_file: row.log_file,
         pid: row.pid,
         started_at: row.started_at ? new Date(row.started_at) : undefined,

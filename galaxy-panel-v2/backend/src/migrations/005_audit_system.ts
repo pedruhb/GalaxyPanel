@@ -1,5 +1,5 @@
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
+import Database from '../config/database'
+import { Logger } from '../utils/logger'
 
 export async function up(): Promise<void> {
   const db = Database.getInstance()
@@ -43,7 +43,7 @@ export async function up(): Promise<void> {
         INDEX idx_created_at (created_at),
         INDEX idx_ip_address (ip_address),
 
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+        FOREIGN KEY (user_id) REFERENCES administrators(id) ON DELETE SET NULL,
         FOREIGN KEY (reseller_id) REFERENCES reseller_accounts(id) ON DELETE SET NULL
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `)
@@ -71,8 +71,8 @@ export async function up(): Promise<void> {
         INDEX idx_is_active (is_active),
         INDEX idx_expires_at (expires_at),
 
-        FOREIGN KEY (impersonator_id) REFERENCES users(id) ON DELETE CASCADE,
-        FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE CASCADE
+        FOREIGN KEY (impersonator_id) REFERENCES administrators(id) ON DELETE CASCADE,
+        FOREIGN KEY (target_user_id) REFERENCES administrators(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `)
 

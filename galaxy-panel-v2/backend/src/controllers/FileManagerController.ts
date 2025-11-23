@@ -2,7 +2,7 @@ import { Request, Response } from 'express'
 import { FileManagerService, FileItem } from '@/services/FileManagerService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
-import * as multer from 'multer'
+import multer from 'multer'
 import * as path from 'path'
 
 export class FileManagerController {

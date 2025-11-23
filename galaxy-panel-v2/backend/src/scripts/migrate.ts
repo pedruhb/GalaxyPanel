@@ -1,7 +1,8 @@
 import * as fs from 'fs/promises'
 import * as path from 'path'
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
+import Database from '../config/database'
+import { databaseConfig } from '../config'
+import { Logger } from '../utils/logger'
 
 interface Migration {
   id: string
@@ -19,6 +20,11 @@ class MigrationRunner {
    */
   async migrate(): Promise<void> {
     Logger.info('Iniciando migrations...')
+
+    // Conectar ao banco de dados
+    Logger.info('Conectando ao banco de dados...')
+    await this.db.connect(databaseConfig)
+    Logger.info('Conexão estabelecida!')
 
     await this.createMigrationsTable()
     const executedMigrations = await this.getExecutedMigrations()
@@ -55,6 +61,9 @@ class MigrationRunner {
    */
   async rollback(steps: number = 1): Promise<void> {
     Logger.info(`Revertendo ${steps} migration(s)...`)
+
+    // Conectar ao banco de dados
+    await this.db.connect(databaseConfig)
 
     const executedMigrations = await this.getExecutedMigrations()
 
@@ -161,6 +170,9 @@ class MigrationRunner {
    * Lista status das migrations
    */
   async status(): Promise<void> {
+    // Conectar ao banco de dados
+    await this.db.connect(databaseConfig)
+
     const executedMigrations = await this.getExecutedMigrations()
     const availableMigrations = await this.getAvailableMigrations()
 

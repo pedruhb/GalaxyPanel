@@ -92,6 +92,61 @@ export class ServerService {
   }
 
   /**
+   * Busca servidor por email do cliente (para API do usuário)
+   */
+  async findByClientEmailFromUser(userId: number): Promise<Server | null> {
+    try {
+      // Primeiro buscar o email do usuário
+      const userSql = 'SELECT email FROM users WHERE id = ?'
+      const userRows = await this.db.query(userSql, [userId]) as any[]
+
+      if (userRows.length === 0) {
+        return null
+      }
+
+      const userEmail = userRows[0].email
+
+      // Agora buscar o servidor pelo email do cliente
+      const serverSql = `
+        SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
+        FROM servidores s
+        LEFT JOIN planos p ON p.id = s.plano
+        WHERE s.cliente_email = ?
+        AND s.bloqueado = 'nao'
+        ORDER BY s.data_criacao DESC
+        LIMIT 1
+      `
+      const rows = await this.db.query(serverSql, [userEmail]) as any[]
+
+      if (rows.length === 0) {
+        return null
+      }
+
+      const row = rows[0]
+      return {
+        id: row.id,
+        cliente_email: row.cliente_email,
+        usuario: row.usuario,
+        senha: row.senha,
+        bloqueado: row.bloqueado === 'sim',
+        plano: row.plano,
+        hotel_nome: row.hotel_nome,
+        hotel_url: row.hotel_url,
+        cms: row.cms || 'cosmic',
+        porta_tcp: row.porta_tcp,
+        porta_mus: row.porta_mus,
+        porta_nitro: row.porta_nitro,
+        data_criacao: new Date(row.data_criacao * 1000),
+        created_at: new Date(row.created_at || Date.now()),
+        updated_at: new Date(row.updated_at || Date.now())
+      }
+    } catch (error) {
+      Logger.error('Erro ao buscar servidor por email do usuário:', error)
+      return null
+    }
+  }
+
+  /**
    * Busca servidor por usuário
    */
   async findByUsername(username: string): Promise<Server | null> {

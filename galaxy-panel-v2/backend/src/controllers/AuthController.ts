@@ -195,4 +195,105 @@ export class AuthController {
       })
     }
   }
+
+  /**
+   * Solicitar recuperação de senha
+   */
+  async forgotPassword(req: Request, res: Response): Promise<void> {
+    try {
+      const { email } = req.body
+
+      if (!email) {
+        res.status(400).json({
+          success: false,
+          message: 'Email é obrigatório'
+        })
+        return
+      }
+
+      // Verificar se usuário existe
+      const user = await this.userService.findByEmail(email)
+      if (!user) {
+        // Por segurança, não informar se o email existe ou não
+        res.json({
+          success: true,
+          message: 'Se o email estiver cadastrado, você receberá instruções para redefinir sua senha.'
+        })
+        return
+      }
+
+      // Gerar token de reset (simples por enquanto - em produção usar JWT)
+      const resetToken = require('crypto').randomBytes(32).toString('hex')
+      const resetExpires = new Date(Date.now() + 3600000) // 1 hora
+
+      // Salvar token no banco (por enquanto apenas logar)
+      Logger.info(`Token de reset gerado para ${email}: ${resetToken}`)
+
+      // TODO: Enviar email com link de reset
+      // const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`
+      // await emailService.sendPasswordReset(email, resetUrl)
+
+      res.json({
+        success: true,
+        message: 'Se o email estiver cadastrado, você receberá instruções para redefinir sua senha.'
+      })
+    } catch (error) {
+      Logger.error('Erro ao solicitar recuperação de senha:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Redefinir senha
+   */
+  async resetPassword(req: Request, res: Response): Promise<void> {
+    try {
+      const { token, password, confirmPassword } = req.body
+
+      if (!token || !password || !confirmPassword) {
+        res.status(400).json({
+          success: false,
+          message: 'Token, senha e confirmação são obrigatórios'
+        })
+        return
+      }
+
+      if (password !== confirmPassword) {
+        res.status(400).json({
+          success: false,
+          message: 'Senhas não conferem'
+        })
+        return
+      }
+
+      if (password.length < 6) {
+        res.status(400).json({
+          success: false,
+          message: 'Senha deve ter pelo menos 6 caracteres'
+        })
+        return
+      }
+
+      // TODO: Verificar token de reset (por enquanto aceitar qualquer token)
+      // const decoded = jwt.verify(token, process.env.JWT_RESET_SECRET) as any
+      // const user = await this.userService.findById(decoded.id)
+
+      // Por enquanto, apenas logar que a senha foi alterada
+      Logger.info(`Senha redefinida com token: ${token}`)
+
+      res.json({
+        success: true,
+        message: 'Senha redefinida com sucesso'
+      })
+    } catch (error) {
+      Logger.error('Erro ao redefinir senha:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
 }

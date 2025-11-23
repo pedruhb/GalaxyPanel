@@ -753,24 +753,50 @@ export class ResellerService {
    */
   async authenticateReseller(username: string, password: string): Promise<ResellerAccount | null> {
     try {
-      // Buscar usuário na tabela de usuários do painel
-      const userSql = 'SELECT username, senha FROM users WHERE username = ? AND role = "reseller"'
-      const userRows = await this.db.query(userSql, [username])
+      // Buscar conta de revendedor diretamente
+      const sql = `
+        SELECT ra.*, rp.name as plan_name, rp.max_hotels, rp.max_disk_space, rp.price
+        FROM reseller_accounts ra
+        JOIN reseller_plans rp ON ra.plan_id = rp.id
+        WHERE ra.username = ? AND ra.is_active = TRUE
+      `
 
-      if (userRows.length === 0) {
+      const rows = await this.db.query(sql, [username])
+
+      if (rows.length === 0) {
         return null
       }
 
-      const user = userRows[0]
+      const account = rows[0]
 
       // Verificar senha
-      const passwordMatch = await bcrypt.compare(password, user.senha)
+      const passwordMatch = await bcrypt.compare(password, account.password)
       if (!passwordMatch) {
         return null
       }
 
-      // Buscar conta de revendedor
-      return await this.getAccountByUsername(username)
+      // Atualizar último login
+      await this.db.query('UPDATE reseller_accounts SET last_login = NOW() WHERE id = ?', [account.id])
+
+      return {
+        id: account.id,
+        username: account.username,
+        email: account.email,
+        plan_id: account.plan_id,
+        plan: {
+          id: account.plan_id,
+          name: account.plan_name,
+          max_hotels: account.max_hotels,
+          max_disk_space: account.max_disk_space,
+          price: account.price
+        },
+        used_hotels: account.used_hotels,
+        used_disk_space: account.used_disk_space,
+        is_active: account.is_active,
+        created_by: account.created_by,
+        created_at: account.created_at,
+        updated_at: account.updated_at
+      }
     } catch (error) {
       Logger.error('Erro ao autenticar revendedor:', error)
       return null

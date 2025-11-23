@@ -17,4 +17,8 @@ router.get('/verify', authenticateToken, authController.verifyToken.bind(authCon
 // Logout (requer autenticação)
 router.post('/logout', authenticateToken, authController.logout.bind(authController))
 
+// Recuperação de senha
+router.post('/forgot-password', authController.forgotPassword.bind(authController))
+router.post('/reset-password', authController.resetPassword.bind(authController))
+
 export default router

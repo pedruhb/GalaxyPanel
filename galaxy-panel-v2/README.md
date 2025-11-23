@@ -2,6 +2,98 @@
 
 Painel de gerenciamento moderno para servidores Habbo Hotel, desenvolvido em Node.js/TypeScript com Vue.js e PrimeVue.
 
+## 🚀 Instalação Rápida
+
+Para instalar em **Ubuntu 22.04**, siga o guia completo:
+- 📖 **[Guia de Instalação Ubuntu 22.04](INSTALL-UBUNTU.md)** - Passo a passo detalhado com HestiaCP, ClamAV e todas as dependências
+- 🐳 **[Docker](README-DEPLOY.md#docker)** - Implantação com containers
+- 📋 **[PM2](README-DEPLOY.md#pm2)** - Gerenciamento de processos
+
+### Instalação Express
+```bash
+# 1. Clonar repositório
+git clone https://github.com/seu-usuario/galaxy-panel-v2.git
+cd galaxy-panel-v2
+
+# 2. Instalar dependências
+npm run install:all
+
+# 3. Configurar MySQL e banco de dados
+# - Instale MySQL Server (Windows: https://dev.mysql.com/downloads/installer/)
+# - Configure as credenciais no arquivo backend/.env
+# - Execute: npm run check-db (para verificar e criar banco)
+
+# 4. Executar migrações
+npm run migrate
+
+# 5. Iniciar (desenvolvimento)
+npm start
+
+# Ou para produção (backend + desenvolvimento frontend)
+./start-prod.sh --migrate  # Backend em produção
+# Frontend: npm run dev:frontend (desenvolvimento - única opção)
+```
+
+## ⚠️ Status Atual
+
+### ✅ **Funcionalidades Implementadas**
+- ✅ **Sistema de Auditoria Completo** - Logs, personificação, relatórios
+- ✅ **Backend API** - Node.js + TypeScript + Express
+- ✅ **Frontend Vue.js** - Interface moderna com PrimeVue
+- ✅ **Sistema de Plugins** - Upload seguro com validação JAR
+- ✅ **Integração HestiaCP** - Gerenciamento de hospedagem
+- ✅ **Controle de Emulador** - Gestão completa via screen sessions
+- ✅ **API Externa para Usuários** - Gerenciamento remoto via API keys
+- ✅ **Autenticação JWT** - Sistema seguro de login
+- ✅ **Migrações de Banco** - Scripts funcionais
+
+### ❌ **Limitações Conhecidas**
+- ❌ **Build de Produção Frontend** - **NÃO DISPONÍVEL** devido a incompatibilidade com esbuild
+  - ✅ **Solução**: Use **exclusivamente** o modo desenvolvimento: `npm run dev:frontend`
+  - 🔧 **Status**: Problema fundamental identificado, frontend funciona apenas em desenvolvimento
+  - 📝 **Nota**: O backend tem build de produção funcional
+  - ❌ Build falha com erro JSON (investigação em andamento)
+  - 🔧 **Solução**: Usar modo desenvolvimento (totalmente funcional)
+
+### 🚀 **Opções de Execução**
+
+#### **Desenvolvimento (Recomendado)**
+```bash
+# Linux/macOS
+npm start
+# ou
+./start.sh
+
+# Windows
+npm start
+# ou
+start.bat
+```
+
+#### **Produção (Backend Apenas)**
+```bash
+# Linux/macOS
+./start-prod.sh
+
+# Windows
+start-prod.bat
+
+# Ou manualmente
+cd backend && npm run build && npm start
+```
+
+#### **Execução Separada**
+```bash
+# Backend apenas
+npm run backend:only
+
+# Frontend apenas
+npm run frontend:only
+
+# Ambos simultaneamente
+npm run start:simple
+```
+
 ## 🚀 Características
 
 - **Backend Moderno**: Node.js com TypeScript, Express e arquitetura modular
@@ -211,6 +303,71 @@ galaxy-panel-v2/
 - `GET /api/admin/servers` - Listar servidores
 - `POST /api/admin/servers` - Criar servidor
 - `PUT /api/admin/servers/:id` - Atualizar servidor
+
+## 🔑 API Externa para Usuários
+
+O GalaxyPanel inclui uma API completa para que usuários possam gerenciar seus hotéis remotamente através de API keys seguras.
+
+### Gerenciamento de API Keys
+
+Acesse o painel em **Admin → API Keys** para:
+- Criar/remover API keys
+- Definir permissões específicas
+- Configurar expiração
+- Monitorar uso e estatísticas
+
+### Endpoints Disponíveis
+
+#### Emulador
+```http
+GET  /user-api/emulator/status   # Status do emulador
+POST /user-api/emulator/start    # Iniciar emulador
+POST /user-api/emulator/stop     # Parar emulador
+POST /user-api/emulator/restart  # Reiniciar emulador
+```
+
+#### Badges
+```http
+GET    /user-api/badges          # Listar badges
+POST   /user-api/badges          # Upload de badge
+DELETE /user-api/badges/{code}   # Deletar badge
+```
+
+### Exemplo de Uso em PHP
+
+```php
+<?php
+$apiKey = 'sua-api-key-aqui';
+$url = 'https://seu-dominio.com/user-api/emulator/status';
+
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, $url);
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'X-API-Key: ' . $apiKey
+]);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+$response = curl_exec($ch);
+$data = json_decode($response, true);
+
+if ($data['success']) {
+    echo "Status: " . $data['data']['status'];
+} else {
+    echo "Erro: " . $data['message'];
+}
+?>
+```
+
+**📁 Arquivo completo de exemplo:** `examples/php/api_example.php`
+
+### Segurança da API
+- ✅ Autenticação via API keys no header `X-API-Key`
+- ✅ Controle granular de permissões
+- ✅ Logs detalhados de todas as requisições
+- ✅ Rate limiting inteligente
+- ✅ Validação de expiração das keys
+
+---
 
 ## 📋 Funcionalidades Implementadas
 

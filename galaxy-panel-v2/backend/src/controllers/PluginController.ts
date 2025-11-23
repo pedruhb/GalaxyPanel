@@ -3,7 +3,7 @@ import { PluginService, CreatePluginRequest, UpdatePluginRequest, PluginConfig }
 import { PluginSecurityService } from '@/services/PluginSecurityService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
-import * as multer from 'multer'
+import multer from 'multer'
 import * as path from 'path'
 
 export class PluginController {

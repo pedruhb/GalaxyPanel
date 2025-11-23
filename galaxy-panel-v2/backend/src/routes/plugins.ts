@@ -26,8 +26,8 @@ router.get('/:id/config', pluginController.getConfig.bind(pluginController))
 // Criar plugin (admin only)
 router.post('/', requireAdmin, pluginController.create.bind(pluginController))
 
-// Upload de plugin (admin only)
-router.post('/upload', requireAdmin, pluginController.upload.bind(pluginController))
+// Upload de plugin (admin only) - TEMPORARIAMENTE DESABILITADO
+// router.post('/upload', requireAdmin, pluginController.upload.bind(pluginController))
 
 // Atualizar plugin
 router.put('/:id', pluginController.update.bind(pluginController))

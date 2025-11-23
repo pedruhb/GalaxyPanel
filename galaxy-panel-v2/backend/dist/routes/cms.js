@@ -1,0 +1,20 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const CMSController_1 = require("@/controllers/CMSController");
+const router = (0, express_1.Router)();
+const cmsController = new CMSController_1.CMSController();
+// Lista todas as CMS
+router.get('/', cmsController.index.bind(cmsController));
+// Busca CMS por tipo e plano
+router.get('/search', cmsController.findByTypeAndPlan.bind(cmsController));
+// Busca CMS por ID
+router.get('/:id', cmsController.show.bind(cmsController));
+// Cria nova CMS
+router.post('/', cmsController.uploadFile(), cmsController.store.bind(cmsController));
+// Atualiza CMS
+router.put('/:id', cmsController.uploadFile(), cmsController.update.bind(cmsController));
+// Remove CMS
+router.delete('/:id', cmsController.destroy.bind(cmsController));
+exports.default = router;
+//# sourceMappingURL=cms.js.map

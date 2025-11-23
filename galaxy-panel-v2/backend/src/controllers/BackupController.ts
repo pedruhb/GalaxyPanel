@@ -264,6 +264,8 @@ export class BackupController {
 
   /**
    * Download de backup
+   * Nota: Os backups estão armazenados no HestiaCP, não localmente.
+   * O download deve ser feito via SSH/SCP do diretório /backup/ do HestiaCP.
    */
   async download(req: Request, res: Response): Promise<void> {
     try {
@@ -279,31 +281,28 @@ export class BackupController {
       }
 
       const backupService = new this.backupService()
-      const filePath = await backupService.getBackupDownloadPath(backupId)
+      const backup = await backupService.findById(backupId)
 
-      if (!filePath) {
+      if (!backup) {
         res.status(404).json({
           success: false,
-          message: 'Backup não encontrado ou não disponível'
+          message: 'Backup não encontrado'
         })
         return
       }
 
-      const backup = await backupService.findById(backupId)
-      const filename = backup?.filename || `backup_${backupId}.tar.gz`
-
-      res.setHeader('Content-Type', 'application/octet-stream')
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
-
-      res.sendFile(filePath, (error) => {
-        if (error) {
-          Logger.error('Erro ao enviar arquivo de backup:', error)
-          if (!res.headersSent) {
-            res.status(500).json({
-              success: false,
-              message: 'Erro ao fazer download do backup'
-            })
-          }
+      // Backups estão no HestiaCP, não localmente
+      // Retornar informações sobre como acessar o backup
+      res.status(200).json({
+        success: true,
+        message: 'Backup armazenado no HestiaCP',
+        data: {
+          backup_id: backup.id,
+          filename: backup.filename,
+          server_id: backup.server_id,
+          location: 'HestiaCP',
+          path: `/backup/${backup.filename}`,
+          note: 'Use SSH/SCP para fazer download do backup do HestiaCP'
         }
       })
     } catch (error) {

@@ -1,255 +1,205 @@
 <template>
-  <div class="login-wrapper">
-    <div class="login-container">
-      <div class="login-card">
-        <div class="login-header">
-          <div class="login-logo">
-            <img src="/assets/img/brand/logo.png" alt="GalaxyPanel" />
-          </div>
-          <h2 class="login-title">GalaxyPanel Admin</h2>
-          <p class="login-subtitle">Entre com suas credenciais</p>
-        </div>
+  <div>
+    <div class="clearfix"></div>
+    <form @submit.prevent="handleLogin" method="post">
+      <h5 class="text-left mb-2">Login Cliente</h5>
+      <p class="mb-4 text-muted tx-13 ml-0 text-left">Entre com suas credenciais para acessar seu painel.</p>
 
-        <form @submit.prevent="login" class="login-form">
-          <div class="form-group">
-            <label for="username" class="form-label">Usuário</label>
-            <InputText
-              id="username"
-              v-model="form.username"
-              :class="{ 'p-invalid': errors.username }"
-              class="w-full"
-              placeholder="Digite seu usuário"
-              :disabled="loading"
-            />
-            <small v-if="errors.username" class="p-error">{{ errors.username }}</small>
-          </div>
+      <!-- Alert de erro -->
+      <div v-if="errorMessage" class="alert alert-solid-danger mg-b-0" role="alert">
+        <button aria-label="Close" class="close" data-dismiss="alert" type="button" @click="errorMessage = ''">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <strong>Erro!</strong> {{ errorMessage }}
+      </div>
 
-          <div class="form-group">
-            <label for="password" class="form-label">Senha</label>
-            <Password
-              id="password"
-              v-model="form.password"
-              :class="{ 'p-invalid': errors.password }"
-              class="w-full"
-              placeholder="Digite sua senha"
-              :feedback="false"
-              toggle-mask
-              :disabled="loading"
-            />
-            <small v-if="errors.password" class="p-error">{{ errors.password }}</small>
-          </div>
+      <div class="form-group text-left">
+        <label>Usuário</label>
+        <input
+          class="form-control"
+          placeholder="Digite seu usuário"
+          v-model="form.usuario"
+          type="text"
+          required
+        >
+      </div>
 
-          <div class="form-group">
-            <Button
-              label="Entrar"
-              icon="pi pi-sign-in"
-              type="submit"
-              :loading="loading"
-              class="w-full p-button-lg"
-            />
-          </div>
-        </form>
+      <div class="form-group text-left">
+        <label>Senha</label>
+        <input
+          class="form-control"
+          placeholder="Digite sua senha"
+          v-model="form.senha"
+          type="password"
+          required
+        >
+      </div>
 
-        <div class="login-footer">
-          <p>&copy; {{ currentYear }} GalaxyPanel. Todos os direitos reservados.</p>
+      <div class="form-group text-left">
+        <div class="custom-control custom-checkbox">
+          <input type="checkbox" class="custom-control-input" id="remember">
+          <label class="custom-control-label" for="remember">Lembrar-me</label>
         </div>
       </div>
-    </div>
+
+      <button class="btn ripple btn-main-primary btn-block" :disabled="loading" type="submit">
+        <span v-if="loading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+
+      <div class="text-center mt-3">
+        <router-link to="/forgot-password" class="text-primary">Esqueceu sua senha?</router-link>
+      </div>
+    </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
-import InputText from 'primevue/inputtext'
-import Password from 'primevue/password'
-import Button from 'primevue/button'
 
-// Types
-interface LoginForm {
-  username: string
-  password: string
-}
-
-// Composables
 const router = useRouter()
-const toast = useToast()
-
-// Reactive data
 const loading = ref(false)
-const form = reactive<LoginForm>({
-  username: '',
-  password: ''
+const errorMessage = ref('')
+const form = ref({
+  usuario: '',
+  senha: ''
 })
 
-const errors = reactive<Record<string, string>>({})
-const currentYear = computed(() => new Date().getFullYear())
-
-// Methods
-const validateForm = (): boolean => {
-  errors.username = ''
-  errors.password = ''
-
-  let isValid = true
-
-  if (!form.username.trim()) {
-    errors.username = 'Usuário é obrigatório'
-    isValid = false
-  }
-
-  if (!form.password.trim()) {
-    errors.password = 'Senha é obrigatória'
-    isValid = false
-  }
-
-  return isValid
-}
-
-const login = async () => {
-  if (!validateForm()) {
-    return
-  }
+const handleLogin = async () => {
+  if (loading.value) return
 
   loading.value = true
+  errorMessage.value = ''
 
   try {
-    // TODO: Call login API
-    console.log('Login attempt:', form)
+    // Simulação de login - será substituído pela API real
+    await new Promise(resolve => setTimeout(resolve, 1000))
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    // Simular sucesso
+    localStorage.setItem('auth_token', 'fake_token_user')
+    localStorage.setItem('user', JSON.stringify({ type: 'user', usuario: form.value.usuario }))
 
-    // Mock successful login
-    if (form.username === 'admin' && form.password === 'admin') {
-      toast.add({
-        severity: 'success',
-        summary: 'Sucesso',
-        detail: 'Login realizado com sucesso!',
-        life: 3000
-      })
-
-      router.push('/dashboard')
-    } else {
-      throw new Error('Credenciais inválidas')
-    }
+    router.push('/dashboard')
   } catch (error) {
-    toast.add({
-      severity: 'error',
-      summary: 'Erro',
-      detail: 'Usuário ou senha incorretos',
-      life: 3000
-    })
+    errorMessage.value = 'Credenciais inválidas. Tente novamente.'
   } finally {
     loading.value = false
   }
 }
-
-onMounted(() => {
-  // Check if already logged in
-  // TODO: Check authentication status
-})
 </script>
 
 <style scoped>
-.login-wrapper {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+.text-left {
+  text-align: left;
 }
 
-.login-container {
-  width: 100%;
-  max-width: 400px;
-}
-
-.login-card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-.login-header {
-  text-align: center;
-  padding: 40px 30px 20px;
-  background: #f8f9fa;
-}
-
-.login-logo {
-  margin-bottom: 20px;
-}
-
-.login-logo img {
-  max-width: 150px;
-  height: auto;
-}
-
-.login-title {
-  margin: 0 0 10px;
-  font-size: 24px;
-  font-weight: 600;
-  color: #495057;
-}
-
-.login-subtitle {
-  margin: 0;
-  color: #6c757d;
-  font-size: 14px;
-}
-
-.login-form {
-  padding: 30px;
-}
-
-.form-group {
-  margin-bottom: 1.5rem;
-}
-
-.form-label {
-  display: block;
+.mb-2 {
   margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #495057;
 }
 
-.w-full {
-  width: 100%;
+.mb-4 {
+  margin-bottom: 1rem;
 }
 
-.p-error {
-  color: #dc3545;
-  font-size: 0.875rem;
-  margin-top: 0.25rem;
+.mb-3 {
+  margin-bottom: 0.75rem;
 }
 
-.login-footer {
-  text-align: center;
-  padding: 20px 30px;
-  background: #f8f9fa;
-  border-top: 1px solid #dee2e6;
+.ml-0 {
+  margin-left: 0;
 }
 
-.login-footer p {
-  margin: 0;
-  color: #6c757d;
+.mt-3 {
+  margin-top: 0.75rem;
+}
+
+.tx-13 {
   font-size: 13px;
 }
 
-@media (max-width: 480px) {
-  .login-wrapper {
-    padding: 10px;
-  }
+.text-muted {
+  color: #6c757d;
+}
 
-  .login-form {
-    padding: 20px;
-  }
+.text-primary {
+  color: #6259ca;
+}
 
-  .login-header {
-    padding: 30px 20px 15px;
-  }
+.text-center {
+  text-align: center;
+}
+
+.mg-b-0 {
+  margin-bottom: 0;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+.custom-control {
+  position: relative;
+  display: block;
+  min-height: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.custom-control-input {
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  width: 1rem;
+  height: 1.25rem;
+  opacity: 0;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  color: #fff;
+  border-color: #6259ca;
+  background-color: #6259ca;
+}
+
+.custom-control-label {
+  position: relative;
+  margin-bottom: 0;
+  vertical-align: top;
+}
+
+.custom-control-label::before {
+  position: absolute;
+  left: -1.5rem;
+  top: 0.25rem;
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  content: "";
+  background-color: #fff;
+  border: #adb5bd solid 1px;
+}
+
+.custom-control-label::after {
+  position: absolute;
+  left: -1.5rem;
+  top: 0.25rem;
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  content: "";
+  background: no-repeat 50% / 50% 50%;
+}
+
+.custom-checkbox .custom-control-input:checked ~ .custom-control-label::after {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26l2.974 2.99L8 2.193z'/%3e%3c/svg%3e");
 }
 </style>

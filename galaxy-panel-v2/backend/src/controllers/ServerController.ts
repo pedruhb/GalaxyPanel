@@ -2,6 +2,7 @@ import { Request, Response } from 'express'
 import { ServerService } from '@/services/ServerService'
 import { ResellerService } from '@/services/ResellerService'
 import { AuditService } from '@/services/AuditService'
+import { HestiaCPService } from '@/services/HestiaCPService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse, CreateServerRequest, UpdateServerRequest, AuthRequest } from '@/types'
 
@@ -9,11 +10,13 @@ export class ServerController {
   private serverService: ServerService
   private resellerService: ResellerService
   private auditService: AuditService
+  private hestiaCPService: HestiaCPService
 
   constructor() {
     this.serverService = new ServerService()
     this.resellerService = new ResellerService()
     this.auditService = new AuditService()
+    this.hestiaCPService = new HestiaCPService()
   }
 
   /**
@@ -213,6 +216,51 @@ export class ServerController {
       }
 
       const server = await this.serverService.create(data, data.cms)
+
+      // Integrar com HestiaCP se habilitado
+      if (process.env.HESTIA_ENABLED === 'true') {
+        try {
+          Logger.info(`Integrando servidor com HestiaCP: ${data.usuario}`)
+
+          // Criar conta no HestiaCP
+          await this.hestiaCPService.createAccount({
+            username: data.usuario,
+            domain: data.hotel_url.replace(/^https?:\/\//, ''),
+            email: data.cliente_email,
+            package: 'habbo_basic', // Pode ser configurado por plano
+            password: data.senha
+          })
+
+          // Criar banco de dados no HestiaCP
+          await this.hestiaCPService.createDatabase({
+            name: `habbo_${data.usuario}`,
+            user: `habbo_${data.usuario}`,
+            password: this.generateRandomPassword()
+          })
+
+          // Criar conta FTP
+          await this.hestiaCPService.createFTPAccount(
+            data.usuario,
+            data.senha,
+            data.hotel_url.replace(/^https?:\/\//, '')
+          )
+
+          // Criar SSL se disponível
+          try {
+            await this.hestiaCPService.createSSL(
+              data.usuario,
+              data.hotel_url.replace(/^https?:\/\//, '')
+            )
+          } catch (sslError) {
+            Logger.warn('SSL não pôde ser criado:', sslError)
+          }
+
+          Logger.info(`Servidor integrado com HestiaCP: ${data.usuario}`)
+        } catch (hestiaError) {
+          Logger.error('Erro na integração com HestiaCP:', hestiaError)
+          // Não falhar a criação do servidor por causa do HestiaCP
+        }
+      }
 
       // Se foi criado por um revendedor, atualizar o uso
       if (currentUser?.role === 'reseller') {
@@ -622,5 +670,16 @@ export class ServerController {
         message: error.message || 'Erro ao iniciar personificação'
       })
     }
+  }
+
+  private generateRandomPassword(length: number = 16): string {
+    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*'
+    let password = ''
+
+    for (let i = 0; i < length; i++) {
+      password += charset.charAt(Math.floor(Math.random() * charset.length))
+    }
+
+    return password
   }
 }

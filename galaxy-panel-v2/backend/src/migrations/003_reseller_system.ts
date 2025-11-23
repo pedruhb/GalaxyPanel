@@ -31,11 +31,13 @@ export async function up(): Promise<void> {
         id INT PRIMARY KEY AUTO_INCREMENT,
         username VARCHAR(50) NOT NULL UNIQUE,
         email VARCHAR(255) NOT NULL,
+        password VARCHAR(255) NOT NULL,
         plan_id INT NOT NULL,
         used_hotels INT NOT NULL DEFAULT 0,
         used_disk_space INT NOT NULL DEFAULT 0, -- MB
         is_active BOOLEAN NOT NULL DEFAULT TRUE,
         created_by INT NOT NULL, -- ID do admin que criou
+        last_login TIMESTAMP NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 

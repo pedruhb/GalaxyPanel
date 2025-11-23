@@ -1,0 +1,289 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CMSController = void 0;
+const CMSService_1 = require("@/services/CMSService");
+const logger_1 = require("@/utils/logger");
+const multer_1 = __importDefault(require("multer"));
+const path_1 = __importDefault(require("path"));
+const promises_1 = __importDefault(require("fs/promises"));
+class CMSController {
+    constructor() {
+        // Configuração do multer para upload de arquivos CMS
+        this.upload = (0, multer_1.default)({
+            storage: multer_1.default.diskStorage({
+                destination: async (req, file, cb) => {
+                    const uploadDir = path_1.default.join(process.cwd(), 'uploads', 'cms');
+                    try {
+                        await promises_1.default.mkdir(uploadDir, { recursive: true });
+                        cb(null, uploadDir);
+                    }
+                    catch (error) {
+                        cb(error, uploadDir);
+                    }
+                },
+                filename: (req, file, cb) => {
+                    const uniqueName = `${Date.now()}-${file.originalname}`;
+                    cb(null, uniqueName);
+                }
+            }),
+            fileFilter: (req, file, cb) => {
+                // Aceitar apenas arquivos ZIP
+                if (file.mimetype === 'application/zip' || file.mimetype === 'application/x-zip-compressed') {
+                    cb(null, true);
+                }
+                else {
+                    cb(new Error('Apenas arquivos ZIP são permitidos'), false);
+                }
+            },
+            limits: {
+                fileSize: 100 * 1024 * 1024 // 100MB
+            }
+        });
+        this.cmsService = new CMSService_1.CMSService();
+    }
+    /**
+     * Lista todas as CMS
+     */
+    async index(req, res) {
+        try {
+            const cms = await this.cmsService.findAll();
+            res.json({
+                success: true,
+                data: cms
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao listar CMS:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Busca CMS por ID
+     */
+    async show(req, res) {
+        try {
+            const { id } = req.params;
+            const cmsId = parseInt(id);
+            if (isNaN(cmsId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'ID inválido'
+                });
+            }
+            const cms = await this.cmsService.findById(cmsId);
+            if (!cms) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'CMS não encontrada'
+                });
+            }
+            res.json({
+                success: true,
+                data: cms
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar CMS:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Cria uma nova CMS
+     */
+    async store(req, res) {
+        try {
+            const { tipo, nome, nome_arquivo, print1, print2, print3, plano_minimo, config_path, config_content } = req.body;
+            // Validações básicas
+            if (!tipo || !nome || !nome_arquivo || !plano_minimo || !config_path || !config_content) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Campos obrigatórios não preenchidos'
+                });
+            }
+            if (!['cosmic', 'brain'].includes(tipo)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Tipo de CMS inválido'
+                });
+            }
+            // Verificar se arquivo foi enviado
+            if (!req.file) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Arquivo da CMS é obrigatório'
+                });
+            }
+            const cmsData = {
+                tipo,
+                nome,
+                nome_arquivo,
+                print1: print1 || undefined,
+                print2: print2 || undefined,
+                print3: print3 || undefined,
+                plano_minimo,
+                arquivo_path: req.file.filename,
+                config_path,
+                config_content
+            };
+            const cms = await this.cmsService.create(cmsData);
+            res.status(201).json({
+                success: true,
+                message: 'CMS criada com sucesso',
+                data: cms
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao criar CMS:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Atualiza uma CMS
+     */
+    async update(req, res) {
+        try {
+            const { id } = req.params;
+            const cmsId = parseInt(id);
+            if (isNaN(cmsId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'ID inválido'
+                });
+            }
+            const updateData = {};
+            const allowedFields = [
+                'tipo', 'nome', 'nome_arquivo', 'print1', 'print2', 'print3',
+                'plano_minimo', 'config_path', 'config_content', 'ativo'
+            ];
+            allowedFields.forEach(field => {
+                if (req.body[field] !== undefined) {
+                    updateData[field] = req.body[field];
+                }
+            });
+            // Se um novo arquivo foi enviado, atualizar o arquivo_path
+            if (req.file) {
+                updateData.arquivo_path = req.file.filename;
+                // Remover arquivo antigo se existir
+                const oldCms = await this.cmsService.findById(cmsId);
+                if (oldCms && oldCms.arquivo_path) {
+                    try {
+                        const oldFilePath = path_1.default.join(process.cwd(), 'uploads', 'cms', oldCms.arquivo_path);
+                        await promises_1.default.unlink(oldFilePath);
+                    }
+                    catch (error) {
+                        logger_1.Logger.warn('Erro ao remover arquivo antigo:', error);
+                    }
+                }
+            }
+            const cms = await this.cmsService.update(cmsId, updateData);
+            if (!cms) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'CMS não encontrada'
+                });
+            }
+            res.json({
+                success: true,
+                message: 'CMS atualizada com sucesso',
+                data: cms
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao atualizar CMS:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Remove uma CMS
+     */
+    async destroy(req, res) {
+        try {
+            const { id } = req.params;
+            const cmsId = parseInt(id);
+            if (isNaN(cmsId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'ID inválido'
+                });
+            }
+            // Buscar CMS antes de deletar para remover arquivo
+            const cms = await this.cmsService.findById(cmsId);
+            if (cms && cms.arquivo_path) {
+                try {
+                    const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.arquivo_path);
+                    await promises_1.default.unlink(filePath);
+                }
+                catch (error) {
+                    logger_1.Logger.warn('Erro ao remover arquivo da CMS:', error);
+                }
+            }
+            const deleted = await this.cmsService.delete(cmsId);
+            if (!deleted) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'CMS não encontrada'
+                });
+            }
+            res.json({
+                success: true,
+                message: 'CMS removida com sucesso'
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao remover CMS:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Upload de arquivo CMS (middleware)
+     */
+    uploadFile() {
+        return this.upload.single('arquivo');
+    }
+    /**
+     * Busca CMS por tipo e plano
+     */
+    async findByTypeAndPlan(req, res) {
+        try {
+            const { tipo, planoMinimo } = req.query;
+            if (!tipo || !planoMinimo) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Tipo e plano mínimo são obrigatórios'
+                });
+            }
+            const cms = await this.cmsService.findByTypeAndPlan(tipo, planoMinimo);
+            res.json({
+                success: true,
+                data: cms
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar CMS por tipo e plano:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+}
+exports.CMSController = CMSController;
+//# sourceMappingURL=CMSController.js.map

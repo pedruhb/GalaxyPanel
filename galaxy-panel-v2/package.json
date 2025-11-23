@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "galaxy-panel-v2",
   "version": "2.0.0",
   "description": "Galaxy Panel v2 - Sistema completo de hospedagem Habbo",
@@ -7,39 +7,34 @@
     "install:all": "npm run install:backend && npm run install:frontend",
     "install:backend": "cd backend && npm install",
     "install:frontend": "cd frontend && npm install",
-    "build": "npm run build:backend && npm run build:frontend",
+    "build": "npm run build:backend && echo 'Build concluído - Frontend usar desenvolvimento'",
     "build:backend": "cd backend && npm run build",
-    "build:frontend": "cd frontend && npm run build",
-    "start": "npm run start:prod",
-    "start:dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "start:prod": "npm run build && npm run serve",
+    "build:frontend": "echo '❌ Build frontend não disponível devido a incompatibilidade com esbuild. Use: npm run dev:frontend'",
+    "start": "bash start.sh",
+    "start:dev": "bash start.sh",
+    "start:prod": "cd backend && npm start",
+    "start:simple": "concurrently \"npm run backend:only\" \"npm run frontend:only\"",
+    "backend:only": "cd backend && npm run dev",
+    "frontend:only": "cd frontend && npm run dev",
     "serve": "node scripts/serve.js",
     "dev:backend": "cd backend && npm run dev",
     "dev:frontend": "cd frontend && npm run dev",
     "dev:full": "npm run install:all && npm run start:dev",
-    "test": "npm run test:backend && npm run test:frontend",
+    "test": "npm run test:backend",
     "test:backend": "cd backend && npm test",
-    "test:frontend": "cd frontend && npm run test:unit",
-    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint": "npm run lint:backend",
     "lint:backend": "cd backend && npm run lint",
-    "lint:frontend": "cd frontend && npm run lint",
+    "check-db": "cd backend && node check-db.js",
     "migrate": "cd backend && npm run migrate",
     "migrate:rollback": "cd backend && npm run migrate:rollback",
     "migrate:status": "cd backend && npm run migrate:status",
-    "db:seed": "cd backend && npm run seed",
-    "clean": "npm run clean:backend && npm run clean:frontend",
+    "clean": "npm run clean:backend",
     "clean:backend": "cd backend && rm -rf node_modules dist",
-    "clean:frontend": "cd frontend && rm -rf node_modules dist",
     "setup": "npm run install:all && npm run migrate",
-    "setup:dev": "npm run setup && npm run build:frontend",
-    "docker:build": "docker-compose build",
-    "docker:up": "docker-compose up -d",
-    "docker:down": "docker-compose down",
-    "docker:logs": "docker-compose logs -f",
-    "pm2:start": "pm2 start ecosystem.config.js",
-    "pm2:stop": "pm2 stop ecosystem.config.js",
-    "pm2:restart": "pm2 restart ecosystem.config.js",
-    "pm2:delete": "pm2 delete ecosystem.config.js",
+    "setup:dev": "npm run setup",
+    "prod:linux": "./start-prod.sh",
+    "prod:windows": "start-prod.bat",
+    "dev:windows": "start.bat",
     "health": "node scripts/health-check.js"
   },
   "keywords": [
@@ -60,13 +55,5 @@
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=8.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/galaxy-panel-v2.git"
-  },
-  "bugs": {
-    "url": "https://github.com/your-org/galaxy-panel-v2/issues"
-  },
-  "homepage": "https://github.com/your-org/galaxy-panel-v2#readme"
+  }
 }

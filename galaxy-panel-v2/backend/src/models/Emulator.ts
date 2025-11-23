@@ -5,7 +5,6 @@ export interface EmulatorInstance {
   status: 'stopped' | 'starting' | 'running' | 'stopping' | 'error'
   screen_name: string
   config_path: string
-  plugins_path: string
   log_file: string
   pid?: number
   started_at?: Date

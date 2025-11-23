@@ -1,5 +1,4 @@
 import mysql from 'mysql2/promise';
-import { Logger } from '@/utils/logger';
 
 export interface DatabaseConfig {
   host: string;
@@ -43,9 +42,9 @@ class Database {
       await connection.ping();
       connection.release();
 
-      Logger.info('Database connected successfully');
+      console.log('Database connected successfully');
     } catch (error) {
-      Logger.error('Database connection failed:', error);
+      console.error('Database connection failed:', error);
       throw error;
     }
   }
@@ -54,7 +53,7 @@ class Database {
     if (this.pool) {
       await this.pool.end();
       this.pool = null;
-      Logger.info('Database disconnected');
+      console.log('Database disconnected');
     }
   }
 
@@ -71,7 +70,7 @@ class Database {
       const [rows] = await pool.execute(sql, params);
       return rows;
     } catch (error) {
-      Logger.error('Database query error:', error);
+      console.error('Database query error:', error);
       throw error;
     }
   }
@@ -86,7 +85,7 @@ class Database {
       await connection.commit();
     } catch (error) {
       await connection.rollback();
-      Logger.error('Transaction failed:', error);
+      console.error('Transaction failed:', error);
       throw error;
     } finally {
       connection.release();

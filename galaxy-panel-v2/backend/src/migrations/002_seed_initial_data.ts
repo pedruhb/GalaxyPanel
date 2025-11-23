@@ -1,4 +1,4 @@
-import { Database } from '@/config/database'
+import Database from '@/config/database'
 import bcrypt from 'bcrypt'
 
 export async function up(db: Database): Promise<void> {

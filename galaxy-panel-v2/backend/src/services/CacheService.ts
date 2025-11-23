@@ -1,4 +1,4 @@
-import * as NodeCache from 'node-cache'
+import NodeCache from 'node-cache'
 import { Logger } from '@/utils/logger'
 
 export class CacheService {

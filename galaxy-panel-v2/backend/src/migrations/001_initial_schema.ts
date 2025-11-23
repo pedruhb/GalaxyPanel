@@ -1,4 +1,4 @@
-import { Database } from '@/config/database'
+import Database from '@/config/database'
 
 export async function up(db: Database): Promise<void> {
   // Create administrators table
@@ -94,7 +94,6 @@ export async function up(db: Database): Promise<void> {
       status ENUM('stopped', 'starting', 'running', 'stopping', 'error') DEFAULT 'stopped',
       screen_name VARCHAR(255),
       config_path VARCHAR(500),
-      plugins_path VARCHAR(500),
       log_file VARCHAR(500),
       pid INT,
       started_at TIMESTAMP NULL,
@@ -312,20 +311,11 @@ export async function up(db: Database): Promise<void> {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `)
 
-  // Create migrations table (for migration system)
-  await db.query(`
-    CREATE TABLE migrations (
-      id VARCHAR(255) PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  `)
 }
 
 export async function down(db: Database): Promise<void> {
   // Drop tables in reverse order due to foreign keys
   const tables = [
-    'migrations',
     'configurations',
     'vip_users',
     'rares',

@@ -1,0 +1,218 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const cors_1 = __importDefault(require("cors"));
+const helmet_1 = __importDefault(require("helmet"));
+const compression_1 = __importDefault(require("compression"));
+const config_1 = require("./config");
+const database_1 = __importDefault(require("./config/database"));
+const routes_1 = __importDefault(require("./routes"));
+const logger_1 = require("./utils/logger");
+// Middlewares de segurança e performance
+const rateLimiter_1 = require("./middleware/rateLimiter");
+const requestLogger_1 = require("./middleware/requestLogger");
+// Serviços de monitoramento
+const MonitoringService_1 = require("./services/MonitoringService");
+class App {
+    constructor() {
+        this.app = (0, express_1.default)();
+        this.monitoringService = new MonitoringService_1.MonitoringService();
+        this.initializeMiddlewares();
+        this.initializeRoutes();
+        this.initializeErrorHandling();
+        this.initializeMonitoring();
+    }
+    initializeMiddlewares() {
+        // Segurança básica
+        this.app.use((0, helmet_1.default)({
+            contentSecurityPolicy: {
+                directives: {
+                    defaultSrc: ["'self'"],
+                    styleSrc: ["'self'", "'unsafe-inline'"],
+                    scriptSrc: ["'self'", "'unsafe-inline'"],
+                    imgSrc: ["'self'", "data:", "https:"],
+                    fontSrc: ["'self'"],
+                    connectSrc: ["'self'"]
+                }
+            },
+            crossOriginEmbedderPolicy: false
+        }));
+        // CORS
+        this.app.use((0, cors_1.default)({
+            origin: config_1.config.corsOrigins,
+            credentials: true,
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+        }));
+        // Compressão
+        this.app.use((0, compression_1.default)({
+            level: 6,
+            threshold: 1024,
+            filter: (req, res) => {
+                if (req.headers['x-no-compression']) {
+                    return false;
+                }
+                return compression_1.default.filter(req, res);
+            }
+        }));
+        // Body parsing
+        this.app.use(express_1.default.json({
+            limit: '10mb',
+            strict: true,
+            verify: (req, res, buf) => {
+                // Verificar tamanho do body
+                if (buf.length > 10 * 1024 * 1024) { // 10MB
+                    throw new Error('Request entity too large');
+                }
+            }
+        }));
+        this.app.use(express_1.default.urlencoded({ extended: true, limit: '10mb' }));
+        // Rate limiting geral
+        this.app.use('/api', rateLimiter_1.generalRateLimit);
+        // Rate limiting específico para autenticação
+        this.app.use('/api/auth/login', rateLimiter_1.authRateLimit);
+        this.app.use('/api/resellers/login', rateLimiter_1.authRateLimit);
+        // Rate limiting para criação de recursos
+        this.app.use('/api/admin/servers', rateLimiter_1.createRateLimit);
+        this.app.use('/api/resellers/accounts', rateLimiter_1.createRateLimit);
+        // Rate limiting para operações pesadas
+        this.app.use('/api/admin/backups', rateLimiter_1.heavyOperationRateLimit);
+        this.app.use('/api/mobis/import', rateLimiter_1.heavyOperationRateLimit);
+        this.app.use('/api/filters/import', rateLimiter_1.heavyOperationRateLimit);
+        // Rate limiting para revendedores
+        this.app.use('/api/resellers', rateLimiter_1.resellerRateLimit);
+        // Middlewares de segurança e logging
+        this.app.use(requestLogger_1.securityHeaders);
+        this.app.use(requestLogger_1.attackDetection);
+        this.app.use(requestLogger_1.inputSanitizer);
+        this.app.use(requestLogger_1.requestLogger);
+        this.app.use((0, requestLogger_1.requestTimeout)(30000)); // 30 segundos timeout
+    }
+    initializeRoutes() {
+        // Health check (sem autenticação)
+        this.app.get('/health', async (req, res) => {
+            try {
+                const healthCheck = await this.monitoringService.healthCheck();
+                res.status(healthCheck.status === 'healthy' ? 200 : 503).json({
+                    status: healthCheck.status,
+                    timestamp: new Date().toISOString(),
+                    version: '2.0.0',
+                    checks: healthCheck.checks
+                });
+            }
+            catch (error) {
+                res.status(503).json({
+                    status: 'critical',
+                    timestamp: new Date().toISOString(),
+                    error: 'Health check failed'
+                });
+            }
+        });
+        // Métricas (protegidas)
+        this.app.get('/metrics', async (req, res) => {
+            try {
+                const systemMetrics = await this.monitoringService.getSystemMetrics();
+                const appMetrics = await this.monitoringService.getApplicationMetrics();
+                res.json({
+                    system: systemMetrics,
+                    application: appMetrics,
+                    timestamp: new Date().toISOString()
+                });
+            }
+            catch (error) {
+                res.status(500).json({
+                    error: 'Failed to retrieve metrics',
+                    timestamp: new Date().toISOString()
+                });
+            }
+        });
+        // API routes
+        this.app.use('/api', routes_1.default);
+        // 404 handler
+        this.app.use('*', (req, res) => {
+            res.status(404).json({
+                success: false,
+                message: 'Endpoint não encontrado',
+                path: req.originalUrl,
+                method: req.method,
+                timestamp: new Date().toISOString()
+            });
+        });
+    }
+    initializeErrorHandling() {
+        // Error logging middleware
+        this.app.use(requestLogger_1.errorLogger);
+        // Global error handler
+        this.app.use((error, req, res, next) => {
+            const statusCode = error.statusCode || error.status || 500;
+            const isOperational = error.isOperational !== undefined ? error.isOperational : statusCode < 500;
+            // Log do erro
+            logger_1.Logger.error('Unhandled error:', {
+                error: error.message,
+                stack: error.stack,
+                url: req.url,
+                method: req.method,
+                ip: req.ip,
+                userAgent: req.get('User-Agent'),
+                body: req.method !== 'GET' ? req.body : undefined,
+                statusCode,
+                isOperational
+            });
+            // Resposta de erro
+            res.status(statusCode).json({
+                success: false,
+                message: isOperational ? error.message : 'Erro interno do servidor',
+                ...(config_1.config.NODE_ENV === 'development' && {
+                    stack: error.stack,
+                    details: error
+                }),
+                timestamp: new Date().toISOString(),
+                requestId: req.headers['x-request-id'] || 'unknown'
+            });
+        });
+    }
+    initializeMonitoring() {
+        // Salvar métricas periodicamente
+        if (config_1.config.monitoring?.enabled) {
+            const interval = (config_1.config.monitoring.metricsInterval || 60) * 1000; // minutos para ms
+            setInterval(async () => {
+                try {
+                    await this.monitoringService.saveMetrics();
+                }
+                catch (error) {
+                    logger_1.Logger.error('Erro ao salvar métricas:', error);
+                }
+            }, interval);
+            logger_1.Logger.info(`Monitoramento habilitado - Intervalo: ${interval / 1000}s`);
+        }
+        // Backup automático removido - usar sistema de backup do HestiaCP
+        // O HestiaCP já possui seu próprio sistema de backup automático configurável
+        logger_1.Logger.info('Sistema de backup usando API do HestiaCP');
+    }
+    async listen(port) {
+        try {
+            // Conectar ao banco
+            await database_1.default.getInstance().connect(config_1.databaseConfig);
+            // Iniciar servidor
+            this.app.listen(port, () => {
+                logger_1.Logger.info(`🚀 GalaxyPanel v2.0 rodando na porta ${port}`);
+                logger_1.Logger.info(`📊 Health check: http://localhost:${port}/health`);
+                logger_1.Logger.info(`📈 Métricas: http://localhost:${port}/metrics`);
+                logger_1.Logger.info(`🌍 Ambiente: ${config_1.config.NODE_ENV || 'development'}`);
+                logger_1.Logger.info(`🔒 CORS Origins: ${config_1.config.corsOrigins.join(', ')}`);
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao iniciar servidor:', error);
+            process.exit(1);
+        }
+    }
+    getApp() {
+        return this.app;
+    }
+}
+exports.default = App;
+//# sourceMappingURL=app.js.map

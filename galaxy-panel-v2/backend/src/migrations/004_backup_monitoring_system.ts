@@ -91,7 +91,7 @@ export async function up(): Promise<void> {
         INDEX idx_user_id (user_id),
         INDEX idx_session_token (session_token),
         INDEX idx_last_activity (last_activity),
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        FOREIGN KEY (user_id) REFERENCES administrators(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `)
 

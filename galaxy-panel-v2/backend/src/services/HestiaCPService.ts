@@ -1,448 +1,344 @@
-import { IHestiaCPService } from '@/types'
-import { Logger } from '@/utils/logger'
-import { exec } from 'child_process'
-import { promisify } from 'util'
 import axios, { AxiosInstance } from 'axios'
-import * as https from 'https'
+import { Logger } from '@/utils/Logger'
+import * as crypto from 'crypto'
 
-const execAsync = promisify(exec)
+interface HestiaCPConfig {
+  host: string
+  port: number
+  username: string
+  password: string
+  protocol: 'http' | 'https'
+}
 
-export class HestiaCPService implements IHestiaCPService {
+interface HestiaCPAccount {
+  username: string
+  domain: string
+  email: string
+  package: string
+  password: string
+}
+
+interface HestiaCPDatabase {
+  name: string
+  user: string
+  password: string
+}
+
+export class HestiaCPService {
   private client: AxiosInstance
-  private readonly apiUrl: string
+  private config: HestiaCPConfig
 
   constructor() {
-    const { host, port, protocol } = process.env.NODE_ENV === 'production'
-      ? { host: 'localhost', port: 8083, protocol: 'https' as const }
-      : {
-          host: process.env.HESTIA_HOST || 'localhost',
-          port: parseInt(process.env.HESTIA_PORT || '8083'),
-          protocol: (process.env.HESTIA_PROTOCOL as 'http' | 'https') || 'https'
-        }
-
-    this.apiUrl = `${protocol}://${host}:${port}/api/`
+    this.config = {
+      host: process.env.HESTIA_HOST || 'localhost',
+      port: parseInt(process.env.HESTIA_PORT || '8083'),
+      username: process.env.HESTIA_USERNAME || 'admin',
+      password: process.env.HESTIA_PASSWORD || '',
+      protocol: (process.env.HESTIA_PROTOCOL || 'https') as 'http' | 'https'
+    }
 
     this.client = axios.create({
-      baseURL: this.apiUrl,
+      baseURL: `${this.config.protocol}://${this.config.host}:${this.config.port}/api/`,
       timeout: 30000,
-      httpsAgent: new https.Agent({
-        rejectUnauthorized: false // Para certificados auto-assinados
-      })
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
     })
   }
 
   /**
-   * Faz chamada para API do HestiaCP
+   * Generate authentication hash for HestiaCP API
    */
-  private async apiCall(endpoint: string, params: Record<string, any>): Promise<any> {
+  private generateAuthHash(): string {
+    const timestamp = Math.floor(Date.now() / 1000)
+    const hash = crypto.createHash('sha256')
+      .update(`${timestamp}${this.config.password}`)
+      .digest('hex')
+    return `${this.config.username}:${hash}:${timestamp}`
+  }
+
+  /**
+   * Make API request to HestiaCP
+   */
+  private async makeRequest(cmd: string, params: Record<string, any> = {}): Promise<any> {
     try {
       const formData = new URLSearchParams()
-      formData.append('user', process.env.HESTIA_USERNAME || 'admin')
-      formData.append('password', process.env.HESTIA_PASSWORD || '')
+      formData.append('hash', this.generateAuthHash())
+      formData.append('cmd', cmd)
 
+      // Add parameters
       Object.entries(params).forEach(([key, value]) => {
         formData.append(key, String(value))
       })
 
-      const response = await this.client.post(endpoint, formData, {
+      const response = await this.client.post('', formData, {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
         }
       })
 
+      if (response.data && response.data.error) {
+        throw new Error(`HestiaCP API Error: ${response.data.error}`)
+      }
+
+      Logger.info(`HestiaCP API call: ${cmd}`, { params, response: response.data })
       return response.data
-    } catch (error) {
-      Logger.error(`Erro na chamada API ${endpoint}:`, error)
-      throw error
+
+    } catch (error: any) {
+      Logger.error(`HestiaCP API request failed: ${cmd}`, error)
+      throw new Error(`HestiaCP API Error: ${error.message}`)
     }
   }
 
   /**
-   * Cria conta de hospedagem no HestiaCP
+   * Test connection to HestiaCP
    */
-  async createAccount(username: string, password: string, email: string, plan: string): Promise<boolean> {
+  async testConnection(): Promise<boolean> {
     try {
-      Logger.info(`Criando conta HestiaCP: ${username}`)
-
-      const result = await this.apiCall('', {
-        cmd: 'v-add-user',
-        arg1: username,
-        arg2: password,
-        arg3: email,
-        arg4: plan,
-        returncode: 'yes'
-      })
-
-      if (result === 0) {
-        Logger.info(`Conta HestiaCP criada com sucesso: ${username}`)
-        return true
-      } else {
-        Logger.error(`Erro ao criar conta HestiaCP: ${username}`, result)
-        return false
-      }
+      const result = await this.makeRequest('v-list-sys-info')
+      return result && !result.error
     } catch (error) {
-      Logger.error(`Erro ao criar conta HestiaCP: ${username}`, error)
+      Logger.error('HestiaCP connection test failed:', error)
       return false
     }
   }
 
   /**
-   * Suspende conta no HestiaCP
+   * Create a hosting account in HestiaCP
    */
-  async suspendAccount(username: string): Promise<boolean> {
-    try {
-      Logger.info(`Suspendendo conta HestiaCP: ${username}`)
+  async createAccount(account: HestiaCPAccount): Promise<any> {
+    Logger.info(`Creating HestiaCP account: ${account.username}`)
 
-      const result = await this.apiCall('', {
-        cmd: 'v-suspend-user',
-        arg1: username,
-        returncode: 'yes'
-      })
+    // Create user account
+    await this.makeRequest('v-add-user', {
+      user: account.username,
+      password: account.password,
+      email: account.email,
+      package: account.package,
+      fname: account.username,
+      lname: 'User'
+    })
 
-      if (result === 0) {
-        Logger.info(`Conta HestiaCP suspensa: ${username}`)
-        return true
-      } else {
-        Logger.error(`Erro ao suspender conta HestiaCP: ${username}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao suspender conta HestiaCP: ${username}`, error)
-      return false
-    }
+    // Add domain
+    await this.makeRequest('v-add-domain', {
+      user: account.username,
+      domain: account.domain
+    })
+
+    // Configure PHP for the domain
+    await this.makeRequest('v-add-web-domain-backend', {
+      user: account.username,
+      domain: account.domain,
+      backend: 'PHP-8_1'
+    })
+
+    Logger.info(`HestiaCP account created successfully: ${account.username}`)
+    return { success: true, username: account.username, domain: account.domain }
   }
 
   /**
-   * Reativa conta no HestiaCP
+   * Suspend a hosting account
    */
-  async unsuspendAccount(username: string): Promise<boolean> {
-    try {
-      Logger.info(`Reativando conta HestiaCP: ${username}`)
+  async suspendAccount(username: string): Promise<any> {
+    Logger.info(`Suspending HestiaCP account: ${username}`)
 
-      const result = await this.apiCall('', {
-        cmd: 'v-unsuspend-user',
-        arg1: username,
-        returncode: 'yes'
-      })
+    await this.makeRequest('v-suspend-user', {
+      user: username
+    })
 
-      if (result === 0) {
-        Logger.info(`Conta HestiaCP reativada: ${username}`)
-        return true
-      } else {
-        Logger.error(`Erro ao reativar conta HestiaCP: ${username}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao reativar conta HestiaCP: ${username}`, error)
-      return false
-    }
+    Logger.info(`HestiaCP account suspended: ${username}`)
+    return { success: true }
   }
 
   /**
-   * Remove conta do HestiaCP
+   * Unsuspend a hosting account
    */
-  async deleteAccount(username: string): Promise<boolean> {
-    try {
-      Logger.info(`Removendo conta HestiaCP: ${username}`)
+  async unsuspendAccount(username: string): Promise<any> {
+    Logger.info(`Unsuspending HestiaCP account: ${username}`)
 
-      const result = await this.apiCall('', {
-        cmd: 'v-delete-user',
-        arg1: username,
-        returncode: 'yes'
-      })
+    await this.makeRequest('v-unsuspend-user', {
+      user: username
+    })
 
-      if (result === 0) {
-        Logger.info(`Conta HestiaCP removida: ${username}`)
-        return true
-      } else {
-        Logger.error(`Erro ao remover conta HestiaCP: ${username}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao remover conta HestiaCP: ${username}`, error)
-      return false
-    }
+    Logger.info(`HestiaCP account unsuspended: ${username}`)
+    return { success: true }
   }
 
   /**
-   * Adiciona domínio à conta
+   * Terminate a hosting account
    */
-  async addDomain(username: string, domain: string): Promise<boolean> {
-    try {
-      Logger.info(`Adicionando domínio ${domain} para ${username}`)
+  async terminateAccount(username: string): Promise<any> {
+    Logger.info(`Terminating HestiaCP account: ${username}`)
 
-      const result = await this.apiCall('', {
-        cmd: 'v-add-domain',
-        arg1: username,
-        arg2: domain,
-        returncode: 'yes'
-      })
+    await this.makeRequest('v-delete-user', {
+      user: username,
+      confirmed: 'yes'
+    })
 
-      if (result === 0) {
-        Logger.info(`Domínio adicionado: ${domain}`)
-        return true
-      } else {
-        Logger.error(`Erro ao adicionar domínio: ${domain}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao adicionar domínio ${domain}:`, error)
-      return false
-    }
+    Logger.info(`HestiaCP account terminated: ${username}`)
+    return { success: true }
   }
 
   /**
-   * Remove domínio da conta
+   * Create database for Habbo server
    */
-  async removeDomain(username: string, domain: string): Promise<boolean> {
-    try {
-      Logger.info(`Removendo domínio ${domain} de ${username}`)
+  async createDatabase(database: HestiaCPDatabase): Promise<any> {
+    Logger.info(`Creating HestiaCP database: ${database.name}`)
 
-      const result = await this.apiCall('', {
-        cmd: 'v-delete-domain',
-        arg1: username,
-        arg2: domain,
-        returncode: 'yes'
-      })
+    // Create database
+    await this.makeRequest('v-add-database', {
+      user: database.user,
+      db: database.name,
+      dbuser: database.user,
+      dbpass: database.password
+    })
 
-      if (result === 0) {
-        Logger.info(`Domínio removido: ${domain}`)
-        return true
-      } else {
-        Logger.error(`Erro ao remover domínio: ${domain}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao remover domínio ${domain}:`, error)
-      return false
-    }
+    Logger.info(`HestiaCP database created: ${database.name}`)
+    return { success: true, database: database.name, user: database.user }
   }
 
   /**
-   * Cria banco de dados para a conta
+   * Delete database
    */
-  async createDatabase(username: string, dbName: string): Promise<boolean> {
-    try {
-      Logger.info(`Criando banco de dados ${dbName} para ${username}`)
+  async deleteDatabase(username: string, database: string): Promise<any> {
+    Logger.info(`Deleting HestiaCP database: ${database}`)
 
-      // Nome completo do banco: usuario_dbname
-      const fullDbName = `${username}_${dbName}`
+    await this.makeRequest('v-delete-database', {
+      user: username,
+      db: database
+    })
 
-      const result = await this.apiCall('', {
-        cmd: 'v-add-database',
-        arg1: username,
-        arg2: fullDbName,
-        arg3: fullDbName, // usuário do banco
-        arg4: username,   // senha (usando senha do usuário)
-        returncode: 'yes'
-      })
-
-      if (result === 0) {
-        Logger.info(`Banco de dados criado: ${fullDbName}`)
-        return true
-      } else {
-        Logger.error(`Erro ao criar banco de dados: ${fullDbName}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao criar banco de dados ${dbName}:`, error)
-      return false
-    }
+    Logger.info(`HestiaCP database deleted: ${database}`)
+    return { success: true }
   }
 
   /**
-   * Lista domínios da conta
+   * Create FTP account for file access
    */
-  async listDomains(username: string): Promise<string[]> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-web-domains',
-        arg1: username,
-        format: 'json'
-      })
+  async createFTPAccount(username: string, password: string, domain: string): Promise<any> {
+    Logger.info(`Creating HestiaCP FTP account for: ${username}`)
 
-      if (result && Array.isArray(result)) {
-        return result
-      }
+    await this.makeRequest('v-add-web-domain-ftp', {
+      user: username,
+      domain: domain,
+      ftp_user: username,
+      ftp_password: password,
+      ftp_path: '/'
+    })
 
-      return []
-    } catch (error) {
-      Logger.error(`Erro ao listar domínios de ${username}:`, error)
-      return []
-    }
+    Logger.info(`HestiaCP FTP account created: ${username}`)
+    return { success: true, ftp_user: username, domain: domain }
   }
 
   /**
-   * Lista bancos de dados da conta
+   * Get account information
    */
-  async listDatabases(username: string): Promise<string[]> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-databases',
-        arg1: username,
-        format: 'json'
-      })
+  async getAccountInfo(username: string): Promise<any> {
+    const result = await this.makeRequest('v-list-user', {
+      user: username,
+      format: 'json'
+    })
 
-      if (result && Array.isArray(result)) {
-        return result
-      }
-
-      return []
-    } catch (error) {
-      Logger.error(`Erro ao listar bancos de dados de ${username}:`, error)
-      return []
-    }
+    return result
   }
 
   /**
-   * Verifica status da conta
+   * Get disk usage for account
    */
-  async getAccountStatus(username: string): Promise<any> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-user',
-        arg1: username,
-        format: 'json'
-      })
+  async getDiskUsage(username: string): Promise<any> {
+    const result = await this.makeRequest('v-list-user-stats', {
+      user: username,
+      format: 'json'
+    })
 
-      return result
-    } catch (error) {
-      Logger.error(`Erro ao obter status da conta ${username}:`, error)
-      return null
-    }
+    return result
   }
 
   /**
-   * Reinicia serviços do HestiaCP
+   * Create SSL certificate for domain
    */
-  async restartService(service: string): Promise<boolean> {
-    try {
-      Logger.info(`Reiniciando serviço: ${service}`)
+  async createSSL(username: string, domain: string): Promise<any> {
+    Logger.info(`Creating SSL certificate for: ${domain}`)
 
-      const { stdout, stderr } = await execAsync(`sudo systemctl restart ${service}`)
+    await this.makeRequest('v-add-letsencrypt-domain', {
+      user: username,
+      domain: domain
+    })
 
-      if (stderr) {
-        Logger.warn(`Aviso ao reiniciar ${service}:`, stderr)
-      }
-
-      Logger.info(`Serviço reiniciado: ${service}`, stdout)
-      return true
-    } catch (error) {
-      Logger.error(`Erro ao reiniciar serviço ${service}:`, error)
-      return false
-    }
+    Logger.info(`SSL certificate created for: ${domain}`)
+    return { success: true, domain: domain }
   }
 
   /**
-   * Verifica se o HestiaCP está respondendo
+   * Create email account for notifications
    */
-  async healthCheck(): Promise<boolean> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-sys-info',
-        format: 'json'
-      })
+  async createEmailAccount(username: string, email: string, password: string): Promise<any> {
+    Logger.info(`Creating email account: ${email}`)
 
-      return result !== null
-    } catch (error) {
-      Logger.error('Health check do HestiaCP falhou:', error)
-      return false
-    }
+    await this.makeRequest('v-add-mail-domain', {
+      user: username,
+      domain: email.split('@')[1]
+    })
+
+    await this.makeRequest('v-add-mail-account', {
+      user: username,
+      domain: email.split('@')[1],
+      account: email.split('@')[0],
+      password: password
+    })
+
+    Logger.info(`Email account created: ${email}`)
+    return { success: true, email: email }
   }
 
   /**
-   * Obtém informações do sistema
+   * Backup user account
+   */
+  async backupAccount(username: string): Promise<any> {
+    Logger.info(`Creating backup for account: ${username}`)
+
+    const result = await this.makeRequest('v-backup-user', {
+      user: username
+    })
+
+    Logger.info(`Backup created for account: ${username}`)
+    return result
+  }
+
+  /**
+   * Restore user account from backup
+   */
+  async restoreAccount(username: string, backup: string): Promise<any> {
+    Logger.info(`Restoring account from backup: ${username}`)
+
+    await this.makeRequest('v-restore-user', {
+      user: username,
+      backup: backup
+    })
+
+    Logger.info(`Account restored from backup: ${username}`)
+    return { success: true }
+  }
+
+  /**
+   * List available packages
+   */
+  async listPackages(): Promise<any> {
+    const result = await this.makeRequest('v-list-user-packages', {
+      format: 'json'
+    })
+
+    return result
+  }
+
+  /**
+   * Get system information
    */
   async getSystemInfo(): Promise<any> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-sys-info',
-        format: 'json'
-      })
+    const result = await this.makeRequest('v-list-sys-info', {
+      format: 'json'
+    })
 
-      return result
-    } catch (error) {
-      Logger.error('Erro ao obter informações do sistema:', error)
-      return null
-    }
-  }
-
-  /**
-   * Lista todos os usuários
-   */
-  async listUsers(): Promise<string[]> {
-    try {
-      const result = await this.apiCall('', {
-        cmd: 'v-list-users',
-        format: 'json'
-      })
-
-      if (result && Array.isArray(result)) {
-        return result
-      }
-
-      return []
-    } catch (error) {
-      Logger.error('Erro ao listar usuários:', error)
-      return []
-    }
-  }
-
-  /**
-   * Adiciona registro DNS
-   */
-  async addDNSRecord(username: string, domain: string, record: string, type: string, value: string): Promise<boolean> {
-    try {
-      Logger.info(`Adicionando registro DNS: ${record} ${type} ${value} para ${domain}`)
-
-      const result = await this.apiCall('', {
-        cmd: 'v-add-dns-record',
-        arg1: username,
-        arg2: domain,
-        arg3: record,
-        arg4: type,
-        arg5: value,
-        returncode: 'yes'
-      })
-
-      if (result === 0) {
-        Logger.info(`Registro DNS adicionado: ${record}`)
-        return true
-      } else {
-        Logger.error(`Erro ao adicionar registro DNS: ${record}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao adicionar registro DNS ${record}:`, error)
-      return false
-    }
-  }
-
-  /**
-   * Remove registro DNS
-   */
-  async removeDNSRecord(username: string, domain: string, recordId: string): Promise<boolean> {
-    try {
-      Logger.info(`Removendo registro DNS: ${recordId} de ${domain}`)
-
-      const result = await this.apiCall('', {
-        cmd: 'v-delete-dns-record',
-        arg1: username,
-        arg2: domain,
-        arg3: recordId,
-        returncode: 'yes'
-      })
-
-      if (result === 0) {
-        Logger.info(`Registro DNS removido: ${recordId}`)
-        return true
-      } else {
-        Logger.error(`Erro ao remover registro DNS: ${recordId}`, result)
-        return false
-      }
-    } catch (error) {
-      Logger.error(`Erro ao remover registro DNS ${recordId}:`, error)
-      return false
-    }
+    return result
   }
 }
