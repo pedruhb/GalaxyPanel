@@ -1,32 +1,122 @@
 <template>
-  <div class="row row-sm mt-xl-4">
-    <div class="col-lg-12">
-      <div class="card custom-card">
-        <div class="card-body">
-          <div>
-            <h6 class="main-content-label mb-1">Logs de Atividade - Servidores</h6>
-            <p class="text-muted card-sub-title">Visualize todas as atividades relacionadas aos servidores.</p>
-          </div>
-          <div class="table-responsive">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Servidor</th>
-                  <th>Usuário</th>
-                  <th>Ação</th>
-                  <th>Data/Hora</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Galaxy Hotel</td>
-                  <td>cliente1</td>
-                  <td>Alterou configurações do hotel</td>
-                  <td>23/11/2025 08:45</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+  <div class="page-galaxy">
+    <div class="page-header mb-4">
+      <h1 class="page-title">
+        <i class="fas fa-server mr-2"></i>
+        Logs de Atividade - Servidores
+      </h1>
+      <p class="page-subtitle">Visualize todas as atividades relacionadas aos servidores</p>
+    </div>
+
+    <!-- Filtros -->
+    <div class="galaxy-card filters-card mb-4">
+      <div class="filters-container">
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-search"></i> Buscar
+          </label>
+          <input
+            type="text"
+            v-model="filters.search"
+            @input="applyFilters"
+            class="filter-input"
+            placeholder="Buscar por servidor, usuário ou ação..."
+          >
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-calendar"></i> Data
+          </label>
+          <input
+            type="date"
+            v-model="filters.date"
+            @change="applyFilters"
+            class="filter-input"
+          >
+        </div>
+        <div class="filter-group">
+          <button @click="clearFilters" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="galaxy-card table-card">
+      <div class="table-responsive">
+        <table class="galaxy-table">
+          <thead>
+            <tr>
+              <th>Servidor</th>
+              <th>Usuário</th>
+              <th>Ação</th>
+              <th>Data/Hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="paginatedLogs.length === 0">
+              <td colspan="4" class="text-center empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>Nenhum log encontrado</p>
+              </td>
+            </tr>
+            <tr v-for="log in paginatedLogs" :key="log.id">
+              <td class="text-white">{{ log.servidor }}</td>
+              <td class="text-white">{{ log.usuario }}</td>
+              <td class="text-white">{{ log.acao }}</td>
+              <td class="text-white">{{ log.data }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <div class="pagination-container" v-if="totalPages > 1">
+        <div class="pagination-info">
+          Mostrando {{ startIndex + 1 }} - {{ endIndex }} de {{ filteredLogs.length }} logs
+        </div>
+        <div class="pagination-controls">
+          <button
+            @click="currentPage = 1"
+            :disabled="currentPage === 1"
+            class="btn btn-pagination"
+          >
+            <i class="fas fa-angle-double-left"></i>
+          </button>
+          <button
+            @click="currentPage--"
+            :disabled="currentPage === 1"
+            class="btn btn-pagination"
+          >
+            <i class="fas fa-angle-left"></i>
+          </button>
+          <span class="pagination-page">
+            Página {{ currentPage }} de {{ totalPages }}
+          </span>
+          <button
+            @click="currentPage++"
+            :disabled="currentPage === totalPages"
+            class="btn btn-pagination"
+          >
+            <i class="fas fa-angle-right"></i>
+          </button>
+          <button
+            @click="currentPage = totalPages"
+            :disabled="currentPage === totalPages"
+            class="btn btn-pagination"
+          >
+            <i class="fas fa-angle-double-right"></i>
+          </button>
+        </div>
+        <div class="pagination-size">
+          <label>Itens por página:</label>
+          <select v-model="itemsPerPage" @change="currentPage = 1" class="pagination-select">
+            <option :value="10">10</option>
+            <option :value="25">25</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
         </div>
       </div>
     </div>
@@ -34,5 +124,348 @@
 </template>
 
 <script setup lang="ts">
-// Página básica de logs de servidores
+import { ref, computed, onMounted } from 'vue'
+
+interface Log {
+  id: number
+  servidor: string
+  usuario: string
+  acao: string
+  data: string
+}
+
+const logs = ref<Log[]>([])
+const currentPage = ref(1)
+const itemsPerPage = ref(25)
+
+const filters = ref({
+  search: '',
+  date: ''
+})
+
+const filteredLogs = computed(() => {
+  let result = [...logs.value]
+
+  if (filters.value.search) {
+    const search = filters.value.search.toLowerCase()
+    result = result.filter(l =>
+      l.servidor.toLowerCase().includes(search) ||
+      l.usuario.toLowerCase().includes(search) ||
+      l.acao.toLowerCase().includes(search)
+    )
+  }
+
+  if (filters.value.date) {
+    result = result.filter(l => l.data.startsWith(filters.value.date))
+  }
+
+  return result
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(filteredLogs.value.length / itemsPerPage.value)
+})
+
+const startIndex = computed(() => {
+  return (currentPage.value - 1) * itemsPerPage.value
+})
+
+const endIndex = computed(() => {
+  return Math.min(startIndex.value + itemsPerPage.value, filteredLogs.value.length)
+})
+
+const paginatedLogs = computed(() => {
+  return filteredLogs.value.slice(startIndex.value, endIndex.value)
+})
+
+const applyFilters = () => {
+  currentPage.value = 1
+}
+
+const clearFilters = () => {
+  filters.value = {
+    search: '',
+    date: ''
+  }
+  currentPage.value = 1
+}
+
+const loadLogs = async () => {
+  try {
+    logs.value = [
+      { id: 1, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Alterou configurações do hotel', data: '23/11/2025 08:45' },
+      { id: 2, servidor: 'Star Hotel', usuario: 'cliente2', acao: 'Criou novo quarto', data: '23/11/2025 07:30' },
+      { id: 3, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Atualizou emblemas', data: '22/11/2025 16:20' },
+      { id: 4, servidor: 'Cosmic Hotel', usuario: 'cliente3', acao: 'Moderou usuário', data: '22/11/2025 14:10' }
+    ]
+  } catch (error) {
+    console.error('Erro ao carregar logs:', error)
+  }
+}
+
+onMounted(() => {
+  loadLogs()
+})
 </script>
+
+<style scoped>
+/* Mesmos estilos de ActivityAdmin */
+.page-galaxy {
+  width: 100%;
+}
+
+.page-header {
+  margin-bottom: 30px;
+}
+
+.page-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.galaxy-card {
+  background: rgba(30, 30, 50, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  margin-bottom: 24px;
+}
+
+.filters-card {
+  background: rgba(30, 30, 50, 0.5);
+}
+
+.filters-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-input {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.filter-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.galaxy-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+.galaxy-table thead {
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.galaxy-table thead th {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+}
+
+.galaxy-table tbody td {
+  padding: 16px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.galaxy-table tbody tr:hover {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.text-white {
+  color: white;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.empty-state i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: rgba(20, 20, 40, 0.5);
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pagination-info {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-pagination {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: white;
+  padding: 8px 12px;
+  min-width: 36px;
+}
+
+.btn-pagination:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.3);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.btn-pagination:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pagination-page {
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.pagination-select {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pagination-select:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1024px) {
+  .filters-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .pagination-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .pagination-controls {
+    justify-content: center;
+  }
+}
+</style>

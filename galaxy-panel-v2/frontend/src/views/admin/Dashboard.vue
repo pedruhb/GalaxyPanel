@@ -10,12 +10,12 @@
     </div>
 
     <!-- Row -->
-    <div class="row row-sm">
-      <div class="col-sm-12 col-lg-12 col-xl-8 mt-xl-4">
-        <!-- Row -->
-        <div class="row row-sm">
+    <div class="dashboard-grid">
+      <div class="dashboard-main">
+        <!-- Cards Row -->
+        <div class="cards-grid">
           <!-- Card Hotéis Ativos -->
-          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
+          <div class="card-col">
             <div class="galaxy-card card-active">
               <div class="card-glow"></div>
               <div class="card-body">
@@ -39,24 +39,24 @@
             </div>
           </div>
 
-          <!-- Card Hotéis Suspensos -->
-          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
-            <div class="galaxy-card card-suspended">
+          <!-- Card Revendas Ativas -->
+          <div class="card-col">
+            <div class="galaxy-card card-resellers">
               <div class="card-glow"></div>
               <div class="card-body">
                 <div class="card-item">
                   <div class="card-item-icon">
-                    <div class="icon-wrapper icon-suspended">
-                      <i class="fa fa-bed"></i>
+                    <div class="icon-wrapper icon-resellers">
+                      <i class="fas fa-store"></i>
                     </div>
                   </div>
                   <div class="card-item-title mb-2">
-                    <label class="main-content-label">Hotéis Suspensos</label>
+                    <label class="main-content-label">Revendas Ativas</label>
                   </div>
                   <div class="card-item-body">
                     <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.desativos }}</h2>
-                      <small class="stat-label">Servidores inativos</small>
+                      <h2 class="stat-number">{{ stats.revendas }}</h2>
+                      <small class="stat-label">Revendas em operação</small>
                     </div>
                   </div>
                 </div>
@@ -65,14 +65,14 @@
           </div>
 
           <!-- Card Emblemas Hospedados -->
-          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
+          <div class="card-col">
             <div class="galaxy-card card-emblems">
               <div class="card-glow"></div>
               <div class="card-body">
                 <div class="card-item">
                   <div class="card-item-icon">
                     <div class="icon-wrapper icon-emblems">
-                      <i class="fa fa-smile-o"></i>
+                      <i class="fas fa-shield-alt"></i>
                     </div>
                   </div>
                   <div class="card-item-title mb-2">
@@ -88,10 +88,10 @@
               </div>
             </div>
           </div>
-      </div>
+        </div>
 
         <!-- Últimos hotéis criados -->
-        <div class="col-lg-12 mb-4">
+        <div class="table-col">
           <div class="galaxy-card card-table">
             <div class="card-glow"></div>
             <div class="card-body">
@@ -129,10 +129,10 @@
             </div>
           </div>
         </div>
-    </div>
+      </div>
 
       <!-- Últimos Logs -->
-      <div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
+      <div class="logs-col">
         <div class="galaxy-card card-logs">
           <div class="card-glow"></div>
           <div class="card-body">
@@ -186,7 +186,7 @@ interface Log {
 
 const stats = ref({
   ativos: 0,
-  desativos: 0,
+  revendas: 0,
   emblemas: 0
 })
 
@@ -214,7 +214,7 @@ const loadStats = async () => {
     // Simulação de dados - será substituído pela API real
     stats.value = {
       ativos: 15,
-      desativos: 3,
+      revendas: 8,
       emblemas: 127
     }
 
@@ -274,9 +274,90 @@ onMounted(() => {
 .dashboard-galaxy {
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: none;
+  overflow-x: visible;
+}
+
+/* Grid Layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+}
+
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0; /* Previne overflow */
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+
+.card-col {
+  width: 100%;
+  min-width: 0; /* Previne overflow */
+}
+
+.table-col {
+  width: 100%;
+  min-width: 0; /* Previne overflow */
+}
+
+.logs-col {
+  width: 100%;
+  position: sticky;
+  top: 100px; /* Fixa quando scroll */
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Responsividade */
+@media (max-width: 1400px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .logs-col {
+    position: relative;
+    top: 0;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 992px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dashboard-title {
+    font-size: 24px;
+  }
+  
+  .dashboard-subtitle {
+    font-size: 14px;
+  }
 }
 
 .dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
@@ -343,8 +424,8 @@ onMounted(() => {
   background: radial-gradient(circle, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
 }
 
-.card-suspended .card-glow {
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+.card-resellers .card-glow {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%);
 }
 
 .card-emblems .card-glow {
@@ -386,9 +467,9 @@ onMounted(() => {
   box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
 }
 
-.icon-suspended {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+.icon-resellers {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
 }
 
 .icon-emblems {

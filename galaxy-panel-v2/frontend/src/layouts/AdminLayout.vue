@@ -141,26 +141,16 @@
 
       <!-- Main Header-->
       <div class="main-header side-header sticky">
-        <div class="container-fluid">
+        <div class="header-container">
           <div class="main-header-left">
-            <a class="main-header-menu-icon" href="#" id="mainSidebarToggle">
+            <button class="main-header-menu-icon" type="button" id="mainSidebarToggle" @click.prevent="toggleSidebar">
               <span></span>
-            </a>
-          </div>
-          <div class="main-header-center">
-            <div class="responsive-logo">
-              <a href="/admin/dashboard">
-                <div class="galaxy-gradient p-1 rounded">
-                  <i class="fas fa-rocket text-white"></i>
-                </div>
-                <span class="logo-text ml-2 hidden sm:inline">Galaxy<span style="color: #a855f7;">Panel</span></span>
-              </a>
-            </div>
+            </button>
           </div>
           <div class="main-header-right">
             <div class="dropdown main-profile-menu">
-              <a class="d-flex" href="#" @click.prevent="showUserMenu = !showUserMenu">
-                <img alt="avatar" style="height: 32px; margin-top: 1px;" src="https://i.imgur.com/a2gSpMA.gif">
+              <a class="profile-link" href="#" @click.prevent="showUserMenu = !showUserMenu">
+                <img alt="avatar" class="profile-avatar" src="https://i.imgur.com/a2gSpMA.gif">
               </a>
               <div class="dropdown-menu" :class="{ 'show': showUserMenu }">
                 <div class="dropdown-item cursor-pointer" @click="logout">
@@ -181,6 +171,25 @@
         </div>
       </div>
     </div>
+    
+    <!-- Footer -->
+    <footer class="main-footer">
+      <div class="footer-container">
+        <div class="footer-left">
+          <span class="footer-text">Todos os direitos reservados à GalaxyServers</span>
+        </div>
+        <div class="footer-right">
+          <span class="footer-version">
+            <span class="version-label">Frontend:</span>
+            <span class="version-value">v2.0.0</span>
+          </span>
+          <span class="footer-version">
+            <span class="version-label">Backend:</span>
+            <span class="version-value">v2.0.0</span>
+          </span>
+        </div>
+      </div>
+    </footer>
 
     <!-- Back-to-top -->
     <a href="#top" id="back-to-top">
@@ -190,13 +199,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 const showUserMenu = ref(false)
 const loading = ref(false)
+const sidebarOpen = ref(true)
 const openMenus = ref({
   servers: false,
   manage: false,
@@ -205,12 +215,47 @@ const openMenus = ref({
   messages: false
 })
 
+const toggleSidebar = () => {
+  sidebarOpen.value = !sidebarOpen.value
+  document.body.classList.toggle('main-sidebar-hide', !sidebarOpen.value)
+}
+
 const pageTitle = computed(() => {
   return route.meta?.title as string || 'Dashboard'
 })
 
 const isActive = (path: string) => {
   return route.path === path || route.path.startsWith(path + '/')
+}
+
+// Verifica se alguma rota filha está ativa e abre o submenu automaticamente
+const checkActiveSubmenu = () => {
+  const currentPath = route.path
+  
+  // Servidores
+  if (currentPath.startsWith('/admin/servers')) {
+    openMenus.value.servers = true
+  }
+  
+  // Gestão
+  if (currentPath.startsWith('/admin/manage')) {
+    openMenus.value.manage = true
+  }
+  
+  // Revendedores
+  if (currentPath.startsWith('/admin/resellers')) {
+    openMenus.value.resellers = true
+  }
+  
+  // Activity Logs
+  if (currentPath.startsWith('/admin/activity')) {
+    openMenus.value.activity = true
+  }
+  
+  // Mensagens
+  if (currentPath.startsWith('/admin/messages')) {
+    openMenus.value.messages = true
+  }
 }
 
 const toggleSubmenu = (menu: string) => {
@@ -224,6 +269,11 @@ const toggleSubmenu = (menu: string) => {
   openMenus.value[menu as keyof typeof openMenus.value] = !openMenus.value[menu as keyof typeof openMenus.value]
 }
 
+// Observa mudanças na rota para abrir submenus automaticamente
+watch(() => route.path, () => {
+  checkActiveSubmenu()
+}, { immediate: true })
+
 const logout = () => {
   // Limpar dados de autenticação
   localStorage.removeItem('auth_token')
@@ -233,8 +283,11 @@ const logout = () => {
   sessionStorage.removeItem('refresh_token')
   sessionStorage.removeItem('user')
 
-  // Redirecionar para login
-  router.push('/admin/login')
+  // Fechar menu
+  showUserMenu.value = false
+
+  // Forçar atualização completa da página redirecionando
+  window.location.href = '/admin/login'
 }
 
 // Fechar dropdown quando clicar fora
@@ -246,6 +299,9 @@ const handleClickOutside = (event: Event) => {
 }
 
 onMounted(() => {
+  // Verificar submenus ativos na inicialização
+  checkActiveSubmenu()
+  
   // Adicionar listener para fechar dropdown
   document.addEventListener('click', handleClickOutside)
 
@@ -538,38 +594,53 @@ onMounted(() => {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(168, 85, 247, 0.3);
   box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
-  margin-left: 260px;
-  transition: margin-left 0.3s ease;
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 260px;
+  right: 0;
   z-index: 999;
+  transition: left 0.3s ease;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 20px;
+  width: 100%;
 }
 
 .main-sidebar-hide .main-header {
+  left: 0;
+  width: 100%;
+}
+
+.main-sidebar-hide .main-content {
   margin-left: 0;
+  width: 100%;
 }
 
 .main-header-left {
-  float: left;
   display: flex;
   align-items: center;
-  height: 100%;
+  flex-shrink: 0;
 }
 
 .main-header-menu-icon {
-  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   width: 40px;
   height: 40px;
-  line-height: 40px;
-  text-align: center;
-  color: #64748b;
-  text-decoration: none;
-  margin: 15px;
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
   transition: all 0.3s ease;
-}
-
-.main-header-menu-icon {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.9);
+  position: relative;
 }
 
 .main-header-menu-icon:hover {
@@ -579,10 +650,10 @@ onMounted(() => {
 
 .main-header-menu-icon span {
   display: block;
-  width: 18px;
+  width: 20px;
   height: 2px;
   background: currentColor;
-  margin: 4px auto;
+  position: relative;
   transition: all 0.3s ease;
 }
 
@@ -590,12 +661,11 @@ onMounted(() => {
 .main-header-menu-icon span::after {
   content: '';
   display: block;
-  width: 18px;
+  width: 20px;
   height: 2px;
   background: currentColor;
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   transition: all 0.3s ease;
 }
 
@@ -607,18 +677,31 @@ onMounted(() => {
   top: 6px;
 }
 
-.main-header-center {
-  float: left;
-  height: 100%;
+.main-header-right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
-.main-header-right {
-  float: right;
+.profile-link {
   display: flex;
   align-items: center;
-  height: 100%;
+  justify-content: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.profile-avatar {
+  height: 40px;
+  width: 40px;
+  border-radius: 0;
+  border: none;
+  transition: all 0.3s ease;
+  object-fit: cover;
+}
+
+.profile-link:hover .profile-avatar {
+  transform: scale(1.05);
 }
 
 /* Profile menu */
@@ -631,17 +714,16 @@ onMounted(() => {
   display: inline-block;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 0;
   overflow: hidden;
-  border: 2px solid rgba(168, 85, 247, 0.5);
+  border: none;
   transition: all 0.3s ease;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+  box-shadow: none;
 }
 
 .main-profile-menu a:hover {
-  border-color: #a855f7;
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
-  transform: scale(1.1);
+  box-shadow: none;
+  transform: scale(1.05);
 }
 
 .dropdown-menu {
@@ -651,7 +733,7 @@ onMounted(() => {
   width: 180px;
   background: linear-gradient(135deg, rgba(30, 27, 75, 0.98) 0%, rgba(49, 46, 129, 0.98) 100%);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: none;
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
   z-index: 1000;
@@ -692,16 +774,33 @@ onMounted(() => {
 /* Main content */
 .main-content {
   margin-left: 260px;
+  margin-top: 80px;
+  margin-bottom: 60px;
   transition: margin-left 0.3s ease;
-  min-height: calc(100vh - 80px);
+  min-height: calc(100vh - 140px);
   position: relative;
   z-index: 1;
+  width: calc(100% - 260px);
 }
 
 .inner-body {
-  padding: 30px;
+  padding: 0;
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: none;
+  overflow-x: visible;
+}
+
+.container-fluid {
+  width: 100%;
+  padding-right: 30px;
+  padding-left: 30px;
+  padding-top: 40px;
+  margin-right: auto;
+  margin-left: auto;
+  max-width: none;
+  overflow-x: visible;
 }
 
 .main-sidebar-hide .main-content {
@@ -736,6 +835,71 @@ onMounted(() => {
 #back-to-top:hover {
   background: #403fad;
   transform: translateY(-2px);
+}
+
+/* Footer */
+.main-footer {
+  position: fixed;
+  bottom: 0;
+  left: 260px;
+  right: 0;
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 15px 30px;
+  z-index: 100;
+  transition: left 0.3s ease;
+  box-shadow: 0 -4px 20px rgba(102, 126, 234, 0.2);
+}
+
+.footer-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: none;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.footer-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-version {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-family: 'Roboto', sans-serif;
+}
+
+.version-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+}
+
+.version-value {
+  color: #a855f7;
+  font-weight: 600;
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 0.5px;
+}
+
+.main-sidebar-hide .main-footer {
+  left: 0;
 }
 
 /* Loader */
@@ -779,23 +943,50 @@ onMounted(() => {
   }
 
   .main-header {
+    left: 0;
+    width: 100%;
     margin-left: 0;
   }
 
   .main-content {
     margin-left: 0;
+    width: 100%;
+  }
+  
+  .header-container {
+    padding: 0 15px;
   }
 
   .main-sidebar.show {
     transform: translateX(0);
   }
-
-  .responsive-logo {
-    display: block !important;
+  
+  .main-footer {
+    left: 0;
   }
-
-  .logo-text {
-    display: none;
+  
+  .main-content {
+    margin-bottom: 80px;
+  }
+  
+  .footer-container {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    padding: 0;
+  }
+  
+  .footer-right {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .footer-text {
+    font-size: 12px;
+  }
+  
+  .footer-version {
+    font-size: 12px;
   }
 }
 </style>
