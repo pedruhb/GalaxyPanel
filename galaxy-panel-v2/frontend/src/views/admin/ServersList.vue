@@ -54,7 +54,7 @@
           </label>
           <select v-model="filters.owner" @change="applyFilters" class="filter-select">
             <option value="">Todos</option>
-            <option value="admin">Admin</option>
+            <option value="admin">Administrador</option>
             <option value="reseller">Revendedor</option>
           </select>
         </div>
@@ -75,11 +75,11 @@
               <th>Usuário</th>
               <th>Email Cliente</th>
               <th>URL</th>
+              <th>Dono</th>
               <th>Porta TCP</th>
               <th>Porta MUS</th>
               <th>Porta Nitro</th>
               <th>Status</th>
-              <th>Dono</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -94,17 +94,17 @@
               <td class="text-white">{{ server.usuario }}</td>
               <td class="text-white">{{ server.cliente_email }}</td>
               <td class="text-white">{{ server.hotel_url }}</td>
+              <td>
+                <span :class="server.dono_tipo === 'admin' ? 'badge badge-primary' : 'badge badge-info'">
+                  {{ server.dono_tipo === 'admin' ? 'Administrador' : 'Revendedor' }}
+                </span>
+              </td>
               <td class="text-white">{{ server.porta_tcp }}</td>
               <td class="text-white">{{ server.porta_mus }}</td>
               <td class="text-white">{{ server.porta_nitro }}</td>
               <td>
                 <span :class="getStatusBadgeClass(server.bloqueado)">
                   {{ server.bloqueado === 'sim' ? 'Suspenso' : 'Ativo' }}
-                </span>
-              </td>
-              <td>
-                <span :class="getOwnerBadgeClass(server.dono_tipo)">
-                  {{ getOwnerText(server.dono_tipo) }}
                 </span>
               </td>
               <td>
@@ -224,16 +224,6 @@ const filters = ref({
   status: '',
   owner: ''
 })
-
-const getOwnerText = (tipo: string) => {
-  return tipo === 'admin' ? 'Admin' : 'Revendedor'
-}
-
-const getOwnerBadgeClass = (tipo: string) => {
-  return tipo === 'admin'
-    ? 'badge badge-primary'
-    : 'badge badge-info'
-}
 
 const getStatusBadgeClass = (status: string) => {
   return status === 'sim'
@@ -365,9 +355,9 @@ const loadServers = async () => {
     servers.value = [
       {
         id: 1,
-        usuario: 'galaxy_admin',
+        usuario: 'admin_hotel',
         cliente_email: 'cliente1@galaxyservers.com',
-        hotel_url: 'hotel1.galaxyservers.com',
+        hotel_url: 'admin.galaxyservers.com',
         porta_tcp: 30001,
         porta_mus: 30002,
         porta_nitro: 30003,
@@ -448,7 +438,7 @@ onMounted(() => {
 
 .filters-container {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
   gap: 16px;
   align-items: end;
 }
