@@ -242,11 +242,13 @@ onMounted(() => {
   loadServers()
 })
 </script>
-</script>
 
 <style scoped>
 .custom-card {
-  @apply bg-white border-0 rounded-lg shadow-custom;
+  background-color: white;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 30px 0 rgba(24, 28, 33, 0.05);
 }
 
 .overflow-hidden {
@@ -254,239 +256,90 @@ onMounted(() => {
 }
 
 .text-primary {
-  @apply text-primary-500;
+  color: #6259ca;
 }
 
 .text-gray-600 {
-  @apply text-gray-600;
+  color: #4b5563;
 }
 
 .text-gray-700 {
-  @apply text-gray-700;
+  color: #374151;
 }
 
 .font-medium {
-  @apply font-medium;
+  font-weight: 500;
 }
 
 .bg-gray-100 {
-  @apply bg-gray-100;
+  background-color: #f3f4f6;
 }
 
 .px-2 {
-  @apply px-2;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 .py-1 {
-  @apply py-1;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
 }
 
 .rounded {
-  @apply rounded;
+  border-radius: 0.25rem;
 }
 
 .text-sm {
-  @apply text-sm;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .text-lg {
-  @apply text-lg;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .font-semibold {
-  @apply font-semibold;
+  font-weight: 600;
 }
 
 .text-gray-900 {
-  @apply text-gray-900;
+  color: #111827;
 }
 
 .mb-1 {
-  @apply mb-1;
+  margin-bottom: 0.25rem;
 }
 
 .mb-4 {
-  @apply mb-4;
+  margin-bottom: 1rem;
 }
 
 .p-6 {
-  @apply p-6;
+  padding: 1.5rem;
 }
 
 .flex {
-  @apply flex;
+  display: flex;
 }
 
 .justify-between {
-  @apply justify-between;
+  justify-content: space-between;
 }
 
 .items-center {
-  @apply items-center;
+  align-items: center;
 }
 
 .gap-2 {
-  @apply gap-2;
+  gap: 0.5rem;
 }
 
 .m-0 {
-  @apply m-0;
+  margin: 0;
 }
 </style>
 
-<script setup lang="ts">
-import { ref, onMounted } from 'vue'
-
-interface Server {
-  id: number
-  usuario: string
-  cliente_email: string
-  hotel_url: string
-  porta_tcp: number
-  porta_mus: number
-  porta_nitro: number
-  bloqueado: 'sim' | 'nao'
-  dono_tipo: 'admin' | 'reseller'
-}
-
-const servers = ref<Server[]>([])
-const loadingAction = ref<number | null>(null)
-const successMessage = ref('')
-const errorMessage = ref('')
-
-const getOwnerText = (tipo: string) => {
-  return tipo === 'admin' ? 'Admin' : 'Revendedor'
-}
-
-const getOwnerBadgeClass = (tipo: string) => {
-  return tipo === 'admin'
-    ? 'badge badge-primary'
-    : 'badge badge-info'
-}
-
-const suspendServer = async (serverId: number) => {
-  if (loadingAction.value) return
-
-  loadingAction.value = serverId
-  successMessage.value = ''
-  errorMessage.value = ''
-
-  try {
-    // Simulação da API - será substituído pela API real
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // Atualizar status local
-    const server = servers.value.find(s => s.id === serverId)
-    if (server) {
-      server.bloqueado = 'sim'
-    }
-
-    successMessage.value = 'Servidor suspenso com sucesso!'
-  } catch (error) {
-    errorMessage.value = 'Erro ao suspender servidor.'
-  } finally {
-    loadingAction.value = null
-  }
-}
-
-const activateServer = async (serverId: number) => {
-  if (loadingAction.value) return
-
-  loadingAction.value = serverId
-  successMessage.value = ''
-  errorMessage.value = ''
-
-  try {
-    // Simulação da API - será substituído pela API real
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // Atualizar status local
-    const server = servers.value.find(s => s.id === serverId)
-    if (server) {
-      server.bloqueado = 'nao'
-    }
-
-    successMessage.value = 'Servidor ativado com sucesso!'
-  } catch (error) {
-    errorMessage.value = 'Erro ao ativar servidor.'
-  } finally {
-    loadingAction.value = null
-  }
-}
-
-const deleteServer = async (serverId: number) => {
-  if (loadingAction.value) return
-
-  if (!confirm('Tem certeza que deseja apagar este servidor? Esta ação não pode ser desfeita.')) {
-    return
-  }
-
-  loadingAction.value = serverId
-  successMessage.value = ''
-  errorMessage.value = ''
-
-  try {
-    // Simulação da API - será substituído pela API real
-    await new Promise(resolve => setTimeout(resolve, 1500))
-
-    // Remover da lista local
-    servers.value = servers.value.filter(s => s.id !== serverId)
-
-    successMessage.value = 'Servidor apagado com sucesso!'
-  } catch (error) {
-    errorMessage.value = 'Erro ao apagar servidor.'
-  } finally {
-    loadingAction.value = null
-  }
-}
-
-const loadServers = async () => {
-  try {
-    // Dados simulados - será substituído pela API real
-    servers.value = [
-      {
-        id: 1,
-        usuario: 'galaxy_admin',
-        cliente_email: 'cliente1@galaxyservers.com',
-        hotel_url: 'hotel1.galaxyservers.com',
-        porta_tcp: 30001,
-        porta_mus: 30002,
-        porta_nitro: 30003,
-        bloqueado: 'nao',
-        dono_tipo: 'admin'
-      },
-      {
-        id: 2,
-        usuario: 'star_hotel',
-        cliente_email: 'cliente2@galaxyservers.com',
-        hotel_url: 'star.galaxyservers.com',
-        porta_tcp: 30004,
-        porta_mus: 30005,
-        porta_nitro: 30006,
-        bloqueado: 'sim',
-        dono_tipo: 'reseller'
-      },
-      {
-        id: 3,
-        usuario: 'cosmic_retro',
-        cliente_email: 'cliente3@galaxyservers.com',
-        hotel_url: 'cosmic.galaxyservers.com',
-        porta_tcp: 30007,
-        porta_mus: 30008,
-        porta_nitro: 30009,
-        bloqueado: 'nao',
-        dono_tipo: 'reseller'
-      }
-    ]
-  } catch (error) {
-    errorMessage.value = 'Erro ao carregar lista de servidores.'
-  }
-}
-
-onMounted(() => {
-  loadServers()
-})
-</script>
 
 <style scoped>
 .main-content-label {

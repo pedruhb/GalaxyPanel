@@ -350,9 +350,23 @@ const router = createRouter({
   ]
 })
 
+// Função auxiliar para limpar dados de autenticação
+const clearAuthData = () => {
+  localStorage.removeItem('auth_token')
+  localStorage.removeItem('refresh_token')
+  localStorage.removeItem('user')
+  sessionStorage.removeItem('auth_token')
+  sessionStorage.removeItem('refresh_token')
+  sessionStorage.removeItem('user')
+}
+
 // Guard de autenticação
-router.beforeEach(async (to, from, next) => {
+router.beforeEach((to, from, next) => {
   document.title = `${to.meta?.title || 'GalaxyPanel'} - GalaxyPanel`
+
+  // Verificar se o usuário está autenticado (localStorage ou sessionStorage)
+  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
+  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
 
   // Páginas públicas - permitir acesso sem autenticação
   const publicPages = ['/login', '/admin/login', '/reseller/login', '/forgot-password', '/']
@@ -379,10 +393,7 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // Verificar se o usuário está autenticado (localStorage ou sessionStorage)
-  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
-  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
-
+  // Verificar se o usuário está autenticado
   if (!token || !userStr) {
     // Redirecionar baseado na rota que o usuário tentou acessar
     if (to.path.startsWith('/admin')) {
@@ -412,43 +423,45 @@ router.beforeEach(async (to, from, next) => {
       return
     }
 
-    // Verificar se o token é válido fazendo uma chamada para a API
-    const axios = (await import('axios')).default
-    const response = await axios.get('/api/auth/verify', {
-      baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
+    // Permitir navegação imediatamente se houver token
+    // Verificação de token será feita em background (não bloqueia navegação)
+    next()
+    
+    // Verificar token em background (não bloqueia navegação)
+    ;(async () => {
+      try {
+        const axios = (await import('axios')).default
+        const response = await axios.get('/api/auth/verify', {
+          baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          timeout: 1000 // Timeout de 1 segundo
+        })
 
-    if (response.data.success) {
-      next()
-    } else {
-      // Token inválido, redirecionar para login apropriado
-      clearAuthData()
-      if (user.type === 'admin') {
-        next('/admin/login')
-      } else if (user.type === 'reseller') {
-        next('/reseller/login')
-      } else {
-        next('/login')
+        if (!response.data.success) {
+          // Token inválido, limpar dados e redirecionar
+          clearAuthData()
+          const currentPath = router.currentRoute.value.path
+          if (currentPath.startsWith('/admin')) {
+            router.replace('/admin/login')
+          } else if (currentPath.startsWith('/reseller')) {
+            router.replace('/reseller/login')
+          } else {
+            router.replace('/login')
+          }
+        }
+      } catch (apiError) {
+        // Se a API não estiver disponível, permitir acesso se o token existir
+        // Isso permite desenvolvimento sem backend
+        console.warn('API não disponível, permitindo acesso com token local:', apiError)
       }
-    }
+    })()
   } catch (error) {
     // Erro ao parsear usuário ou token inválido
     clearAuthData()
     next('/login')
   }
-
-// Função auxiliar para limpar dados de autenticação
-const clearAuthData = () => {
-  localStorage.removeItem('auth_token')
-  localStorage.removeItem('refresh_token')
-  localStorage.removeItem('user')
-  sessionStorage.removeItem('auth_token')
-  sessionStorage.removeItem('refresh_token')
-  sessionStorage.removeItem('user')
-}
 })
 
 export default router

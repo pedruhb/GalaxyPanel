@@ -2,7 +2,9 @@
   <div class="main-body leftmenu">
     <!-- Loader -->
     <div id="global-loader" class="main-loader" v-if="loading">
-      <img src="/assets/img/loader.svg" class="loader-img" alt="Loader">
+      <div class="loader-spinner">
+        <div class="spinner"></div>
+      </div>
     </div>
 
     <!-- Page -->
@@ -11,10 +13,7 @@
       <div class="main-sidebar main-sidebar-sticky side-menu">
         <div class="sidemenu-logo">
           <a class="main-logo" href="/admin/dashboard">
-            <div class="galaxy-gradient p-2 rounded">
-              <i class="fas fa-rocket text-white text-xl"></i>
-            </div>
-            <span class="logo-text ml-2">GalaxyServers</span>
+            <span class="logo-text" style="color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;">galaxypanel</span>
           </a>
         </div>
         <div class="main-sidebar-body">
@@ -27,7 +26,7 @@
             <li class="nav-item">
               <router-link class="nav-link" :class="{ 'active': isActive('/admin/dashboard') }" to="/admin/dashboard">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="ti-home sidemenu-icon"></i>
+                <i class="fas fa-home sidemenu-icon"></i>
                 <span class="sidemenu-label">Dashboard</span>
               </router-link>
             </li>
@@ -36,9 +35,9 @@
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('servers')">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-server sidemenu-icon"></i>
+                <i class="fas fa-server sidemenu-icon"></i>
                 <span class="sidemenu-label">Servidores</span>
-                <i class="angle fe fe-chevron-right" :class="{ 'rotate-90': openMenus.servers }"></i>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.servers }"></i>
               </a>
               <ul class="nav-sub" :class="{ 'show': openMenus.servers }">
                 <li class="nav-sub-item">
@@ -57,9 +56,9 @@
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('manage')">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-settings sidemenu-icon"></i>
+                <i class="fas fa-cog sidemenu-icon"></i>
                 <span class="sidemenu-label">Gestão</span>
-                <i class="angle fe fe-chevron-right" :class="{ 'rotate-90': openMenus.manage }"></i>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.manage }"></i>
               </a>
               <ul class="nav-sub" :class="{ 'show': openMenus.manage }">
                 <li class="nav-sub-item">
@@ -75,9 +74,9 @@
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('resellers')">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-account-multiple sidemenu-icon"></i>
+                <i class="fas fa-users sidemenu-icon"></i>
                 <span class="sidemenu-label">Revendedores</span>
-                <i class="angle fe fe-chevron-right" :class="{ 'rotate-90': openMenus.resellers }"></i>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.resellers }"></i>
               </a>
               <ul class="nav-sub" :class="{ 'show': openMenus.resellers }">
                 <li class="nav-sub-item">
@@ -93,9 +92,9 @@
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('activity')">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-file-document sidemenu-icon"></i>
+                <i class="fas fa-file-alt sidemenu-icon"></i>
                 <span class="sidemenu-label">Logs de Atividade</span>
-                <i class="angle fe fe-chevron-right" :class="{ 'rotate-90': openMenus.activity }"></i>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.activity }"></i>
               </a>
               <ul class="nav-sub" :class="{ 'show': openMenus.activity }">
                 <li class="nav-sub-item">
@@ -114,9 +113,9 @@
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('messages')">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-message sidemenu-icon"></i>
+                <i class="fas fa-envelope sidemenu-icon"></i>
                 <span class="sidemenu-label">Mensagens</span>
-                <i class="angle fe fe-chevron-right" :class="{ 'rotate-90': openMenus.messages }"></i>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.messages }"></i>
               </a>
               <ul class="nav-sub" :class="{ 'show': openMenus.messages }">
                 <li class="nav-sub-item">
@@ -132,7 +131,7 @@
             <li class="nav-item">
               <router-link class="nav-link" :class="{ 'active': isActive('/admin/api') }" to="/admin/api">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="mdi mdi-api sidemenu-icon"></i>
+                <i class="fas fa-code sidemenu-icon"></i>
                 <span class="sidemenu-label">API & Documentação</span>
               </router-link>
             </li>
@@ -154,7 +153,7 @@
                 <div class="galaxy-gradient p-1 rounded">
                   <i class="fas fa-rocket text-white"></i>
                 </div>
-                <span class="logo-text ml-2 hidden sm:inline">GalaxyServers</span>
+                <span class="logo-text ml-2 hidden sm:inline">Galaxy<span style="color: #a855f7;">Panel</span></span>
               </a>
             </div>
           </div>
@@ -165,7 +164,7 @@
               </a>
               <div class="dropdown-menu" :class="{ 'show': showUserMenu }">
                 <div class="dropdown-item cursor-pointer" @click="logout">
-                  <i class="fe fe-power"></i> Sair
+                  <i class="fas fa-power-off"></i> Sair
                 </div>
               </div>
             </div>
@@ -185,7 +184,7 @@
 
     <!-- Back-to-top -->
     <a href="#top" id="back-to-top">
-      <i class="fe fe-arrow-up"></i>
+      <i class="fas fa-arrow-up"></i>
     </a>
   </div>
 </template>
@@ -280,11 +279,29 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Layout principal */
+/* Layout principal - Tema Galáxia */
 .main-body {
   font-family: 'Roboto', sans-serif;
-  background-color: #eaedf7;
+  background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
   min-height: 100vh;
+  position: relative;
+}
+
+.main-body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(168, 85, 247, 0.3), transparent),
+    radial-gradient(1px 1px at 40px 70px, rgba(139, 92, 246, 0.2), transparent),
+    radial-gradient(1px 1px at 90px 40px, rgba(124, 58, 237, 0.3), transparent);
+  background-repeat: repeat;
+  background-size: 200px 100px;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .page {
@@ -292,17 +309,19 @@ onMounted(() => {
   min-height: 100vh;
 }
 
-/* Sidebar */
+/* Sidebar - Tema Galáxia */
 .main-sidebar {
-  width: 240px;
-  background: white;
-  box-shadow: 0 10px 30px 0 rgba(24, 28, 33, 0.05);
+  width: 260px;
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
   position: fixed;
   left: 0;
   top: 0;
   bottom: 0;
   z-index: 1000;
   transition: all 0.3s ease;
+  border-right: 1px solid rgba(168, 85, 247, 0.2);
 }
 
 .main-sidebar-hide .main-sidebar {
@@ -310,20 +329,49 @@ onMounted(() => {
 }
 
 .sidemenu-logo {
-  height: 70px;
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid #eceef5;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #7c3aed 100%);
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
 }
 
 .main-logo {
   display: flex;
   align-items: center;
+  justify-content: center;
   text-decoration: none;
-  color: white;
-  font-weight: bold;
+  color: #ffffff !important;
+  width: 100%;
+  transition: transform 0.3s ease;
+}
+
+.main-logo,
+.main-logo *,
+.main-logo span {
+  color: #ffffff !important;
+}
+
+.main-logo:hover {
+  transform: scale(1.05);
+}
+
+.main-logo:hover .logo-text {
+  color: #ffffff !important;
+}
+
+.logo-text {
+  font-family: 'Starjedi', 'Orbitron', 'Roboto', sans-serif;
+  font-weight: normal;
+  color: #ffffff !important;
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 25px rgba(168, 85, 247, 0.6);
+  text-transform: lowercase;
+  display: block;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .main-sidebar-body {
@@ -340,7 +388,7 @@ onMounted(() => {
   padding: 12px 24px;
   font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  color: rgba(168, 85, 247, 0.7);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -352,23 +400,27 @@ onMounted(() => {
 .nav-link {
   display: flex;
   align-items: center;
-  padding: 12px 24px;
-  color: #64748b;
+  padding: 14px 24px;
+  color: rgba(255, 255, 255, 0.7);
   text-decoration: none;
   transition: all 0.3s ease;
   position: relative;
   border-left: 3px solid transparent;
+  font-weight: 500;
 }
 
 .nav-link:hover {
-  color: #6259ca;
-  background: rgba(98, 89, 202, 0.05);
+  color: white;
+  background: rgba(168, 85, 247, 0.2);
+  border-left-color: #a855f7;
+  transform: translateX(5px);
 }
 
 .nav-link.active {
-  color: #6259ca;
-  background: rgba(98, 89, 202, 0.1);
-  border-left-color: #6259ca;
+  color: white;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.3) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border-left-color: #a855f7;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
 }
 
 .nav-link.active::before {
@@ -407,6 +459,13 @@ onMounted(() => {
   margin-right: 12px;
   font-size: 16px;
   text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+  display: inline-block;
+}
+
+.nav-link:hover .sidemenu-icon,
+.nav-link.active .sidemenu-icon {
+  color: white;
 }
 
 .sidemenu-label {
@@ -415,19 +474,19 @@ onMounted(() => {
   font-weight: 500;
 }
 
-/* Submenu */
+/* Submenu - Tema Galáxia */
 .nav-sub {
   list-style: none;
   padding: 0;
   margin: 0;
-  background: #f8f9fa;
+  background: rgba(30, 27, 75, 0.5);
   max-height: 0;
   overflow: hidden;
   transition: all 0.3s ease;
 }
 
 .nav-sub.show {
-  max-height: 200px;
+  max-height: 300px;
 }
 
 .nav-sub-item {
@@ -436,8 +495,8 @@ onMounted(() => {
 
 .nav-sub-link {
   display: block;
-  padding: 8px 24px 8px 56px;
-  color: #64748b;
+  padding: 10px 24px 10px 56px;
+  color: rgba(255, 255, 255, 0.6);
   text-decoration: none;
   font-size: 13px;
   transition: all 0.3s ease;
@@ -445,19 +504,27 @@ onMounted(() => {
 }
 
 .nav-sub-link:hover {
-  color: #6259ca;
-  background: rgba(98, 89, 202, 0.05);
+  color: white;
+  background: rgba(168, 85, 247, 0.15);
+  border-left-color: #a855f7;
 }
 
 .nav-sub-link.active {
-  color: #6259ca;
-  background: rgba(98, 89, 202, 0.1);
-  border-left-color: #6259ca;
+  color: white;
+  background: rgba(168, 85, 247, 0.25);
+  border-left-color: #a855f7;
+  font-weight: 600;
 }
 
 .angle {
   margin-left: auto;
   transition: transform 0.3s ease;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.nav-link:hover .angle {
+  color: white;
 }
 
 .rotate-90 {
@@ -466,12 +533,15 @@ onMounted(() => {
 
 /* Header */
 .main-header {
-  height: 70px;
-  background: white;
-  border-bottom: 1px solid #eceef5;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  margin-left: 240px;
+  height: 80px;
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+  margin-left: 260px;
   transition: margin-left 0.3s ease;
+  position: relative;
+  z-index: 999;
 }
 
 .main-sidebar-hide .main-header {
@@ -498,9 +568,13 @@ onMounted(() => {
   transition: all 0.3s ease;
 }
 
+.main-header-menu-icon {
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .main-header-menu-icon:hover {
-  background: #f8f9fa;
-  color: #6259ca;
+  background: rgba(168, 85, 247, 0.2);
+  color: white;
 }
 
 .main-header-menu-icon span {
@@ -559,12 +633,15 @@ onMounted(() => {
   height: 40px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid #eceef5;
+  border: 2px solid rgba(168, 85, 247, 0.5);
   transition: all 0.3s ease;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
 }
 
 .main-profile-menu a:hover {
-  border-color: #6259ca;
+  border-color: #a855f7;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+  transform: scale(1.1);
 }
 
 .dropdown-menu {
@@ -572,15 +649,17 @@ onMounted(() => {
   top: 100%;
   right: 0;
   width: 180px;
-  background: white;
-  border: 1px solid #eceef5;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.98) 0%, rgba(49, 46, 129, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
   z-index: 1000;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px);
   transition: all 0.3s ease;
+  margin-top: 10px;
 }
 
 .dropdown-menu.show {
@@ -591,16 +670,19 @@ onMounted(() => {
 
 .dropdown-item {
   display: block;
-  padding: 10px 15px;
-  color: #64748b;
+  padding: 12px 18px;
+  color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
   transition: all 0.3s ease;
   cursor: pointer;
+  border-radius: 8px;
+  margin: 4px 8px;
 }
 
 .dropdown-item:hover {
-  color: #6259ca;
-  background: #f8f9fa;
+  color: white;
+  background: rgba(168, 85, 247, 0.3);
+  transform: translateX(5px);
 }
 
 .dropdown-item i {
@@ -609,9 +691,17 @@ onMounted(() => {
 
 /* Main content */
 .main-content {
-  margin-left: 240px;
+  margin-left: 260px;
   transition: margin-left 0.3s ease;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 80px);
+  position: relative;
+  z-index: 1;
+}
+
+.inner-body {
+  padding: 30px;
+  position: relative;
+  z-index: 1;
 }
 
 .main-sidebar-hide .main-content {
@@ -662,9 +752,24 @@ onMounted(() => {
   z-index: 9999;
 }
 
-.loader-img {
+.loader-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
   width: 50px;
   height: 50px;
+  border: 4px solid rgba(102, 126, 234, 0.2);
+  border-top: 4px solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* Responsive */

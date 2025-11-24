@@ -1,137 +1,165 @@
 <template>
-  <!-- Row -->
-  <div class="row row-sm">
-    <div class="col-sm-12 col-lg-12 col-xl-8 mt-xl-4">
-      <!-- Row -->
-      <div class="row row-sm">
-        <!-- Card Hotéis Ativos -->
-        <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4">
-          <div class="card custom-card">
-            <div class="card-body">
-              <div class="card-item">
-                <div class="card-item-icon card-icon">
-                  <i class="fas fa-users" style="color: #9b92ff;"></i>
-                </div>
-                <div class="card-item-title mb-2">
-                  <label class="main-content-label tx-13 font-weight-bold mb-1">Hotéis Ativos</label>
-                </div>
-                <div class="card-item-body">
-                  <div class="card-item-stat">
-                    <h4 class="font-weight-bold">{{ stats.ativos }}</h4>
-                    <small></small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Hotéis Suspensos -->
-        <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4">
-          <div class="card custom-card">
-            <div class="card-body">
-              <div class="card-item">
-                <div class="card-item-icon card-icon">
-                  <i class="fa fa-bed" style="color: #9b92ff;"></i>
-                </div>
-                <div class="card-item-title mb-2">
-                  <label class="main-content-label tx-13 font-weight-bold mb-1">Hotéis suspensos</label>
-                </div>
-                <div class="card-item-body">
-                  <div class="card-item-stat">
-                    <h4 class="font-weight-bold">{{ stats.desativos }}</h4>
-                    <small></small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Emblemas Hospedados -->
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-4">
-          <div class="card custom-card">
-            <div class="card-body">
-              <div class="card-item">
-                <div class="card-item-icon card-icon">
-                  <i class="fa fa-smile-o" style="color: #9b92ff;"></i>
-                </div>
-                <div class="card-item-title mb-2">
-                  <label class="main-content-label tx-13 font-weight-bold mb-1">Emblemas Hospedados</label>
-                </div>
-                <div class="card-item-body">
-                  <div class="card-item-stat">
-                    <h4 class="font-weight-bold">{{ stats.emblemas }}</h4>
-                    <small></small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Últimos hotéis criados -->
-      <div class="col-lg-12">
-        <div class="card custom-card mg-b-20">
-          <div class="card-body">
-            <div class="card-header border-bottom-0 pt-0 pl-0 d-flex">
-              <div>
-                <label class="main-content-label mb-2 pt-1">Últimos hotéis criados</label>
-                <span class="d-block tx-12 mb-3 text-muted">Veja abaixo os últimos hotéis criados.</span>
-              </div>
-            </div>
-            <div class="table-responsive tasks">
-              <table class="table card-table table-vcenter text-nowrap mb-0 border">
-                <thead>
-                  <tr>
-                    <th class="wd-lg-10p">Usuário</th>
-                    <th class="wd-lg-20p">Hotel</th>
-                    <th class="wd-lg-20p">URL</th>
-                    <th class="wd-lg-20p">Email cliente</th>
-                    <th class="wd-lg-20p">Criação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="hotel in recentHotels" :key="hotel.id">
-                    <td class="text-primary">{{ hotel.usuario }}</td>
-                    <td class="text-primary">{{ hotel.hotel_nome }}</td>
-                    <td class="text-primary">{{ hotel.hotel_url }}</td>
-                    <td class="text-primary">{{ hotel.cliente_email }}</td>
-                    <td class="text-primary">{{ formatDate(hotel.data_criacao) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+  <!-- Dashboard Galáctico -->
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
+        <i class="fas fa-rocket mr-2"></i>
+        Painel de Controle Galáctico
+      </h1>
+      <p class="dashboard-subtitle">Bem-vindo ao centro de comando do GalaxyPanel</p>
     </div>
 
-    <!-- Últimos Logs -->
-    <div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
-      <div class="card custom-card card-dashboard-calendar pb-0">
-        <label class="main-content-label mb-2 pt-1">Últimos Log's</label>
-        <span class="d-block tx-12 mb-2 text-muted">Últimas interações do Painel</span>
-        <table class="table table-hover m-b-0 transcations mt-2">
-          <tbody>
-            <tr v-for="log in recentLogs" :key="log.id">
-              <td>
-                <div class="d-flex align-middle ml-3">
-                  <div class="d-inline-block">
-                    <h6 class="mb-1">{{ log.usuario }}</h6>
-                    <p class="mb-0 tx-13 text-muted">{{ truncateText(log.log, 40) }}</p>
+    <!-- Row -->
+    <div class="row row-sm">
+      <div class="col-sm-12 col-lg-12 col-xl-8 mt-xl-4">
+        <!-- Row -->
+        <div class="row row-sm">
+          <!-- Card Hotéis Ativos -->
+          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
+            <div class="galaxy-card card-active">
+              <div class="card-glow"></div>
+              <div class="card-body">
+                <div class="card-item">
+                  <div class="card-item-icon">
+                    <div class="icon-wrapper icon-active">
+                      <i class="fas fa-users"></i>
+                    </div>
+                  </div>
+                  <div class="card-item-title mb-2">
+                    <label class="main-content-label">Hotéis Ativos</label>
+                  </div>
+                  <div class="card-item-body">
+                    <div class="card-item-stat">
+                      <h2 class="stat-number">{{ stats.ativos }}</h2>
+                      <small class="stat-label">Servidores em operação</small>
+                    </div>
                   </div>
                 </div>
-              </td>
-              <td class="text-right">
-                <div class="d-inline-block">
-                  <p class="mb-0 tx-11 text-muted">{{ formatDate(log.data) }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Hotéis Suspensos -->
+          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
+            <div class="galaxy-card card-suspended">
+              <div class="card-glow"></div>
+              <div class="card-body">
+                <div class="card-item">
+                  <div class="card-item-icon">
+                    <div class="icon-wrapper icon-suspended">
+                      <i class="fa fa-bed"></i>
+                    </div>
+                  </div>
+                  <div class="card-item-title mb-2">
+                    <label class="main-content-label">Hotéis Suspensos</label>
+                  </div>
+                  <div class="card-item-body">
+                    <div class="card-item-stat">
+                      <h2 class="stat-number">{{ stats.desativos }}</h2>
+                      <small class="stat-label">Servidores inativos</small>
+                    </div>
+                  </div>
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Emblemas Hospedados -->
+          <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4 mb-4">
+            <div class="galaxy-card card-emblems">
+              <div class="card-glow"></div>
+              <div class="card-body">
+                <div class="card-item">
+                  <div class="card-item-icon">
+                    <div class="icon-wrapper icon-emblems">
+                      <i class="fa fa-smile-o"></i>
+                    </div>
+                  </div>
+                  <div class="card-item-title mb-2">
+                    <label class="main-content-label">Emblemas Hospedados</label>
+                  </div>
+                  <div class="card-item-body">
+                    <div class="card-item-stat">
+                      <h2 class="stat-number">{{ stats.emblemas }}</h2>
+                      <small class="stat-label">Emblemas ativos</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+
+        <!-- Últimos hotéis criados -->
+        <div class="col-lg-12 mb-4">
+          <div class="galaxy-card card-table">
+            <div class="card-glow"></div>
+            <div class="card-body">
+              <div class="card-header-galaxy">
+                <div>
+                  <h3 class="card-title-galaxy">
+                    <i class="fas fa-hotel mr-2"></i>
+                    Últimos Hotéis Criados
+                  </h3>
+                  <p class="card-subtitle-galaxy">Veja abaixo os últimos hotéis criados no sistema</p>
+                </div>
+              </div>
+              <div class="table-responsive tasks">
+                <table class="table-galaxy">
+                  <thead>
+                    <tr>
+                      <th>Usuário</th>
+                      <th>Hotel</th>
+                      <th>URL</th>
+                      <th>Email Cliente</th>
+                      <th>Criação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="hotel in recentHotels" :key="hotel.id">
+                      <td><span class="table-text">{{ hotel.usuario }}</span></td>
+                      <td><span class="table-text">{{ hotel.hotel_nome }}</span></td>
+                      <td><span class="table-text-url">{{ hotel.hotel_url }}</span></td>
+                      <td><span class="table-text">{{ hotel.cliente_email }}</span></td>
+                      <td><span class="table-text-date">{{ formatDate(hotel.data_criacao) }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+
+      <!-- Últimos Logs -->
+      <div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
+        <div class="galaxy-card card-logs">
+          <div class="card-glow"></div>
+          <div class="card-body">
+            <div class="card-header-galaxy">
+              <h3 class="card-title-galaxy">
+                <i class="fas fa-list-alt mr-2"></i>
+                Últimos Log's
+              </h3>
+              <p class="card-subtitle-galaxy">Últimas interações do Painel</p>
+            </div>
+            <div class="logs-container">
+              <div v-for="log in recentLogs" :key="log.id" class="log-item">
+                <div class="log-content">
+                  <div class="log-user">
+                    <i class="fas fa-user-circle mr-2"></i>
+                    {{ log.usuario }}
+                  </div>
+                  <div class="log-message">{{ truncateText(log.log, 40) }}</div>
+                  <div class="log-date">
+                    <i class="far fa-clock mr-1"></i>
+                    {{ formatDate(log.data) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -242,65 +270,334 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Estilos específicos do dashboard */
-.wd-lg-10p { width: 10%; }
-.wd-lg-20p { width: 20%; }
-
-.tx-12 { font-size: 12px; }
-.tx-13 { font-size: 13px; }
-.tx-11 { font-size: 11px; }
-
-.font-weight-bold { font-weight: bold; }
-
-.text-primary { color: #6259ca !important; }
-
-.text-muted { color: #6c757d; }
-
-.border-bottom-0 { border-bottom: none !important; }
-
-.pt-0 { padding-top: 0 !important; }
-.pl-0 { padding-left: 0 !important; }
-.pb-0 { padding-bottom: 0 !important; }
-
-.pt-1 { padding-top: 0.25rem; }
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-3 { margin-bottom: 0.75rem; }
-
-.d-block { display: block; }
-.d-flex { display: flex; }
-.d-inline-block { display: inline-block; }
-
-.align-middle { vertical-align: middle; }
-
-.text-right { text-align: right; }
-
-.ml-3 { margin-left: 0.75rem; }
-
-.m-b-0 { margin-bottom: 0 !important; }
-.mg-b-20 { margin-bottom: 20px; }
-
-.mb-0 { margin-bottom: 0; }
-.mb-1 { margin-bottom: 0.25rem; }
-
-.mt-2 { margin-top: 0.5rem; }
-
-.table-hover tbody tr:hover {
-  background-color: rgba(98, 89, 202, 0.02);
+/* Dashboard Galáctico - Tema Roxo */
+.dashboard-galaxy {
+  position: relative;
+  z-index: 1;
 }
 
-.card-dashboard-calendar {
-  min-height: 400px;
+.dashboard-header {
+  margin-bottom: 30px;
 }
 
-.transcations {
-  border: none;
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
 }
 
-.transcations tr {
-  border-bottom: 1px solid #f1f1f1;
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 
-.transcations tr:last-child {
-  border-bottom: none;
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+/* Cards Galácticos */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-active .card-glow {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
+}
+
+.card-suspended .card-glow {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+}
+
+.card-emblems .card-glow {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+}
+
+.card-item {
+  position: relative;
+  z-index: 1;
+}
+
+.card-item-icon {
+  margin-bottom: 16px;
+}
+
+.icon-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  border-radius: 16px;
+}
+
+.icon-active {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+}
+
+.icon-suspended {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+}
+
+.icon-emblems {
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.icon-wrapper i {
+  position: relative;
+  z-index: 1;
+}
+
+.card-item-title {
+  margin-bottom: 12px;
+}
+
+.main-content-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-item-stat {
+  margin-top: 8px;
+}
+
+.stat-number {
+  color: white;
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Card de Tabela */
+.card-table {
+  min-height: auto;
+}
+
+.card-header-galaxy {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.card-title-galaxy {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+}
+
+.card-subtitle-galaxy {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  margin: 0;
+}
+
+.table-galaxy {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+.table-galaxy thead {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy th {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+}
+
+.table-galaxy tbody tr {
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  transition: all 0.2s ease;
+}
+
+.table-galaxy tbody tr:hover {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy td {
+  padding: 16px;
+}
+
+.table-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.table-text-url {
+  color: #a855f7;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.table-text-date {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+/* Card de Logs */
+.card-logs {
+  min-height: 500px;
+}
+
+.logs-container {
+  max-height: 450px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.logs-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.logs-container::-webkit-scrollbar-track {
+  background: rgba(168, 85, 247, 0.1);
+  border-radius: 10px;
+}
+
+.logs-container::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 10px;
+}
+
+.log-item {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: rgba(168, 85, 247, 0.05);
+  border: 1px solid rgba(168, 85, 247, 0.1);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.log-item:hover {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.3);
+  transform: translateX(5px);
+}
+
+.log-content {
+  position: relative;
+}
+
+.log-user {
+  color: #a855f7;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.log-message {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.log-date {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+}
+
+.mr-1 {
+  margin-right: 4px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .dashboard-title {
+    font-size: 24px;
+  }
+
+  .stat-number {
+    font-size: 28px;
+  }
+
+  .table-galaxy {
+    font-size: 12px;
+  }
+
+  .table-galaxy th,
+  .table-galaxy td {
+    padding: 12px 8px;
+  }
 }
 </style>
