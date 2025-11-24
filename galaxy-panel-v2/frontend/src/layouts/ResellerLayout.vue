@@ -31,6 +31,15 @@
               </router-link>
             </li>
 
+            <!-- Alterar Senha -->
+            <li class="nav-item">
+              <router-link class="nav-link" :class="{ 'active': isActive('/reseller/change-password') }" to="/reseller/change-password">
+                <span class="shape1"></span><span class="shape2"></span>
+                <i class="fas fa-key sidemenu-icon"></i>
+                <span class="sidemenu-label">Alterar Senha</span>
+              </router-link>
+            </li>
+
             <!-- Servidores -->
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('servers')">

@@ -172,6 +172,12 @@ const router = createRouter({
           meta: { title: 'Dashboard Revendedor', requiresAuth: true, userType: 'reseller' }
         },
         {
+          path: 'change-password',
+          name: 'ResellerChangePassword',
+          component: () => import('@/views/resellers/ChangePassword.vue'),
+          meta: { title: 'Alterar Senha', requiresAuth: true, userType: 'reseller' }
+        },
+        {
           path: 'servers',
           name: 'ResellerServers',
           component: () => import('@/views/resellers/ServersList.vue'),
