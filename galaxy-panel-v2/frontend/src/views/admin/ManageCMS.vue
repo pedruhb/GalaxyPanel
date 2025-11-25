@@ -1,203 +1,274 @@
 <template>
-  <!-- Row -->
-  <div class="row row-sm mt-xl-4">
-    <div class="col-lg-12 col-md-12">
-      <div class="card custom-card">
-        <div class="card-body">
-          <div>
-            <h6 class="main-content-label mb-1">Gestão de CMS</h6>
-            <p class="text-muted card-sub-title">Gerencie as CMS disponíveis para instalação nos servidores.</p>
-          </div>
+  <!-- Gestão de CMS - Tema Galaxy -->
+  <div class="page-galaxy">
+    <div class="page-header mb-4">
+      <h1 class="page-title">
+        <i class="fas fa-cogs mr-2"></i>
+        Gestão de CMS
+      </h1>
+      <p class="page-subtitle">Gerencie as CMS disponíveis para instalação nos servidores</p>
+    </div>
 
-          <!-- Botão adicionar -->
-          <div class="mb-4">
-            <button class="btn ripple btn-main-primary" @click="showUploadModal = true">
-              <i class="fas fa-upload mr-2"></i>
-              Adicionar Nova CMS
-            </button>
-          </div>
-
-          <!-- Alertas -->
-          <div v-if="successMessage" class="alert alert-solid-success mg-b-0" role="alert">
-            <button aria-label="Close" class="close" data-dismiss="alert" type="button" @click="successMessage = ''">
-              <span aria-hidden="true">&times;</span>
-            </button>
-            <strong>Sucesso!</strong> {{ successMessage }}
-          </div>
-
-          <div v-if="errorMessage" class="alert alert-solid-danger mg-b-0" role="alert">
-            <button aria-label="Close" class="close" data-dismiss="alert" type="button" @click="errorMessage = ''">
-              <span aria-hidden="true">&times;</span>
-            </button>
-            <strong>Erro!</strong> {{ errorMessage }}
-          </div>
-
-          <!-- Lista de CMS -->
-          <div class="table-responsive">
-            <table class="table" id="example1">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Versão</th>
-                  <th>Tamanho</th>
-                  <th>Data Upload</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="cms in cmsList" :key="cms.id">
-                  <td class="text-primary">
-                    <div class="d-flex align-items-center">
-                      <div class="cms-icon mr-3">
-                        <i class="fas fa-cube"></i>
-                      </div>
-                      <div>
-                        <strong>{{ cms.nome }}</strong>
-                        <br>
-                        <small class="text-muted">{{ cms.descricao }}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-primary">{{ cms.versao }}</td>
-                  <td class="text-primary">{{ cms.tamanho }}</td>
-                  <td class="text-primary">{{ formatDate(cms.data_upload) }}</td>
-                  <td class="text-primary">
-                    <span :class="getStatusBadgeClass(cms.status)">
-                      {{ cms.status === 'ativo' ? 'Ativo' : 'Inativo' }}
-                    </span>
-                  </td>
-                  <td class="text-primary">
-                    <button @click="downloadCMS(cms.id)" class="btn-action mr-2">
-                      <i class="fas fa-download"></i> Download
+    <!-- Lista de CMS -->
+    <div class="galaxy-card">
+      <div class="card-glow"></div>
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-cogs mr-2"></i>
+          CMS Disponíveis
+        </h3>
+        <button class="galaxy-btn galaxy-btn-primary galaxy-btn-small" @click="showUploadModal = true">
+          <i class="fas fa-plus mr-2"></i>
+          Adicionar CMS
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table-galaxy">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Versão</th>
+                <th>Tamanho</th>
+                <th>Data Upload</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="cms in cmsList" :key="cms.id">
+                <td><strong class="table-text">{{ cms.nome }}</strong></td>
+                <td><span class="table-text">{{ cms.versao }}</span></td>
+                <td><span class="table-text">{{ cms.tamanho }}</span></td>
+                <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
+                <td>
+                  <span class="status-badge" :class="cms.status === 'ativo' ? 'status-active' : 'status-inactive'">
+                    {{ cms.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn-action btn-primary" title="Download">
+                      <i class="fas fa-download"></i>
                     </button>
-                    <button @click="toggleStatus(cms.id)" class="btn-action mr-2">
-                      <i :class="cms.status === 'ativo' ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-                      {{ cms.status === 'ativo' ? 'Desativar' : 'Ativar' }}
+                    <button class="btn-action btn-secondary" title="Toggle Status">
+                      <i class="fas fa-eye"></i>
                     </button>
-                    <button @click="deleteCMS(cms.id)" class="btn-action btn-danger">
-                      <i class="fas fa-trash"></i> Excluir
+                    <button class="btn-action btn-danger" title="Excluir">
+                      <i class="fas fa-trash"></i>
                     </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="cmsList.length === 0">
+                <td colspan="6" class="text-center empty-state">
+                  <i class="fas fa-inbox"></i>
+                  <p>Nenhuma CMS cadastrada ainda</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Modal de upload de CMS -->
-  <div class="modal fade" :class="{ 'show d-block': showUploadModal }" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-xl" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Adicionar Nova CMS</h5>
-          <button type="button" class="close" @click="closeModal">
-            <span>&times;</span>
+    <!-- Modal de upload de CMS -->
+    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeModal">
+      <div class="cms-modal" @click.stop>
+        <div class="cms-modal-header">
+          <h3 class="cms-modal-title">
+            <i class="fas fa-upload mr-2"></i>
+            Adicionar Nova CMS
+          </h3>
+          <button class="cms-modal-close" @click="closeModal">
+            <i class="fas fa-times"></i>
           </button>
         </div>
-        <div class="modal-body">
+
+        <div class="cms-modal-body">
           <form @submit.prevent="handleUploadCMS">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Nome da CMS</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="cmsForm.nome"
-                    placeholder="Ex: Cosmic CMS"
-                    required
-                  >
-                </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-cube"></i> Nome da CMS
+                </label>
+                <input
+                  type="text"
+                  class="form-input"
+                  v-model="cmsForm.nome"
+                  placeholder="Ex: Cosmic CMS"
+                  required
+                >
               </div>
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Versão</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="cmsForm.versao"
-                    placeholder="Ex: 2.0.1"
-                    required
-                  >
-                </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-code-branch"></i> Versão
+                </label>
+                <input
+                  type="text"
+                  class="form-input"
+                  v-model="cmsForm.versao"
+                  placeholder="Ex: 2.0.1"
+                  required
+                >
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Descrição</label>
-                  <textarea
-                    class="form-control"
-                    v-model="cmsForm.descricao"
-                    rows="3"
-                    placeholder="Descrição da CMS..."
-                    required
-                  ></textarea>
-                </div>
+
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-file-alt"></i> Descrição
+                </label>
+                <textarea
+                  class="form-input"
+                  v-model="cmsForm.descricao"
+                  rows="3"
+                  placeholder="Descrição da CMS..."
+                  required
+                ></textarea>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Arquivo Compactado (ZIP)</label>
+
+              <!-- File Upload Melhorado -->
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-file-archive"></i> Arquivo Compactado (ZIP)
+                </label>
+                <div
+                  class="file-upload-area"
+                  :class="{ 'drag-over': isDragOver }"
+                  @dragover.prevent="handleDragOver"
+                  @dragleave.prevent="handleDragLeave"
+                  @drop.prevent="handleDrop"
+                  @click="$refs.fileInput.click()"
+                >
+                  <div class="file-upload-content">
+                    <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                    <div v-if="!cmsForm.arquivo">
+                      <p class="file-upload-text">
+                        <strong>Clique aqui</strong> ou arraste um arquivo ZIP
+                      </p>
+                      <p class="file-upload-hint">Apenas arquivos .zip são aceitos</p>
+                    </div>
+                    <div v-else class="file-upload-success">
+                      <i class="fas fa-check-circle"></i>
+                      <p><strong>{{ cmsForm.arquivo.name }}</strong></p>
+                      <p class="file-size">{{ formatFileSize(cmsForm.arquivo.size) }}</p>
+                      <button type="button" class="file-remove" @click.stop="removeFile">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
                   <input
+                    ref="fileInput"
                     type="file"
-                    class="form-control"
                     @change="handleFileSelect"
                     accept=".zip"
+                    style="display: none"
                     required
                   >
-                  <small class="text-muted">Selecione um arquivo ZIP contendo a CMS</small>
                 </div>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Path do Arquivo de Configuração</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="cmsForm.config_path"
-                    placeholder="Ex: config.php"
-                    required
+
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-folder"></i> Path do Arquivo de Configuração
+                </label>
+                <input
+                  type="text"
+                  class="form-input"
+                  v-model="cmsForm.config_path"
+                  placeholder="Ex: config.php"
+                  required
+                >
+              </div>
+
+              <!-- Seleção de Planos -->
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-crown"></i> Planos Permitidos
+                </label>
+                <div class="plans-selection">
+                  <div
+                    v-for="plan in availablePlans"
+                    :key="plan.id"
+                    class="plan-option"
+                    :class="{ 'selected': cmsForm.allowed_plans.includes(plan.id) }"
+                    @click="togglePlan(plan.id)"
                   >
-                  <small class="text-muted">Caminho relativo dentro do ZIP para o arquivo de configuração</small>
+                    <div class="plan-checkbox">
+                      <i v-if="cmsForm.allowed_plans.includes(plan.id)" class="fas fa-check"></i>
+                    </div>
+                    <div class="plan-info">
+                      <span class="plan-name">{{ plan.nome }}</span>
+                      <span class="plan-price">R$ {{ plan.preco }}/mês</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Conteúdo do Arquivo de Configuração</label>
-                  <textarea
-                    class="form-control"
-                    v-model="cmsForm.config_content"
-                    rows="10"
-                    placeholder="Cole aqui o conteúdo do arquivo de configuração com as variáveis..."
-                    required
-                  ></textarea>
-                  <small class="text-muted">
-                    Use variáveis como {hotel_nome}, {hotel_url}, {db_host}, {db_name}, {db_user}, {db_pass}
-                  </small>
-                </div>
+
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-code"></i> Conteúdo do Arquivo de Configuração
+                </label>
+                <textarea
+                  class="form-input"
+                  v-model="cmsForm.config_content"
+                  rows="8"
+                  placeholder="Cole aqui o conteúdo do arquivo de configuração com as variáveis..."
+                  required
+                ></textarea>
+                <small class="text-muted">
+                  Use variáveis como {hotel_nome}, {hotel_url}, {db_host}, {db_name}, {db_user}, {db_pass}
+                </small>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Prints/Screenshots (máx. 10)</label>
-                  <input
-                    type="file"
-                    class="form-control"
-                    @change="handleScreenshotsSelect"
-                    accept="image/*"
-                    multiple
+
+              <!-- Screenshots Upload -->
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-images"></i> Prints/Screenshots (máx. 10)
+                </label>
+                <div class="screenshots-upload">
+                  <div
+                    v-for="(screenshot, index) in cmsForm.screenshots"
+                    :key="index"
+                    class="screenshot-preview"
                   >
-                  <small class="text-muted">Selecione até 10 imagens para demonstração</small>
+                    <img :src="URL.createObjectURL(screenshot)" alt="Screenshot">
+                    <button type="button" class="screenshot-remove" @click="removeScreenshot(index)">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  <div
+                    v-if="cmsForm.screenshots.length < 10"
+                    class="screenshot-add"
+                    @click="$refs.screenshotInput.click()"
+                  >
+                    <i class="fas fa-plus"></i>
+                    <span>Adicionar</span>
+                  </div>
                 </div>
+                <input
+                  ref="screenshotInput"
+                  type="file"
+                  @change="handleScreenshotsSelect"
+                  accept="image/*"
+                  multiple
+                  style="display: none"
+                >
+                <small class="text-muted">
+                  {{ cmsForm.screenshots.length }}/10 imagens selecionadas
+                </small>
               </div>
             </div>
 
-            <div class="form-group text-right">
-              <button type="button" class="btn btn-secondary mr-2" @click="closeModal">Cancelar</button>
-              <button class="btn ripple btn-main-primary" :disabled="uploading" type="submit">
-                <span v-if="uploading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+            <div class="form-actions">
+              <button class="btn btn-primary" :disabled="uploading" type="submit">
+                <i v-if="!uploading" class="fas fa-upload"></i>
+                <span v-if="uploading" class="spinner"></span>
                 {{ uploading ? 'Enviando...' : 'Enviar CMS' }}
+              </button>
+              <button type="button" class="btn btn-secondary" @click="closeModal">
+                <i class="fas fa-times"></i>
+                Cancelar
               </button>
             </div>
           </form>
@@ -205,9 +276,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Backdrop do modal -->
-  <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeModal"></div>
 </template>
 
 <script setup lang="ts">
@@ -228,8 +296,15 @@ interface CMS {
 const cmsList = ref<CMS[]>([])
 const showUploadModal = ref(false)
 const uploading = ref(false)
-const successMessage = ref('')
-const errorMessage = ref('')
+const isDragOver = ref(false)
+
+// Dados simulados de planos disponíveis
+const availablePlans = ref([
+  { id: 1, nome: 'Básico', preco: '29.90' },
+  { id: 2, nome: 'Profissional', preco: '59.90' },
+  { id: 3, nome: 'Premium', preco: '99.90' },
+  { id: 4, nome: 'Enterprise', preco: '149.90' }
+])
 
 const cmsForm = reactive({
   nome: '',
@@ -238,35 +313,25 @@ const cmsForm = reactive({
   arquivo: null as File | null,
   config_path: '',
   config_content: '',
-  screenshots: [] as File[]
+  screenshots: [] as File[],
+  allowed_plans: [] as number[]
 })
 
 const formatDate = (timestamp: number) => {
   return new Date(timestamp).toLocaleDateString('pt-BR')
 }
 
-const getStatusBadgeClass = (status: string) => {
-  return status === 'ativo'
-    ? 'badge badge-success'
-    : 'badge badge-secondary'
-}
-
-const handleFileSelect = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (file) {
-    cmsForm.arquivo = file
-  }
-}
-
-const handleScreenshotsSelect = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  const files = Array.from(target.files || [])
-  cmsForm.screenshots = files.slice(0, 10) // Máximo 10 arquivos
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
 const closeModal = () => {
   showUploadModal.value = false
+  isDragOver.value = false
   // Reset form
   cmsForm.nome = ''
   cmsForm.versao = ''
@@ -275,14 +340,69 @@ const closeModal = () => {
   cmsForm.config_path = ''
   cmsForm.config_content = ''
   cmsForm.screenshots = []
+  cmsForm.allowed_plans = []
+}
+
+// Drag & Drop handlers
+const handleDragOver = (event: DragEvent) => {
+  isDragOver.value = true
+}
+
+const handleDragLeave = (event: DragEvent) => {
+  isDragOver.value = false
+}
+
+const handleDrop = (event: DragEvent) => {
+  isDragOver.value = false
+  const files = event.dataTransfer?.files
+  if (files && files.length > 0) {
+    const file = files[0]
+    if (file.type === 'application/zip' || file.name.endsWith('.zip')) {
+      cmsForm.arquivo = file
+    } else {
+      alert('Apenas arquivos ZIP são aceitos.')
+    }
+  }
+}
+
+// File management
+const handleFileSelect = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    cmsForm.arquivo = file
+  }
+}
+
+const removeFile = () => {
+  cmsForm.arquivo = null
+}
+
+// Plan selection
+const togglePlan = (planId: number) => {
+  const index = cmsForm.allowed_plans.indexOf(planId)
+  if (index > -1) {
+    cmsForm.allowed_plans.splice(index, 1)
+  } else {
+    cmsForm.allowed_plans.push(planId)
+  }
+}
+
+// Screenshot management
+const handleScreenshotsSelect = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const files = Array.from(target.files || [])
+  cmsForm.screenshots = files.slice(0, 10) // Máximo 10 arquivos
+}
+
+const removeScreenshot = (index: number) => {
+  cmsForm.screenshots.splice(index, 1)
 }
 
 const handleUploadCMS = async () => {
   if (uploading.value) return
 
   uploading.value = true
-  successMessage.value = ''
-  errorMessage.value = ''
 
   try {
     // Validações
@@ -290,7 +410,11 @@ const handleUploadCMS = async () => {
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
     }
 
-    // Simulação do upload - será substituído pela API real
+    if (cmsForm.allowed_plans.length === 0) {
+      throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
+    }
+
+    // Simulação do upload
     await new Promise(resolve => setTimeout(resolve, 2000))
 
     // Adicionar à lista
@@ -299,7 +423,7 @@ const handleUploadCMS = async () => {
       nome: cmsForm.nome,
       versao: cmsForm.versao,
       descricao: cmsForm.descricao,
-      tamanho: cmsForm.arquivo ? (cmsForm.arquivo.size / 1024 / 1024).toFixed(2) + ' MB' : '0 MB',
+      tamanho: cmsForm.arquivo ? formatFileSize(cmsForm.arquivo.size) : '0 MB',
       data_upload: Date.now(),
       status: 'ativo',
       config_path: cmsForm.config_path,
@@ -307,279 +431,888 @@ const handleUploadCMS = async () => {
     }
 
     cmsList.value.unshift(newCMS)
-    successMessage.value = 'CMS enviada com sucesso!'
+    alert('CMS enviada com sucesso!')
     closeModal()
   } catch (error: any) {
-    errorMessage.value = error.message || 'Erro ao enviar CMS.'
+    alert(error.message || 'Erro ao enviar CMS.')
   } finally {
     uploading.value = false
   }
 }
 
-const downloadCMS = async (cmsId: number) => {
-  // Simulação de download
-  console.log('Download CMS:', cmsId)
-  // Aqui seria implementado o download real
-}
-
-const toggleStatus = async (cmsId: number) => {
-  const cms = cmsList.value.find(c => c.id === cmsId)
-  if (cms) {
-    cms.status = cms.status === 'ativo' ? 'inativo' : 'ativo'
-    successMessage.value = `CMS ${cms.status === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`
-  }
-}
-
-const deleteCMS = async (cmsId: number) => {
-  if (!confirm('Tem certeza que deseja excluir esta CMS? Esta ação não pode ser desfeita.')) {
-    return
-  }
-
-  try {
-    cmsList.value = cmsList.value.filter(c => c.id !== cmsId)
-    successMessage.value = 'CMS excluída com sucesso!'
-  } catch (error) {
-    errorMessage.value = 'Erro ao excluir CMS.'
-  }
-}
-
-const loadCMS = async () => {
-  try {
-    // Dados simulados - será substituído pela API real
-    cmsList.value = [
-      {
-        id: 1,
-        nome: 'Cosmic CMS',
-        versao: '2.1.0',
-        descricao: 'CMS completa para hotéis Habbo com interface moderna',
-        tamanho: '45.2 MB',
-        data_upload: Date.now() - 86400000,
-        status: 'ativo',
-        config_path: 'config.php',
-        screenshots: []
-      },
-      {
-        id: 2,
-        nome: 'Galaxy CMS',
-        versao: '1.8.5',
-        descricao: 'CMS leve e otimizada para performance',
-        tamanho: '32.8 MB',
-        data_upload: Date.now() - 172800000,
-        status: 'ativo',
-        config_path: 'application/config.php',
-        screenshots: []
-      }
-    ]
-  } catch (error) {
-    errorMessage.value = 'Erro ao carregar lista de CMS.'
-  }
-}
-
 onMounted(() => {
-  loadCMS()
+  // Carregar dados simulados
+  cmsList.value = [
+    {
+      id: 1,
+      nome: 'Cosmic CMS',
+      versao: '2.1.0',
+      descricao: 'CMS completa para hotéis Habbo',
+      tamanho: '45.2 MB',
+      data_upload: Date.now() - 86400000,
+      status: 'ativo',
+      config_path: 'config.php',
+      screenshots: []
+    },
+    {
+      id: 2,
+      nome: 'Galaxy CMS',
+      versao: '1.8.5',
+      descricao: 'CMS leve e otimizada para performance',
+      tamanho: '32.8 MB',
+      data_upload: Date.now() - 172800000,
+      status: 'ativo',
+      config_path: 'application/config.php',
+      screenshots: []
+    }
+  ]
 })
 </script>
 
 <style scoped>
-.main-content-label {
+.page-galaxy {
+  width: 100%;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: left;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
+  margin: 0;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+/* Galaxy Card */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 0 24px;
+  margin-bottom: 24px;
+}
+
+.card-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+/* Galaxy Buttons */
+.galaxy-btn {
+  padding: 12px 24px;
+  border-radius: 12px;
   font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 0.25rem;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+  justify-content: center;
 }
 
-.card-sub-title {
+.galaxy-btn-primary {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+.galaxy-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+}
+
+.galaxy-btn-small {
+  padding: 8px 16px;
   font-size: 13px;
-  color: #64748b;
-  margin-bottom: 1rem;
+  min-width: auto;
 }
 
-.text-primary {
-  color: #6259ca !important;
+/* Table Styles */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-galaxy {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+.table-galaxy thead {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy th {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+}
+
+.table-galaxy tbody tr {
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  transition: all 0.2s ease;
+}
+
+.table-galaxy tbody tr:hover {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy td {
+  padding: 16px;
+}
+
+.table-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.table-text-date {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-inactive {
+  background: rgba(156, 163, 175, 0.2);
+  color: #9ca3af;
+  border: 1px solid rgba(156, 163, 175, 0.3);
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .btn-action {
-  background-color: transparent !important;
+  padding: 8px 12px;
   border: none;
-  padding: 4px 8px;
-  color: #9b92ff;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 12px;
-  border-radius: 4px;
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
 }
 
-.btn-action:hover {
-  background: rgba(155, 146, 255, 0.1);
-  color: #6259ca;
+.btn-primary {
+  background: rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover {
+  background: rgba(168, 85, 247, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(168, 85, 247, 0.8);
 }
 
 .btn-danger {
-  color: #dc2626 !important;
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .btn-danger:hover {
-  color: #b91c1c !important;
-  background: rgba(220, 38, 38, 0.1) !important;
+  background: rgba(239, 68, 68, 0.3);
+  transform: translateY(-1px);
 }
 
-.cms-icon {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+/* Empty State */
+.text-center {
+  text-align: center;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.empty-state i {
+  font-size: 64px;
+  margin-bottom: 20px;
+  display: block;
+  color: rgba(168, 85, 247, 0.5);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* ===== MODAL SIMPLES QUE FUNCIONA ===== */
+.cms-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 20px;
+}
+
+.cms-modal {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(49, 46, 129, 0.95));
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: white;
+}
+
+/* Scrollbar Galaxy Theme */
+.cms-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.cms-modal::-webkit-scrollbar-track {
+  background: rgba(20, 20, 40, 0.5);
+  border-radius: 4px;
+}
+
+.cms-modal::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 4px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.cms-modal::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5a67d8, #6b46c1);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.5);
+}
+
+/* Firefox scrollbar */
+.cms-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #667eea rgba(20, 20, 40, 0.5);
+}
+
+.cms-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 30px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.cms-modal-title {
+  font-size: 24px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.cms-modal-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
   border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.cms-modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.cms-modal-body {
+  padding: 30px;
+}
+
+/* ===== FORMULÁRIO NO MODAL ===== */
+
+/* Formulários */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-input {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Textarea */
+.form-input[rows] {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* File input */
+.form-input[type="file"] {
+  padding: 8px 14px;
+}
+
+/* ===== FILE UPLOAD MELHORADO ===== */
+
+.file-upload-area {
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(20, 20, 40, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.file-upload-area:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(20, 20, 40, 0.7);
+}
+
+.file-upload-area.drag-over {
+  border-color: rgba(168, 85, 247, 0.8);
+  background: rgba(168, 85, 247, 0.1);
+  transform: scale(1.02);
+}
+
+.file-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-upload-icon {
+  font-size: 48px;
+  color: rgba(168, 85, 247, 0.6);
+  margin-bottom: 8px;
+}
+
+.file-upload-text {
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.file-upload-hint {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.file-upload-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-upload-success i {
+  font-size: 32px;
+  color: #22c55e;
+}
+
+.file-upload-success strong {
+  color: white;
+  font-size: 16px;
+}
+
+.file-size {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.file-remove {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.file-remove:hover {
+  background: rgba(239, 68, 68, 0.3);
+  transform: scale(1.1);
+}
+
+/* ===== SELEÇÃO DE PLANOS ===== */
+
+.plans-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.plan-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  background: rgba(20, 20, 40, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.plan-option:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  background: rgba(20, 20, 40, 0.7);
+}
+
+.plan-option.selected {
+  border-color: rgba(168, 85, 247, 0.8);
+  background: rgba(168, 85, 247, 0.1);
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+}
+
+.plan-checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(168, 85, 247, 0.4);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 20, 40, 0.8);
+  transition: all 0.3s ease;
+}
+
+.plan-option.selected .plan-checkbox {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.8);
+}
+
+.plan-option.selected .plan-checkbox i {
+  color: rgba(168, 85, 247, 1);
+  font-size: 12px;
+}
+
+.plan-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-name {
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.plan-price {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+/* ===== SCREENSHOTS UPLOAD ===== */
+
+.screenshots-upload {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.screenshot-preview {
+  position: relative;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.screenshot-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screenshot-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(239, 68, 68, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-}
-
-.alert-solid-success {
-  background: #d1fae5;
-  color: #065f46;
-  border: none;
-}
-
-.alert-solid-danger {
-  background: #fee2e2;
-  color: #dc2626;
-  border: none;
-}
-
-.close {
-  background: none;
-  border: none;
-  font-size: 1.25rem;
-  line-height: 1;
-  color: inherit;
-  opacity: 0.8;
   cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
 }
 
-.close:hover {
-  opacity: 1;
+.screenshot-remove:hover {
+  background: rgba(239, 68, 68, 1);
+  transform: scale(1.1);
 }
 
-/* Modal styles */
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1055;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  outline: 0;
-  display: none;
-}
-
-.modal.show {
-  display: block;
-}
-
-.modal-dialog {
-  position: relative;
-  width: auto;
-  margin: 0.5rem;
-  pointer-events: none;
-}
-
-.modal-xl {
-  max-width: 1140px;
-}
-
-.modal-content {
-  position: relative;
+.screenshot-add {
+  aspect-ratio: 16/9;
+  border: 2px dashed rgba(168, 85, 247, 0.4);
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  pointer-events: auto;
-  background-color: #fff;
-  background-clip: padding-box;
-  border: 1px solid rgba(0,0,0,.2);
-  border-radius: 0.3rem;
-  outline: 0;
-}
-
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1rem;
-  border-bottom: 1px solid #dee2e6;
-  border-top-left-radius: calc(0.3rem - 1px);
-  border-top-right-radius: calc(0.3rem - 1px);
-}
-
-.modal-title {
-  margin-bottom: 0;
-  line-height: 1.5;
-}
-
-.modal-body {
-  position: relative;
-  flex: 1 1 auto;
-  padding: 1rem;
-}
-
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1050;
-  width: 100vw;
-  height: 100vh;
-  background-color: #000;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  vertical-align: baseline;
-  border-radius: 0.25rem;
-}
-
-.badge-success {
-  background-color: #10b981;
-  color: white;
-}
-
-.badge-secondary {
-  background-color: #64748b;
-  color: white;
-}
-
-.text-right {
-  text-align: right;
-}
-
-.mr-2 {
-  margin-right: 0.5rem;
-}
-
-.mr-3 {
-  margin-right: 0.75rem;
-}
-
-.d-flex {
-  display: flex;
-}
-
-.align-items-center {
   align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(20, 20, 40, 0.5);
 }
 
-.spinner-border-sm {
-  width: 1rem;
-  height: 1rem;
+.screenshot-add:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(20, 20, 40, 0.7);
 }
 
+.screenshot-add i {
+  font-size: 24px;
+  color: rgba(168, 85, 247, 0.6);
+  margin-bottom: 4px;
+}
+
+.screenshot-add span {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ===== FORM ACTIONS ===== */
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Spinner */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Text muted */
 .text-muted {
-  color: #6c757d;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .page-galaxy {
+    padding: 15px;
+  }
+
+  .page-title {
+    font-size: 28px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 20px 0 20px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .table-responsive {
+    font-size: 14px;
+  }
+
+  .table-galaxy th,
+  .table-galaxy td {
+    padding: 12px 8px;
+  }
+
+  .table-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+
+  /* Modal Responsivo */
+  .cms-modal-overlay {
+    padding: 10px;
+  }
+
+  .cms-modal {
+    max-width: 95%;
+    max-height: 85vh;
+    margin: 0 auto;
+  }
+
+  .cms-modal-header {
+    padding: 20px;
+  }
+
+  .cms-modal-title {
+    font-size: 20px;
+  }
+
+  .cms-modal-body {
+    padding: 20px;
+  }
+
+  /* Formulário Responsivo */
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .plans-selection {
+    grid-template-columns: 1fr;
+  }
+
+  .screenshots-upload {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .file-upload-area {
+    padding: 30px 15px;
+  }
+
+  .file-upload-icon {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cms-modal-header {
+    padding: 16px;
+  }
+
+  .cms-modal {
+    max-height: 90vh;
+  }
+
+  .cms-modal-body {
+    padding: 16px;
+  }
+
+  .screenshots-upload {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  }
+
+  .cms-modal-title {
+    font-size: 18px;
+  }
 }
 </style>

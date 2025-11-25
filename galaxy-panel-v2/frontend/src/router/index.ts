@@ -5,24 +5,73 @@ const router = createRouter({
   linkActiveClass: 'active',
   linkExactActiveClass: 'active',
   routes: [
+    // ===== ROTA RAIZ =====
+    {
+      path: '/',
+      component: () => import('@/layouts/ClientLayout.vue'),
+      meta: { requiresAuth: true, userType: 'client' },
+      children: [
+        {
+          path: '',
+          redirect: '/dashboard'
+        },
+        {
+          path: 'dashboard',
+          name: 'ClientDashboard',
+          component: () => import('@/views/user/Dashboard.vue'),
+          meta: { title: 'GalaxyPanel - Dashboard', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'emulator/manage',
+          name: 'EmulatorManage',
+          component: () => import('@/views/user/emulator/Manage.vue'),
+          meta: { title: 'GalaxyPanel - Gerenciamento do Emulador', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'emulator/plugins',
+          name: 'EmulatorPlugins',
+          component: () => import('@/views/user/emulator/Plugins.vue'),
+          meta: { title: 'GalaxyPanel - Gerenciamento de Plugins', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'emulator/settings',
+          name: 'EmulatorSettings',
+          component: () => import('@/views/user/emulator/Settings.vue'),
+          meta: { title: 'GalaxyPanel - Configurações do Emulador', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'emulator/texts',
+          name: 'EmulatorTexts',
+          component: () => import('@/views/user/emulator/Texts.vue'),
+          meta: { title: 'GalaxyPanel - Edição de Textos', requiresAuth: true, userType: 'client' }
+        }
+      ]
+    },
+
     // ===== ROTAS DE AUTENTICAÇÃO =====
+    {
+      path: '/login',
+      name: 'ClientLogin',
+      component: () => import('@/views/auth/ClientLogin.vue'),
+      meta: { title: 'GalaxyPanel - Login', layout: 'auth' }
+    },
     {
       path: '/admin/login',
       name: 'AdminLogin',
       component: () => import('@/views/auth/AdminLogin.vue'),
-      meta: { title: 'Login Administrador', layout: 'auth' }
+      meta: { title: 'GalaxyPanel ADM - Login', layout: 'auth' }
     },
     {
       path: '/reseller/login',
       name: 'ResellerLogin',
       component: () => import('@/views/auth/ResellerLogin.vue'),
-      meta: { title: 'Login Revendedor', layout: 'auth' }
+      meta: { title: 'GalaxyPanel REV - Login', layout: 'auth' }
     },
     {
       path: '/forgot-password',
       name: 'ForgotPassword',
       component: () => import('@/views/auth/ForgotPassword.vue'),
-      meta: { title: 'Esqueceu a Senha', layout: 'auth' }
+      meta: { title: 'GalaxyPanel - Esqueceu a Senha', layout: 'auth' }
     },
 
     // ===== ROTAS DE ADMIN =====
@@ -40,85 +89,85 @@ const router = createRouter({
           path: 'dashboard',
           name: 'AdminDashboard',
           component: () => import('@/views/admin/Dashboard.vue'),
-          meta: { title: 'Dashboard', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Dashboard', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'servers',
           name: 'AdminServers',
           component: () => import('@/views/admin/ServersList.vue'),
-          meta: { title: 'Lista de Servidores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Servidores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'servers/create',
           name: 'AdminServersCreate',
           component: () => import('@/views/admin/ServersCreate.vue'),
-          meta: { title: 'Criar Servidor', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Criar Servidor', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'servers/plans',
           name: 'AdminServersPlans',
           component: () => import('@/views/admin/ServersPlans.vue'),
-          meta: { title: 'Planos de Servidores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Planos de Servidores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'manage/cms',
           name: 'AdminManageCMS',
           component: () => import('@/views/admin/ManageCMS.vue'),
-          meta: { title: 'Gestão de CMS', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Gestão de CMS', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'manage/db',
           name: 'AdminManageDB',
           component: () => import('@/views/admin/ManageDB.vue'),
-          meta: { title: 'Gestão de Banco', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Gestão de Banco', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'resellers',
           name: 'AdminResellers',
           component: () => import('@/views/admin/ResellersList.vue'),
-          meta: { title: 'Lista de Revendedores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Revendedores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'resellers/plans',
           name: 'AdminResellersPlans',
           component: () => import('@/views/admin/ResellersPlans.vue'),
-          meta: { title: 'Planos de Revendedores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Planos de Revendedores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'activity/admin',
           name: 'AdminActivityAdmin',
           component: () => import('@/views/admin/ActivityAdmin.vue'),
-          meta: { title: 'Logs de Admin', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Logs de Admin', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'activity/resellers',
           name: 'AdminActivityResellers',
           component: () => import('@/views/admin/ActivityResellers.vue'),
-          meta: { title: 'Logs de Revendedores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Logs de Revendedores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'activity/servers',
           name: 'AdminActivityServers',
           component: () => import('@/views/admin/ActivityServers.vue'),
-          meta: { title: 'Logs de Servidores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Logs de Servidores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'messages/servers',
           name: 'AdminMessagesServers',
           component: () => import('@/views/admin/MessagesServers.vue'),
-          meta: { title: 'Mensagens para Servidores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Mensagens para Servidores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'messages/resellers',
           name: 'AdminMessagesResellers',
           component: () => import('@/views/admin/MessagesResellers.vue'),
-          meta: { title: 'Mensagens para Revendedores', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - Mensagens para Revendedores', requiresAuth: true, userType: 'admin' }
         },
         {
           path: 'api',
           name: 'AdminAPI',
           component: () => import('@/views/admin/API.vue'),
-          meta: { title: 'API & Documentação', requiresAuth: true, userType: 'admin' }
+          meta: { title: 'GalaxyPanel ADM - API & Documentação', requiresAuth: true, userType: 'admin' }
         }
       ]
     },
@@ -131,84 +180,53 @@ const router = createRouter({
       children: [
         {
           path: '',
-          redirect: () => {
-            const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
-            const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
-            if (token && userStr) {
-              try {
-                const user = JSON.parse(userStr)
-                if (user.type === 'reseller') {
-                  return '/reseller/dashboard'
-                }
-              } catch (error) {
-                // Erro ao parsear, redirecionar para login
-              }
-            }
-            return '/admin/login'
-          }
-        },
-        {
-          path: 'index',
-          redirect: () => {
-            const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
-            const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
-            if (token && userStr) {
-              try {
-                const user = JSON.parse(userStr)
-                if (user.type === 'reseller') {
-                  return '/reseller/dashboard'
-                }
-              } catch (error) {
-                // Erro ao parsear, redirecionar para login
-              }
-            }
-            return '/admin/login'
-          }
+          redirect: '/reseller/login'
         },
         {
           path: 'dashboard',
           name: 'ResellerDashboard',
           component: () => import('@/views/resellers/Dashboard.vue'),
-          meta: { title: 'Dashboard Revendedor', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - Dashboard', requiresAuth: true, userType: 'reseller' }
         },
         {
           path: 'change-password',
           name: 'ResellerChangePassword',
           component: () => import('@/views/resellers/ChangePassword.vue'),
-          meta: { title: 'Alterar Senha', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - Alterar Senha', requiresAuth: true, userType: 'reseller' }
         },
         {
           path: 'servers',
           name: 'ResellerServers',
           component: () => import('@/views/resellers/ServersList.vue'),
-          meta: { title: 'Meus Servidores', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - Servidores', requiresAuth: true, userType: 'reseller' }
         },
         {
           path: 'servers/create',
           name: 'ResellerServersCreate',
           component: () => import('@/views/resellers/ServersCreate.vue'),
-          meta: { title: 'Criar Servidor', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - Criar Servidor', requiresAuth: true, userType: 'reseller' }
         },
         {
           path: 'api',
           name: 'ResellerAPI',
           component: () => import('@/views/resellers/API.vue'),
-          meta: { title: 'API & Documentação', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - API & Documentação', requiresAuth: true, userType: 'reseller' }
         },
         {
           path: 'messages/servers',
           name: 'ResellerMessagesServers',
           component: () => import('@/views/resellers/MessagesServers.vue'),
-          meta: { title: 'Mensagens para Servidores', requiresAuth: true, userType: 'reseller' }
+          meta: { title: 'GalaxyPanel REV - Mensagens para Servidores', requiresAuth: true, userType: 'reseller' }
         }
       ]
     },
+
 
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
       component: () => import('@/views/NotFound.vue'),
-      meta: { title: 'Página Não Encontrada', layout: 'auth' }
+      meta: { title: 'GalaxyPanel - Página Não Encontrada', layout: 'auth' }
     }
   ]
 })
@@ -225,15 +243,15 @@ const clearAuthData = () => {
 
 // Guard de autenticação
 router.beforeEach((to, from, next) => {
-  document.title = `${to.meta?.title || 'GalaxyPanel'} - GalaxyPanel`
+  document.title = to.meta?.title || 'GalaxyPanel'
 
   // Verificar se o usuário está autenticado (localStorage ou sessionStorage)
   const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
   const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
 
   // Páginas públicas - permitir acesso sem autenticação
-  const publicPages = ['/admin/login', '/reseller/login', '/forgot-password', '/']
-  const loginPages = ['/admin/login', '/reseller/login', '/forgot-password']
+  const publicPages = ['/login', '/admin/login', '/reseller/login', '/forgot-password']
+  const loginPages = ['/login', '/admin/login', '/reseller/login', '/forgot-password']
 
   if (publicPages.includes(to.path)) {
     // Se está indo para uma página de login e já está autenticado, redirecionar para dashboard apropriado
@@ -244,6 +262,8 @@ router.beforeEach((to, from, next) => {
           next('/admin/dashboard')
         } else if (user.type === 'reseller') {
           next('/reseller/dashboard')
+        } else if (user.type === 'client') {
+          next('/dashboard')
         }
         return
       } catch (error) {
@@ -262,8 +282,8 @@ router.beforeEach((to, from, next) => {
     } else if (to.path.startsWith('/reseller')) {
       next('/reseller/login')
     } else {
-      // Rota não reconhecida, redirecionar para login admin
-      next('/admin/login')
+      // Sistema cliente - redirecionar para login cliente
+      next('/login')
     }
     return
   }
@@ -272,16 +292,9 @@ router.beforeEach((to, from, next) => {
   try {
     const user = JSON.parse(userStr)
 
-    // Verificar se o usuário tem acesso à rota solicitada
-    if (to.meta?.userType && to.meta.userType !== user.type) {
-      // Usuário não tem acesso à rota, redirecionar para seu dashboard
-      if (user.type === 'admin') {
-        next('/admin/dashboard')
-      } else if (user.type === 'reseller') {
-        next('/reseller/dashboard')
-      }
-      return
-    }
+    // Permitir acesso a qualquer área se o usuário estiver autenticado
+    // As três áreas são independentes e podem ser acessadas simultaneamente
+    // A verificação de permissões será feita no backend
 
     // Permitir navegação imediatamente se houver token
     // Verificação de token será feita em background (não bloqueia navegação)

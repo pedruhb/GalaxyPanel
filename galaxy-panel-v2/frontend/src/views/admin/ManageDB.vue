@@ -1,159 +1,212 @@
 <template>
-  <!-- Row -->
-  <div class="row row-sm mt-xl-4">
-    <div class="col-lg-12 col-md-12">
-      <div class="card custom-card">
-        <div class="card-body">
-          <div>
-            <h6 class="main-content-label mb-1">Gestão de Banco de Dados</h6>
-            <p class="text-muted card-sub-title">Gerencie os releases de banco de dados disponíveis para instalação.</p>
-          </div>
+  <!-- Gestão de Banco de Dados - Tema Galaxy -->
+  <div class="page-galaxy">
+    <div class="page-header mb-4">
+      <h1 class="page-title">
+        <i class="fas fa-database mr-2"></i>
+        Gestão de Banco de Dados
+      </h1>
+      <p class="page-subtitle">Gerencie os releases de banco de dados disponíveis para instalação</p>
+    </div>
 
-          <!-- Botão adicionar -->
-          <div class="mb-4">
-            <button class="btn ripple btn-main-primary" @click="showUploadModal = true">
-              <i class="fas fa-upload mr-2"></i>
-              Adicionar Novo Banco
-            </button>
-          </div>
+    <!-- Alertas -->
+    <div v-if="successMessage" class="alert alert-success mb-4" role="alert">
+      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <strong>Sucesso!</strong> {{ successMessage }}
+    </div>
 
-          <!-- Alertas -->
-          <div v-if="successMessage" class="alert alert-solid-success mg-b-0" role="alert">
-            <button aria-label="Close" class="close" data-dismiss="alert" type="button" @click="successMessage = ''">
-              <span aria-hidden="true">&times;</span>
-            </button>
-            <strong>Sucesso!</strong> {{ successMessage }}
-          </div>
+    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">
+      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <strong>Erro!</strong> {{ errorMessage }}
+    </div>
 
-          <!-- Lista de bancos -->
-          <div class="table-responsive">
-            <table class="table" id="example1">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Versão</th>
-                  <th>Tamanho</th>
-                  <th>Data Upload</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="db in databases" :key="db.id" :class="{ 'table-primary': db.is_default }">
-                  <td class="text-primary">
-                    <div class="d-flex align-items-center">
-                      <div class="db-icon mr-3">
-                        <i class="fas fa-database"></i>
-                      </div>
-                      <div>
-                        <strong>{{ db.nome }}</strong>
-                        <br>
-                        <small class="text-muted">{{ db.descricao }}</small>
-                        <span v-if="db.is_default" class="badge badge-primary ml-2">Padrão</span>
-                      </div>
+    <!-- Lista de bancos -->
+    <div class="galaxy-card">
+      <div class="card-glow"></div>
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-database mr-2"></i>
+          Bancos Disponíveis
+        </h3>
+        <button class="galaxy-btn galaxy-btn-primary galaxy-btn-small" @click="showUploadModal = true">
+          <i class="fas fa-plus mr-2"></i>
+          Adicionar Banco
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table-galaxy">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Versão</th>
+                <th>Tamanho</th>
+                <th>Data Upload</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="db in databases" :key="db.id">
+                <td>
+                  <div class="table-content">
+                    <div class="db-icon">
+                      <i class="fas fa-database"></i>
                     </div>
-                  </td>
-                  <td class="text-primary">{{ db.versao }}</td>
-                  <td class="text-primary">{{ db.tamanho }}</td>
-                  <td class="text-primary">{{ formatDate(db.data_upload) }}</td>
-                  <td class="text-primary">
-                    <span :class="getStatusBadgeClass(db.status)">
-                      {{ db.status === 'ativo' ? 'Ativo' : 'Inativo' }}
-                    </span>
-                  </td>
-                  <td class="text-primary">
-                    <button @click="downloadDB(db.id)" class="btn-action mr-2">
-                      <i class="fas fa-download"></i> Download
+                    <div>
+                      <strong class="table-text">{{ db.nome }}</strong>
+                      <br>
+                      <small class="table-text-muted">{{ db.descricao }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="table-text">{{ db.versao }}</span></td>
+                <td><span class="table-text">{{ db.tamanho }}</span></td>
+                <td><span class="table-text-date">{{ formatDate(db.data_upload) }}</span></td>
+                <td>
+                  <span class="status-badge" :class="db.status === 'ativo' ? 'status-active' : 'status-inactive'">
+                    {{ db.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn-action btn-primary" @click="downloadDB(db.id)" title="Download">
+                      <i class="fas fa-download"></i>
                     </button>
-                    <button v-if="!db.is_default" @click="setAsDefault(db.id)" class="btn-action mr-2">
-                      <i class="fas fa-star"></i> Tornar Padrão
-                    </button>
-                    <button @click="toggleStatus(db.id)" class="btn-action mr-2">
+                    <button class="btn-action btn-secondary" @click="toggleStatus(db.id)" :title="db.status === 'ativo' ? 'Desativar' : 'Ativar'">
                       <i :class="db.status === 'ativo' ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
-                      {{ db.status === 'ativo' ? 'Desativar' : 'Ativar' }}
                     </button>
-                    <button @click="deleteDB(db.id)" class="btn-action btn-danger">
-                      <i class="fas fa-trash"></i> Excluir
+                    <button class="btn-action btn-danger" @click="deleteDB(db.id)" title="Excluir">
+                      <i class="fas fa-trash"></i>
                     </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="databases.length === 0">
+                <td colspan="6" class="text-center empty-state">
+                  <i class="fas fa-inbox"></i>
+                  <p>Nenhum banco de dados cadastrado ainda</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Modal de upload -->
-  <div class="modal fade" :class="{ 'show d-block': showUploadModal }" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Adicionar Novo Banco de Dados</h5>
-          <button type="button" class="close" @click="closeModal">
-            <span>&times;</span>
+    <!-- Backdrop do modal -->
+    <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeModal">    </div>
+
+    <!-- Modal de upload de DB -->
+    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeModal">
+      <div class="cms-modal" @click.stop>
+        <div class="cms-modal-header">
+          <h3 class="cms-modal-title">
+            <i class="fas fa-database mr-2"></i>
+            Adicionar Novo Banco
+          </h3>
+          <button class="cms-modal-close" @click="closeModal">
+            <i class="fas fa-times"></i>
           </button>
         </div>
-        <div class="modal-body">
+
+        <div class="cms-modal-body">
           <form @submit.prevent="handleUploadDB">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Nome do Banco</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="dbForm.nome"
-                    placeholder="Ex: Release Arcturus"
-                    required
-                  >
-                </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-database"></i> Nome do Banco
+                </label>
+                <input
+                  type="text"
+                  class="form-input"
+                  v-model="dbForm.nome"
+                  placeholder="Ex: MySQL 8.0"
+                  required
+                >
               </div>
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label>Versão</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="dbForm.versao"
-                    placeholder="Ex: 2.0.1"
-                    required
-                  >
-                </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-code-branch"></i> Versão
+                </label>
+                <input
+                  type="text"
+                  class="form-input"
+                  v-model="dbForm.versao"
+                  placeholder="Ex: 8.0.32"
+                  required
+                >
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Descrição</label>
-                  <textarea
-                    class="form-control"
-                    v-model="dbForm.descricao"
-                    rows="3"
-                    placeholder="Descrição do banco de dados..."
-                    required
-                  ></textarea>
-                </div>
+
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-file-alt"></i> Descrição
+                </label>
+                <textarea
+                  class="form-input"
+                  v-model="dbForm.descricao"
+                  rows="3"
+                  placeholder="Descrição do banco de dados..."
+                  required
+                ></textarea>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label>Arquivo SQL</label>
+
+              <!-- File Upload Melhorado -->
+              <div class="form-group form-group-full">
+                <label class="form-label">
+                  <i class="fas fa-file-code"></i> Arquivo SQL
+                </label>
+                <div
+                  class="file-upload-area"
+                  :class="{ 'drag-over': isDragOver }"
+                  @dragover.prevent="handleDragOver"
+                  @dragleave.prevent="handleDragLeave"
+                  @drop.prevent="handleDrop"
+                  @click="$refs.fileInput.click()"
+                >
+                  <div class="file-upload-content">
+                    <i class="fas fa-file-code file-upload-icon"></i>
+                    <div v-if="!dbForm.arquivo">
+                      <p class="file-upload-text">
+                        <strong>Clique aqui</strong> ou arraste um arquivo SQL
+                      </p>
+                      <p class="file-upload-hint">Apenas arquivos .sql são aceitos</p>
+                    </div>
+                    <div v-else class="file-upload-success">
+                      <i class="fas fa-check-circle"></i>
+                      <p><strong>{{ dbForm.arquivo.name }}</strong></p>
+                      <p class="file-size">{{ formatFileSize(dbForm.arquivo.size) }}</p>
+                      <button type="button" class="file-remove" @click.stop="removeFile">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
                   <input
+                    ref="fileInput"
                     type="file"
-                    class="form-control"
                     @change="handleFileSelect"
-                    accept=".sql,.zip"
+                    accept=".sql"
+                    style="display: none"
                     required
                   >
-                  <small class="text-muted">Selecione um arquivo SQL ou ZIP contendo o banco</small>
                 </div>
               </div>
             </div>
 
-            <div class="form-group text-right">
-              <button type="button" class="btn btn-secondary mr-2" @click="closeModal">Cancelar</button>
-              <button class="btn ripple btn-main-primary" :disabled="uploading" type="submit">
-                <span v-if="uploading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+            <div class="form-actions">
+              <button class="btn btn-primary" :disabled="uploading" type="submit">
+                <i v-if="!uploading" class="fas fa-upload"></i>
+                <span v-if="uploading" class="spinner"></span>
                 {{ uploading ? 'Enviando...' : 'Enviar Banco' }}
+              </button>
+              <button type="button" class="btn btn-secondary" @click="closeModal">
+                <i class="fas fa-times"></i>
+                Cancelar
               </button>
             </div>
           </form>
@@ -161,9 +214,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Backdrop do modal -->
-  <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeModal"></div>
 </template>
 
 <script setup lang="ts">
@@ -177,7 +227,6 @@ interface Database {
   tamanho: string
   data_upload: number
   status: 'ativo' | 'inativo'
-  is_default: boolean
 }
 
 const databases = ref<Database[]>([])
@@ -197,12 +246,6 @@ const formatDate = (timestamp: number) => {
   return new Date(timestamp).toLocaleDateString('pt-BR')
 }
 
-const getStatusBadgeClass = (status: string) => {
-  return status === 'ativo'
-    ? 'badge badge-success'
-    : 'badge badge-secondary'
-}
-
 const handleFileSelect = (event: Event) => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
@@ -211,8 +254,45 @@ const handleFileSelect = (event: Event) => {
   }
 }
 
+// Drag & Drop handlers
+const handleDragOver = (event: DragEvent) => {
+  isDragOver.value = true
+}
+
+const handleDragLeave = (event: DragEvent) => {
+  isDragOver.value = false
+}
+
+const handleDrop = (event: DragEvent) => {
+  isDragOver.value = false
+  const files = event.dataTransfer?.files
+  if (files && files.length > 0) {
+    const file = files[0]
+    if (file.name.endsWith('.sql')) {
+      dbForm.arquivo = file
+    } else {
+      alert('Apenas arquivos SQL são aceitos.')
+    }
+  }
+}
+
+// File management
+const removeFile = () => {
+  dbForm.arquivo = null
+}
+
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
 const closeModal = () => {
   showUploadModal.value = false
+  isDragOver.value = false
+  // Reset form
   dbForm.nome = ''
   dbForm.versao = ''
   dbForm.descricao = ''
@@ -224,11 +304,18 @@ const handleUploadDB = async () => {
 
   uploading.value = true
   successMessage.value = ''
+  errorMessage.value = ''
 
   try {
-    // Simulação do upload
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    // Validações
+    if (!dbForm.nome || !dbForm.versao || !dbForm.descricao || !dbForm.arquivo) {
+      throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
+    }
 
+    // Simulação do upload - será substituído pela API real
+    await new Promise(resolve => setTimeout(resolve, 2000))
+
+    // Adicionar à lista
     const newDB: Database = {
       id: Date.now(),
       nome: dbForm.nome,
@@ -236,69 +323,72 @@ const handleUploadDB = async () => {
       descricao: dbForm.descricao,
       tamanho: dbForm.arquivo ? (dbForm.arquivo.size / 1024 / 1024).toFixed(2) + ' MB' : '0 MB',
       data_upload: Date.now(),
-      status: 'ativo',
-      is_default: false
+      status: 'ativo'
     }
 
     databases.value.unshift(newDB)
     successMessage.value = 'Banco de dados enviado com sucesso!'
     closeModal()
-  } catch (error) {
-    errorMessage.value = 'Erro ao enviar banco de dados.'
+  } catch (error: any) {
+    errorMessage.value = error.message || 'Erro ao enviar banco de dados.'
   } finally {
     uploading.value = false
   }
 }
 
 const downloadDB = async (dbId: number) => {
+  // Simulação de download
   console.log('Download DB:', dbId)
-}
-
-const setAsDefault = async (dbId: number) => {
-  databases.value.forEach(db => {
-    db.is_default = db.id === dbId
-  })
-  successMessage.value = 'Banco definido como padrão!'
+  // Aqui seria implementado o download real
 }
 
 const toggleStatus = async (dbId: number) => {
   const db = databases.value.find(d => d.id === dbId)
   if (db) {
     db.status = db.status === 'ativo' ? 'inativo' : 'ativo'
+    successMessage.value = `Banco ${db.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`
   }
 }
 
 const deleteDB = async (dbId: number) => {
-  if (!confirm('Tem certeza que deseja excluir este banco?')) {
+  if (!confirm('Tem certeza que deseja excluir este banco de dados? Esta ação não pode ser desfeita.')) {
     return
   }
-  databases.value = databases.value.filter(d => d.id !== dbId)
-  successMessage.value = 'Banco excluído com sucesso!'
+
+  try {
+    databases.value = databases.value.filter(d => d.id !== dbId)
+    successMessage.value = 'Banco de dados excluído com sucesso!'
+  } catch (error) {
+    errorMessage.value = 'Erro ao excluir banco de dados.'
+  }
 }
 
 const loadDatabases = async () => {
-  databases.value = [
-    {
-      id: 1,
-      nome: 'Arcturus Release 2.0',
-      versao: '2.0.1',
-      descricao: 'Release completa do Arcturus com todas as tabelas',
-      tamanho: '5.2 MB',
-      data_upload: Date.now() - 86400000,
-      status: 'ativo',
-      is_default: true
-    },
-    {
-      id: 2,
-      nome: 'PlusEMU Release',
-      versao: '1.4.0',
-      descricao: 'Release compatível com PlusEMU',
-      tamanho: '3.8 MB',
-      data_upload: Date.now() - 172800000,
-      status: 'ativo',
-      is_default: false
-    }
-  ]
+  try {
+    // Dados simulados - será substituído pela API real
+    databases.value = [
+      {
+        id: 1,
+        nome: 'MySQL 8.0',
+        versao: '8.0.32',
+        descricao: 'Banco de dados MySQL versão 8.0 com melhorias de performance',
+        tamanho: '185.3 MB',
+        data_upload: Date.now() - 86400000,
+        status: 'ativo'
+      },
+      {
+        id: 2,
+        nome: 'MariaDB 10.6',
+        versao: '10.6.12',
+        descricao: 'Compatível com MySQL, focado em estabilidade',
+        tamanho: '142.8 MB',
+        data_upload: Date.now() - 172800000,
+        status: 'ativo'
+      }
+    ]
+  } catch (error) {
+    errorMessage.value = 'Erro ao carregar lista de bancos de dados.'
+  }
 }
 
 onMounted(() => {
@@ -307,33 +397,879 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.table-primary {
-  background-color: rgba(98, 89, 202, 0.05);
+.page-galaxy {
+  width: 100%;
+  padding: 20px;
+}
+
+.page-header {
+  text-align: left;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+/* Galaxy Card */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* Galaxy Buttons */
+.galaxy-btn {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.galaxy-btn-primary {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+.galaxy-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+}
+
+/* Alert Cards */
+.alert-card {
+  border-left: 4px solid;
+}
+
+.alert-success {
+  border-left-color: #22c55e;
+}
+
+.alert-success .card-glow {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
+}
+
+.alert-error {
+  border-left-color: #ef4444;
+}
+
+.alert-error .card-glow {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+}
+
+.alert-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.alert-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.alert-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.alert-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* Table Styles */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-galaxy {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+.table-galaxy thead {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy th {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+}
+
+.table-galaxy tbody tr {
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  transition: all 0.2s ease;
+}
+
+.table-galaxy tbody tr:hover {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-galaxy td {
+  padding: 16px;
+}
+
+.table-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .db-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-radius: 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
+  font-size: 16px;
+  flex-shrink: 0;
 }
 
-.badge-primary {
-  background-color: #6259ca;
+.table-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+}
+
+.table-text-muted {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.table-text-date {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-inactive {
+  background: rgba(156, 163, 175, 0.2);
+  color: #9ca3af;
+  border: 1px solid rgba(156, 163, 175, 0.3);
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-action {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.btn-primary {
+  background: rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover {
+  background: rgba(168, 85, 247, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(168, 85, 247, 0.8);
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Empty State */
+.text-center {
+  text-align: center;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.empty-state i {
+  font-size: 64px;
+  margin-bottom: 20px;
+  display: block;
+  color: rgba(168, 85, 247, 0.5);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .page-galaxy {
+    padding: 15px;
+  }
+
+  .page-title {
+    font-size: 28px;
+  }
+
+  .table-responsive {
+    font-size: 14px;
+  }
+
+  .table-galaxy th,
+  .table-galaxy td {
+    padding: 12px 8px;
+  }
+
+  .table-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .db-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .table-actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .btn-action {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ===== ESTILOS DO PADRÃO DE FORMULÁRIOS ===== */
+
+/* Alertas */
+.alert {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  position: relative;
   color: white;
 }
 
-.badge-success {
-  background-color: #10b981;
-  color: white;
+.alert-success {
+  color: #155724;
+  background: rgba(40, 167, 69, 0.1);
+  border-color: rgba(40, 167, 69, 0.2);
 }
 
-.badge-secondary {
-  background-color: #64748b;
+.alert-danger {
+  color: #721c24;
+  background: rgba(220, 53, 69, 0.1);
+  border-color: rgba(220, 53, 69, 0.2);
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+/* Formulários */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-input {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 12px 14px;
   color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Textarea */
+.form-input[rows] {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* File input */
+.form-input[type="file"] {
+  padding: 8px 14px;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Spinner */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsividade dos formulários */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ===== FORMULÁRIO NO MODAL ===== */
+
+/* Formulários */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-input {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Textarea */
+.form-input[rows] {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* File input */
+.form-input[type="file"] {
+  padding: 8px 14px;
+}
+
+/* ===== FILE UPLOAD MELHORADO ===== */
+
+.file-upload-area {
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(20, 20, 40, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.file-upload-area:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(20, 20, 40, 0.7);
+}
+
+.file-upload-area.drag-over {
+  border-color: rgba(168, 85, 247, 0.8);
+  background: rgba(168, 85, 247, 0.1);
+  transform: scale(1.02);
+}
+
+.file-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-upload-icon {
+  font-size: 48px;
+  color: rgba(168, 85, 247, 0.6);
+  margin-bottom: 8px;
+}
+
+.file-upload-text {
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.file-upload-hint {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.file-upload-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-upload-success i {
+  font-size: 32px;
+  color: #22c55e;
+}
+
+.file-upload-success strong {
+  color: white;
+  font-size: 16px;
+}
+
+.file-size {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+.file-remove {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.file-remove:hover {
+  background: rgba(239, 68, 68, 0.3);
+  transform: scale(1.1);
+}
+
+/* ===== FORM ACTIONS ===== */
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Spinner */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Text muted */
+.text-muted {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+/* ===== MODAL SIMPLES QUE FUNCIONA ===== */
+.cms-modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1050;padding:20px}.cms-modal{background:linear-gradient(135deg,rgba(30,27,75,0.95),rgba(49,46,129,0.95));border:1px solid rgba(168,85,247,0.3);border-radius:20px;max-width:900px;width:100%;max-height:80vh;overflow-y:auto;color:white}.cms-modal::-webkit-scrollbar{width:8px}.cms-modal::-webkit-scrollbar-track{background:rgba(20,20,40,0.5);border-radius:4px}.cms-modal::-webkit-scrollbar-thumb{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:4px;border:1px solid rgba(168,85,247,0.3)}.cms-modal::-webkit-scrollbar-thumb:hover{background:linear-gradient(135deg,#5a67d8,#6b46c1);box-shadow:0 0 8px rgba(168,85,247,0.5)}.cms-modal{scrollbar-width:thin;scrollbar-color:#667eea rgba(20,20,40,0.5)}.cms-modal-header{display:flex;align-items:center;justify-content:space-between;padding:24px 30px;border-bottom:1px solid rgba(168,85,247,0.2)}.cms-modal-title{font-size:24px;margin:0;display:flex;align-items:center;text-shadow:0 2px 10px rgba(168,85,247,0.5)}.cms-modal-close{background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:8px;border-radius:8px;transition:all 0.3s}.cms-modal-close:hover{background:rgba(255,255,255,0.1);color:white}.cms-modal-body{padding:30px}
+
+/* ===== CARD HEADER ===== */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 0 24px;
+  margin-bottom: 24px;
+}
+
+.card-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.galaxy-btn-small {
+  padding: 8px 16px;
+  font-size: 13px;
+  min-width: auto;
+}
+
+/* ===== RESPONSIVIDADE DO MODAL ===== */
+
+@media (max-width: 768px) {
+  .cms-modal-overlay {
+    padding: 10px;
+  }
+
+  .cms-modal {
+    max-width: 95%;
+    max-height: 85vh;
+  }
+
+  .cms-modal-header {
+    padding: 20px;
+  }
+
+  .cms-modal-title {
+    font-size: 20px;
+  }
+
+  .cms-modal-body {
+    padding: 20px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 20px 0 20px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .file-upload-area {
+    padding: 30px 15px;
+  }
+
+  .file-upload-icon {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cms-modal {
+    max-height: 90vh;
+  }
+
+  .cms-modal-header {
+    padding: 16px;
+  }
+
+  .cms-modal-body {
+    padding: 16px;
+  }
+
+  .cms-modal-title {
+    font-size: 18px;
+  }
+
+  .card-header {
+    padding: 16px 16px 0 16px;
+  }
 }
 </style>
