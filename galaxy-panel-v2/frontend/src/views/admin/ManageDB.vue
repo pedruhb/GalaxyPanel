@@ -35,22 +35,26 @@
       <strong>Erro!</strong> {{ errorMessage }}
     </div>
 
-    <!-- Lista de bancos -->
-    <div class="galaxy-card">
-      <div class="card-glow"></div>
-      <div class="card-header">
-        <h3 class="card-title">
-          <i class="fas fa-database mr-2"></i>
-          Bancos Disponíveis
-        </h3>
-        <button class="galaxy-btn galaxy-btn-primary galaxy-btn-small" @click="showUploadModal = true">
-          <i class="fas fa-plus mr-2"></i>
-          Adicionar Banco
-        </button>
-      </div>
-      <div class="card-body">
-        <div class="table-responsive">
-          <table class="table-galaxy">
+    <!-- Card de Bancos de Dados -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-database"></i>
+              Bancos Disponíveis
+            </h3>
+            <button @click="showUploadModal = true" class="btn-galaxy-primary">
+              <i class="fas fa-plus"></i>
+              Adicionar Banco
+            </button>
+          </div>
+
+          <!-- Tabela de Bancos -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -105,6 +109,8 @@
               </tr>
             </tbody>
           </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -715,39 +721,6 @@ onMounted(() => {
   height: 36px;
 }
 
-.btn-primary {
-  background: rgba(168, 85, 247, 0.2);
-  color: #a855f7;
-  border: 1px solid rgba(168, 85, 247, 0.3);
-}
-
-.btn-primary:hover {
-  background: rgba(168, 85, 247, 0.3);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(168, 85, 247, 0.5);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(168, 85, 247, 0.8);
-}
-
-.btn-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
-}
-
 /* Empty State */
 .text-center {
   text-align: center;
@@ -922,15 +895,15 @@ onMounted(() => {
   border-top: 1px solid rgba(168, 85, 247, 0.2);
 }
 
-/* Botões */
+/* Botões removidos - usando estilos globais */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
+  gap: 6px;
+  padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1160,15 +1133,15 @@ onMounted(() => {
   border-top: 1px solid rgba(168, 85, 247, 0.2);
 }
 
-/* Botões */
+/* Botões removidos - usando estilos globais */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
+  gap: 6px;
+  padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;

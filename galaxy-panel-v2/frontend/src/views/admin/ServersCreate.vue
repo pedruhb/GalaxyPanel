@@ -237,38 +237,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-galaxy {
-  width: 100%;
-}
-
-.page-header {
-  margin-bottom: 30px;
-}
-
-.page-title {
-  color: white;
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
-  display: flex;
-  align-items: center;
-}
-
-.page-subtitle {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  margin: 0;
-}
-
-.galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
 
 .form-grid {
   display: grid;
@@ -323,14 +291,15 @@ onMounted(() => {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
+  gap: 6px;
+  padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+  text-decoration: none;
 }
 
 .btn:disabled {

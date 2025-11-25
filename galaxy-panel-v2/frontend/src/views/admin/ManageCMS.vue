@@ -18,22 +18,26 @@
       <p class="page-subtitle">Gerencie as CMS disponíveis para instalação nos servidores</p>
     </div>
 
-    <!-- Lista de CMS -->
-    <div class="galaxy-card">
-      <div class="card-glow"></div>
-      <div class="card-header">
-        <h3 class="card-title">
-          <i class="fas fa-cogs mr-2"></i>
-          CMS Disponíveis
-        </h3>
-        <button class="galaxy-btn galaxy-btn-primary galaxy-btn-small" @click="showUploadModal = true">
-          <i class="fas fa-plus mr-2"></i>
-          Adicionar CMS
-        </button>
-      </div>
-      <div class="card-body">
-        <div class="table-responsive">
-          <table class="table-galaxy">
+    <!-- Card de CMS -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-cogs"></i>
+              CMS Disponíveis
+            </h3>
+            <button @click="showUploadModal = true" class="btn-galaxy-primary">
+              <i class="fas fa-plus"></i>
+              Adicionar CMS
+            </button>
+          </div>
+
+          <!-- Tabela de CMS -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -63,7 +67,7 @@
                     <button class="btn-action btn-secondary" title="Toggle Status">
                       <i class="fas fa-eye"></i>
                     </button>
-                    <button class="btn-action btn-danger" title="Excluir">
+                    <button class="btn-action btn-danger" title="Excluir" @click="confirmDeleteCms(cms.id)">
                       <i class="fas fa-trash"></i>
                     </button>
                   </div>
@@ -77,25 +81,29 @@
               </tr>
             </tbody>
           </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal de upload de CMS -->
-    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeUploadModal">
-      <div class="cms-modal" @click.stop>
-        <div class="cms-modal-header">
-          <h3 class="cms-modal-title">
-            <i class="fas fa-upload mr-2"></i>
-            Adicionar Nova CMS
-          </h3>
-          <button class="cms-modal-close" @click="closeUploadModal">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
+    <!-- Modal de adicionar CMS -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showUploadModal" class="modal-overlay" @click.self="closeUploadModal">
+          <div class="modal-container">
+            <div class="modal-card" @click.stop>
+              <div class="modal-header">
+                <h3 class="modal-title">
+                  <i class="fas fa-upload"></i>
+                  Adicionar Nova CMS
+                </h3>
+                <button @click="closeUploadModal" class="btn-close">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
 
-        <div class="cms-modal-body">
-          <form @submit.prevent="handleUploadCMS">
+              <form @submit.prevent="handleUploadCMS" class="modal-body">
             <div class="form-grid">
               <div class="form-group">
                 <label class="form-label">
@@ -269,21 +277,22 @@
               </div>
             </div>
 
-            <div class="form-actions">
-              <button class="btn btn-primary" :disabled="uploading" type="submit">
-                <i v-if="!uploading" class="fas fa-upload"></i>
-                <span v-if="uploading" class="spinner"></span>
-                {{ uploading ? 'Enviando...' : 'Enviar CMS' }}
-              </button>
-              <button type="button" class="btn btn-secondary" @click="closeUploadModal">
-                <i class="fas fa-times"></i>
-                Cancelar
-              </button>
+                <div class="form-actions">
+                  <button type="button" @click="closeUploadModal" class="btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                  </button>
+                  <button type="submit" :disabled="uploading" class="btn-primary">
+                    <i class="fas fa-spinner fa-spin" v-if="uploading"></i>
+                    <i class="fas fa-upload" v-else></i>
+                    {{ uploading ? 'Enviando...' : 'Enviar CMS' }}
+                  </button>
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
-    </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -312,20 +321,53 @@ const modal = ref({
   isOpen: false,
   title: '',
   message: '',
-  type: 'info' as 'success' | 'error' | 'warning' | 'info'
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false
 })
+const cmsToDelete = ref<CMS | null>(null)
 
-const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
   modal.value = {
     isOpen: true,
     title,
     message,
-    type
-  }
+    type,
+    showCancel,
+    onConfirm
+  } as any
 }
 
 const closeModal = () => {
   modal.value.isOpen = false
+  modal.value.onConfirm = null
+}
+
+const confirmDeleteCms = (cmsId: number) => {
+  const cms = cmsList.value.find(c => c.id === cmsId)
+  if (cms) {
+    cmsToDelete.value = cms
+    showModal(
+      'Confirmar Exclusão',
+      `Tem certeza que deseja excluir a CMS "${cms.nome}"? Esta ação não pode ser desfeita.`,
+      'confirm',
+      true,
+      executeDeleteCms
+    )
+  }
+}
+
+const executeDeleteCms = async () => {
+  if (!cmsToDelete.value) return
+
+  try {
+    // Simulação - será substituído pela API real
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    cmsList.value = cmsList.value.filter(c => c.id !== cmsToDelete.value!.id)
+    showModal('Sucesso', 'CMS excluída com sucesso!', 'success')
+    cmsToDelete.value = null
+  } catch (error) {
+    showModal('Erro', 'Erro ao excluir CMS.', 'error')
+  }
 }
 
 // Dados simulados de planos disponíveis

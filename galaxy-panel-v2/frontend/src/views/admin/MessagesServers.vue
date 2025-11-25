@@ -1,4 +1,101 @@
 <template>
+  <!-- Modal de Envio de Mensagem - Padrão Galaxy -->
+  <Teleport to="body">
+    <Transition name="modal">
+      <div v-if="showMessageModal" class="modal-overlay" @click.self="closeMessageModal">
+        <div class="modal-container">
+          <div class="modal-card" @click.stop>
+            <div class="modal-header">
+              <div class="modal-icon" :class="getModalIconClass()">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <h3 class="modal-title">Enviar Nova Mensagem</h3>
+              <button class="modal-close" @click="closeMessageModal">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="modal-body">
+              <!-- Erros de validação -->
+              <div v-if="validationErrors.length > 0" class="validation-errors">
+                <div v-for="error in validationErrors" :key="error" class="error-item">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  {{ error }}
+                </div>
+              </div>
+
+              <form @submit.prevent="sendMessage" class="message-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="messageTitle" class="form-label">Título da Mensagem *</label>
+                    <input
+                      id="messageTitle"
+                      type="text"
+                      class="form-input"
+                      :class="{ 'error': validationErrors.some(e => e.includes('Título')) }"
+                      v-model="message.title"
+                      placeholder="Ex: Atualização do Sistema"
+                      :disabled="sending"
+                      maxlength="100"
+                    >
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="messageType" class="form-label">Tipo *</label>
+                    <select
+                      id="messageType"
+                      class="form-input"
+                      v-model="message.type"
+                      :disabled="sending"
+                    >
+                      <option value="info">Informação</option>
+                      <option value="warning">Aviso</option>
+                      <option value="success">Sucesso</option>
+                      <option value="danger">Importante</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="messageContent" class="form-label">Conteúdo da Mensagem *</label>
+                    <textarea
+                      id="messageContent"
+                      class="form-textarea"
+                      :class="{ 'error': validationErrors.some(e => e.includes('Conteúdo')) }"
+                      v-model="message.content"
+                      placeholder="Digite o conteúdo da mensagem..."
+                      rows="4"
+                      :disabled="sending"
+                      maxlength="500"
+                    ></textarea>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer">
+              <button
+                @click="closeMessageModal"
+                class="galaxy-btn galaxy-btn-secondary"
+                :disabled="sending"
+              >
+                Cancelar
+              </button>
+              <button
+                @click="sendMessage"
+                class="galaxy-btn galaxy-btn-primary"
+                :disabled="sending || !message.title.trim() || !message.content.trim()"
+              >
+                <i v-if="sending" class="fas fa-spinner fa-spin"></i>
+                <i v-else class="fas fa-paper-plane"></i>
+                {{ sending ? 'Enviando...' : 'Enviar Mensagem' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+
   <div class="page-galaxy">
     <div class="page-header mb-4">
       <h1 class="page-title">
@@ -9,136 +106,113 @@
     </div>
 
     <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
+    <div v-if="successMessage" class="alert alert-success mb-4" role="alert">
       <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
         <span aria-hidden="true">&times;</span>
       </button>
       <strong>Sucesso!</strong> {{ successMessage }}
     </div>
 
-    <div v-if="errorMessage" class="alert alert-danger" role="alert">
+    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">
       <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
         <span aria-hidden="true">&times;</span>
       </button>
       <strong>Erro!</strong> {{ errorMessage }}
     </div>
 
-    <!-- Formulário de Envio -->
-    <div class="galaxy-card mb-4">
-      <form @submit.prevent="sendMessage">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label">
-              <i class="fas fa-heading"></i> Título da Mensagem
-            </label>
-            <input
-              type="text"
-              class="form-input"
-              v-model="message.title"
-              placeholder="Ex: Atualização do Sistema"
-              required
-            >
+    <!-- Card de Envio de Mensagens -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-envelope"></i>
+              Mensagens para Servidores
+            </h3>
+            <button @click="showMessageModal = true" class="btn-galaxy-primary">
+              <i class="fas fa-plus"></i>
+              Nova Mensagem
+            </button>
           </div>
-          <div class="form-group">
-            <label class="form-label">
-              <i class="fas fa-tag"></i> Tipo
-            </label>
-            <select class="form-input" v-model="message.type" required>
-              <option value="info">Informação</option>
-              <option value="warning">Aviso</option>
-              <option value="success">Sucesso</option>
-              <option value="danger">Importante</option>
-            </select>
-          </div>
-          <div class="form-group full-width">
-            <label class="form-label">
-              <i class="fas fa-align-left"></i> Conteúdo
-            </label>
-            <textarea
-              class="form-input"
-              rows="6"
-              v-model="message.content"
-              placeholder="Digite o conteúdo da mensagem..."
-              required
-            ></textarea>
+
+          <!-- Tabela de Mensagens -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Título</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="msg in messages" :key="msg.id">
+                    <td>{{ formatDate(msg.created_at) }}</td>
+                    <td>{{ msg.title }}</td>
+                    <td>
+                      <span :class="getTypeBadgeClass(msg.type)" class="badge">
+                        {{ getTypeLabel(msg.type) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span :class="msg.active ? 'badge-success' : 'badge-danger'" class="badge">
+                        {{ msg.active ? 'Ativa' : 'Inativa' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="action-buttons">
+                        <button @click="toggleMessage(msg)" class="btn btn-sm" :class="msg.active ? 'btn-warning' : 'btn-success'">
+                          <i :class="msg.active ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                          {{ msg.active ? 'Ocultar' : 'Mostrar' }}
+                        </button>
+                        <button @click="confirmDeleteMessage(msg)" class="btn btn-sm btn-danger">
+                          <i class="fas fa-trash"></i>
+                          Excluir
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="messages.length === 0">
+                    <td colspan="5" class="text-center">
+                      <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Nenhuma mensagem enviada ainda</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-
-        <div class="form-actions">
-          <button class="btn btn-primary" :disabled="sending" type="submit">
-            <i v-if="!sending" class="fas fa-paper-plane mr-2"></i>
-            <span v-if="sending" class="spinner mr-2"></span>
-            {{ sending ? 'Enviando...' : 'Enviar Mensagem' }}
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Lista de Mensagens Enviadas -->
-    <div class="galaxy-card table-card">
-      <div class="card-header">
-        <h3 class="card-title">
-          <i class="fas fa-history mr-2"></i>
-          Mensagens Enviadas
-        </h3>
-      </div>
-      <div class="table-responsive">
-        <table class="galaxy-table">
-          <thead>
-            <tr>
-              <th>Título</th>
-              <th>Tipo</th>
-              <th>Data/Hora</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="messages.length === 0">
-              <td colspan="5" class="text-center empty-state">
-                <i class="fas fa-inbox"></i>
-                <p>Nenhuma mensagem enviada</p>
-              </td>
-            </tr>
-            <tr v-for="msg in messages" :key="msg.id">
-              <td class="text-white">{{ msg.title }}</td>
-              <td>
-                <span :class="getTypeBadgeClass(msg.type)">
-                  {{ getTypeText(msg.type) }}
-                </span>
-              </td>
-              <td class="text-white">{{ msg.data }}</td>
-              <td>
-                <span class="badge badge-success">Enviada</span>
-              </td>
-              <td>
-                <button @click="deleteMessage(msg.id)" class="btn btn-danger btn-sm">
-                  <i class="fas fa-trash"></i> Excluir
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, Transition, Teleport } from 'vue'
 
 interface Message {
   id: number
   title: string
   content: string
   type: string
-  data: string
+  active: boolean
+  created_at: string
 }
 
 const messages = ref<Message[]>([])
-const sending = ref(false)
 const successMessage = ref('')
 const errorMessage = ref('')
+const showMessageModal = ref(false)
+const sending = ref(false)
+const validationErrors = ref<string[]>([])
 
 const message = reactive({
   title: '',
@@ -148,89 +222,149 @@ const message = reactive({
 
 const getTypeBadgeClass = (type: string) => {
   const classes: Record<string, string> = {
-    info: 'badge badge-info',
-    warning: 'badge badge-warning',
-    success: 'badge badge-success',
-    danger: 'badge badge-danger'
+    info: 'badge-info',
+    warning: 'badge-warning',
+    success: 'badge-success',
+    danger: 'badge-danger'
   }
-  return classes[type] || 'badge badge-info'
+  return classes[type] || 'badge-info'
 }
 
-const getTypeText = (type: string) => {
-  const texts: Record<string, string> = {
+const getStatusBadgeClass = (active: boolean) => {
+  return active ? 'badge-success' : 'badge-danger'
+}
+
+const getTypeLabel = (type: string) => {
+  const labels: Record<string, string> = {
     info: 'Informação',
     warning: 'Aviso',
     success: 'Sucesso',
     danger: 'Importante'
   }
-  return texts[type] || 'Informação'
+  return labels[type] || 'Informação'
+}
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+}
+
+const loadMessages = async () => {
+  try {
+    // Simulação - será substituído pela API
+    messages.value = [
+      {
+        id: 1,
+        title: 'Atualização do Sistema',
+        content: 'O sistema será atualizado hoje às 22h',
+        type: 'info',
+        active: true,
+        created_at: new Date().toISOString()
+      }
+    ]
+  } catch (error) {
+    errorMessage.value = 'Erro ao carregar mensagens.'
+  }
+}
+
+const closeMessageModal = () => {
+  showMessageModal.value = false
+  message.title = ''
+  message.content = ''
+  message.type = 'info'
+  validationErrors.value = []
+  sending.value = false
+}
+
+const validateMessage = () => {
+  validationErrors.value = []
+
+  if (!message.title.trim()) {
+    validationErrors.value.push('Título da mensagem é obrigatório')
+  }
+
+  if (!message.content.trim()) {
+    validationErrors.value.push('Conteúdo da mensagem é obrigatório')
+  }
+
+  if (message.title.trim().length < 5) {
+    validationErrors.value.push('Título deve ter pelo menos 5 caracteres')
+  }
+
+  if (message.content.trim().length < 10) {
+    validationErrors.value.push('Conteúdo deve ter pelo menos 10 caracteres')
+  }
+
+  return validationErrors.value.length === 0
 }
 
 const sendMessage = async () => {
   if (sending.value) return
 
+  // Validação
+  if (!validateMessage()) {
+    return
+  }
+
+  // Limpa erros apenas se validação passou
+  validationErrors.value = []
   sending.value = true
-  successMessage.value = ''
-  errorMessage.value = ''
 
   try {
+    // Simulação de delay da API
     await new Promise(resolve => setTimeout(resolve, 1500))
 
+    // Simulação - será substituído pela API
     const newMessage: Message = {
       id: Date.now(),
-      title: message.title,
-      content: message.content,
+      title: message.title.trim(),
+      content: message.content.trim(),
       type: message.type,
-      data: new Date().toLocaleString('pt-BR')
+      active: true,
+      created_at: new Date().toISOString()
     }
 
     messages.value.unshift(newMessage)
-    successMessage.value = 'Mensagem enviada com sucesso para todos os servidores!'
-
-    // Reset form
-    message.title = ''
-    message.content = ''
-    message.type = 'info'
+    closeMessageModal()
+    successMessage.value = 'Mensagem enviada com sucesso!'
+    setTimeout(() => successMessage.value = '', 5000)
   } catch (error) {
-    errorMessage.value = 'Erro ao enviar mensagem.'
+    errorMessage.value = 'Erro ao enviar mensagem. Tente novamente.'
+    setTimeout(() => errorMessage.value = '', 5000)
   } finally {
     sending.value = false
   }
 }
 
-const deleteMessage = async (messageId: number) => {
-  if (!confirm('Tem certeza que deseja excluir esta mensagem?')) {
-    return
-  }
-
+const toggleMessage = async (msg: Message) => {
   try {
-    messages.value = messages.value.filter(m => m.id !== messageId)
-    successMessage.value = 'Mensagem excluída com sucesso!'
+    msg.active = !msg.active
+    // Simulação - será substituído pela API
+    successMessage.value = `Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`
+    setTimeout(() => successMessage.value = '', 3000)
   } catch (error) {
-    errorMessage.value = 'Erro ao excluir mensagem.'
+    errorMessage.value = 'Erro ao alterar status da mensagem.'
   }
 }
 
-const loadMessages = async () => {
+const getModalIconClass = () => {
+  return 'icon-primary'
+}
+
+const confirmDeleteMessage = (msg: Message) => {
+  if (confirm(`Tem certeza que deseja excluir a mensagem "${msg.title}"?`)) {
+    deleteMessage(msg)
+  }
+}
+
+const deleteMessage = async (msg: Message) => {
   try {
-    messages.value = [
-      {
-        id: 1,
-        title: 'Atualização do Sistema',
-        content: 'Nova versão do painel disponível com melhorias de performance.',
-        type: 'info',
-        data: '23/11/2025 10:30'
-      },
-      {
-        id: 2,
-        title: 'Manutenção Programada',
-        content: 'Sistema passará por manutenção no dia 25/11 das 02:00 às 04:00.',
-        type: 'warning',
-        data: '22/11/2025 14:20'
-      }
-    ]
+    // Simulação - será substituído pela API
+    messages.value = messages.value.filter(m => m.id !== msg.id)
+    successMessage.value = 'Mensagem excluída com sucesso!'
+    setTimeout(() => successMessage.value = '', 3000)
   } catch (error) {
-    console.error('Erro ao carregar mensagens:', error)
+    errorMessage.value = 'Erro ao excluir mensagem.'
   }
 }
 
@@ -240,264 +374,58 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-galaxy {
-  width: 100%;
+/* Estilos específicos da página */
+.badge-info {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.page-header {
-  margin-bottom: 30px;
+.badge-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.page-title {
-  color: white;
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+.badge-success {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.action-buttons {
   display: flex;
-  align-items: center;
-}
-
-.page-subtitle {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  margin: 0;
-}
-
-.galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin-bottom: 24px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
-.form-group.full-width {
-  grid-column: 1 / -1;
-}
-
-.form-label {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.form-input {
-  background: rgba(20, 20, 40, 0.8);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 8px;
-  padding: 12px 14px;
-  color: white;
-  font-size: 14px;
-  transition: all 0.3s ease;
-  font-family: inherit;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: rgba(168, 85, 247, 0.6);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
-}
-
-.form-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.form-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  padding-top: 20px;
-  border-top: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
-
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
-}
-
-.btn-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-}
-
-.btn-danger:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
-}
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.alert {
-  padding: 16px 20px;
-  border-radius: 12px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.alert-success {
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  color: #86efac;
-}
-
-.alert-danger {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-}
-
-.close {
-  background: none;
-  border: none;
-  color: inherit;
-  font-size: 20px;
-  cursor: pointer;
-  opacity: 0.7;
-  padding: 0;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.close:hover {
-  opacity: 1;
-}
-
-.table-card {
-  padding: 0;
-  overflow: hidden;
-}
-
-.card-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.card-title {
-  color: white;
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-.table-responsive {
-  overflow-x: auto;
-}
-
-.galaxy-table {
-  width: 100%;
-  border-collapse: collapse;
-  color: white;
-}
-
-.galaxy-table thead {
-  background: rgba(168, 85, 247, 0.2);
-}
-
-.galaxy-table thead th {
-  padding: 16px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.9);
-  border-bottom: 2px solid rgba(168, 85, 247, 0.3);
-}
-
-.galaxy-table tbody td {
-  padding: 16px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
-}
-
-.galaxy-table tbody tr:hover {
-  background: rgba(168, 85, 247, 0.1);
-}
-
-.text-white {
-  color: white;
-}
-
-.text-center {
-  text-align: center;
-}
-
 .empty-state {
-  padding: 60px 20px;
-  color: rgba(255, 255, 255, 0.5);
+  padding: 40px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .empty-state i {
   font-size: 48px;
   margin-bottom: 16px;
-  opacity: 0.5;
+  display: block;
 }
 
 .empty-state p {
@@ -505,6 +433,112 @@ onMounted(() => {
   font-size: 16px;
 }
 
+/* Estilos do formulário dentro do modal */
+.message-form {
+  width: 100%;
+}
+
+.message-form .form-row {
+  margin-bottom: 16px;
+}
+
+.message-form .form-row:last-child {
+  margin-bottom: 0;
+}
+
+.message-form .form-group {
+  margin-bottom: 8px;
+}
+
+.message-form .form-label {
+  display: block;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.message-form .form-input,
+.message-form .form-textarea,
+.message-form select {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.message-form .form-input:focus,
+.message-form .form-textarea:focus,
+.message-form select:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.message-form select {
+  cursor: pointer;
+}
+
+.message-form select option {
+  background: rgba(30, 27, 75, 0.95);
+  color: white;
+  padding: 8px;
+}
+
+.message-form .form-input::placeholder,
+.message-form .form-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.message-form .form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Estilos de validação */
+.validation-errors {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.error-item {
+  color: #fca5a5;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.error-item:last-child {
+  margin-bottom: 0;
+}
+
+.error-item i {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.form-input.error,
+.form-textarea.error {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Badges no padrão da ResellersList */
 .badge {
   display: inline-block;
   padding: 6px 12px;
@@ -513,18 +547,6 @@ onMounted(() => {
   border-radius: 6px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
-
-.badge-info {
-  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
-}
-
-.badge-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
 .badge-success {
@@ -539,17 +561,192 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
-.mr-2 {
-  margin-right: 8px;
+.badge-info {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
-.mb-4 {
-  margin-bottom: 24px;
+.badge-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
-@media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
+/* Estilos do Modal - Padrão Galaxy (igual ao Badges) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+
+.modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  position: relative;
+}
+
+.modal-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.icon-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(139, 69, 202, 0.2) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: rgba(168, 85, 247, 1);
+}
+
+.modal-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 24px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.galaxy-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.galaxy-btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.galaxy-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.galaxy-btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 1) 0%, rgba(139, 69, 202, 1) 100%);
+  color: white;
+}
+
+.galaxy-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
+}
+
+/* Animações do modal - igual ao Badges.vue */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-card {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .modal-card {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
   }
 }
 </style>

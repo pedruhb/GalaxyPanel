@@ -694,37 +694,17 @@ onMounted(() => {
 .profile-avatar {
   height: 40px;
   width: 40px;
-  border-radius: 0;
+  border-radius: 8px;
   border: none;
   transition: all 0.3s ease;
   object-fit: cover;
 }
 
 .profile-link:hover .profile-avatar {
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
   transform: scale(1.05);
 }
 
-/* Profile menu */
-.main-profile-menu {
-  position: relative;
-  margin-right: 15px;
-}
-
-.main-profile-menu a {
-  display: inline-block;
-  width: 40px;
-  height: 40px;
-  border-radius: 0;
-  overflow: hidden;
-  border: none;
-  transition: all 0.3s ease;
-  box-shadow: none;
-}
-
-.main-profile-menu a:hover {
-  box-shadow: none;
-  transform: scale(1.05);
-}
 
 .dropdown-menu {
   position: absolute;

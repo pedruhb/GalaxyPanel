@@ -23,43 +23,36 @@
       <strong>Erro!</strong> {{ errorMessage }}
     </div>
 
-    <!-- Filtros e Busca -->
-    <div class="galaxy-card filters-card mb-4">
-      <div class="filters-container">
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-search"></i> Buscar
-          </label>
-          <input
-            type="text"
-            v-model="filters.search"
-            @input="applyFilters"
-            class="filter-input"
-            placeholder="Buscar por usuário ou email..."
-          >
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-filter"></i> Status
-          </label>
-          <select v-model="filters.status" @change="applyFilters" class="filter-select">
-            <option value="">Todos</option>
-            <option value="ativo">Ativos</option>
-            <option value="inativo">Inativos</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <button @click="clearFilters" class="btn btn-secondary">
-            <i class="fas fa-times"></i> Limpar
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Card de Revendedores -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-users"></i>
+              Revendedores
+            </h3>
+          </div>
 
-    <!-- Tabela -->
-    <div class="galaxy-card table-card">
-      <div class="table-responsive">
-        <table class="galaxy-table">
+          <!-- Filtros -->
+          <div class="filters-section">
+            <div class="search-input-wrapper">
+              <input
+                v-model="filters.search"
+                type="text"
+                class="search-input"
+                placeholder="Buscar por usuário ou email..."
+                @input="applyFilters"
+              >
+              <i class="fas fa-search search-icon"></i>
+            </div>
+          </div>
+
+          <!-- Tabela de Revendedores -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
           <thead>
             <tr>
               <th>Usuário</th>
@@ -99,9 +92,10 @@
             </tr>
           </tbody>
         </table>
-      </div>
+            </div>
+          </div>
 
-      <!-- Paginação -->
+          <!-- Paginação -->
       <div class="pagination-container" v-if="totalPages > 1">
         <div class="pagination-info">
           Mostrando {{ startIndex + 1 }} - {{ endIndex }} de {{ filteredResellers.length }} revendedores
@@ -148,7 +142,10 @@
           </select>
         </div>
       </div>
+        </div>
+      </div>
     </div>
+
   </div>
 </template>
 
@@ -295,15 +292,6 @@ onMounted(() => {
   margin: 0;
 }
 
-.galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin-bottom: 24px;
-}
 
 .filters-card {
   background: rgba(30, 30, 50, 0.5);
@@ -455,6 +443,7 @@ onMounted(() => {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+  text-decoration: none;
 }
 
 .btn:disabled {
@@ -497,6 +486,17 @@ onMounted(() => {
 .btn-success:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(34, 197, 94, 0.4);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
 }
 
 .alert {

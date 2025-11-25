@@ -385,25 +385,6 @@ onMounted(() => {
   margin-bottom: 24px;
 }
 
-/* Cards Galácticos */
-.galaxy-card {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 20px;
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
-}
-
-.galaxy-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
-  border-color: rgba(168, 85, 247, 0.5);
-}
-
 .card-glow {
   position: absolute;
   top: -50%;

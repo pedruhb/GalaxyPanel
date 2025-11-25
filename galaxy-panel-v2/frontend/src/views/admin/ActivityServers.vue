@@ -8,44 +8,36 @@
       <p class="page-subtitle">Visualize todas as atividades relacionadas aos servidores</p>
     </div>
 
-    <!-- Filtros -->
-    <div class="galaxy-card filters-card mb-4">
-      <div class="filters-container">
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-search"></i> Buscar
-          </label>
-          <input
-            type="text"
-            v-model="filters.search"
-            @input="applyFilters"
-            class="filter-input"
-            placeholder="Buscar por servidor, usuário ou ação..."
-          >
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-calendar"></i> Data
-          </label>
-          <input
-            type="date"
-            v-model="filters.date"
-            @change="applyFilters"
-            class="filter-input"
-          >
-        </div>
-        <div class="filter-group">
-          <button @click="clearFilters" class="btn btn-secondary">
-            <i class="fas fa-times"></i> Limpar
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Card de Atividade Servidores -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-history"></i>
+              Atividade dos Servidores
+            </h3>
+          </div>
 
-    <!-- Tabela -->
-    <div class="galaxy-card table-card">
-      <div class="table-responsive">
-        <table class="galaxy-table">
+          <!-- Filtros -->
+          <div class="filters-section">
+            <div class="search-input-wrapper">
+              <input
+                v-model="filters.search"
+                type="text"
+                class="search-input"
+                placeholder="Buscar por servidor, usuário ou ação..."
+                @input="applyFilters"
+              >
+              <i class="fas fa-search search-icon"></i>
+            </div>
+          </div>
+
+          <!-- Tabela de Atividade -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
           <thead>
             <tr>
               <th>Servidor</th>
@@ -69,9 +61,10 @@
             </tr>
           </tbody>
         </table>
-      </div>
+            </div>
+          </div>
 
-      <!-- Paginação -->
+          <!-- Paginação -->
       <div class="pagination-container" v-if="totalPages > 1">
         <div class="pagination-info">
           Mostrando {{ startIndex + 1 }} - {{ endIndex }} de {{ filteredLogs.length }} logs
@@ -119,7 +112,10 @@
           </select>
         </div>
       </div>
+        </div>
+      </div>
     </div>
+
   </div>
 </template>
 
@@ -209,38 +205,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Mesmos estilos de ActivityAdmin */
-.page-galaxy {
-  width: 100%;
-}
-
-.page-header {
-  margin-bottom: 30px;
-}
-
-.page-title {
-  color: white;
-  font-size: 32px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
-  display: flex;
-  align-items: center;
-}
-
-.page-subtitle {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  margin: 0;
-}
-
 .galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   margin-bottom: 24px;
 }
 

@@ -34,4 +34,20 @@ router.post('/import/:serverId', requireAdmin, badgeController.importFromEmulato
 // Estatísticas
 router.get('/stats/overview', requireAdmin, badgeController.stats.bind(badgeController))
 
+// Atribuir/remover emblemas de usuários
+router.post('/assign', requireAdmin, badgeController.assignToUser.bind(badgeController))
+router.delete('/user/:userId/badge/:badgeCode', requireAdmin, badgeController.removeFromUser.bind(badgeController))
+
+// Emblemas de um usuário
+router.get('/user/:userId', badgeController.getUserBadges.bind(badgeController))
+
+// Manutenção
+router.post('/clean-expired', requireAdmin, badgeController.cleanExpired.bind(badgeController))
+
+// Importar do emulador
+router.post('/import/:serverId', requireAdmin, badgeController.importFromEmulator.bind(badgeController))
+
+// Estatísticas
+router.get('/stats/overview', requireAdmin, badgeController.stats.bind(badgeController))
+
 export default router

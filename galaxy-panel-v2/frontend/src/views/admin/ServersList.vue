@@ -1,4 +1,16 @@
 <template>
+  <!-- Galaxy Modal para confirmações -->
+  <GalaxyModal
+    :is-open="modal.isOpen"
+    :title="modal.title"
+    :message="modal.message"
+    :type="modal.type"
+    :show-cancel="modal.showCancel"
+    @close="closeConfirmModal"
+    @confirm="handleModalConfirm"
+    @cancel="closeConfirmModal"
+  />
+
   <div class="page-galaxy">
     <div class="page-header mb-4">
       <h1 class="page-title">
@@ -23,53 +35,36 @@
       <strong>Erro!</strong> {{ errorMessage }}
     </div>
 
-    <!-- Filtros e Busca -->
-    <div class="galaxy-card filters-card mb-4">
-      <div class="filters-container">
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-search"></i> Buscar
-          </label>
-          <input
-            type="text"
-            v-model="filters.search"
-            @input="applyFilters"
-            class="filter-input"
-            placeholder="Buscar por usuário, email ou URL..."
-          >
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-filter"></i> Status
-          </label>
-          <select v-model="filters.status" @change="applyFilters" class="filter-select">
-            <option value="">Todos</option>
-            <option value="ativo">Ativos</option>
-            <option value="suspenso">Suspensos</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">
-            <i class="fas fa-user-tag"></i> Dono
-          </label>
-          <select v-model="filters.owner" @change="applyFilters" class="filter-select">
-            <option value="">Todos</option>
-            <option value="admin">Administrador</option>
-            <option value="reseller">Revendedor</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <button @click="clearFilters" class="btn btn-secondary">
-            <i class="fas fa-times"></i> Limpar
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Card de Servidores -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-server"></i>
+              Servidores
+            </h3>
+          </div>
 
-    <!-- Tabela -->
-    <div class="galaxy-card table-card">
-      <div class="table-responsive">
-        <table class="galaxy-table">
+          <!-- Filtros -->
+          <div class="filters-section">
+            <div class="search-input-wrapper">
+              <input
+                v-model="filters.search"
+                type="text"
+                class="search-input"
+                placeholder="Buscar por usuário, email ou URL..."
+                @input="applyFilters"
+              >
+              <i class="fas fa-search search-icon"></i>
+            </div>
+          </div>
+
+          <!-- Tabela de Servidores -->
+          <div class="table-wrapper">
+            <div class="table-container">
+              <table class="table-galaxy">
           <thead>
             <tr>
               <th>Usuário</th>
@@ -111,7 +106,7 @@
                 <div class="action-buttons">
                   <button
                     v-if="server.bloqueado === 'nao'"
-                    @click="suspendServer(server.id)"
+                    @click="confirmSuspendServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-warning btn-sm"
                     title="Suspender servidor"
@@ -121,7 +116,7 @@
                   </button>
                   <button
                     v-else
-                    @click="activateServer(server.id)"
+                    @click="confirmActivateServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-success btn-sm"
                     title="Ativar servidor"
@@ -130,7 +125,7 @@
                     Ativar
                   </button>
                   <button
-                    @click="deleteServer(server.id)"
+                    @click="confirmDeleteServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-danger btn-sm"
                     title="Apagar servidor"
@@ -143,9 +138,10 @@
             </tr>
           </tbody>
         </table>
-      </div>
+            </div>
+          </div>
 
-      <!-- Paginação -->
+          <!-- Paginação -->
       <div class="pagination-container" v-if="totalPages > 1">
         <div class="pagination-info">
           Mostrando {{ startIndex + 1 }} - {{ endIndex }} de {{ filteredServers.length }} servidores
@@ -193,12 +189,17 @@
           </select>
         </div>
       </div>
+        </div>
+      </div>
     </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+  import { ref, computed, onMounted } from 'vue'
+  import { Transition } from 'vue'
+  import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Server {
   id: number
@@ -216,14 +217,26 @@ const servers = ref<Server[]>([])
 const loadingAction = ref<number | null>(null)
 const successMessage = ref('')
 const errorMessage = ref('')
-const currentPage = ref(1)
-const itemsPerPage = ref(10)
+  const currentPage = ref(1)
+  const itemsPerPage = ref(10)
+  const serverToSuspend = ref<Server | null>(null)
+  const serverToActivate = ref<Server | null>(null)
 
 const filters = ref({
   search: '',
   status: '',
   owner: ''
 })
+
+// Modal para confirmações
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false
+})
+const serverToDelete = ref<Server | null>(null)
 
 const getStatusBadgeClass = (status: string) => {
   return status === 'sim'
@@ -287,66 +300,132 @@ const clearFilters = () => {
   currentPage.value = 1
 }
 
-const suspendServer = async (serverId: number) => {
-  if (loadingAction.value) return
+const confirmSuspendServer = (serverId: number) => {
+  const server = servers.value.find(s => s.id === serverId)
+  if (server) {
+    serverToSuspend.value = server
+    showModal(
+      'Confirmar Suspensão',
+      `Tem certeza que deseja suspender o servidor "${server.usuario}"? O servidor ficará temporariamente indisponível.`,
+      'warning',
+      true,
+      executeSuspendServer
+    )
+  }
+}
 
-  loadingAction.value = serverId
+const executeSuspendServer = async () => {
+  if (!serverToSuspend.value) return
+
+  suspending.value = true
   successMessage.value = ''
   errorMessage.value = ''
 
   try {
     await new Promise(resolve => setTimeout(resolve, 1000))
-    const server = servers.value.find(s => s.id === serverId)
+    const server = servers.value.find(s => s.id === serverToSuspend.value!.id)
     if (server) {
       server.bloqueado = 'sim'
     }
     successMessage.value = 'Servidor suspenso com sucesso!'
+    serverToSuspend.value = null
   } catch (error) {
     errorMessage.value = 'Erro ao suspender servidor.'
   } finally {
-    loadingAction.value = null
+    suspending.value = false
   }
 }
 
-const activateServer = async (serverId: number) => {
-  if (loadingAction.value) return
+const confirmActivateServer = (serverId: number) => {
+  const server = servers.value.find(s => s.id === serverId)
+  if (server) {
+    serverToActivate.value = server
+    showModal(
+      'Confirmar Ativação',
+      `Tem certeza que deseja reativar o servidor "${server.usuario}"? O servidor voltará a ficar disponível normalmente.`,
+      'confirm',
+      true,
+      executeActivateServer
+    )
+  }
+}
 
-  loadingAction.value = serverId
+const executeActivateServer = async () => {
+  if (!serverToActivate.value) return
+
+  activating.value = true
   successMessage.value = ''
   errorMessage.value = ''
 
   try {
     await new Promise(resolve => setTimeout(resolve, 1000))
-    const server = servers.value.find(s => s.id === serverId)
+    const server = servers.value.find(s => s.id === serverToActivate.value!.id)
     if (server) {
       server.bloqueado = 'nao'
     }
     successMessage.value = 'Servidor ativado com sucesso!'
+    serverToActivate.value = null
   } catch (error) {
     errorMessage.value = 'Erro ao ativar servidor.'
   } finally {
-    loadingAction.value = null
+    activating.value = false
   }
 }
 
-const deleteServer = async (serverId: number) => {
-  if (!confirm('Tem certeza que deseja apagar este servidor? Esta ação não pode ser desfeita.')) {
-    return
+const confirmDeleteServer = (serverId: number) => {
+  const server = servers.value.find(s => s.id === serverId)
+  if (server) {
+    serverToDelete.value = server
+    showModal(
+      'Confirmar Exclusão',
+      `Tem certeza que deseja apagar o servidor "${server.usuario}"? Esta ação não pode ser desfeita.`,
+      'confirm',
+      true,
+      executeDeleteServer
+    )
   }
+}
 
-  loadingAction.value = serverId
+const executeDeleteServer = async () => {
+  if (!serverToDelete.value) return
+
+  loadingAction.value = serverToDelete.value.id
   successMessage.value = ''
   errorMessage.value = ''
 
   try {
     await new Promise(resolve => setTimeout(resolve, 1500))
-    servers.value = servers.value.filter(s => s.id !== serverId)
+    servers.value = servers.value.filter(s => s.id !== serverToDelete.value!.id)
     successMessage.value = 'Servidor apagado com sucesso!'
+    serverToDelete.value = null
   } catch (error) {
     errorMessage.value = 'Erro ao apagar servidor.'
   } finally {
     loadingAction.value = null
   }
+}
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel,
+    onConfirm
+  } as any
+}
+
+const closeConfirmModal = () => {
+  modal.value.isOpen = false
+  modal.value.onConfirm = null
+}
+
+const handleModalConfirm = () => {
+  if (modal.value.onConfirm) {
+    modal.value.onConfirm()
+  }
+  closeConfirmModal()
 }
 
 const loadServers = async () => {
@@ -422,15 +501,6 @@ onMounted(() => {
   margin: 0;
 }
 
-.galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin-bottom: 24px;
-}
 
 .filters-card {
   background: rgba(30, 30, 50, 0.5);
@@ -583,72 +653,6 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.btn-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-}
-
-.btn-warning:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
-}
-
-.btn-success {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
-}
-
-.btn-success:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.4);
-}
-
-.btn-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-}
-
-.btn-danger:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
-}
 
 .alert {
   padding: 16px 20px;
@@ -783,4 +787,5 @@ onMounted(() => {
     justify-content: center;
   }
 }
+
 </style>

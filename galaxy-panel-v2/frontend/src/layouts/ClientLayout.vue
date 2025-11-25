@@ -31,6 +31,15 @@
               </router-link>
             </li>
 
+            <!-- Emblemas -->
+            <li class="nav-item">
+              <router-link class="nav-link" :class="{ 'active': isActive('/badges') }" to="/badges">
+                <span class="shape1"></span><span class="shape2"></span>
+                <i class="fas fa-shield-alt sidemenu-icon"></i>
+                <span class="sidemenu-label">Emblemas</span>
+              </router-link>
+            </li>
+
             <!-- Emulador -->
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('emulator')">
@@ -646,6 +655,7 @@ onMounted(() => {
   transform: scale(1.05);
 }
 
+
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 10px);
@@ -718,14 +728,13 @@ onMounted(() => {
 
 .container-fluid {
   width: 100%;
-  padding-right: 20px;
-  padding-left: 20px;
+  padding-right: 30px;
+  padding-left: 30px;
   padding-top: 40px;
-  padding-bottom: 40px;
   margin-right: auto;
   margin-left: auto;
+  max-width: none;
   overflow-x: visible;
-  overflow-y: visible;
 }
 
 .inner-body {
