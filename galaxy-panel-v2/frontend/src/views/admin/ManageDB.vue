@@ -1,6 +1,17 @@
 <template>
   <!-- Gestão de Banco de Dados - Tema Galaxy -->
   <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro/Confirmação -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      :show-cancel="modal.showCancel"
+      @close="closeModal"
+      @confirm="handleModalConfirm"
+      @cancel="closeModal"
+    />
     <div class="page-header mb-4">
       <h1 class="page-title">
         <i class="fas fa-database mr-2"></i>
@@ -99,17 +110,17 @@
     </div>
 
     <!-- Backdrop do modal -->
-    <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeModal">    </div>
+    <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeUploadModal">    </div>
 
     <!-- Modal de upload de DB -->
-    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeModal">
+    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeUploadModal">
       <div class="cms-modal" @click.stop>
         <div class="cms-modal-header">
           <h3 class="cms-modal-title">
             <i class="fas fa-database mr-2"></i>
             Adicionar Novo Banco
           </h3>
-          <button class="cms-modal-close" @click="closeModal">
+          <button class="cms-modal-close" @click="closeUploadModal">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -167,7 +178,7 @@
                   @dragover.prevent="handleDragOver"
                   @dragleave.prevent="handleDragLeave"
                   @drop.prevent="handleDrop"
-                  @click="$refs.fileInput.click()"
+                  @click="() => fileInput?.click()"
                 >
                   <div class="file-upload-content">
                     <i class="fas fa-file-code file-upload-icon"></i>
@@ -204,7 +215,7 @@
                 <span v-if="uploading" class="spinner"></span>
                 {{ uploading ? 'Enviando...' : 'Enviar Banco' }}
               </button>
-              <button type="button" class="btn btn-secondary" @click="closeModal">
+              <button type="button" class="btn btn-secondary" @click="closeUploadModal">
                 <i class="fas fa-times"></i>
                 Cancelar
               </button>
@@ -218,6 +229,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Database {
   id: number
@@ -232,8 +244,42 @@ interface Database {
 const databases = ref<Database[]>([])
 const showUploadModal = ref(false)
 const uploading = ref(false)
+const isDragOver = ref(false)
 const successMessage = ref('')
 const errorMessage = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false,
+  onConfirm: null as (() => void) | null
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel,
+    onConfirm
+  }
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+  modal.value.onConfirm = null
+}
+
+const handleModalConfirm = () => {
+  if (modal.value.onConfirm) {
+    modal.value.onConfirm()
+  }
+  closeModal()
+}
 
 const dbForm = reactive({
   nome: '',
@@ -271,7 +317,7 @@ const handleDrop = (event: DragEvent) => {
     if (file.name.endsWith('.sql')) {
       dbForm.arquivo = file
     } else {
-      alert('Apenas arquivos SQL são aceitos.')
+      showModal('Atenção', 'Apenas arquivos SQL são aceitos.', 'warning')
     }
   }
 }
@@ -289,8 +335,9 @@ const formatFileSize = (bytes: number) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-const closeModal = () => {
+const closeUploadModal = () => {
   showUploadModal.value = false
+  isDragOver.value = false
   isDragOver.value = false
   // Reset form
   dbForm.nome = ''
@@ -327,10 +374,10 @@ const handleUploadDB = async () => {
     }
 
     databases.value.unshift(newDB)
-    successMessage.value = 'Banco de dados enviado com sucesso!'
-    closeModal()
+    showModal('Sucesso!', 'Banco de dados enviado com sucesso!', 'success')
+    closeUploadModal()
   } catch (error: any) {
-    errorMessage.value = error.message || 'Erro ao enviar banco de dados.'
+    showModal('Erro', error.message || 'Erro ao enviar banco de dados.', 'error')
   } finally {
     uploading.value = false
   }
@@ -351,9 +398,18 @@ const toggleStatus = async (dbId: number) => {
 }
 
 const deleteDB = async (dbId: number) => {
-  if (!confirm('Tem certeza que deseja excluir este banco de dados? Esta ação não pode ser desfeita.')) {
-    return
-  }
+  showModal(
+    'Confirmar Exclusão',
+    'Tem certeza que deseja excluir este banco de dados? Esta ação não pode ser desfeita.',
+    'confirm',
+    true,
+    () => {
+      performDeleteDB(dbId)
+    }
+  )
+}
+
+const performDeleteDB = async (dbId: number) => {
 
   try {
     databases.value = databases.value.filter(d => d.id !== dbId)

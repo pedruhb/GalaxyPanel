@@ -1,0 +1,410 @@
+<template>
+  <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro/Confirmação -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      :show-cancel="modal.showCancel"
+      @close="closeModal"
+      @confirm="handleModalConfirm"
+      @cancel="closeModal"
+    />
+    <!-- Header -->
+    <div class="page-header mb-4">
+      <h1 class="page-title">
+        <i class="fas fa-server mr-2"></i>
+        Reinstalar Emulador
+      </h1>
+      <p class="page-subtitle">Reinstale o emulador do seu servidor</p>
+    </div>
+
+    <!-- Card de Reinstalação -->
+    <div class="card-wrapper">
+      <div class="galaxy-card">
+        <div class="card-glow"></div>
+        <div class="card-body">
+          <div class="card-header-galaxy">
+            <h3 class="card-title-galaxy">
+              <i class="fas fa-exclamation-triangle"></i>
+              Atenção
+            </h3>
+            <p class="card-subtitle-galaxy">Esta ação é irreversível</p>
+          </div>
+
+          <!-- Aviso -->
+          <div class="warning-box">
+            <div class="warning-icon">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="warning-content">
+              <h4 class="warning-title">Atenção: Esta ação é irreversível!</h4>
+              <p class="warning-text">
+                Ao reinstalar o emulador, o sistema irá:
+              </p>
+              <ul class="warning-list">
+                <li>Fechar a screen do emulador (se estiver rodando)</li>
+                <li>Apagar todos os arquivos da pasta do emulador</li>
+                <li>Criar uma nova cópia do emulador base</li>
+                <li>Configurar o emulador de acordo com os dados do servidor</li>
+              </ul>
+              <p class="warning-text">
+                <strong>Certifique-se de que fez backup de qualquer configuração personalizada antes de continuar.</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Formulário -->
+          <form @submit.prevent="handleReinstall">
+            <div class="form-actions">
+              <button 
+                type="submit" 
+                class="galaxy-btn galaxy-btn-danger"
+                :disabled="isReinstalling || isEmulatorRunning"
+              >
+                <i v-if="isReinstalling" class="fas fa-spinner fa-spin"></i>
+                <i v-else class="fas fa-server"></i>
+                {{ isReinstalling ? 'Reinstalando...' : 'Reinstalar Emulador' }}
+              </button>
+            </div>
+          </form>
+
+          <!-- Status do Emulador -->
+          <div v-if="isEmulatorRunning" class="info-box">
+            <i class="fas fa-info-circle"></i>
+            <p>O emulador está rodando. O sistema irá fechá-lo automaticamente antes de reinstalar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
+
+const isReinstalling = ref(false)
+const isEmulatorRunning = ref(false)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false,
+  onConfirm: null as (() => void) | null
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel,
+    onConfirm
+  }
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+  modal.value.onConfirm = null
+}
+
+const handleModalConfirm = () => {
+  if (modal.value.onConfirm) {
+    modal.value.onConfirm()
+  }
+  closeModal()
+}
+
+const checkEmulatorStatus = async () => {
+  try {
+    // Simulação - será substituído pela API real
+    // const response = await axios.get('/api/emulator/status')
+    
+    // Dados simulados
+    isEmulatorRunning.value = false
+  } catch (error) {
+    console.error('Erro ao verificar status do emulador:', error)
+  }
+}
+
+const handleReinstall = async () => {
+  const confirmMessage = 'Tem certeza que deseja reinstalar o emulador?\n\n' +
+    'Esta ação irá:\n' +
+    '- Fechar a screen do emulador (se estiver rodando)\n' +
+    '- Apagar todos os arquivos da pasta do emulador\n' +
+    '- Criar uma nova cópia do emulador base\n' +
+    '- Configurar o emulador de acordo com os dados do servidor\n\n' +
+    'Esta ação é IRREVERSÍVEL!'
+  
+  showModal(
+    'Confirmar Reinstalação',
+    confirmMessage,
+    'confirm',
+    true,
+    () => {
+      performReinstall()
+    }
+  )
+}
+
+const performReinstall = async () => {
+  isReinstalling.value = true
+  
+  try {
+    // Simulação - será substituído pela API real
+    // await axios.post('/api/reinstall/emulator')
+    
+    await new Promise(resolve => setTimeout(resolve, 3000))
+    
+    showModal('Sucesso!', 'Emulador reinstalado com sucesso!', 'success')
+    isEmulatorRunning.value = false
+  } catch (error: any) {
+    showModal('Erro', 'Erro ao reinstalar emulador: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
+  } finally {
+    isReinstalling.value = false
+  }
+}
+
+onMounted(() => {
+  checkEmulatorStatus()
+})
+</script>
+
+<style scoped>
+/* Page Galaxy */
+.page-galaxy {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.page-header {
+  text-align: left;
+  margin-bottom: 30px;
+}
+
+.page-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+/* Card Wrapper */
+.card-wrapper {
+  padding: 20px;
+  margin: 0 -20px;
+  box-sizing: border-box;
+}
+
+/* Galaxy Card */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.card-header-galaxy {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.card-title-galaxy {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-subtitle-galaxy {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Warning Box */
+.warning-box {
+  background: rgba(245, 158, 11, 0.1);
+  border: 2px solid rgba(245, 158, 11, 0.5);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.warning-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: rgba(245, 158, 11, 0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  font-size: 24px;
+}
+
+.warning-content {
+  flex: 1;
+}
+
+.warning-title {
+  color: #f59e0b;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.warning-text {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.warning-text strong {
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.warning-list {
+  margin: 12px 0;
+  padding-left: 20px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.warning-list li {
+  margin-bottom: 8px;
+}
+
+/* Info Box */
+.info-box {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #93c5fd;
+}
+
+.info-box i {
+  font-size: 20px;
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.info-box p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 24px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.galaxy-btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.galaxy-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.galaxy-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.galaxy-btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+}
+</style>
+

@@ -1,5 +1,16 @@
 <template>
   <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro/Confirmação -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      :show-cancel="modal.showCancel"
+      @close="closeModal"
+      @confirm="handleModalConfirm"
+      @cancel="closeModal"
+    />
     <!-- Header -->
     <div class="page-header mb-4">
       <h1 class="page-title">
@@ -73,14 +84,14 @@
     </div>
 
     <!-- Modal de Upload -->
-    <div v-if="showUploadModal" class="plugin-modal-overlay" @click="closeModal">
+    <div v-if="showUploadModal" class="plugin-modal-overlay" @click="closeUploadModal">
       <div class="plugin-modal" @click.stop>
         <div class="plugin-modal-header">
           <h3 class="plugin-modal-title">
             <i class="fas fa-upload mr-2"></i>
             Adicionar Plugin
           </h3>
-          <button class="modal-close" @click="closeModal">
+          <button class="modal-close" @click="closeUploadModal">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -137,7 +148,7 @@
             </div>
 
             <div class="modal-actions">
-              <button type="button" class="galaxy-btn galaxy-btn-secondary" @click="closeModal">
+              <button type="button" class="galaxy-btn galaxy-btn-secondary" @click="closeUploadModal">
                 Cancelar
               </button>
               <button 
@@ -159,6 +170,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Plugin {
   id: number
@@ -176,6 +188,37 @@ const isUploading = ref(false)
 const isScanning = ref(false)
 const uploadError = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false,
+  onConfirm: null as (() => void) | null
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel,
+    onConfirm
+  }
+}
+
+const handleModalConfirm = () => {
+  if (modal.value.onConfirm) {
+    modal.value.onConfirm()
+  }
+  closeModal()
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+}
 
 const loadPlugins = async () => {
   try {
@@ -307,7 +350,7 @@ const handleUpload = async () => {
       antivirusStatus: 'clean'
     })
     
-    closeModal()
+    closeUploadModal()
   } catch (error: any) {
     uploadError.value = error.response?.data?.message || 'Erro ao enviar plugin. Tente novamente.'
   } finally {
@@ -317,9 +360,15 @@ const handleUpload = async () => {
 }
 
 const confirmRemove = (plugin: Plugin) => {
-  if (confirm(`Tem certeza que deseja remover o plugin "${plugin.nome}"?`)) {
-    removePlugin(plugin.id)
-  }
+  showModal(
+    'Confirmar Remoção',
+    `Tem certeza que deseja remover o plugin "${plugin.nome}"?`,
+    'confirm',
+    true,
+    () => {
+      removePlugin(plugin.id)
+    }
+  )
 }
 
 const removePlugin = async (id: number) => {
@@ -328,12 +377,13 @@ const removePlugin = async (id: number) => {
     // await axios.delete(`/api/emulator/plugins/${id}`)
     
     plugins.value = plugins.value.filter(p => p.id !== id)
+    showModal('Sucesso!', 'Plugin removido com sucesso!', 'success')
   } catch (error: any) {
-    alert('Erro ao remover plugin: ' + (error.response?.data?.message || 'Erro desconhecido'))
+    showModal('Erro', 'Erro ao remover plugin: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
   }
 }
 
-const closeModal = () => {
+const closeUploadModal = () => {
   showUploadModal.value = false
   removeFile()
   isScanning.value = false

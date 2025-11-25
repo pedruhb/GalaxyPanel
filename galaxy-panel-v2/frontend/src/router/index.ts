@@ -44,6 +44,36 @@ const router = createRouter({
           name: 'EmulatorTexts',
           component: () => import('@/views/user/emulator/Texts.vue'),
           meta: { title: 'GalaxyPanel - Edição de Textos', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'reinstall/cms',
+          name: 'ReinstallCMS',
+          component: () => import('@/views/user/reinstall/CMS.vue'),
+          meta: { title: 'GalaxyPanel - Reinstalar CMS', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'reinstall/database',
+          name: 'ReinstallDatabase',
+          component: () => import('@/views/user/reinstall/Database.vue'),
+          meta: { title: 'GalaxyPanel - Reinstalar Banco de Dados', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'reinstall/emulator',
+          name: 'ReinstallEmulator',
+          component: () => import('@/views/user/reinstall/Emulator.vue'),
+          meta: { title: 'GalaxyPanel - Reinstalar Emulador', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'logs/chats',
+          name: 'LogsChats',
+          component: () => import('@/views/user/logs/Chats.vue'),
+          meta: { title: 'GalaxyPanel - Logs de Conversas', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'logs/console',
+          name: 'LogsConsole',
+          component: () => import('@/views/user/logs/Console.vue'),
+          meta: { title: 'GalaxyPanel - Logs de Console', requiresAuth: true, userType: 'client' }
         }
       ]
     },

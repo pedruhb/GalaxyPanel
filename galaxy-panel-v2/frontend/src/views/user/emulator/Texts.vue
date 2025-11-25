@@ -1,5 +1,14 @@
 <template>
   <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      @close="closeModal"
+      @confirm="closeModal"
+    />
     <!-- Header -->
     <div class="page-header mb-4">
       <h1 class="page-title">
@@ -143,6 +152,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Text {
   key: string
@@ -156,6 +166,26 @@ const availableTexts = ref<Text[]>([])
 const searchQuery = ref('')
 const showResults = ref(false)
 const isSaving = ref(false)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info'
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type
+  }
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+}
 
 const searchResults = computed(() => {
   if (!searchQuery.value.trim()) {
@@ -244,9 +274,9 @@ const handleSave = async () => {
       availableTexts.value[index].value = currentText.value.value
     }
     
-    alert('Texto salvo com sucesso!')
+    showModal('Sucesso!', 'Texto salvo com sucesso!', 'success')
   } catch (error: any) {
-    alert('Erro ao salvar texto: ' + (error.response?.data?.message || 'Erro desconhecido'))
+    showModal('Erro', 'Erro ao salvar texto: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
   } finally {
     isSaving.value = false
   }

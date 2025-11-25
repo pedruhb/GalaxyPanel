@@ -1,5 +1,14 @@
 <template>
   <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      @close="closeModal"
+      @confirm="closeModal"
+    />
     <!-- Header -->
     <div class="page-header mb-4">
       <h1 class="page-title">
@@ -59,6 +68,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Setting {
   key: string
@@ -67,6 +77,26 @@ interface Setting {
 
 const settings = ref<Setting[]>([])
 const isSaving = ref(false)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info'
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type
+  }
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+}
 
 const loadSettings = async () => {
   try {
@@ -115,9 +145,9 @@ const handleSave = async () => {
     
     await new Promise(resolve => setTimeout(resolve, 1000))
     
-    alert('Configurações salvas com sucesso!')
+    showModal('Sucesso!', 'Configurações salvas com sucesso!', 'success')
   } catch (error: any) {
-    alert('Erro ao salvar configurações: ' + (error.response?.data?.message || 'Erro desconhecido'))
+    showModal('Erro', 'Erro ao salvar configurações: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
   } finally {
     isSaving.value = false
   }

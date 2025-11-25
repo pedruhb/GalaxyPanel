@@ -1,6 +1,15 @@
 <template>
   <!-- Gestão de CMS - Tema Galaxy -->
   <div class="page-galaxy">
+    <!-- Modal de Sucesso/Erro -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      @close="closeModal"
+      @confirm="closeModal"
+    />
     <div class="page-header mb-4">
       <h1 class="page-title">
         <i class="fas fa-cogs mr-2"></i>
@@ -73,14 +82,14 @@
     </div>
 
     <!-- Modal de upload de CMS -->
-    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeModal">
+    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeUploadModal">
       <div class="cms-modal" @click.stop>
         <div class="cms-modal-header">
           <h3 class="cms-modal-title">
             <i class="fas fa-upload mr-2"></i>
             Adicionar Nova CMS
           </h3>
-          <button class="cms-modal-close" @click="closeModal">
+          <button class="cms-modal-close" @click="closeUploadModal">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -266,7 +275,7 @@
                 <span v-if="uploading" class="spinner"></span>
                 {{ uploading ? 'Enviando...' : 'Enviar CMS' }}
               </button>
-              <button type="button" class="btn btn-secondary" @click="closeModal">
+              <button type="button" class="btn btn-secondary" @click="closeUploadModal">
                 <i class="fas fa-times"></i>
                 Cancelar
               </button>
@@ -280,6 +289,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface CMS {
   id: number
@@ -297,6 +307,26 @@ const cmsList = ref<CMS[]>([])
 const showUploadModal = ref(false)
 const uploading = ref(false)
 const isDragOver = ref(false)
+
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info'
+})
+
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type
+  }
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+}
 
 // Dados simulados de planos disponíveis
 const availablePlans = ref([
@@ -329,7 +359,7 @@ const formatFileSize = (bytes: number) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-const closeModal = () => {
+const closeUploadModal = () => {
   showUploadModal.value = false
   isDragOver.value = false
   // Reset form
@@ -360,7 +390,7 @@ const handleDrop = (event: DragEvent) => {
     if (file.type === 'application/zip' || file.name.endsWith('.zip')) {
       cmsForm.arquivo = file
     } else {
-      alert('Apenas arquivos ZIP são aceitos.')
+      showModal('Atenção', 'Apenas arquivos ZIP são aceitos.', 'warning')
     }
   }
 }
@@ -431,10 +461,10 @@ const handleUploadCMS = async () => {
     }
 
     cmsList.value.unshift(newCMS)
-    alert('CMS enviada com sucesso!')
-    closeModal()
+    showModal('Sucesso!', 'CMS enviada com sucesso!', 'success')
+    closeUploadModal()
   } catch (error: any) {
-    alert(error.message || 'Erro ao enviar CMS.')
+    showModal('Erro', error.message || 'Erro ao enviar CMS.', 'error')
   } finally {
     uploading.value = false
   }
