@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-user-shield mr-2"></i>
         Logs de Atividade - Admin
       </h1>
-      <p class="page-subtitle">Visualize todas as atividades dos administradores</p>
+      <p class="dashboard-subtitle">Visualize todas as atividades dos administradores</p>
     </div>
 
     <!-- Card de Atividade Admin -->

@@ -1,12 +1,12 @@
 <template>
   <!-- Alterar Senha Revendedor -->
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-key mr-2"></i>
         Alterar Senha
       </h1>
-      <p class="page-subtitle">Mantenha sua conta segura alterando regularmente sua senha</p>
+      <p class="dashboard-subtitle">Mantenha sua conta segura alterando regularmente sua senha</p>
     </div>
 
     <!-- Card Principal -->
@@ -427,11 +427,12 @@ onMounted(() => {
 
 <style scoped>
 
-.page-header {
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -441,7 +442,7 @@ onMounted(() => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
@@ -748,7 +749,7 @@ onMounted(() => {
 
 /* Responsividade */
 @media (max-width: 768px) {
-  .page-title {
+  .dashboard-title {
     font-size: 28px;
   }
 

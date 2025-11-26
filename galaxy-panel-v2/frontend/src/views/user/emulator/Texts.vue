@@ -1,5 +1,5 @@
 <template>
-  <div class="page-galaxy">
+  <div class="dashboard-galaxy">
     <!-- Modal de Sucesso/Erro -->
     <GalaxyModal
       :is-open="modal.isOpen"
@@ -10,12 +10,12 @@
       @confirm="closeModal"
     />
     <!-- Header -->
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-font mr-2"></i>
         Edição de Textos
       </h1>
-      <p class="page-subtitle">Edite os textos do emulador</p>
+      <p class="dashboard-subtitle">Edite os textos do emulador</p>
     </div>
 
     <!-- Card de Seleção e Edição -->
@@ -307,12 +307,12 @@ onUnmounted(() => {
   box-sizing: border-box;
 }
 
-.page-header {
-  text-align: left;
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -322,7 +322,7 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
@@ -785,7 +785,7 @@ onUnmounted(() => {
 
 /* Responsividade */
 @media (max-width: 768px) {
-  .page-title {
+  .dashboard-title {
     font-size: 24px;
   }
 

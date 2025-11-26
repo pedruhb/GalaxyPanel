@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-store mr-2"></i>
         Logs de Atividade - Revendedores
       </h1>
-      <p class="page-subtitle">Visualize todas as atividades dos revendedores</p>
+      <p class="dashboard-subtitle">Visualize todas as atividades dos revendedores</p>
     </div>
 
     <!-- Card de Atividade Revendedores -->

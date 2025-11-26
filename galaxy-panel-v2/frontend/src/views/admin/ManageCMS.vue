@@ -1,6 +1,6 @@
 <template>
   <!-- Gestão de CMS - Tema Galaxy -->
-  <div class="page-galaxy">
+  <div class="dashboard-galaxy">
     <!-- Modal de Sucesso/Erro -->
     <GalaxyModal
       :is-open="modal.isOpen"
@@ -10,12 +10,12 @@
       @close="closeModal"
       @confirm="closeModal"
     />
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-cogs mr-2"></i>
         Gestão de CMS
       </h1>
-      <p class="page-subtitle">Gerencie as CMS disponíveis para instalação nos servidores</p>
+      <p class="dashboard-subtitle">Gerencie as CMS disponíveis para instalação nos servidores</p>
     </div>
 
     <!-- Card de CMS -->

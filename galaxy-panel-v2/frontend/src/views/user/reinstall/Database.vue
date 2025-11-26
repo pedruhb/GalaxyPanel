@@ -1,5 +1,5 @@
 <template>
-  <div class="page-galaxy">
+  <div class="dashboard-galaxy">
     <!-- Modal de Sucesso/Erro/Confirmação -->
     <GalaxyModal
       :is-open="modal.isOpen"
@@ -12,12 +12,12 @@
       @cancel="closeModal"
     />
     <!-- Header -->
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-database mr-2"></i>
         Reinstalar Banco de Dados
       </h1>
-      <p class="page-subtitle">Reinstale o banco de dados do seu servidor</p>
+      <p class="dashboard-subtitle">Reinstale o banco de dados do seu servidor</p>
     </div>
 
     <!-- Card de Reinstalação -->
@@ -186,12 +186,12 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
-.page-header {
-  text-align: left;
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -201,7 +201,7 @@ onMounted(() => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;

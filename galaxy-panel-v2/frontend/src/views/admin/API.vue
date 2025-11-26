@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-code mr-2"></i>
         API & Documentação
       </h1>
-      <p class="page-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
+      <p class="dashboard-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
     </div>
 
     <!-- Alertas -->

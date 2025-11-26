@@ -1,12 +1,12 @@
 <template>
-  <div class="page-galaxy">
-    <!-- Header -->
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <!-- Dashboard Galáctico -->
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-home mr-2"></i>
         Dashboard
       </h1>
-      <p class="page-subtitle">Bem-vindo ao seu centro de controle galáctico</p>
+      <p class="dashboard-subtitle">Bem-vindo ao seu centro de controle galáctico</p>
     </div>
 
     <!-- Dashboard Content -->
@@ -423,18 +423,21 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Page Galaxy */
-.page-galaxy {
+/* Dashboard Galáctico - Tema Roxo */
+.dashboard-galaxy {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  padding: 20px;
+  max-width: none;
+  overflow-x: visible;
 }
 
-.page-header {
-  text-align: left;
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -444,7 +447,7 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
@@ -480,6 +483,7 @@ onUnmounted(() => {
   gap: 24px;
   position: sticky;
   top: 100px;
+  width: 100%;
 }
 
 /* Cards Row */

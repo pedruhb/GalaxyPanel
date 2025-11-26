@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-plus-circle mr-2"></i>
         Criar Servidor
       </h1>
-      <p class="page-subtitle">Preencha os dados abaixo para criar um novo servidor</p>
+      <p class="dashboard-subtitle">Preencha os dados abaixo para criar um novo servidor</p>
     </div>
 
     <!-- Alertas -->
@@ -200,11 +200,12 @@ onMounted(() => {
   width: 100%;
 }
 
-.page-header {
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -214,7 +215,7 @@ onMounted(() => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
   margin: 0;

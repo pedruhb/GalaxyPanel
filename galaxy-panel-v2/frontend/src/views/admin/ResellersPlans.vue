@@ -11,13 +11,13 @@
     @cancel="closeConfirmModal"
   />
 
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-box mr-2"></i>
         Gestão de Planos de Revendedores
       </h1>
-      <p class="page-subtitle">Gerencie os planos disponíveis para revendedores</p>
+      <p class="dashboard-subtitle">Gerencie os planos disponíveis para revendedores</p>
     </div>
 
     <!-- Alertas -->

@@ -1,4 +1,16 @@
 <template>
+  <!-- Galaxy Modal para confirmações -->
+  <GalaxyModal
+    :is-open="confirmModal.isOpen"
+    :title="confirmModal.title"
+    :message="confirmModal.message"
+    :type="confirmModal.type"
+    :show-cancel="confirmModal.showCancel"
+    @close="closeConfirmModal"
+    @confirm="handleConfirmAction"
+    @cancel="closeConfirmModal"
+  />
+
   <!-- Modal de Envio de Mensagem - Padrão Galaxy -->
   <Teleport to="body">
     <Transition name="modal">
@@ -96,13 +108,13 @@
     </Transition>
   </Teleport>
 
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-envelope mr-2"></i>
         Mensagens para Revendedores
       </h1>
-      <p class="page-subtitle">Envie mensagens que aparecerão no dashboard dos revendedores</p>
+      <p class="dashboard-subtitle">Envie mensagens que aparecerão no dashboard dos revendedores</p>
     </div>
 
     <!-- Alertas -->
@@ -154,18 +166,18 @@
                     <td>{{ formatDate(msg.created_at) }}</td>
                     <td>{{ msg.title }}</td>
                     <td>
-                      <span :class="getTypeBadgeClass(msg.type)">
+                      <span :class="getTypeBadgeClass(msg.type)" class="badge">
                         {{ getTypeLabel(msg.type) }}
                       </span>
                     </td>
                     <td>
-                      <span :class="msg.active ? 'badge-success' : 'badge-danger'">
+                      <span :class="msg.active ? 'badge-success' : 'badge-danger'" class="badge">
                         {{ msg.active ? 'Ativa' : 'Inativa' }}
                       </span>
                     </td>
                     <td>
                       <div class="action-buttons">
-                        <button @click="toggleMessage(msg)" class="btn btn-sm" :class="msg.active ? 'btn-warning' : 'btn-success'">
+                        <button @click="confirmToggleMessage(msg)" class="btn btn-sm" :class="msg.active ? 'btn-warning' : 'btn-success'">
                           <i :class="msg.active ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                           {{ msg.active ? 'Ocultar' : 'Mostrar' }}
                         </button>
@@ -197,6 +209,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, Transition, Teleport } from 'vue'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Message {
   id: number
@@ -214,6 +227,17 @@ const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
 
+// Modal de confirmação
+const confirmModal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'confirm' as 'confirm' | 'warning' | 'info',
+  showCancel: true,
+  action: '' as 'delete' | 'toggle' | '',
+  messageId: 0
+})
+
 const message = reactive({
   title: '',
   content: '',
@@ -228,6 +252,10 @@ const getTypeBadgeClass = (type: string) => {
     danger: 'badge-danger'
   }
   return classes[type] || 'badge-info'
+}
+
+const getStatusBadgeClass = (active: boolean) => {
+  return active ? 'badge-success' : 'badge-danger'
 }
 
 const getTypeLabel = (type: string) => {
@@ -332,12 +360,15 @@ const sendMessage = async () => {
   }
 }
 
-const toggleMessage = async (msg: Message) => {
+const toggleMessageById = async (messageId: number) => {
   try {
-    msg.active = !msg.active
-    // Simulação - será substituído pela API
-    successMessage.value = `Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`
-    setTimeout(() => successMessage.value = '', 3000)
+    const msg = messages.value.find(m => m.id === messageId)
+    if (msg) {
+      msg.active = !msg.active
+      // Simulação - será substituído pela API
+      successMessage.value = `Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`
+      setTimeout(() => successMessage.value = '', 3000)
+    }
   } catch (error) {
     errorMessage.value = 'Erro ao alterar status da mensagem.'
   }
@@ -348,15 +379,52 @@ const getModalIconClass = () => {
 }
 
 const confirmDeleteMessage = (msg: Message) => {
-  if (confirm(`Tem certeza que deseja excluir a mensagem "${msg.title}"?`)) {
-    deleteMessage(msg)
+  confirmModal.value = {
+    isOpen: true,
+    title: 'Confirmar Exclusão',
+    message: `Tem certeza que deseja excluir a mensagem "${msg.title}"?`,
+    type: 'warning',
+    showCancel: true,
+    action: 'delete',
+    messageId: msg.id
   }
 }
 
-const deleteMessage = async (msg: Message) => {
+const confirmToggleMessage = (msg: Message) => {
+  const action = msg.active ? 'ocultar' : 'mostrar'
+  confirmModal.value = {
+    isOpen: true,
+    title: `Confirmar Ação`,
+    message: `Tem certeza que deseja ${action} a mensagem "${msg.title}"?`,
+    type: 'confirm',
+    showCancel: true,
+    action: 'toggle',
+    messageId: msg.id
+  }
+}
+
+const closeConfirmModal = () => {
+  confirmModal.value.isOpen = false
+  confirmModal.value.action = ''
+  confirmModal.value.messageId = 0
+}
+
+const handleConfirmAction = async () => {
+  const { action, messageId } = confirmModal.value
+
+  if (action === 'delete') {
+    await deleteMessageById(messageId)
+  } else if (action === 'toggle') {
+    await toggleMessageById(messageId)
+  }
+
+  closeConfirmModal()
+}
+
+const deleteMessageById = async (messageId: number) => {
   try {
     // Simulação - será substituído pela API
-    messages.value = messages.value.filter(m => m.id !== msg.id)
+    messages.value = messages.value.filter(m => m.id !== messageId)
     successMessage.value = 'Mensagem excluída com sucesso!'
     setTimeout(() => successMessage.value = '', 3000)
   } catch (error) {
@@ -532,6 +600,41 @@ onMounted(() => {
 .form-textarea.error {
   border-color: rgba(239, 68, 68, 0.5) !important;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Badges no padrão da ResellersList */
+.badge {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-success {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.badge-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.badge-info {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.badge-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
 /* Estilos do Modal - Padrão Galaxy (igual ao Badges) */

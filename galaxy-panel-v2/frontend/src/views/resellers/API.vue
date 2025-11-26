@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-code mr-2"></i>
         API & Documentação
       </h1>
-      <p class="page-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
+      <p class="dashboard-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
     </div>
 
     <!-- Alertas -->
@@ -644,11 +644,12 @@ const regenerateKey = () => {
   width: 100%;
 }
 
-.page-header {
+.dashboard-header {
+  margin-top: 0;
   margin-bottom: 30px;
 }
 
-.page-title {
+.dashboard-title {
   color: white;
   font-size: 32px;
   font-weight: 700;
@@ -658,7 +659,7 @@ const regenerateKey = () => {
   align-items: center;
 }
 
-.page-subtitle {
+.dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
   margin: 0;

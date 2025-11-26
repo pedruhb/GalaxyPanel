@@ -1,6 +1,6 @@
 <template>
   <!-- Gestão de Banco de Dados - Tema Galaxy -->
-  <div class="page-galaxy">
+  <div class="dashboard-galaxy">
     <!-- Modal de Sucesso/Erro/Confirmação -->
     <GalaxyModal
       :is-open="modal.isOpen"
@@ -12,12 +12,12 @@
       @confirm="handleModalConfirm"
       @cancel="closeModal"
     />
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-database mr-2"></i>
         Gestão de Banco de Dados
       </h1>
-      <p class="page-subtitle">Gerencie os releases de banco de dados disponíveis para instalação</p>
+      <p class="dashboard-subtitle">Gerencie os releases de banco de dados disponíveis para instalação</p>
     </div>
 
     <!-- Alertas -->

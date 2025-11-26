@@ -1,11 +1,11 @@
 <template>
-  <div class="page-galaxy">
-    <div class="page-header mb-4">
-      <h1 class="page-title">
+  <div class="dashboard-galaxy">
+    <div class="dashboard-header mb-4">
+      <h1 class="dashboard-title">
         <i class="fas fa-server mr-2"></i>
         Logs de Atividade - Servidores
       </h1>
-      <p class="page-subtitle">Visualize todas as atividades relacionadas aos servidores</p>
+      <p class="dashboard-subtitle">Visualize todas as atividades relacionadas aos servidores</p>
     </div>
 
     <!-- Card de Atividade Servidores -->

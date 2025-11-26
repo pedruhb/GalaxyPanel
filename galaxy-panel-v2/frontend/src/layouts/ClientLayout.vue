@@ -713,8 +713,6 @@ onMounted(() => {
   position: relative;
   z-index: 1;
   width: calc(100% - 260px);
-  overflow-x: hidden;
-  overflow-y: visible;
 }
 
 .main-sidebar-hide .main-content {
@@ -743,9 +741,7 @@ onMounted(() => {
   z-index: 1;
   width: 100%;
   max-width: none;
-  overflow-x: hidden;
-  overflow-y: visible;
-  background: transparent;
+  overflow-x: visible;
 }
 
 /* Footer */
