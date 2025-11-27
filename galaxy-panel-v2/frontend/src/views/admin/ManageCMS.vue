@@ -55,20 +55,34 @@
                 <td><span class="table-text">{{ cms.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
                 <td>
-                  <span class="status-badge" :class="cms.status === 'ativo' ? 'status-active' : 'status-inactive'">
+                  <span :class="getStatusBadgeClass(cms.status)">
                     {{ cms.status === 'ativo' ? 'Ativo' : 'Inativo' }}
                   </span>
                 </td>
                 <td>
-                  <div class="table-actions">
-                    <button class="btn-action btn-primary" title="Download">
+                  <div class="action-buttons">
+                    <button
+                      class="btn btn-sm btn-primary"
+                      title="Download"
+                    >
                       <i class="fas fa-download"></i>
+                      Download
                     </button>
-                    <button class="btn-action btn-secondary" title="Toggle Status">
+                    <button
+                      class="btn btn-sm btn-warning"
+                      title="Toggle Status"
+                      @click="toggleCmsStatus(cms.id)"
+                    >
                       <i class="fas fa-eye"></i>
+                      {{ cms.status === 'ativo' ? 'Desativar' : 'Ativar' }}
                     </button>
-                    <button class="btn-action btn-danger" title="Excluir" @click="confirmDeleteCms(cms.id)">
+                    <button
+                      @click="confirmDeleteCms(cms.id)"
+                      class="btn btn-sm btn-danger"
+                      title="Excluir"
+                    >
                       <i class="fas fa-trash"></i>
+                      Excluir
                     </button>
                   </div>
                 </td>
@@ -401,6 +415,25 @@ const formatFileSize = (bytes: number) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
+const getStatusBadgeClass = (status: string) => {
+  return status === 'ativo'
+    ? 'badge badge-success'
+    : 'badge badge-danger'
+}
+
+const toggleCmsStatus = async (cmsId: number) => {
+  try {
+    // Simulação de toggle status - em produção seria uma chamada API
+    const cms = cmsList.value.find(c => c.id === cmsId)
+    if (cms) {
+      cms.status = cms.status === 'ativo' ? 'inativo' : 'ativo'
+      success(`CMS ${cms.status === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
+    }
+  } catch (error) {
+    error('Erro ao alterar status da CMS')
+  }
+}
+
 const closeUploadModal = () => {
   showUploadModal.value = false
   isDragOver.value = false
@@ -717,77 +750,35 @@ onMounted(() => {
   font-size: 13px;
 }
 
-.status-badge {
+/* Badges de Status */
+.badge {
+  display: inline-block;
   padding: 6px 12px;
-  border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
+  border-radius: 6px;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.status-active {
-  background: rgba(34, 197, 94, 0.2);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+.badge-success {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 
-.status-inactive {
-  background: rgba(156, 163, 175, 0.2);
-  color: #9ca3af;
-  border: 1px solid rgba(156, 163, 175, 0.3);
+.badge-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
-.table-actions {
+.action-buttons {
   display: flex;
   gap: 8px;
 }
 
-.btn-action {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-}
 
-.btn-primary {
-  background: rgba(168, 85, 247, 0.2);
-  color: #a855f7;
-  border: 1px solid rgba(168, 85, 247, 0.3);
-}
-
-.btn-primary:hover {
-  background: rgba(168, 85, 247, 0.3);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(168, 85, 247, 0.5);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(168, 85, 247, 0.8);
-}
-
-.btn-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
-}
 
 /* Empty State */
 .text-center {
@@ -1218,7 +1209,6 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
   border: none;
   border-radius: 8px;
   font-size: 14px;

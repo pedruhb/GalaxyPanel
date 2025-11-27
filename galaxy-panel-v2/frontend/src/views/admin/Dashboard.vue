@@ -104,27 +104,35 @@
                   <p class="card-subtitle-galaxy">Veja abaixo os últimos hotéis criados no sistema</p>
                 </div>
               </div>
-              <div class="table-responsive tasks">
-                <table class="table-galaxy">
-                  <thead>
-                    <tr>
-                      <th>Usuário</th>
-                      <th>Hotel</th>
-                      <th>URL</th>
-                      <th>Email Cliente</th>
-                      <th>Criação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="hotel in recentHotels" :key="hotel.id">
-                      <td><span class="table-text">{{ hotel.usuario }}</span></td>
-                      <td><span class="table-text">{{ hotel.hotel_nome }}</span></td>
-                      <td><span class="table-text-url">{{ hotel.hotel_url }}</span></td>
-                      <td><span class="table-text">{{ hotel.cliente_email }}</span></td>
-                      <td><span class="table-text-date">{{ formatDate(hotel.data_criacao) }}</span></td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="table-wrapper">
+                <div class="table-container">
+                  <table class="table-galaxy">
+                    <thead>
+                      <tr>
+                        <th>Usuário</th>
+                        <th>Hotel</th>
+                        <th>URL</th>
+                        <th>Email Cliente</th>
+                        <th>Criação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-if="recentHotels.length === 0">
+                        <td colspan="5" class="text-center empty-state">
+                          <i class="fas fa-inbox"></i>
+                          <p>Nenhum hotel encontrado</p>
+                        </td>
+                      </tr>
+                      <tr v-for="hotel in recentHotels" :key="hotel.id" v-else>
+                        <td class="text-white">{{ hotel.usuario }}</td>
+                        <td class="text-white">{{ hotel.hotel_nome }}</td>
+                        <td class="text-white">{{ hotel.hotel_url }}</td>
+                        <td class="text-white">{{ hotel.cliente_email }}</td>
+                        <td class="text-white">{{ formatDate(hotel.data_criacao) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>

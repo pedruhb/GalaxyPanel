@@ -69,7 +69,7 @@
                 <td><span class="table-text">{{ db.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(db.data_upload) }}</span></td>
                 <td>
-                  <span class="status-badge" :class="db.status === 'ativo' ? 'status-active' : 'status-inactive'">
+                  <span :class="getStatusBadgeClass(db.status)">
                     {{ db.status === 'ativo' ? 'Ativo' : 'Inativo' }}
                   </span>
                 </td>
@@ -337,6 +337,12 @@ const closeUploadModal = () => {
   dbForm.versao = ''
   dbForm.descricao = ''
   dbForm.arquivo = null
+}
+
+const getStatusBadgeClass = (status: string) => {
+  return status === 'ativo'
+    ? 'badge badge-success'
+    : 'badge badge-danger'
 }
 
 const handleUploadDB = async () => {
@@ -667,24 +673,26 @@ onMounted(() => {
   font-size: 13px;
 }
 
-.status-badge {
+
+.badge {
+  display: inline-block;
   padding: 6px 12px;
-  border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
+  border-radius: 8px;
 }
 
-.status-active {
-  background: rgba(34, 197, 94, 0.2);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+.badge-success {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 
-.status-inactive {
-  background: rgba(156, 163, 175, 0.2);
-  color: #9ca3af;
-  border: 1px solid rgba(156, 163, 175, 0.3);
+.badge-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .table-actions {
@@ -881,21 +889,12 @@ onMounted(() => {
 }
 
 /* Botões removidos - usando estilos globais */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
+.action-buttons {
+  display: flex;
+  gap: 8px;
 }
 
-.btn:disabled {
+.action-buttons .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -1119,21 +1118,12 @@ onMounted(() => {
 }
 
 /* Botões removidos - usando estilos globais */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
+.action-buttons {
+  display: flex;
+  gap: 8px;
 }
 
-.btn:disabled {
+.action-buttons .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

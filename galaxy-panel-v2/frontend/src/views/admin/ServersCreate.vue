@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard-galaxy">
-    <div class="dashboard-header mb-4">
+    <div class="dashboard-header">
       <h1 class="dashboard-title">
         <i class="fas fa-plus-circle mr-2"></i>
         Criar Servidor
@@ -8,108 +8,219 @@
       <p class="dashboard-subtitle">Preencha os dados abaixo para criar um novo servidor</p>
     </div>
 
-
     <!-- Formulário -->
     <div class="galaxy-card">
       <form @submit.prevent="handleCreateServer">
         <div class="form-grid">
+          <!-- Informações de Acesso -->
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('usuario') }">
               <i class="fas fa-user"></i> Usuário
             </label>
             <input
               type="text"
               class="form-input"
+              :class="{ 'error': !isFieldValid('usuario') }"
               v-model="form.usuario"
               placeholder="Usuário de login"
+              @blur="markFieldTouched('usuario')"
+              @input="validateField('usuario', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
+            <div v-if="!isFieldValid('usuario')" class="field-error">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formErrors.usuario }}
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('senha') }">
               <i class="fas fa-lock"></i> Senha
             </label>
             <input
               type="password"
               class="form-input"
+              :class="{ 'error': !isFieldValid('senha') }"
               v-model="form.senha"
               placeholder="Senha"
+              @blur="markFieldTouched('senha')"
+              @input="validateField('senha', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
+            <div v-if="!isFieldValid('senha')" class="field-error">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formErrors.senha }}
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('email') }">
               <i class="fas fa-envelope"></i> Email Cliente
             </label>
             <input
               type="email"
               class="form-input"
+              :class="{ 'error': !isFieldValid('email') }"
               v-model="form.email"
-              placeholder="Email cliente"
+              placeholder="email@exemplo.com"
+              @blur="markFieldTouched('email')"
+              @input="validateField('email', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
+            <div v-if="!isFieldValid('email')" class="field-error">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formErrors.email }}
+            </div>
           </div>
 
+          <!-- Informações do Hotel -->
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('nome') }">
               <i class="fas fa-hotel"></i> Nome Hotel
             </label>
             <input
               type="text"
               class="form-input"
+              :class="{ 'error': !isFieldValid('nome') }"
               v-model="form.nome"
               placeholder="Nome do hotel"
+              @blur="markFieldTouched('nome')"
+              @input="validateField('nome', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
+            <div v-if="!isFieldValid('nome')" class="field-error">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formErrors.nome }}
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('url') }">
               <i class="fas fa-globe"></i> URL
             </label>
             <input
               type="text"
               class="form-input"
+              :class="{ 'error': !isFieldValid('url') }"
               v-model="form.url"
               placeholder="Domínio do hotel"
+              @blur="markFieldTouched('url')"
+              @input="validateField('url', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
+            <div v-if="!isFieldValid('url')" class="field-error">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ formErrors.url }}
+            </div>
           </div>
 
+          <!-- Configurações Técnicas -->
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" :class="{ 'error': !isFieldValid('plano') }">
               <i class="fas fa-box"></i> Plano
             </label>
-            <select class="form-input" v-model="form.plano" required>
-              <option value="">Selecione um plano</option>
-              <option v-for="plan in plans" :key="plan.id" :value="plan.id">
-                {{ plan.nome }} - ({{ plan.vesta_nome }})
-              </option>
-            </select>
+            <div class="custom-select-wrapper" :class="{ 'error': !isFieldValid('plano') }">
+              <div
+                class="custom-select"
+                @click="toggleSelect('plano')"
+                :class="{ 'open': selectOpen.plano }"
+              >
+                <div class="custom-select-value">
+                  <span v-if="!form.plano" class="placeholder">Selecione um plano</span>
+                  <span v-else class="selected-value">
+                    {{ plans.find(p => p.id === parseInt(form.plano))?.nome }} - ({{ plans.find(p => p.id === parseInt(form.plano))?.vesta_nome }})
+                  </span>
+                </div>
+                <div class="custom-select-arrow">
+                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.plano }"></i>
+                </div>
+              </div>
+              <div class="custom-select-dropdown" v-show="selectOpen.plano">
+                <div
+                  class="custom-select-option"
+                  v-for="plan in plans"
+                  :key="plan.id"
+                  @click="selectOption('plano', plan.id.toString())"
+                  :class="{ 'selected': parseInt(form.plano) === plan.id }"
+                >
+                  {{ plan.nome }} - ({{ plan.vesta_nome }})
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">
               <i class="fas fa-user-tag"></i> Tipo de Proprietário
             </label>
-            <select class="form-input" v-model="form.dono_tipo" required>
-              <option value="admin">Administrador</option>
-              <option value="reseller">Revendedor</option>
-            </select>
+            <div class="custom-select-wrapper">
+              <div
+                class="custom-select"
+                @click="toggleSelect('dono_tipo')"
+                :class="{ 'open': selectOpen.dono_tipo }"
+              >
+                <div class="custom-select-value">
+                  <span v-if="!form.dono_tipo" class="placeholder">Selecione o tipo</span>
+                  <span v-else class="selected-value">
+                    {{ form.dono_tipo === 'admin' ? 'Administrador' : 'Revendedor' }}
+                  </span>
+                </div>
+                <div class="custom-select-arrow">
+                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.dono_tipo }"></i>
+                </div>
+              </div>
+              <div class="custom-select-dropdown" v-show="selectOpen.dono_tipo">
+                <div
+                  class="custom-select-option"
+                  @click="selectOption('dono_tipo', 'admin')"
+                  :class="{ 'selected': form.dono_tipo === 'admin' }"
+                >
+                  Administrador
+                </div>
+                <div
+                  class="custom-select-option"
+                  @click="selectOption('dono_tipo', 'reseller')"
+                  :class="{ 'selected': form.dono_tipo === 'reseller' }"
+                >
+                  Revendedor
+                </div>
+              </div>
+            </div>
           </div>
 
+          <!-- Revendedor (condicional) -->
           <div class="form-group" v-if="form.dono_tipo === 'reseller'">
             <label class="form-label">
-              <i class="fas fa-store"></i> Revendedor
+              <i class="fas fa-store"></i> Selecionar Revendedor
             </label>
-            <select class="form-input" v-model="form.reseller_id" required>
-              <option value="">Selecione um revendedor</option>
-              <option v-for="reseller in resellers" :key="reseller.id" :value="reseller.id">
-                {{ reseller.usuario }} - {{ reseller.email }}
-              </option>
-            </select>
+            <div class="custom-select-wrapper">
+              <div
+                class="custom-select"
+                @click="toggleSelect('reseller')"
+                :class="{ 'open': selectOpen.reseller }"
+              >
+                <div class="custom-select-value">
+                  <span v-if="!form.reseller_id" class="placeholder">Selecione um revendedor</span>
+                  <span v-else class="selected-value">
+                    {{ resellers.find(r => r.id === parseInt(form.reseller_id))?.usuario }} - {{ resellers.find(r => r.id === parseInt(form.reseller_id))?.email }}
+                  </span>
+                </div>
+                <div class="custom-select-arrow">
+                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.reseller }"></i>
+                </div>
+              </div>
+              <div class="custom-select-dropdown" v-show="selectOpen.reseller">
+                <div
+                  class="custom-select-option"
+                  v-for="reseller in resellers"
+                  :key="reseller.id"
+                  @click="selectOption('reseller', reseller.id.toString())"
+                  :class="{ 'selected': parseInt(form.reseller_id) === reseller.id }"
+                >
+                  {{ reseller.usuario }} - {{ reseller.email }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -119,10 +230,6 @@
             <span v-if="loading" class="spinner mr-2"></span>
             {{ loading ? 'Criando servidor...' : 'Criar Servidor' }}
           </button>
-          <button type="button" class="btn btn-secondary" @click="$router.push('/admin/servers')">
-            <i class="fas fa-times mr-2"></i>
-            Cancelar
-          </button>
         </div>
       </form>
     </div>
@@ -130,15 +237,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useToast } from '@/composables/useToast'
 
-const router = useRouter()
-const loading = ref(false)
-// Toast notifications
+// Composables
 const { success, error } = useToast()
 
+// Types
+interface Plan {
+  id: number
+  nome: string
+  vesta_nome: string
+}
+
+interface Reseller {
+  id: number
+  usuario: string
+  email: string
+}
+
+// Form data
 const form = ref({
   usuario: '',
   senha: '',
@@ -150,113 +268,258 @@ const form = ref({
   reseller_id: ''
 })
 
-const plans = ref([])
-const resellers = ref([])
+// Form states
+const loading = ref(false)
+const fieldTouched = ref<Record<string, boolean>>({})
+const formErrors = ref<Record<string, string>>({})
 
-const handleCreateServer = async () => {
-  if (loading.value) return
+// Select states
+const selectOpen = ref({
+  plano: false,
+  dono_tipo: false,
+  reseller: false
+})
 
-  loading.value = true
+// Search states
+const searchQuery = ref({
+  reseller: ''
+})
 
-  try {
-    if (!form.value.usuario || !form.value.senha || !form.value.email || !form.value.nome || !form.value.url || !form.value.plano) {
-      throw new Error('Todos os campos são obrigatórios.')
-    }
+// Data
+const plans = ref<Plan[]>([])
+const resellers = ref<Reseller[]>([])
 
-    if (form.value.dono_tipo === 'reseller' && !form.value.reseller_id) {
-      throw new Error('Selecione um revendedor.')
-    }
+// Validation functions
+const validateField = (field: string, value: string) => {
+  let isValid = true
+  let errorMessage = ''
 
-    await new Promise(resolve => setTimeout(resolve, 2000))
+  switch (field) {
+    case 'usuario':
+      if (!value.trim()) {
+        errorMessage = 'Usuário é obrigatório'
+        isValid = false
+      } else if (value.length < 3) {
+        errorMessage = 'Usuário deve ter pelo menos 3 caracteres'
+        isValid = false
+      } else if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+        errorMessage = 'Usuário deve conter apenas letras, números e underscore'
+        isValid = false
+      }
+      break
 
-    success('Servidor criado com sucesso! Redirecionando...')
-    form.value = {
-      usuario: '',
-      senha: '',
-      email: '',
-      nome: '',
-      url: '',
-      plano: '',
-      dono_tipo: 'admin',
-      reseller_id: ''
-    }
+    case 'senha':
+      if (!value) {
+        errorMessage = 'Senha é obrigatória'
+        isValid = false
+      } else if (value.length < 6) {
+        errorMessage = 'Senha deve ter pelo menos 6 caracteres'
+        isValid = false
+      }
+      break
 
-    setTimeout(() => {
-      router.push('/admin/servers')
-    }, 2000)
+    case 'email':
+      if (!value.trim()) {
+        errorMessage = 'Email é obrigatório'
+        isValid = false
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        errorMessage = 'Email inválido'
+        isValid = false
+      }
+      break
 
-  } catch (error: any) {
-    error(error.message || 'Erro ao criar servidor.')
-  } finally {
-    loading.value = false
+    case 'nome':
+      if (!value.trim()) {
+        errorMessage = 'Nome do hotel é obrigatório'
+        isValid = false
+      } else if (value.length < 3) {
+        errorMessage = 'Nome deve ter pelo menos 3 caracteres'
+        isValid = false
+      }
+      break
+
+    case 'url':
+      if (!value.trim()) {
+        errorMessage = 'URL é obrigatória'
+        isValid = false
+      } else if (!/^https?:\/\/.+\..+/.test(value)) {
+        errorMessage = 'URL deve ser válida (ex: https://exemplo.com)'
+        isValid = false
+      }
+      break
+
+    case 'plano':
+      if (!value) {
+        errorMessage = 'Plano é obrigatório'
+        isValid = false
+      }
+      break
+
+    case 'reseller_id':
+      if (form.value.dono_tipo === 'reseller' && !value) {
+        errorMessage = 'Revendedor é obrigatório'
+        isValid = false
+      }
+      break
+  }
+
+  formErrors.value[field] = errorMessage
+  return isValid
+}
+
+const markFieldTouched = (field: string) => {
+  fieldTouched.value[field] = true
+}
+
+const isFieldValid = (field: string) => {
+  if (!fieldTouched.value[field]) return true
+  return !formErrors.value[field]
+}
+
+// Select functions
+const toggleSelect = (field: string) => {
+  selectOpen.value[field as keyof typeof selectOpen.value] = !selectOpen.value[field as keyof typeof selectOpen.value]
+}
+
+const selectOption = (field: string, value: any) => {
+  form.value[field as keyof typeof form.value] = value
+  selectOpen.value[field as keyof typeof selectOpen.value] = false
+  validateField(field, value.toString())
+  markFieldTouched(field)
+}
+
+// Click outside handler
+const handleClickOutsideSelect = (event: Event) => {
+  const target = event.target as HTMLElement
+  if (!target.closest('.custom-select-wrapper')) {
+    Object.keys(selectOpen.value).forEach(key => {
+      selectOpen.value[key as keyof typeof selectOpen.value] = false
+    })
   }
 }
 
+// API functions
 const loadPlans = async () => {
   try {
+    // Simulação de dados - em produção seria uma chamada API
     plans.value = [
-      { id: 1, nome: 'Galaxy Basic', vesta_nome: 'galaxy_basic' },
-      { id: 2, nome: 'Galaxy Pro', vesta_nome: 'galaxy_pro' },
-      { id: 3, nome: 'Galaxy Ultra', vesta_nome: 'galaxy_ultra' }
+      { id: 1, nome: 'Básico', vesta_nome: 'basic' },
+      { id: 2, nome: 'Intermediário', vesta_nome: 'intermediate' },
+      { id: 3, nome: 'Premium', vesta_nome: 'premium' }
     ]
-  } catch (error) {
-    console.error('Erro ao carregar planos:', error)
+  } catch (err) {
+    error('Erro ao carregar planos')
   }
 }
 
 const loadResellers = async () => {
   try {
+    // Simulação de dados - em produção seria uma chamada API
     resellers.value = [
-      { id: 1, usuario: 'revendedor1', email: 'revendedor1@galaxyservers.com' },
-      { id: 2, usuario: 'revendedor2', email: 'revendedor2@galaxyservers.com' }
+      { id: 1, usuario: 'revendedor1', email: 'rev1@email.com' },
+      { id: 2, usuario: 'revendedor2', email: 'rev2@email.com' }
     ]
-  } catch (error) {
-    console.error('Erro ao carregar revendedores:', error)
+  } catch (err) {
+    error('Erro ao carregar revendedores')
   }
 }
 
+// Form submission
+const handleCreateServer = async () => {
+  if (loading.value) return
+
+  // Mark all fields as touched to show validations
+  Object.keys(form.value).forEach(key => {
+    fieldTouched.value[key] = true
+    validateField(key, form.value[key as keyof typeof form.value] as string)
+  })
+
+  // Validate all fields
+  const requiredFields = ['usuario', 'senha', 'email', 'nome', 'url', 'plano']
+  const allValid = requiredFields.every(field => validateField(field, form.value[field as keyof typeof form.value] as string))
+
+  if (form.value.dono_tipo === 'reseller') {
+    if (!validateField('reseller_id', form.value.reseller_id)) {
+      error('Selecione um revendedor.')
+      return
+    }
+  }
+
+  if (!allValid) {
+    error('Preencha todos os campos obrigatórios corretamente.')
+    return
+  }
+
+  loading.value = true
+
+  try {
+    // Simulação de criação - em produção seria uma chamada API
+    await new Promise(resolve => setTimeout(resolve, 2000))
+
+    success('Servidor criado com sucesso!')
+    // Reset form or redirect
+    // $router.push('/admin/servers')
+
+  } catch (err) {
+    error('Erro ao criar servidor. Tente novamente.')
+  } finally {
+    loading.value = false
+  }
+}
+
+// Lifecycle hooks
 onMounted(() => {
   loadPlans()
   loadResellers()
+
+  // Event listener for closing selects when clicking outside
+  document.addEventListener('click', handleClickOutsideSelect)
+})
+
+onUnmounted(() => {
+  // Clean up event listeners
+  document.removeEventListener('click', handleClickOutsideSelect)
 })
 </script>
 
 <style scoped>
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
+/* Form Styles */
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  width: 100%;
+  margin-bottom: 20px;
 }
 
 .form-label {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
+  display: block;
+  color: white;
   font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-.form-input {
-  background: rgba(20, 20, 40, 0.8);
+.form-label.error {
+  color: rgba(239, 68, 68, 0.9);
+}
+
+.form-input,
+select.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 12px;
   color: white;
   font-size: 14px;
   transition: all 0.3s ease;
+  outline: none;
+  box-sizing: border-box;
 }
 
-.form-input:focus {
-  outline: none;
+.form-input:focus,
+select.form-input:focus {
   border-color: rgba(168, 85, 247, 0.6);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
 }
@@ -265,131 +528,255 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.4);
 }
 
+.form-input.error,
+select.form-input.error {
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Remove default select styles */
+select.form-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+select.form-input:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a855f7' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+.field-error {
+  display: block;
+  color: rgba(239, 68, 68, 0.9);
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .form-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+  margin-top: 30px;
   padding-top: 20px;
   border-top: 1px solid rgba(168, 85, 247, 0.2);
 }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
-
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
 }
 
 .btn-secondary {
   background: rgba(255, 255, 255, 0.1);
-  color: white;
+  color: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
 }
 
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-.alert {
-  padding: 16px 20px;
+/* Custom Select Styles */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select {
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.9) 0%, rgba(30, 30, 60, 0.9) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
   border-radius: 12px;
-  margin-bottom: 24px;
+  padding: 14px 16px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  min-height: 20px;
+  overflow: hidden;
 }
 
-.alert-success {
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  color: #86efac;
+.custom-select::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.1), transparent);
+  transition: left 0.5s ease;
 }
 
-.alert-danger {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+.custom-select:hover::before {
+  left: 100%;
 }
 
-.close {
-  background: none;
-  border: none;
-  color: inherit;
-  font-size: 20px;
+.custom-select:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.08);
+}
+
+.custom-select.open {
+  border-color: rgba(168, 85, 247, 0.8);
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15), 0 0 20px rgba(168, 85, 247, 0.1);
+}
+
+.custom-select-value {
+  flex: 1;
+  overflow: hidden;
+}
+
+.custom-select-value .placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.custom-select-value .selected-value {
+  color: white;
+  font-weight: 500;
+}
+
+.custom-select-arrow {
+  margin-left: 12px;
+  transition: transform 0.3s ease;
+}
+
+.custom-select-arrow .rotated {
+  transform: rotate(180deg);
+}
+
+.custom-select-arrow i {
+  color: rgba(168, 85, 247, 0.8);
+  font-size: 14px;
+}
+
+.custom-select-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.95) 0%, rgba(30, 30, 60, 0.95) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.1);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  animation: dropdownSlideIn 0.3s ease;
+}
+
+.custom-select-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+  background: rgba(168, 85, 247, 0.1);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+.custom-select-option {
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  opacity: 0.7;
-  padding: 0;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  font-size: 14px;
 }
 
-.close:hover {
-  opacity: 1;
+.custom-select-option:last-child {
+  border-bottom: none;
 }
 
-.mr-2 {
-  margin-right: 8px;
+.custom-select-option:hover {
+  background: rgba(168, 85, 247, 0.15);
+  color: white;
 }
 
-.mb-4 {
-  margin-bottom: 24px;
+.custom-select-option.selected {
+  background: rgba(168, 85, 247, 0.2);
+  color: white;
+  border-left: 3px solid rgba(168, 85, 247, 0.8);
+  font-weight: 600;
 }
 
-@media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
+.custom-select-wrapper.error .custom-select {
+  border-color: rgba(239, 68, 68, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
   }
-  
-  .form-actions {
-    flex-direction: column;
-  }
-  
-  .btn {
-    width: 100%;
-    justify-content: center;
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
+/* Dashboard Header Styles */
 .dashboard-header {
   margin-top: 0;
   margin-bottom: 30px;
@@ -409,5 +796,35 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .btn {
+    min-width: auto;
+    width: 100%;
+    justify-content: center;
+    padding: 16px 20px;
+    font-size: 15px;
+  }
+
+  .dashboard-title {
+    font-size: 24px;
+  }
+
+  .dashboard-subtitle {
+    font-size: 14px;
+  }
 }
 </style>
