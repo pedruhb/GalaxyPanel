@@ -273,7 +273,9 @@ const applyFilters = () => {
 }
 
 const getStatusBadgeClass = (status: string) => {
-  return status === 'ativo' ? 'badge-success' : 'badge-danger'
+  return status === 'ativo'
+    ? 'badge badge-success'
+    : 'badge badge-danger'
 }
 
 // Modal methods
@@ -349,22 +351,24 @@ onMounted(() => {
 
 <style scoped>
 /* Estilos específicos da página */
-.badge-success {
-  background: rgba(34, 197, 94, 0.2);
-  color: #86efac;
-  padding: 4px 8px;
-  border-radius: 6px;
+.badge {
+  display: inline-block;
+  padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
+  border-radius: 6px;
+}
+
+.badge-success {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 
 .badge-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .action-buttons {

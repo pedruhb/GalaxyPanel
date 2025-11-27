@@ -74,15 +74,30 @@
                   </span>
                 </td>
                 <td>
-                  <div class="table-actions">
-                    <button class="btn-action btn-primary" @click="downloadDB(db.id)" title="Download">
+                  <div class="action-buttons">
+                    <button
+                      class="btn btn-sm btn-primary"
+                      @click="downloadDB(db.id)"
+                      title="Download"
+                    >
                       <i class="fas fa-download"></i>
+                      Download
                     </button>
-                    <button class="btn-action btn-secondary" @click="toggleStatus(db.id)" :title="db.status === 'ativo' ? 'Desativar' : 'Ativar'">
+                    <button
+                      class="btn btn-sm btn-warning"
+                      @click="toggleStatus(db.id)"
+                      :title="db.status === 'ativo' ? 'Desativar' : 'Ativar'"
+                    >
                       <i :class="db.status === 'ativo' ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                      {{ db.status === 'ativo' ? 'Desativar' : 'Ativar' }}
                     </button>
-                    <button class="btn-action btn-danger" @click="deleteDB(db.id)" title="Excluir">
+                    <button
+                      @click="deleteDB(db.id)"
+                      class="btn btn-sm btn-danger"
+                      title="Excluir"
+                    >
                       <i class="fas fa-trash"></i>
+                      Excluir
                     </button>
                   </div>
                 </td>
@@ -899,26 +914,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
 
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
 
 /* Spinner */
 .spinner {
@@ -1128,26 +1124,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
 
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
-}
-
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
 
 /* Spinner */
 .spinner {

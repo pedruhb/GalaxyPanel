@@ -313,6 +313,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
+
+const { success, error } = useToast()
 
 interface CMS {
   id: number
