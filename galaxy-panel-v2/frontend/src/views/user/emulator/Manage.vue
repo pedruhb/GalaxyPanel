@@ -123,6 +123,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { useToast } from '@/composables/useToast'
 
 interface EmulatorInfo {
   versaoEmu: string
@@ -139,6 +140,9 @@ interface ConsoleLine {
 const emulatorInfo = ref<EmulatorInfo | null>(null)
 const isLoading = ref(false)
 const consoleRunning = ref(false)
+
+// Toast notifications
+const { success, error, info } = useToast()
 const consoleLines = ref<ConsoleLine[]>([])
 const consoleContainer = ref<HTMLDivElement | null>(null)
 const consoleOutput = ref<HTMLDivElement | null>(null)
@@ -170,8 +174,10 @@ const handleStart = async () => {
     
     await new Promise(resolve => setTimeout(resolve, 1000))
     addConsoleLine('Emulador iniciado com sucesso', 'success')
+    success('Emulador iniciado com sucesso!')
   } catch (error: any) {
     addConsoleLine('Erro ao iniciar emulador: ' + (error.message || 'Erro desconhecido'), 'error')
+    error('Erro ao iniciar emulador: ' + (error.message || 'Erro desconhecido'))
   } finally {
     isLoading.value = false
   }
@@ -187,8 +193,10 @@ const handleStop = async () => {
     
     await new Promise(resolve => setTimeout(resolve, 1000))
     addConsoleLine('Emulador desligado com sucesso', 'success')
+    success('Emulador desligado com sucesso!')
   } catch (error: any) {
     addConsoleLine('Erro ao desligar emulador: ' + (error.message || 'Erro desconhecido'), 'error')
+    error('Erro ao desligar emulador: ' + (error.message || 'Erro desconhecido'))
   } finally {
     isLoading.value = false
   }
@@ -204,8 +212,10 @@ const handleRestart = async () => {
     
     await new Promise(resolve => setTimeout(resolve, 1000))
     addConsoleLine('Emulador reiniciado com sucesso', 'success')
+    success('Emulador reiniciado com sucesso!')
   } catch (error: any) {
     addConsoleLine('Erro ao reiniciar emulador: ' + (error.message || 'Erro desconhecido'), 'error')
+    error('Erro ao reiniciar emulador: ' + (error.message || 'Erro desconhecido'))
   } finally {
     isLoading.value = false
   }
@@ -520,11 +530,13 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
+  width: 100%;
 }
 
 .console-controls {
   display: flex;
   gap: 8px;
+  margin-left: auto;
 }
 
 .console-container {
@@ -625,12 +637,13 @@ onUnmounted(() => {
   }
 
   .console-header {
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
   }
 
   .console-controls {
-    width: 100%;
-    justify-content: flex-end;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 }
 </style>

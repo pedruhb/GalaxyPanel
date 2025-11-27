@@ -84,9 +84,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 const isReinstalling = ref(false)
 const isEmulatorRunning = ref(false)
+
+// Toast notifications
+const { success, error } = useToast()
 
 const modal = ref({
   isOpen: false,
@@ -140,16 +144,10 @@ const handleReinstall = async () => {
     '- Criar uma nova cópia do emulador base\n' +
     '- Configurar o emulador de acordo com os dados do servidor\n\n' +
     'Esta ação é IRREVERSÍVEL!'
-  
-  showModal(
-    'Confirmar Reinstalação',
-    confirmMessage,
-    'confirm',
-    true,
-    () => {
-      performReinstall()
-    }
-  )
+
+  if (confirm(confirmMessage)) {
+    performReinstall()
+  }
 }
 
 const performReinstall = async () => {
@@ -160,11 +158,11 @@ const performReinstall = async () => {
     // await axios.post('/api/reinstall/emulator')
     
     await new Promise(resolve => setTimeout(resolve, 3000))
-    
-    showModal('Sucesso!', 'Emulador reinstalado com sucesso!', 'success')
+
+    success('Emulador reinstalado com sucesso!')
     isEmulatorRunning.value = false
   } catch (error: any) {
-    showModal('Erro', 'Erro ao reinstalar emulador: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
+    error('Erro ao reinstalar emulador: ' + (error.response?.data?.message || 'Erro desconhecido'))
   } finally {
     isReinstalling.value = false
   }

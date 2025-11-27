@@ -84,9 +84,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 const isReinstalling = ref(false)
 const isEmulatorRunning = ref(false)
+
+// Toast notifications
+const { success, error } = useToast()
 
 const modal = ref({
   isOpen: false,
@@ -134,7 +138,7 @@ const checkEmulatorStatus = async () => {
 
 const handleReinstall = async () => {
   if (isEmulatorRunning.value) {
-    showModal('Atenção', 'O emulador está rodando. Desligue o emulador antes de reinstalar o banco de dados.', 'warning')
+    error('O emulador está rodando. Desligue o emulador antes de reinstalar o banco de dados.')
     return
   }
   
@@ -144,16 +148,10 @@ const handleReinstall = async () => {
     '- Criar um novo banco de dados limpo\n' +
     '- Importar o arquivo de banco de dados base\n\n' +
     'Esta ação é IRREVERSÍVEL!'
-  
-  showModal(
-    'Confirmar Reinstalação',
-    confirmMessage,
-    'confirm',
-    true,
-    () => {
-      performReinstall()
-    }
-  )
+
+  if (confirm(confirmMessage)) {
+    performReinstall()
+  }
 }
 
 const performReinstall = async () => {
@@ -165,9 +163,9 @@ const performReinstall = async () => {
     
     await new Promise(resolve => setTimeout(resolve, 3000))
     
-    showModal('Sucesso!', 'Banco de dados reinstalado com sucesso!', 'success')
+    success('Banco de dados reinstalado com sucesso!')
   } catch (error: any) {
-    showModal('Erro', 'Erro ao reinstalar banco de dados: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
+    error('Erro ao reinstalar banco de dados: ' + (error.response?.data?.message || 'Erro desconhecido'))
   } finally {
     isReinstalling.value = false
   }

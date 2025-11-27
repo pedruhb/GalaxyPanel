@@ -225,7 +225,32 @@ const pageTitle = computed(() => {
 })
 
 const isActive = (path: string) => {
-  return route.path === path || route.path.startsWith(path + '/')
+  // Para rotas principais, só ativa se for exatamente a rota ou uma sub-rota direta
+  // Mas não ativa se houver uma sub-rota específica ativa
+  if (path === '/admin/servers' || path === '/admin/manage' || path === '/admin/resellers' || path === '/admin/activity' || path === '/admin/messages') {
+    // Verifica se alguma sub-rota específica está ativa
+    const subRoutes = {
+      '/admin/servers': ['/admin/servers/create', '/admin/servers/plans'],
+      '/admin/manage': ['/admin/manage/cms', '/admin/manage/db'],
+      '/admin/resellers': ['/admin/resellers/plans'],
+      '/admin/activity': ['/admin/activity/admin', '/admin/activity/resellers', '/admin/activity/servers'],
+      '/admin/messages': ['/admin/messages/servers', '/admin/messages/resellers']
+    }
+
+    const currentSubRoutes = subRoutes[path as keyof typeof subRoutes] || []
+    const isSubRouteActive = currentSubRoutes.some(subRoute => route.path === subRoute)
+
+    // Se uma sub-rota específica está ativa, o menu principal não deve ficar ativo
+    if (isSubRouteActive) {
+      return false
+    }
+
+    // Caso contrário, ativa se for a rota principal ou começar com ela
+    return route.path === path || route.path.startsWith(path + '/')
+  }
+
+  // Para rotas específicas (sublinks), só ativa se for exatamente igual
+  return route.path === path
 }
 
 // Verifica se alguma rota filha está ativa e abre o submenu automaticamente

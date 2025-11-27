@@ -20,20 +20,6 @@
       <p class="dashboard-subtitle">Gerencie os releases de banco de dados disponíveis para instalação</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Card de Bancos de Dados -->
     <div class="card-wrapper">
@@ -236,6 +222,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface Database {
   id: number
@@ -251,8 +238,8 @@ const databases = ref<Database[]>([])
 const showUploadModal = ref(false)
 const uploading = ref(false)
 const isDragOver = ref(false)
-const successMessage = ref('')
-const errorMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const modal = ref({
@@ -356,8 +343,6 @@ const handleUploadDB = async () => {
   if (uploading.value) return
 
   uploading.value = true
-  successMessage.value = ''
-  errorMessage.value = ''
 
   try {
     // Validações
@@ -399,7 +384,7 @@ const toggleStatus = async (dbId: number) => {
   const db = databases.value.find(d => d.id === dbId)
   if (db) {
     db.status = db.status === 'ativo' ? 'inativo' : 'ativo'
-    successMessage.value = `Banco ${db.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`
+    success(`Banco ${db.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
   }
 }
 
@@ -419,9 +404,9 @@ const performDeleteDB = async (dbId: number) => {
 
   try {
     databases.value = databases.value.filter(d => d.id !== dbId)
-    successMessage.value = 'Banco de dados excluído com sucesso!'
+    success('Banco de dados excluído com sucesso!')
   } catch (error) {
-    errorMessage.value = 'Erro ao excluir banco de dados.'
+    error('Erro ao excluir banco de dados.')
   }
 }
 
@@ -449,7 +434,7 @@ const loadDatabases = async () => {
       }
     ]
   } catch (error) {
-    errorMessage.value = 'Erro ao carregar lista de bancos de dados.'
+    error('Erro ao carregar lista de bancos de dados.')
   }
 }
 
@@ -1300,5 +1285,26 @@ onMounted(() => {
   .card-header {
     padding: 16px 16px 0 16px;
   }
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 </style>

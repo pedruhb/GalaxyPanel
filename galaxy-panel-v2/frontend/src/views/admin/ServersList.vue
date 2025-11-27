@@ -20,20 +20,6 @@
       <p class="dashboard-subtitle">Gerencie todos os servidores hospedados no sistema</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Card de Servidores -->
     <div class="card-wrapper">
@@ -128,10 +114,10 @@
                     @click="confirmDeleteServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-danger btn-sm"
-                    title="Apagar servidor"
+                    title="Excluir servidor"
                   >
                     <i class="fas fa-trash"></i>
-                    Apagar
+                    Excluir
                   </button>
                 </div>
               </td>
@@ -378,7 +364,7 @@ const confirmDeleteServer = (serverId: number) => {
     serverToDelete.value = server
     showModal(
       'Confirmar Exclusão',
-      `Tem certeza que deseja apagar o servidor "${server.usuario}"? Esta ação não pode ser desfeita.`,
+      `Tem certeza que deseja excluir o servidor "${server.usuario}"? Esta ação não pode ser desfeita.`,
       'confirm',
       true,
       executeDeleteServer
@@ -399,7 +385,7 @@ const executeDeleteServer = async () => {
     successMessage.value = 'Servidor apagado com sucesso!'
     serverToDelete.value = null
   } catch (error) {
-    errorMessage.value = 'Erro ao apagar servidor.'
+    errorMessage.value = 'Erro ao excluir servidor.'
   } finally {
     loadingAction.value = null
   }
@@ -498,7 +484,7 @@ onMounted(() => {
 
 .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
 }
 

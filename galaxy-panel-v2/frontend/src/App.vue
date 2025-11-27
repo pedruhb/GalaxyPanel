@@ -6,6 +6,9 @@
     <!-- Loader de Navegação -->
     <RouteLoader />
 
+    <!-- Sistema de Toast Global -->
+    <GalaxyToast />
+
     <!-- Layout de Autenticação (apenas para rotas de login) -->
     <div v-if="isAuthRoute(currentPath)" class="stars-background">
       <div class="stars-layer"></div>
@@ -51,6 +54,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import GalaxyLoader from './components/GalaxyLoader.vue'
 import RouteLoader from './components/RouteLoader.vue'
+import GalaxyToast from './components/GalaxyToast.vue'
 
 const route = useRoute()
 

@@ -117,20 +117,6 @@
       <p class="dashboard-subtitle">Envie mensagens que aparecerão no dashboard dos revendedores</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Card de Envio de Mensagens -->
     <div class="card-wrapper">
@@ -210,6 +196,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, Transition, Teleport } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface Message {
   id: number
@@ -221,8 +208,8 @@ interface Message {
 }
 
 const messages = ref<Message[]>([])
-const successMessage = ref('')
-const errorMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
@@ -812,5 +799,26 @@ onMounted(() => {
     transform: translateY(-50px) scale(0.9);
     opacity: 0;
   }
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 </style>

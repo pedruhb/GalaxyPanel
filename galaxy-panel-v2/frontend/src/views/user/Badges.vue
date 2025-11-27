@@ -73,6 +73,44 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label for="badgeFile" class="form-label">Arquivo do Emblema (.gif) *</label>
+              <div class="file-upload-area" @click="$refs.badgeFileInput.click()" @dragover.prevent @drop.prevent>
+              <input
+                ref="badgeFileInput"
+                id="badgeFile"
+                name="badgeFile"
+                type="file"
+                accept=".gif"
+                @change="handleFileSelect"
+                class="file-input"
+              >
+                <div v-if="!selectedFile" class="file-upload-placeholder">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Clique para selecionar ou arraste um arquivo .gif</p>
+                  <small>Máximo: 60x60 pixels</small>
+                </div>
+                <div v-else class="file-upload-preview">
+                  <div class="file-preview">
+                    <img v-if="previewUrl" :src="previewUrl" alt="Preview" class="badge-preview">
+                    <div class="file-info">
+                      <i class="fas fa-file-image"></i>
+                      <span>{{ selectedFile.name }}</span>
+                      <small>{{ formatBytes(selectedFile.size) }}</small>
+                    </div>
+                  </div>
+                  <button @click.stop="clearFile" class="btn-clear-file">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              <small class="form-hint">
+                Arquivo GIF do emblema (obrigatório, máximo 60x60 pixels)
+              </small>
+            </div>
+          </div>
+
           <div class="form-actions">
             <button type="button" @click="closeCreateModal" class="btn-secondary">
               <i class="fas fa-times"></i> Cancelar
@@ -275,6 +313,7 @@ import { ref, onMounted, computed, nextTick } from 'vue'
 import { Transition } from 'vue'
 import axios from 'axios'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface Badge {
   id: number
@@ -293,6 +332,14 @@ const isLoading = ref(false)
 const isSubmitting = ref(false)
 const isDeleting = ref(false)
 const badgeToDelete = ref<Badge | null>(null)
+
+// Toast notifications
+const { success, error } = useToast()
+
+// File upload
+const selectedFile = ref<File | null>(null)
+const previewUrl = ref<string | null>(null)
+
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
 
@@ -485,7 +532,12 @@ const closeCreateModal = () => {
 
 const submitCreateBadge = async () => {
   if (!createForm.value.code.trim() || !createForm.value.name.trim()) {
-    showModal('Erro', 'Código e nome são obrigatórios', 'error')
+    error('Código e nome são obrigatórios')
+    return
+  }
+
+  if (!selectedFile.value) {
+    error('Selecione um arquivo GIF para o emblema')
     return
   }
 
@@ -507,10 +559,10 @@ const submitCreateBadge = async () => {
     filteredBadges.value = [...badges.value]
 
     closeCreateModal()
-    showModal('Sucesso', 'Emblema criado com sucesso!', 'success')
+    success('Emblema criado com sucesso!')
   } catch (error) {
     console.error('Erro ao criar emblema:', error)
-    showModal('Erro', 'Erro ao criar emblema', 'error')
+    error('Erro ao criar emblema')
   } finally {
     isSubmitting.value = false
   }
@@ -540,7 +592,7 @@ const submitEditBadge = async () => {
   if (!editingBadge.value) return
 
   if (!editForm.value.name.trim()) {
-    showModal('Erro', 'Nome é obrigatório', 'error')
+    error('Nome é obrigatório')
     return
   }
 
@@ -599,13 +651,68 @@ const executeDelete = async () => {
     }
 
     badgeToDelete.value = null
-    showModal('Sucesso', 'Emblema excluído com sucesso!', 'success')
+    success('Emblema excluído com sucesso!')
   } catch (error) {
     console.error('Erro ao excluir emblema:', error)
-    showModal('Erro', 'Erro ao excluir emblema', 'error')
+    error('Erro ao excluir emblema')
   } finally {
     isDeleting.value = false
   }
+}
+
+// File upload functions
+const handleFileSelect = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    validateAndSetFile(file)
+  }
+}
+
+const validateAndSetFile = (file: File) => {
+  // Verificar se é GIF
+  if (!file.type.includes('gif')) {
+    error('Apenas arquivos GIF são permitidos')
+    return
+  }
+
+  // Verificar tamanho do arquivo (max 1MB)
+  if (file.size > 1024 * 1024) {
+    error('Arquivo muito grande. Máximo 1MB')
+    return
+  }
+
+  // Criar preview
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    const img = new Image()
+    img.onload = () => {
+      // Verificar dimensões (max 60x60)
+      if (img.width > 60 || img.height > 60) {
+        error('Imagem muito grande. Máximo 60x60 pixels')
+        return
+      }
+      previewUrl.value = e.target?.result as string
+      selectedFile.value = file
+    }
+    img.src = e.target?.result as string
+  }
+  reader.readAsDataURL(file)
+}
+
+const clearFile = () => {
+  selectedFile.value = null
+  previewUrl.value = null
+  const input = document.getElementById('badgeFile') as HTMLInputElement
+  if (input) input.value = ''
+}
+
+const formatBytes = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
 onMounted(() => {
@@ -1191,5 +1298,203 @@ onMounted(() => {
     padding: 6px 10px;
     font-size: 11px;
   }
+}
+
+/* File Upload Styles */
+.file-upload-area {
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(30, 27, 75, 0.3);
+}
+
+.file-upload-area:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(30, 27, 75, 0.5);
+}
+
+.file-input {
+  display: none;
+}
+
+.file-upload-placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.file-upload-placeholder i {
+  font-size: 32px;
+  margin-bottom: 10px;
+  display: block;
+  color: rgba(168, 85, 247, 0.6);
+}
+
+.file-upload-placeholder p {
+  margin: 5px 0 10px 0;
+  font-weight: 500;
+}
+
+.file-upload-placeholder small {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+.file-upload-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.badge-preview {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.file-info i {
+  color: rgba(168, 85, 247, 0.8);
+  font-size: 18px;
+}
+
+.file-info span {
+  font-weight: 500;
+  color: white;
+  font-size: 14px;
+}
+
+.file-info small {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.btn-clear-file {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-clear-file:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: white;
+}
+
+/* File Upload Styles */
+.file-upload-area {
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(30, 27, 75, 0.3);
+}
+
+.file-upload-area:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(30, 27, 75, 0.5);
+}
+
+.file-input {
+  display: none;
+}
+
+.file-upload-placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.file-upload-placeholder i {
+  font-size: 32px;
+  margin-bottom: 10px;
+  display: block;
+  color: rgba(168, 85, 247, 0.6);
+}
+
+.file-upload-placeholder p {
+  margin: 5px 0 10px 0;
+  font-weight: 500;
+}
+
+.file-upload-placeholder small {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+.file-upload-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.badge-preview {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.file-info i {
+  color: rgba(168, 85, 247, 0.8);
+  font-size: 18px;
+}
+
+.file-info span {
+  font-weight: 500;
+  color: white;
+  font-size: 14px;
+}
+
+.file-info small {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.btn-clear-file {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-clear-file:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: white;
 }
 </style>

@@ -117,10 +117,10 @@
                     @click="deleteServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-danger btn-sm"
-                    title="Apagar servidor"
+                    title="Excluir servidor"
                   >
                     <i class="fas fa-trash"></i>
-                    Apagar
+                    Excluir
                   </button>
                 </div>
               </td>
@@ -313,7 +313,7 @@ const activateServer = async (serverId: number) => {
 }
 
 const deleteServer = async (serverId: number) => {
-  if (!confirm('Tem certeza que deseja apagar este servidor? Esta ação não pode ser desfeita.')) {
+  if (!confirm('Tem certeza que deseja excluir este servidor? Esta ação não pode ser desfeita.')) {
     return
   }
 
@@ -326,7 +326,7 @@ const deleteServer = async (serverId: number) => {
     servers.value = servers.value.filter(s => s.id !== serverId)
     successMessage.value = 'Servidor apagado com sucesso!'
   } catch (error) {
-    errorMessage.value = 'Erro ao apagar servidor.'
+    errorMessage.value = 'Erro ao excluir servidor.'
   } finally {
     loadingAction.value = null
   }
@@ -394,7 +394,7 @@ onMounted(() => {
 
 .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
 }
 

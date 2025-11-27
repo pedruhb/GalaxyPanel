@@ -8,20 +8,6 @@
       <p class="dashboard-subtitle">Preencha os dados abaixo para criar um novo servidor</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Formulário -->
     <div class="galaxy-card">
@@ -146,11 +132,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useToast } from '@/composables/useToast'
 
 const router = useRouter()
 const loading = ref(false)
-const successMessage = ref('')
-const errorMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 
 const form = ref({
   usuario: '',
@@ -170,8 +157,6 @@ const handleCreateServer = async () => {
   if (loading.value) return
 
   loading.value = true
-  successMessage.value = ''
-  errorMessage.value = ''
 
   try {
     if (!form.value.usuario || !form.value.senha || !form.value.email || !form.value.nome || !form.value.url || !form.value.plano) {
@@ -184,7 +169,7 @@ const handleCreateServer = async () => {
 
     await new Promise(resolve => setTimeout(resolve, 2000))
 
-    successMessage.value = 'Servidor criado com sucesso! Redirecionando...'
+    success('Servidor criado com sucesso! Redirecionando...')
     form.value = {
       usuario: '',
       senha: '',
@@ -201,7 +186,7 @@ const handleCreateServer = async () => {
     }, 2000)
 
   } catch (error: any) {
-    errorMessage.value = error.message || 'Erro ao criar servidor.'
+    error(error.message || 'Erro ao criar servidor.')
   } finally {
     loading.value = false
   }
@@ -403,5 +388,26 @@ onMounted(() => {
     width: 100%;
     justify-content: center;
   }
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 </style>

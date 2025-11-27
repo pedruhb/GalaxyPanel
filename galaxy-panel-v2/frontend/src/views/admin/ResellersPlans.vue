@@ -15,25 +15,11 @@
     <div class="dashboard-header mb-4">
       <h1 class="dashboard-title">
         <i class="fas fa-box mr-2"></i>
-        Gestão de Planos de Revendedores
+        <span class="title-text">Gestão de Planos de Revendedores</span>
       </h1>
       <p class="dashboard-subtitle">Gerencie os planos disponíveis para revendedores</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Card de Planos de Revendedores -->
     <div class="card-wrapper">
@@ -199,6 +185,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface Plan {
   id: number
@@ -220,8 +207,8 @@ const modal = ref({
 // Reactive data
 const plans = ref<Plan[]>([])
 const filteredPlans = ref<Plan[]>([])
-const successMessage = ref('')
-const errorMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const saving = ref(false)
 
 // Modal states
@@ -268,7 +255,7 @@ const loadPlans = async () => {
     ]
     applyFilters()
   } catch (error) {
-    errorMessage.value = 'Erro ao carregar planos.'
+    error('Erro ao carregar planos.')
   }
 }
 
@@ -318,19 +305,19 @@ const submitPlan = async () => {
         status: 'ativo'
       }
       plans.value.push(newPlan)
-      successMessage.value = 'Plano criado com sucesso!'
+      success('Plano criado com sucesso!')
     } else {
       // Editar plano existente
       const index = plans.value.findIndex(p => p.id === currentPlan.value.id)
       if (index !== -1) {
         plans.value[index] = { ...currentPlan.value }
-        successMessage.value = 'Plano atualizado com sucesso!'
+        success('Plano atualizado com sucesso!')
       }
     }
     applyFilters()
     closeModal()
   } catch (error) {
-    errorMessage.value = 'Erro ao salvar plano.'
+    error('Erro ao salvar plano.')
   } finally {
     saving.value = false
   }
@@ -400,5 +387,51 @@ onMounted(() => {
 .empty-state p {
   margin: 0;
   font-size: 16px;
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
+}
+
+.title-text {
+  line-height: 1.2;
+}
+
+.title-text br {
+  display: none;
+}
+
+/* Responsividade para o título */
+@media (max-width: 768px) {
+  .dashboard-title {
+    font-size: 28px;
+  }
+
+  .title-text br {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-title {
+    font-size: 24px;
+  }
 }
 </style>

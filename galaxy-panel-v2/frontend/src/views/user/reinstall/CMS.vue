@@ -130,6 +130,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface CMS {
   id: number
@@ -145,6 +146,9 @@ const availableCMS = ref<CMS[]>([])
 const selectedCMS = ref<number | null>(null)
 const isReinstalling = ref(false)
 const userPlan = ref(1) // Simulação - será substituído pela API real
+
+// Toast notifications
+const { success, error } = useToast()
 const failedImages = ref<Record<number, boolean>>({})
 
 const modal = ref({
@@ -245,16 +249,10 @@ const handleImageError = (index: number) => {
 
 const handleReinstall = async () => {
   if (!selectedCMS.value) return
-  
-  showModal(
-    'Confirmar Reinstalação',
-    'Tem certeza que deseja reinstalar o CMS? Isso irá apagar todo o conteúdo da public_html e reinstalar o CMS selecionado.',
-    'confirm',
-    true,
-    () => {
-      performReinstall()
-    }
-  )
+
+  if (confirm('Tem certeza que deseja reinstalar o CMS? Isso irá apagar todo o conteúdo da public_html e reinstalar o CMS selecionado.')) {
+    performReinstall()
+  }
 }
 
 const performReinstall = async () => {
@@ -267,13 +265,13 @@ const performReinstall = async () => {
     // await axios.post('/api/reinstall/cms', { cms_id: selectedCMS.value })
     
     await new Promise(resolve => setTimeout(resolve, 3000))
-    
-    showModal('Sucesso!', 'CMS reinstalado com sucesso!', 'success')
-    
+
+    success('CMS reinstalado com sucesso!')
+
     // Resetar seleção
     selectedCMS.value = null
   } catch (error: any) {
-    showModal('Erro', 'Erro ao reinstalar CMS: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
+    error('Erro ao reinstalar CMS: ' + (error.response?.data?.message || 'Erro desconhecido'))
   } finally {
     isReinstalling.value = false
   }

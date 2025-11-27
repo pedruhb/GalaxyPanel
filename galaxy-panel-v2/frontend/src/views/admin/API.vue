@@ -8,21 +8,18 @@
       <p class="dashboard-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
 
     <!-- Chave API -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-key mr-2"></i>
-        Sua Chave API
-      </h3>
-      <p class="section-description">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-key mr-2"></i>
+            Sua Chave API
+          </h3>
+          <p class="card-subtitle-galaxy">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+        </div>
       <div class="api-key-container">
         <div class="api-key-display">
           <code class="api-key-value">{{ showApiKey ? apiKey : maskedApiKey }}</code>
@@ -42,15 +39,20 @@
           <span>Atenção: Ao regenerar, a chave anterior será invalidada imediatamente.</span>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Autenticação -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-shield-alt mr-2"></i>
-        Autenticação
-      </h3>
-      <p class="section-description">Todas as requisições devem incluir sua chave API no header:</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-shield-alt mr-2"></i>
+            Autenticação
+          </h3>
+          <p class="card-subtitle-galaxy">Todas as requisições devem incluir sua chave API no header:</p>
+        </div>
       <div class="code-block">
         <div class="code-header">
           <span class="code-label">Header</span>
@@ -70,15 +72,20 @@
         <pre><code>curl -X GET "https://api.galaxyservers.com/api/servers" \
   -H "Authorization: Bearer {{ showApiKey ? apiKey : maskedApiKey }}"</code></pre>
       </div>
+      </div>
     </div>
 
     <!-- Endpoints -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-plug mr-2"></i>
-        Endpoints Disponíveis
-      </h3>
-      <p class="section-description">Documentação completa de todos os endpoints da API</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-plug mr-2"></i>
+            Endpoints Disponíveis
+          </h3>
+          <p class="card-subtitle-galaxy">Documentação completa de todos os endpoints da API</p>
+        </div>
 
       <!-- Filtros de Endpoints -->
       <div class="endpoints-filters">
@@ -215,15 +222,20 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Integração WHMCS -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-puzzle-piece mr-2"></i>
-        Integração WHMCS
-      </h3>
-      <p class="section-description">Módulo para integração com WHMCS disponível para download</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-puzzle-piece mr-2"></i>
+            Integração WHMCS
+          </h3>
+          <p class="card-subtitle-galaxy">Módulo para integração com WHMCS disponível para download</p>
+        </div>
       <div class="whmcs-info">
         <div class="whmcs-item">
           <i class="fas fa-download"></i>
@@ -247,14 +259,19 @@
           </ol>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Rate Limits -->
     <div class="galaxy-card">
-      <h3 class="section-title">
-        <i class="fas fa-tachometer-alt mr-2"></i>
-        Limites de Taxa
-      </h3>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-tachometer-alt mr-2"></i>
+            Limites de Taxa
+          </h3>
+        </div>
       <div class="rate-limits-info">
         <div class="rate-limit-item">
           <div class="rate-limit-icon">
@@ -279,12 +296,14 @@
         <i class="fas fa-exclamation-triangle"></i>
         <span>Exceder os limites resultará em erro 429 (Too Many Requests). Use cache quando possível.</span>
       </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useToast } from '@/composables/useToast'
 
 interface Parameter {
   name: string
@@ -309,7 +328,8 @@ interface Endpoint {
 
 const apiKey = ref('galaxy_api_key_123456789')
 const showApiKey = ref(false)
-const successMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const endpointFilter = ref('')
 const methodFilter = ref('')
 const expandedEndpoints = ref<Record<string, boolean>>({})
@@ -642,18 +662,12 @@ const getExampleBody = (endpoint: Endpoint) => {
 
 const copyApiKey = () => {
   navigator.clipboard.writeText(apiKey.value)
-  successMessage.value = 'Chave API copiada para a área de transferência!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  success('Chave API copiada para a área de transferência!')
 }
 
 const copyCode = (key: string) => {
   // Implementar cópia de código específico
-  successMessage.value = 'Código copiado para a área de transferência!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  success('Código copiado para a área de transferência!')
 }
 
 const regenerateKey = () => {
@@ -662,14 +676,75 @@ const regenerateKey = () => {
   }
   
   apiKey.value = 'galaxy_api_key_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
-  successMessage.value = 'Chave API regenerada com sucesso!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  success('Chave API regenerada com sucesso!')
 }
 </script>
 
 <style scoped>
+/* Galaxy Card Components */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+  margin-bottom: 24px;
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.card-header-galaxy {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.card-title-galaxy {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-subtitle-galaxy {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Existing styles */
 .galaxy-card {
   margin-bottom: 24px;
 }
@@ -1293,5 +1368,26 @@ const regenerateKey = () => {
     flex-direction: column;
     text-align: center;
   }
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 </style>

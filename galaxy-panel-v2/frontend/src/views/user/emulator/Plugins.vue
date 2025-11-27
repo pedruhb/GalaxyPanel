@@ -31,146 +31,135 @@
           </h3>
           <p class="card-subtitle">Gerencie os plugins do seu emulador</p>
         </div>
-        <button class="galaxy-btn galaxy-btn-primary galaxy-btn-small" @click="showUploadModal = true">
-          <i class="fas fa-plus mr-2"></i>
+        <button @click="showUploadModal = true" class="btn-galaxy-primary">
+          <i class="fas fa-plus"></i>
           Adicionar Plugin
         </button>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
-          <table class="table-galaxy">
-            <thead>
-              <tr>
-                <th>Arquivo</th>
-                <th>Tamanho</th>
-                <th>Modificação</th>
-                <th>Status Antivírus</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="plugin in plugins" :key="plugin.id">
-                <td><strong class="table-text">{{ plugin.nome }}</strong></td>
-                <td><span class="table-text">{{ formatBytes(plugin.tamanho) }}</span></td>
-                <td><span class="table-text-date">{{ formatDate(plugin.modificacao) }}</span></td>
-                <td>
-                  <span class="status-badge" :class="plugin.antivirusStatus === 'clean' ? 'status-success' : plugin.antivirusStatus === 'scanning' ? 'status-warning' : 'status-danger'">
+        <!-- Tabela de Plugins -->
+        <div class="table-wrapper">
+          <div class="table-container">
+            <table class="table-galaxy">
+              <thead class="table-header-sticky">
+                <tr>
+                  <th>Arquivo</th>
+                  <th>Tamanho</th>
+                  <th>Modificação</th>
+                  <th>Status Antivírus</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="plugin in plugins" :key="plugin.id">
+                  <td class="text-white">{{ plugin.nome }}</td>
+                  <td class="text-white">{{ formatBytes(plugin.tamanho) }}</td>
+                  <td class="text-white">{{ formatDate(plugin.modificacao) }}</td>
+                  <td>
+                  <span class="badge" :class="plugin.antivirusStatus === 'clean' ? 'badge-success' : plugin.antivirusStatus === 'scanning' ? 'badge-warning' : 'badge-danger'">
                     <i :class="plugin.antivirusStatus === 'clean' ? 'fas fa-shield-check' : plugin.antivirusStatus === 'scanning' ? 'fas fa-spinner fa-spin' : 'fas fa-shield-alt'"></i>
                     {{ getAntivirusStatusText(plugin.antivirusStatus) }}
                   </span>
-                </td>
-                <td>
-                  <div class="table-actions">
-                    <button 
-                      class="btn-action btn-danger" 
-                      title="Remover"
-                      @click="confirmRemove(plugin)"
-                    >
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                    <button @click="confirmRemove(plugin)" class="btn btn-sm btn-danger" title="Excluir plugin">
                       <i class="fas fa-trash"></i>
+                      Excluir
                     </button>
-                  </div>
-                </td>
-              </tr>
-              <tr v-if="plugins.length === 0">
-                <td colspan="5" class="text-center empty-state">
-                  <i class="fas fa-inbox"></i>
-                  <p>Nenhum plugin instalado</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="plugins.length === 0" class="empty-row">
+                  <td colspan="5" class="empty-state">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <p>Nenhum plugin instalado</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal de Upload -->
-    <div v-if="showUploadModal" class="plugin-modal-overlay" @click="closeUploadModal">
-      <div class="plugin-modal" @click.stop>
-        <div class="plugin-modal-header">
-          <h3 class="plugin-modal-title">
-            <i class="fas fa-upload mr-2"></i>
-            Adicionar Plugin
-          </h3>
-          <button class="modal-close" @click="closeUploadModal">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-        <div class="plugin-modal-body">
-          <form @submit.prevent="handleUpload" enctype="multipart/form-data">
+    <!-- Modal de Criar Plugin -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showUploadModal" class="modal-overlay" @click.self="closeUploadModal">
+          <div class="modal-container">
+            <div class="modal-card" @click.stop>
+              <div class="modal-header">
+                <h3 class="modal-title">
+                  <i class="fas fa-upload"></i>
+                  Adicionar Plugin
+                </h3>
+                <button @click="closeUploadModal" class="btn-close">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+
+              <form @submit.prevent="handleUpload" enctype="multipart/form-data" class="modal-body">
+          <div class="form-row">
             <div class="form-group">
-              <label class="form-label">
-                <i class="fas fa-file-archive"></i>
-                Arquivo Plugin (.jar)
-              </label>
-              <div class="file-upload-wrapper">
-                <input
-                  ref="fileInput"
-                  type="file"
-                  accept=".jar"
-                  @change="handleFileSelect"
-                  class="file-input"
-                  required
-                >
-                <div 
-                  class="file-upload-area"
-                  :class="{ 'drag-over': isDragOver, 'has-file': selectedFile }"
-                  @dragover.prevent="isDragOver = true"
-                  @dragleave.prevent="isDragOver = false"
-                  @drop.prevent="handleDrop"
-                  @click="triggerFileInput"
-                >
-                  <div v-if="!selectedFile" class="file-upload-placeholder">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <p>Arraste o arquivo .jar aqui ou clique para selecionar</p>
-                    <span class="file-upload-hint">Apenas arquivos .jar são aceitos</span>
-                  </div>
-                  <div v-else class="file-upload-selected">
+              <label for="pluginFile" class="form-label">Arquivo Plugin (.jar) *</label>
+              <div class="file-upload-area" @click="$refs.pluginFileInput.click()" @dragover.prevent @drop.prevent>
+              <input
+                ref="pluginFileInput"
+                id="pluginFile"
+                name="pluginFile"
+                type="file"
+                accept=".jar"
+                @change="handleFileSelect"
+                class="file-input"
+              >
+                <div v-if="!selectedFile" class="file-upload-placeholder">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                  <p>Clique para selecionar ou arraste um arquivo .jar</p>
+                  <small>Apenas arquivos .jar são aceitos</small>
+                </div>
+                <div v-else class="file-upload-preview">
+                  <div class="file-preview">
                     <i class="fas fa-file-archive"></i>
                     <div class="file-info">
-                      <p class="file-name">{{ selectedFile.name }}</p>
-                      <p class="file-size">{{ formatBytes(selectedFile.size) }}</p>
+                      <span>{{ selectedFile.name }}</span>
+                      <small>{{ formatBytes(selectedFile.size) }}</small>
                     </div>
-                    <button type="button" class="file-remove" @click.stop="removeFile">
-                      <i class="fas fa-times"></i>
-                    </button>
                   </div>
-                </div>
-                <div v-if="uploadError" class="error-message">
-                  <i class="fas fa-exclamation-circle"></i>
-                  {{ uploadError }}
+                  <button @click.stop="removeFile" class="btn-clear-file">
+                    <i class="fas fa-times"></i>
+                  </button>
                 </div>
               </div>
+              <small class="form-hint">
+                Arquivo JAR do plugin (obrigatório)
+              </small>
             </div>
+          </div>
 
-            <div v-if="isScanning" class="scanning-status">
-              <i class="fas fa-spinner fa-spin"></i>
-              <span>Verificando arquivo com antivírus...</span>
-            </div>
-
-            <div class="modal-actions">
-              <button type="button" class="galaxy-btn galaxy-btn-secondary" @click="closeUploadModal">
-                Cancelar
-              </button>
-              <button 
-                type="submit" 
-                class="galaxy-btn galaxy-btn-primary"
-                :disabled="!selectedFile || isUploading || isScanning"
-              >
-                <i v-if="isUploading" class="fas fa-spinner fa-spin"></i>
-                <i v-else class="fas fa-upload"></i>
-                {{ isUploading ? 'Enviando...' : 'Enviar Plugin' }}
-              </button>
-            </div>
-          </form>
-        </div>
+          <div class="form-actions">
+            <button type="button" @click="closeUploadModal" class="btn-secondary">
+              <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="submit" :disabled="!selectedFile || isUploading || isScanning" class="btn-primary">
+              <i class="fas fa-spinner fa-spin" v-if="isUploading"></i>
+              <i class="fas fa-upload" v-else></i>
+              {{ isUploading ? 'Enviando...' : 'Enviar Plugin' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
+    </div>
+    </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
 
 interface Plugin {
   id: number
@@ -197,6 +186,9 @@ const modal = ref({
   showCancel: false,
   onConfirm: null as (() => void) | null
 })
+
+// Toast notifications
+const { success, error } = useToast()
 
 const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
   modal.value = {
@@ -362,7 +354,7 @@ const handleUpload = async () => {
 const confirmRemove = (plugin: Plugin) => {
   showModal(
     'Confirmar Remoção',
-    `Tem certeza que deseja remover o plugin "${plugin.nome}"?`,
+    `Tem certeza que deseja excluir o plugin "${plugin.nome}"?`,
     'confirm',
     true,
     () => {
@@ -377,9 +369,9 @@ const removePlugin = async (id: number) => {
     // await axios.delete(`/api/emulator/plugins/${id}`)
     
     plugins.value = plugins.value.filter(p => p.id !== id)
-    showModal('Sucesso!', 'Plugin removido com sucesso!', 'success')
+    success('Plugin excluído com sucesso!')
   } catch (error: any) {
-    showModal('Erro', 'Erro ao remover plugin: ' + (error.response?.data?.message || 'Erro desconhecido'), 'error')
+    error('Erro ao excluir plugin: ' + (error.response?.data?.message || 'Erro desconhecido'))
   }
 }
 
@@ -492,39 +484,6 @@ onMounted(() => {
   margin: 0;
 }
 
-.galaxy-btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.galaxy-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.galaxy-btn:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-}
-
-.galaxy-btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.galaxy-btn-small {
-  padding: 8px 16px;
-  font-size: 13px;
-}
 
 /* Table */
 .table-responsive {
@@ -576,32 +535,33 @@ onMounted(() => {
   font-size: 13px;
 }
 
-.status-badge {
+/* Status badges como na página Servers */
+.badge {
+  display: inline-block;
   padding: 6px 12px;
-  border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.status-success {
-  background: rgba(34, 197, 94, 0.2);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+.badge-success {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 
-.status-warning {
-  background: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+.badge-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
-.status-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+.badge-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .table-actions {
@@ -609,28 +569,6 @@ onMounted(() => {
   gap: 8px;
 }
 
-.btn-action {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-danger {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
-}
 
 .text-center {
   text-align: center;
@@ -654,84 +592,6 @@ onMounted(() => {
 }
 
 /* Modal */
-.plugin-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-
-.plugin-modal {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 20px;
-  width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  position: relative;
-}
-
-.plugin-modal::-webkit-scrollbar {
-  width: 8px;
-}
-
-.plugin-modal::-webkit-scrollbar-track {
-  background: rgba(168, 85, 247, 0.1);
-  border-radius: 10px;
-}
-
-.plugin-modal::-webkit-scrollbar-thumb {
-  background: rgba(168, 85, 247, 0.5);
-  border-radius: 10px;
-}
-
-.plugin-modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.plugin-modal-title {
-  color: white;
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-.modal-close {
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 20px;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.modal-close:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-}
-
-.plugin-modal-body {
-  padding: 24px;
-}
 
 .form-group {
   margin-bottom: 24px;
@@ -875,10 +735,477 @@ onMounted(() => {
   margin-top: 24px;
 }
 
-.galaxy-btn-secondary {
-  background: rgba(168, 85, 247, 0.2);
-  color: #a855f7;
+
+/* Table Styles */
+.table-wrapper {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  background: rgba(168, 85, 247, 0.05);
+  overflow: hidden;
+}
+
+.table-container {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 600px;
+}
+
+.table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: rgba(168, 85, 247, 0.1);
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+.table-galaxy {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-galaxy thead {
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.table-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(168, 85, 247, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.table-galaxy th {
+  padding: 16px 20px;
+  text-align: left;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.table-galaxy td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+
+.empty-row {
+  background: transparent !important;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px !important;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.empty-state i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+  color: rgba(168, 85, 247, 0.5);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Transições do Modal */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-card {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .modal-card {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+
+.modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-header {
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.btn-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.form-group {
+  width: 100%;
+}
+
+.form-label {
+  display: block;
+  color: white;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-hint {
+  display: block;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.btn-secondary,
+.btn-primary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Transições do Modal */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-card {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .modal-card {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* File Upload Styles */
+.file-upload-area {
+  border: 2px dashed rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.file-upload-area:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  background: rgba(168, 85, 247, 0.05);
+}
+
+.file-upload-placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.file-upload-placeholder i {
+  font-size: 48px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.file-upload-placeholder p {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.file-upload-placeholder small {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.file-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.file-preview i {
+  font-size: 24px;
+  color: rgba(168, 85, 247, 0.8);
+}
+
+.file-info span {
+  font-weight: 600;
+  color: white;
+}
+
+.file-info small {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.btn-clear-file {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-clear-file:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+/* Status Messages */
+.scanning-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 12px;
+  color: #fbbf24;
+  margin: 16px 0;
+}
+
+.scanning-status i {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  color: #ef4444;
+  margin: 16px 0;
 }
 
 /* Responsividade */
@@ -887,7 +1214,7 @@ onMounted(() => {
     flex-direction: column;
   }
 
-  .plugin-modal {
+  .modal-container {
     max-width: 100%;
     margin: 0;
   }

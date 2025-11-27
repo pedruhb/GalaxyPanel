@@ -217,7 +217,7 @@ onMounted(() => {
 
 .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
 }
 

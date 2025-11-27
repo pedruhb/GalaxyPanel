@@ -8,20 +8,6 @@
       <p class="dashboard-subtitle">Gerencie os revendedores do sistema</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
-
-    <div v-if="errorMessage" class="alert alert-danger" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="errorMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Erro!</strong> {{ errorMessage }}
-    </div>
 
     <!-- Card de Revendedores -->
     <div class="card-wrapper">
@@ -151,6 +137,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useToast } from '@/composables/useToast'
 
 interface Reseller {
   id: number
@@ -162,8 +149,8 @@ interface Reseller {
 
 const resellers = ref<Reseller[]>([])
 const loadingAction = ref<number | null>(null)
-const successMessage = ref('')
-const errorMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const currentPage = ref(1)
 const itemsPerPage = ref(10)
 
@@ -233,18 +220,16 @@ const toggleStatus = async (resellerId: number) => {
   if (loadingAction.value) return
 
   loadingAction.value = resellerId
-  successMessage.value = ''
-  errorMessage.value = ''
 
   try {
     await new Promise(resolve => setTimeout(resolve, 1000))
     const reseller = resellers.value.find(r => r.id === resellerId)
     if (reseller) {
       reseller.status = reseller.status === 'ativo' ? 'inativo' : 'ativo'
-      successMessage.value = `Revendedor ${reseller.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`
+      success(`Revendedor ${reseller.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
     }
   } catch (error) {
-    errorMessage.value = 'Erro ao alterar status do revendedor.'
+    error('Erro ao alterar status do revendedor.')
   } finally {
     loadingAction.value = null
   }
@@ -258,7 +243,7 @@ const loadResellers = async () => {
       { id: 3, usuario: 'revendedor3', email: 'rev3@email.com', servidores_count: 3, status: 'inativo' }
     ]
   } catch (error) {
-    errorMessage.value = 'Erro ao carregar lista de revendedores.'
+    error('Erro ao carregar lista de revendedores.')
   }
 }
 
@@ -289,7 +274,7 @@ onMounted(() => {
 
 .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
 }
 
@@ -632,5 +617,6 @@ onMounted(() => {
   .pagination-controls {
     justify-content: center;
   }
+
 }
 </style>
