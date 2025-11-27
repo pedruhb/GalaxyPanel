@@ -1087,32 +1087,203 @@ onUnmounted(() => {
   background: rgba(239, 68, 68, 0.3);
 }
 
-/* Responsividade */
+/* Responsividade Completa */
 @media (max-width: 768px) {
-  .card-header-content {
-    flex-direction: column;
-    gap: 16px;
+  /* Layout geral da página */
+  .dashboard-galaxy {
+    padding: 15px !important;
   }
 
-  .card-header-actions {
-    align-self: stretch;
+  /* Header responsivo */
+  .dashboard-header {
+    margin-bottom: 20px !important;
+    padding: 0 !important;
+    text-align: center !important;
+  }
+
+  .dashboard-title {
+    font-size: 22px !important;
+    margin-bottom: 8px !important;
+    line-height: 1.3 !important;
+  }
+
+  .dashboard-subtitle {
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+
+  /* Card responsivo */
+  .card-wrapper {
+    margin: 0;
+    padding: 0;
+  }
+
+  .galaxy-card {
+    padding: 20px 15px;
+    margin: 0;
+  }
+
+  .card-body {
+    padding: 20px 0 0 0;
+  }
+
+  /* Header do card responsivo */
+  .card-header-galaxy {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .card-header-content {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .card-title-galaxy {
+    font-size: 18px;
+    margin-bottom: 0;
+  }
+
+  .card-subtitle-galaxy {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* Botão responsivo */
+  .btn-galaxy-primary {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 14px;
+    justify-content: center;
+  }
+
+  /* Formulários responsivos */
+  .form-section {
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+
+  .form-input,
+  .form-textarea {
+    padding: 12px 14px;
+    font-size: 16px; /* Previne zoom no iOS */
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .form-actions {
     flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 16px;
   }
 
   .btn {
+    width: 100%;
     justify-content: center;
+    padding: 14px 16px;
+    font-size: 16px; /* Previne zoom no iOS */
   }
 
+  /* Lista de resultados responsiva */
   .search-results {
-    max-height: 200px;
+    max-height: 250px;
+    margin-top: 8px;
   }
 
+  .search-result-item {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  /* Estados responsivos */
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .empty-state i {
+    font-size: 40px;
+  }
+
+  .empty-state h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .empty-state p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Modal responsivo */
   .modal-container {
-    max-width: 100%;
-    margin: 0;
+    width: calc(100vw - 30px);
+    max-width: calc(100vw - 30px);
+    margin: 15px;
+    max-height: calc(100vh - 30px);
+    overflow-y: auto;
+  }
+
+  .modal-card {
+    padding: 0;
+  }
+
+  .modal-header {
+    padding: 20px 20px 16px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+
+  .file-upload-area {
+    padding: 30px 15px;
+  }
+
+  .file-upload-placeholder p {
+    font-size: 14px;
+  }
+
+  /* Footer responsivo */
+  .main-footer {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 15px !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+
+  /* Sidebar fechado em mobile */
+  .main-sidebar-hide .main-content {
+    margin-left: 0 !important;
+  }
+
+  .main-sidebar-hide .main-footer {
+    margin-left: 0 !important;
   }
 }
 
@@ -1528,15 +1699,4 @@ onUnmounted(() => {
   font-size: 14px;
 }
 
-/* Responsividade */
-@media (max-width: 768px) {
-  .dashboard-title {
-    font-size: 24px;
-  }
-
-  .search-results,
-  .texts-list {
-    max-height: 300px;
-  }
-}
 </style>

@@ -17,6 +17,10 @@
           </router-link>
         </div>
         <div class="main-sidebar-body">
+          <!-- Botão de fechar posicionado dentro do sidebar -->
+          <button class="sidebar-close-inside-btn" @click="toggleSidebar" aria-label="Fechar menu">
+            <i class="fas fa-times"></i>
+          </button>
           <ul class="nav">
             <li class="nav-header">
               <span class="nav-label">Painel do Cliente</span>
@@ -106,6 +110,9 @@
         </div>
       </div>
 
+      <!-- Sidebar Overlay (Mobile) -->
+      <div class="sidebar-overlay" :class="{ 'active': sidebarOpen }" @click="toggleSidebar"></div>
+
       <!-- Main Header-->
       <div class="main-header side-header sticky">
         <div class="header-container">
@@ -166,14 +173,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 const showUserMenu = ref(false)
 const loading = ref(false)
-const sidebarOpen = ref(true)
+// Sidebar começa fechado em mobile, aberto em desktop
+const sidebarOpen = ref(false)
 const openMenus = ref({
   emulator: false,
   reinstall: false,
@@ -181,8 +189,16 @@ const openMenus = ref({
 })
 
 const toggleSidebar = () => {
-  sidebarOpen.value = !sidebarOpen.value
-  document.body.classList.toggle('main-sidebar-hide', !sidebarOpen.value)
+  const isCurrentlyOpen = document.body.classList.contains('main-sidebar-hide')
+  if (isCurrentlyOpen) {
+    // Se está aberto, fechar
+    document.body.classList.remove('main-sidebar-hide')
+    sidebarOpen.value = false
+  } else {
+    // Se está fechado, abrir
+    document.body.classList.add('main-sidebar-hide')
+    sidebarOpen.value = true
+  }
 }
 
 const pageTitle = computed(() => {
@@ -246,21 +262,31 @@ const handleClickOutside = (event: Event) => {
   }
 }
 
+// Função para lidar com redimensionamento da tela
+const handleResize = () => {
+  // Em desktop (>= 1024px), manter sidebar sempre aberto
+  if (window.innerWidth >= 1024) {
+    document.body.classList.add('main-sidebar-hide')
+    sidebarOpen.value = true
+  } else {
+    // Em mobile, começar fechado
+    document.body.classList.remove('main-sidebar-hide')
+    sidebarOpen.value = false
+  }
+}
+
 onMounted(() => {
   // Verificar submenu ativo ao montar
   checkActiveSubmenu()
-  
+
   // Adicionar listener para fechar dropdown
   document.addEventListener('click', handleClickOutside)
 
-  // Sidebar toggle functionality
-  const sidebarToggle = document.getElementById('mainSidebarToggle')
-  if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', (e) => {
-      e.preventDefault()
-      document.body.classList.toggle('main-sidebar-hide')
-    })
-  }
+  // Inicializar sidebar fechado por padrão (mobile-first)
+  document.body.classList.remove('main-sidebar-hide')
+
+  // Adicionar listener para redimensionamento da tela
+  window.addEventListener('resize', handleResize)
 
   // Back to top functionality
   const backToTop = document.getElementById('back-to-top')
@@ -280,6 +306,12 @@ onMounted(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     })
   }
+})
+
+onUnmounted(() => {
+  // Limpar event listeners
+  document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
@@ -382,7 +414,9 @@ onMounted(() => {
 }
 
 .main-sidebar-body {
-  padding: 20px 0;
+  padding: 20px 0 80px 0;
+  position: relative;
+  min-height: calc(100vh - 80px);
 }
 
 .nav {
@@ -870,24 +904,28 @@ onMounted(() => {
 
 /* Responsividade */
 @media (max-width: 1024px) {
+  /* Sidebar começa fechado por padrão */
   .main-sidebar {
     transform: translateX(-100%);
   }
 
   .main-content {
     margin-left: 0;
+    width: 100% !important;
   }
 
   .main-footer {
     margin-left: 0;
   }
 
+  /* Quando main-sidebar-hide está presente, sidebar fica aberto */
   .main-sidebar-hide .main-sidebar {
     transform: translateX(0);
   }
 
   .main-sidebar-hide .main-content {
-    margin-left: 260px;
+    margin-left: 0 !important;
+    width: 100% !important;
   }
 
   .main-sidebar-hide .main-footer {
@@ -922,6 +960,76 @@ onMounted(() => {
     right: 20px;
     width: 45px;
     height: 45px;
+  }
+}
+
+/* Sidebar Mobile Enhancements */
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+  opacity: 1;
+}
+
+/* Botão de fechar dentro do sidebar - só aparece no mobile */
+.sidebar-close-inside-btn {
+  display: none; /* Escondido por padrão */
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(168, 85, 247, 0.9);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  color: white;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 999999 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.sidebar-close-inside-btn:hover {
+  background: rgba(168, 85, 247, 0.3);
+  color: white;
+  transform: translateY(-1px);
+}
+
+  /* Mobile Styles */
+@media (max-width: 1024px) {
+  .main-sidebar-hide .sidebar-close-inside-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Overlay só aparece quando sidebar está aberto */
+  .main-sidebar-hide .sidebar-overlay {
+    display: block;
+  }
+
+  /* Footer sempre ocupa toda largura no mobile e não é sticky */
+  .main-footer {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    position: relative !important;
+    margin-top: 60px;
   }
 }
 </style>
