@@ -18,7 +18,7 @@
         Gestão de Banco de Dados
       </h1>
       <p class="dashboard-subtitle">Gerencie os releases de banco de dados disponíveis para instalação</p>
-    </div>
+          </div>
 
 
     <!-- Card de Bancos de Dados -->
@@ -41,38 +41,38 @@
           <div class="table-wrapper">
             <div class="table-container">
               <table class="table-galaxy">
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Versão</th>
-                <th>Tamanho</th>
-                <th>Data Upload</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Versão</th>
+                  <th>Tamanho</th>
+                  <th>Data Upload</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
               <tr v-for="db in databases" :key="db.id">
                 <td>
                   <div class="table-content">
                     <div class="db-icon">
-                      <i class="fas fa-database"></i>
-                    </div>
-                    <div>
+                        <i class="fas fa-database"></i>
+                      </div>
+                      <div>
                       <strong class="table-text">{{ db.nome }}</strong>
-                      <br>
+                        <br>
                       <small class="table-text-muted">{{ db.descricao }}</small>
+                      </div>
                     </div>
-                  </div>
-                </td>
+                  </td>
                 <td><span class="table-text">{{ db.versao }}</span></td>
                 <td><span class="table-text">{{ db.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(db.data_upload) }}</span></td>
                 <td>
-                  <span :class="getStatusBadgeClass(db.status)">
-                    {{ db.status === 'ativo' ? 'Ativo' : 'Inativo' }}
-                  </span>
-                </td>
+                    <span :class="getStatusBadgeClass(db.status)">
+                      {{ db.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+                    </span>
+                  </td>
                 <td>
                   <div class="action-buttons">
                     <button
@@ -106,15 +106,15 @@
                 <td colspan="6" class="text-center empty-state">
                   <i class="fas fa-inbox"></i>
                   <p>Nenhum banco de dados cadastrado ainda</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-            </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
     <!-- Backdrop do modal -->
     <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeUploadModal">    </div>
@@ -135,43 +135,43 @@
         <div class="cms-modal-body">
           <form @submit.prevent="handleUploadDB">
             <div class="form-grid">
-              <div class="form-group">
+                <div class="form-group">
                 <label class="form-label">
                   <i class="fas fa-database"></i> Nome do Banco
                 </label>
-                <input
-                  type="text"
+                  <input
+                    type="text"
                   class="form-input"
-                  v-model="dbForm.nome"
+                    v-model="dbForm.nome"
                   placeholder="Ex: MySQL 8.0"
-                  required
-                >
-              </div>
+                    required
+                  >
+                </div>
 
-              <div class="form-group">
+                <div class="form-group">
                 <label class="form-label">
                   <i class="fas fa-code-branch"></i> Versão
                 </label>
-                <input
-                  type="text"
+                  <input
+                    type="text"
                   class="form-input"
-                  v-model="dbForm.versao"
+                    v-model="dbForm.versao"
                   placeholder="Ex: 8.0.32"
-                  required
-                >
-              </div>
+                    required
+                  >
+                </div>
 
               <div class="form-group form-group-full">
                 <label class="form-label">
                   <i class="fas fa-file-alt"></i> Descrição
                 </label>
-                <textarea
+                  <textarea
                   class="form-input"
-                  v-model="dbForm.descricao"
-                  rows="3"
-                  placeholder="Descrição do banco de dados..."
-                  required
-                ></textarea>
+                    v-model="dbForm.descricao"
+                    rows="3"
+                    placeholder="Descrição do banco de dados..."
+                    required
+                  ></textarea>
               </div>
 
               <!-- File Upload Melhorado -->
@@ -202,8 +202,8 @@
                       <button type="button" class="file-remove" @click.stop="removeFile">
                         <i class="fas fa-times"></i>
                       </button>
-                    </div>
-                  </div>
+                </div>
+              </div>
                   <input
                     ref="fileInput"
                     type="file"
@@ -424,7 +424,7 @@ const deleteDB = async (dbId: number) => {
 const performDeleteDB = async (dbId: number) => {
 
   try {
-    databases.value = databases.value.filter(d => d.id !== dbId)
+  databases.value = databases.value.filter(d => d.id !== dbId)
     success('Banco de dados excluído com sucesso!')
   } catch (error) {
     error('Erro ao excluir banco de dados.')
@@ -434,26 +434,26 @@ const performDeleteDB = async (dbId: number) => {
 const loadDatabases = async () => {
   try {
     // Dados simulados - será substituído pela API real
-    databases.value = [
-      {
-        id: 1,
+  databases.value = [
+    {
+      id: 1,
         nome: 'MySQL 8.0',
         versao: '8.0.32',
         descricao: 'Banco de dados MySQL versão 8.0 com melhorias de performance',
         tamanho: '185.3 MB',
-        data_upload: Date.now() - 86400000,
+      data_upload: Date.now() - 86400000,
         status: 'ativo'
-      },
-      {
-        id: 2,
+    },
+    {
+      id: 2,
         nome: 'MariaDB 10.6',
         versao: '10.6.12',
         descricao: 'Compatível com MySQL, focado em estabilidade',
         tamanho: '142.8 MB',
-        data_upload: Date.now() - 172800000,
+      data_upload: Date.now() - 172800000,
         status: 'ativo'
-      }
-    ]
+    }
+  ]
   } catch (error) {
     error('Erro ao carregar lista de bancos de dados.')
   }

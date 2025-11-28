@@ -14,26 +14,27 @@
       <!-- Main Content -->
       <div class="dashboard-main">
         <!-- Cards Row -->
-        <div class="cards-row">
+        <div class="cards-grid">
           <!-- Card Pico de Usuários -->
           <div class="card-col">
-            <div class="galaxy-card card-stats">
+            <div class="galaxy-card card-users">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-users">
+                <div class="metric-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-users">
                       <i class="fas fa-users"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Pico de Usuários</label>
+                  <div class="metric-info">
+                    <h3 class="metric-value">{{ stats.picoUsuarios }}</h3>
+                    <p class="metric-label">Pico de Usuários</p>
+                    <span class="metric-desc">Máximo simultâneo</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.picoUsuarios }}</h2>
-                    </div>
-                  </div>
+                </div>
+                <div class="metric-trend positive">
+                  <i class="fas fa-arrow-up"></i>
+                  <span>+12% vs ontem</span>
                 </div>
               </div>
             </div>
@@ -41,47 +42,49 @@
 
           <!-- Card Usuários Online -->
           <div class="card-col">
-            <div class="galaxy-card card-stats">
+            <div class="galaxy-card card-online">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-online">
-                      <i class="fas fa-bed"></i>
+                <div class="metric-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-online">
+                      <i class="fas fa-circle"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Usuários Online</label>
+                  <div class="metric-info">
+                    <h3 class="metric-value">{{ stats.usuariosOnline }}</h3>
+                    <p class="metric-label">Usuários Online</p>
+                    <span class="metric-desc">Ativos agora</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.usuariosOnline }}</h2>
-                    </div>
-                  </div>
+                </div>
+                <div class="metric-trend">
+                  <i class="fas fa-clock"></i>
+                  <span>Em tempo real</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Card Eventos Realizados -->
+          <!-- Card Eventos Hoje -->
           <div class="card-col">
-            <div class="galaxy-card card-stats">
+            <div class="galaxy-card card-events">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-events">
-                      <i class="fas fa-smile"></i>
+                <div class="metric-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-events">
+                      <i class="fas fa-calendar-day"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Eventos Realizados</label>
+                  <div class="metric-info">
+                    <h3 class="metric-value">{{ stats.eventosHoje }}</h3>
+                    <p class="metric-label">Eventos Hoje</p>
+                    <span class="metric-desc">Realizados hoje</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.eventosHoje }}</h2>
-                    </div>
-                  </div>
+                </div>
+                <div class="metric-trend positive">
+                  <i class="fas fa-arrow-up"></i>
+                  <span>+{{ stats.eventosVariacao }}%</span>
                 </div>
               </div>
             </div>
@@ -112,30 +115,70 @@
 
       <!-- Sidebar -->
       <div class="dashboard-sidebar">
-        <!-- Card Uso de Espaço -->
-        <div class="space-card">
-          <div class="galaxy-card card-space">
+        <!-- Card Uso de Recursos -->
+        <div class="server-status-card">
+          <div class="galaxy-card card-server-status">
             <div class="card-glow"></div>
             <div class="card-body">
-              <div class="card-header-galaxy">
-                <h3 class="card-title-galaxy">
-                  <i class="fas fa-hdd"></i>
-                  Uso de Espaço
-                </h3>
-              </div>
-              <div class="space-content">
-                <div class="space-stat">
-                  <h2 class="space-used">{{ formatBytes(stats.espacoUsado) }}</h2>
-                  <p class="space-total">de {{ formatBytes(stats.espacoTotal) }}</p>
+              <div class="resource-header">
+                <div class="metric-icon">
+                  <div class="icon-circle icon-resources">
+                    <i class="fas fa-tachometer-alt"></i>
+                  </div>
                 </div>
-                <div class="progress-container">
-                  <div class="progress-bar-wrapper">
-                    <div 
-                      class="progress-bar" 
-                      :style="{ width: stats.espacoPercentual + '%' }"
-                      :class="getProgressClass(stats.espacoPercentual)"
-                    >
-                      <span class="progress-text">{{ stats.espacoPercentual }}%</span>
+                <div class="resource-title">
+                  <h4 class="resource-title-text">Status do Servidor</h4>
+                </div>
+              </div>
+
+              <div class="resource-metrics">
+                <div class="resource-item" data-tooltip="Status do emulador do servidor">
+                  <div class="resource-label">
+                    <i class="fas fa-server"></i>
+                    <span>Emulador</span>
+                  </div>
+                  <div class="emulator-status">
+                    <span class="emulator-badge" :class="stats.status">
+                      <i :class="stats.status === 'online' ? 'fas fa-play-circle' : 'fas fa-stop-circle'"></i>
+                      {{ stats.status === 'online' ? 'Ligado' : 'Desligado' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="resource-item" data-tooltip="Clique para acessar seu hotel Habbo">
+                  <div class="resource-label">
+                    <i class="fas fa-globe"></i>
+                    <span>Hotel</span>
+                  </div>
+                  <div class="hotel-url">
+                    <a :href="'https://' + stats.hotelUrl" target="_blank" class="url-link">
+                      {{ stats.hotelUrl }}
+                    </a>
+                  </div>
+                </div>
+
+                <div class="resource-item" :data-tooltip="cpuTooltip">
+                  <div class="resource-label">
+                    <i class="fas fa-microchip"></i>
+                    <span>CPU</span>
+                  </div>
+                  <div class="resource-value">
+                    <span class="value">{{ stats.usoCpu }}%</span>
+                    <div class="resource-bar">
+                      <div class="resource-fill cpu-fill" :style="{ width: stats.usoCpu + '%' }"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="resource-item" :data-tooltip="ramTooltip">
+                  <div class="resource-label">
+                    <i class="fas fa-memory"></i>
+                    <span>RAM</span>
+                  </div>
+                  <div class="resource-value">
+                    <span class="value">{{ stats.usoRam }}%</span>
+                    <div class="resource-bar">
+                      <div class="resource-fill ram-fill" :style="{ width: stats.usoRam + '%' }"></div>
                     </div>
                   </div>
                 </div>
@@ -183,7 +226,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Chart, registerables } from 'chart.js'
 
 Chart.register(...registerables)
@@ -207,21 +250,44 @@ const stats = ref({
   eventosHoje: 0,
   eventosOntem: 0,
   eventosVariacao: 0,
-  espacoUsado: 0,
-  espacoTotal: 0,
-  espacoPercentual: 0
+  espacoUsado: 2.1 * 1024 * 1024 * 1024, // Valor inicial
+  espacoTotal: 10 * 1024 * 1024 * 1024,  // Valor inicial
+  espacoPercentual: 0,
+  usoCpu: 45,
+  usoRam: 62,
+  hotelUrl: 'galaxy-hotel.com',
+  status: 'online',
+  uptime: '5d 12h 30m'
 })
 
 const mensagens = ref<Mensagem[]>([])
-let onlineInterval: NodeJS.Timeout | null = null
+let onlineInterval: number | null = null
 
 const formatBytes = (bytes: number) => {
-  if (bytes === 0) return '0 MB'
-  const k = 1024
-  const sizes = ['MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i]
+  if (!bytes || bytes === 0) return '0 MB'
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024 / 1024 * 100) / 100 + ' MB'
+  if (bytes < 1024 * 1024 * 1024) return Math.round(bytes / 1024 / 1024 / 1024 * 100) / 100 + ' GB'
+  return Math.round(bytes / 1024 / 1024 / 1024 / 1024 * 100) / 100 + ' TB'
 }
+
+// Computed properties for tooltips
+const cpuTooltip = computed(() => `CPU: ${Math.round(stats.value.usoCpu * 4.7 / 100)}GHz de 4.7GHz (Core i7-8700K)`)
+const ramTooltip = computed(() => `RAM: ${Math.round(stats.value.usoRam * 32 / 100)}GB de 32GB (DDR4 Dual-Channel)`)
+const diskTooltip = computed(() => {
+  const usadoBytes = stats.value.espacoUsado
+  const totalBytes = stats.value.espacoTotal
+
+  // Se os dados ainda não foram carregados
+  if (!usadoBytes || !totalBytes) {
+    return 'Disco: Carregando dados... (SSD NVMe)'
+  }
+
+  const usado = formatBytes(usadoBytes)
+  const total = formatBytes(totalBytes)
+
+  return `Disco: ${usado} usado de ${total} (SSD NVMe)`
+})
+const uptimeTooltip = computed(() => 'Servidor online há 5 dias, 12 horas e 30 minutos')
 
 const formatDate = (timestamp: number) => {
   const date = new Date(timestamp * 1000)
@@ -257,9 +323,14 @@ const loadStats = async () => {
       eventosHoje: eventosHoje,
       eventosOntem: eventosOntem,
       eventosVariacao: Math.round(((eventosHoje - eventosOntem) / eventosOntem) * 100),
-      espacoUsado: 2048 * 1024 * 1024, // 2GB em bytes
+      espacoUsado: 2.1 * 1024 * 1024 * 1024, // 2.1GB em bytes
       espacoTotal: 10 * 1024 * 1024 * 1024, // 10GB em bytes
-      espacoPercentual: 20
+      espacoPercentual: 21,
+      usoCpu: 45,
+      usoRam: 62,
+      hotelUrl: 'galaxy-hotel.com',
+      status: 'online',
+      uptime: '5d 12h 30m'
     }
 
     // Calcular percentual de espaço
@@ -359,7 +430,7 @@ const initChart = () => {
             color: 'rgba(255, 255, 255, 0.9)',
             font: {
               size: 12,
-              weight: '600'
+              weight: 600
             }
           }
         },
@@ -588,41 +659,13 @@ onUnmounted(() => {
   margin-bottom: 12px;
 }
 
-.main-content-label {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
+/* Estilos antigos mantidos para compatibilidade */
 
 .card-item-stat {
   margin-top: 8px;
 }
 
-.stat-number {
-  color: white;
-  font-size: 36px;
-  font-weight: 700;
-  margin: 0;
-  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
-}
-
-.stat-comparison {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.stat-comparison.stat-up {
-  color: #22c55e;
-}
-
-.stat-comparison.stat-down {
-  color: #ef4444;
-}
+/* Estilos antigos removidos para evitar conflitos com cards modernos */
 
 .stat-label {
   color: rgba(255, 255, 255, 0.6);
@@ -757,6 +800,418 @@ onUnmounted(() => {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.card-col {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Galaxy Card Moderno */
+.galaxy-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  min-height: 180px;
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+}
+
+.card-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #a855f7, #667eea, #764ba2);
+  border-radius: 20px 20px 0 0;
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Metric Cards */
+.metric-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.metric-icon .icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(102, 126, 234, 0.4));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor;
+}
+
+.metric-info {
+  flex: 1;
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 4px 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.metric-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 2px 0;
+}
+
+.metric-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+.metric-trend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 8px;
+}
+
+.metric-trend i {
+  color: #22c55e;
+}
+
+.metric-trend.positive i {
+  color: #22c55e;
+}
+
+/* Server Status Card */
+.server-status-card {
+  margin-bottom: 24px;
+}
+
+.card-server-status {
+  min-height: auto;
+}
+
+/* Resource Card */
+.resource-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.metric-icon .icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(102, 126, 234, 0.4));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor;
+}
+
+.icon-resources {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.icon-users {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  color: white;
+}
+
+.icon-online {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+}
+
+.icon-events {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.resource-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resource-title-text {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  margin: 0 !important;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5) !important;
+}
+
+.uptime-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.resource-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  position: relative;
+  cursor: help;
+}
+
+.resource-item:last-child {
+  border-bottom: none;
+}
+
+.resource-item:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  opacity: 1;
+  pointer-events: none;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.resource-item:hover::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.resource-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  min-width: 80px !important;
+}
+
+.resource-label i {
+  width: 14px !important;
+  text-align: center !important;
+  color: rgba(168, 85, 247, 0.8) !important;
+}
+
+.resource-value {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 4px !important;
+  min-width: 100px !important;
+}
+
+.resource-value .value {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: white !important;
+}
+
+.resource-bar {
+  width: 80px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.resource-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.cpu-fill {
+  background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+}
+
+.ram-fill {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+.hotel-url {
+  display: flex;
+  align-items: center;
+}
+
+.url-link {
+  color: #60a5fa !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  transition: color 0.3s ease !important;
+}
+
+.url-link:hover {
+  color: #3b82f6 !important;
+  text-decoration: underline !important;
+}
+
+.emulator-status {
+  display: flex;
+  align-items: center;
+}
+
+.emulator-badge {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 8px !important;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.emulator-badge.online {
+  background: rgba(34, 197, 94, 0.2) !important;
+  color: #22c55e !important;
+}
+
+.emulator-badge.online i {
+  color: #22c55e !important;
+  font-size: 10px !important;
+}
+
+.emulator-badge.offline {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #ef4444 !important;
+}
+
+.emulator-badge.offline i {
+  color: #ef4444 !important;
+  font-size: 10px !important;
+}
+
+/* Tooltips */
+.metric-row {
+  position: relative;
+  cursor: help;
+}
+
+.metric-row:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  opacity: 1;
+  pointer-events: none;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.metric-row:hover::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+  z-index: 1000;
+  pointer-events: none;
+}
+
 /* Messages Card */
 .card-messages {
   min-height: 500px;
@@ -880,3 +1335,4 @@ onUnmounted(() => {
   }
 }
 </style>
+

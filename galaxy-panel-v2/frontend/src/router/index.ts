@@ -76,6 +76,12 @@ const router = createRouter({
           meta: { title: 'GalaxyPanel - Logs de Console', requiresAuth: true, userType: 'client' }
         },
         {
+          path: 'users',
+          name: 'Users',
+          component: () => import('@/views/user/Users.vue'),
+          meta: { title: 'GalaxyPanel - Gestão de Usuários', requiresAuth: true, userType: 'client' }
+        },
+        {
           path: 'badges',
           name: 'Badges',
           component: () => import('@/views/user/Badges.vue'),

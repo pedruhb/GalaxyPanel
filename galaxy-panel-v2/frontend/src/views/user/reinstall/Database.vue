@@ -141,7 +141,7 @@ const handleReinstall = async () => {
     error('O emulador está rodando. Desligue o emulador antes de reinstalar o banco de dados.')
     return
   }
-  
+
   const confirmMessage = 'Tem certeza que deseja reinstalar o banco de dados?\n\n' +
     'Esta ação irá:\n' +
     '- Apagar todas as tabelas e dados do banco de dados atual\n' +
@@ -149,9 +149,13 @@ const handleReinstall = async () => {
     '- Importar o arquivo de banco de dados base\n\n' +
     'Esta ação é IRREVERSÍVEL!'
 
-  if (confirm(confirmMessage)) {
-    performReinstall()
-  }
+  showModal(
+    'Confirmar Reinstalação',
+    confirmMessage,
+    'confirm',
+    true,
+    performReinstall
+  )
 }
 
 const performReinstall = async () => {

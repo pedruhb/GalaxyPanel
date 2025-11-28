@@ -44,6 +44,15 @@
               </router-link>
             </li>
 
+            <!-- Usuários -->
+            <li class="nav-item">
+              <router-link class="nav-link" :class="{ 'active': isActive('/users') }" to="/users">
+                <span class="shape1"></span><span class="shape2"></span>
+                <i class="fas fa-users sidemenu-icon"></i>
+                <span class="sidemenu-label">Usuários</span>
+              </router-link>
+            </li>
+
             <!-- Emulador -->
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('emulator')">
@@ -150,7 +159,7 @@
     <footer class="main-footer">
       <div class="footer-container">
         <div class="footer-left">
-          <span class="footer-text">Todos os direitos reservados à GalaxyServers</span>
+          <span class="footer-text">Todos os direitos reservados à <a href="https://galaxyservers.com.br" target="_blank" rel="noopener noreferrer" class="footer-link">GalaxyServers</a></span>
         </div>
         <div class="footer-right">
           <span class="footer-version">
@@ -814,6 +823,18 @@ onUnmounted(() => {
   color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
   font-family: 'Roboto', sans-serif;
+}
+
+.footer-link {
+  color: #a855f7;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #9333ea;
+  text-decoration: underline;
 }
 
 .footer-right {

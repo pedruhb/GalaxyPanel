@@ -104,20 +104,20 @@
     <!-- Modal de adicionar CMS -->
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="showUploadModal" class="modal-overlay" @click.self="closeUploadModal">
-          <div class="modal-container">
-            <div class="modal-card" @click.stop>
-              <div class="modal-header">
-                <h3 class="modal-title">
-                  <i class="fas fa-upload"></i>
-                  Adicionar Nova CMS
-                </h3>
-                <button @click="closeUploadModal" class="btn-close">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
+        <div v-if="showUploadModal" class="cms-modal-overlay" @click.self="closeUploadModal">
+          <div class="cms-modal-container">
+            <div class="cms-modal" @click.stop>
+            <div class="cms-modal-header">
+              <h3 class="cms-modal-title">
+                <i class="fas fa-upload"></i>
+                Adicionar Nova CMS
+              </h3>
+              <button @click="closeUploadModal" class="cms-modal-close">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
 
-              <form @submit.prevent="handleUploadCMS" class="modal-body">
+            <form @submit.prevent="handleUploadCMS" class="cms-modal-body">
             <div class="form-grid">
               <div class="form-group">
                 <label class="form-label">
@@ -810,21 +810,28 @@ onMounted(() => {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1050;
-  padding: 20px;
+}
+
+.cms-modal-container {
+  width: 100%;
+  max-width: 900px;
+  position: relative;
 }
 
 .cms-modal {
   background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(49, 46, 129, 0.95));
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(168, 85, 247, 0.3);
   border-radius: 20px;
-  max-width: 900px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   width: 100%;
   max-height: 80vh;
   overflow-y: auto;
@@ -871,6 +878,7 @@ onMounted(() => {
   margin: 0;
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 .cms-modal-close {
@@ -1211,40 +1219,59 @@ onMounted(() => {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;
+  min-width: 120px;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none !important;
 }
 
+.btn-secondary,
 .btn-primary {
-  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
-
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .btn-secondary {
   background: rgba(255, 255, 255, 0.1);
-  color: white;
+  color: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Spinner */
@@ -1266,6 +1293,50 @@ onMounted(() => {
 .text-muted {
   color: rgba(255, 255, 255, 0.6);
   font-size: 12px;
+}
+
+/* Transições do Modal */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .cms-modal {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .cms-modal {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
 }
 
 /* Responsividade */
@@ -1305,8 +1376,9 @@ onMounted(() => {
   }
 
   /* Modal Responsivo */
-  .cms-modal-overlay {
-    padding: 10px;
+  .cms-modal-container {
+    width: 95%;
+    margin: 20px;
   }
 
   .cms-modal {

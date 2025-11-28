@@ -87,14 +87,14 @@
             <div class="modal-footer">
               <button
                 @click="closeMessageModal"
-                class="galaxy-btn galaxy-btn-secondary"
+                class="btn-secondary"
                 :disabled="sending"
               >
                 Cancelar
               </button>
               <button
                 @click="sendMessage"
-                class="galaxy-btn galaxy-btn-primary"
+                class="btn-primary"
                 :disabled="sending || !message.title.trim() || !message.content.trim()"
               >
                 <i v-if="sending" class="fas fa-spinner fa-spin"></i>
@@ -337,8 +337,7 @@ const sendMessage = async () => {
 
     messages.value.unshift(newMessage)
     closeMessageModal()
-    successMessage.value = 'Mensagem enviada com sucesso!'
-    setTimeout(() => successMessage.value = '', 5000)
+    success('Mensagem enviada com sucesso!')
   } catch (error) {
     errorMessage.value = 'Erro ao enviar mensagem. Tente novamente.'
     setTimeout(() => errorMessage.value = '', 5000)
@@ -353,8 +352,7 @@ const toggleMessageById = async (messageId: number) => {
     if (msg) {
       msg.active = !msg.active
       // Simulação - será substituído pela API
-      successMessage.value = `Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`
-      setTimeout(() => successMessage.value = '', 3000)
+      success(`Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`)
     }
   } catch (error) {
     errorMessage.value = 'Erro ao alterar status da mensagem.'
@@ -717,7 +715,6 @@ onMounted(() => {
   justify-content: flex-end;
   padding: 24px;
   border-top: 1px solid rgba(168, 85, 247, 0.2);
-  background: rgba(0, 0, 0, 0.1);
 }
 
 .galaxy-btn {
@@ -755,6 +752,124 @@ onMounted(() => {
 .galaxy-btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(168, 85, 247, 0.3);
+}
+
+/* Botões padrão */
+.btn-secondary,
+.btn-primary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+}
+
+.modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-header {
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 24px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
 }
 
 /* Animações do modal - igual ao Badges.vue */

@@ -14,26 +14,26 @@
       <div class="dashboard-main">
         <!-- Cards Row -->
         <div class="cards-grid">
-          <!-- Card Hotéis Ativos -->
+          <!-- Card Servidores Ativos -->
           <div class="card-col">
-            <div class="galaxy-card card-active">
+            <div class="galaxy-card card-servers">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-active">
-                      <i class="fas fa-users"></i>
+                <div class="metric-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-servers">
+                      <i class="fas fa-server"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Hotéis Ativos</label>
+                  <div class="metric-info">
+                    <h3 class="metric-value">{{ stats.ativos }}</h3>
+                    <p class="metric-label">Servidores Ativos</p>
+                    <span class="metric-desc">Em operação</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.ativos }}</h2>
-                      <small class="stat-label">Servidores em operação</small>
-                    </div>
-                  </div>
+                </div>
+                <div class="metric-trend">
+                  <i class="fas fa-arrow-up"></i>
+                  <span>+12% este mês</span>
                 </div>
               </div>
             </div>
@@ -41,47 +41,70 @@
 
           <!-- Card Revendas Ativas -->
           <div class="card-col">
-            <div class="galaxy-card card-resellers">
+            <div class="galaxy-card card-clients">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-resellers">
-                      <i class="fas fa-store"></i>
+                <div class="metric-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-clients">
+                      <i class="fas fa-users"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Revendas Ativas</label>
+                  <div class="metric-info">
+                    <h3 class="metric-value">{{ stats.revendas }}</h3>
+                    <p class="metric-label">Revendas Ativas</p>
+                    <span class="metric-desc">Sub-revendedores</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.revendas }}</h2>
-                      <small class="stat-label">Revendas em operação</small>
-                    </div>
-                  </div>
+                </div>
+                <div class="metric-trend positive">
+                  <i class="fas fa-arrow-up"></i>
+                  <span>+8% este mês</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Card Emblemas Hospedados -->
+          <!-- Card Uso de Recursos -->
           <div class="card-col">
-            <div class="galaxy-card card-emblems">
+            <div class="galaxy-card card-resources">
               <div class="card-glow"></div>
               <div class="card-body">
-                <div class="card-item">
-                  <div class="card-item-icon">
-                    <div class="icon-wrapper icon-emblems">
-                      <i class="fas fa-shield-alt"></i>
+                <div class="resource-header">
+                  <div class="metric-icon">
+                    <div class="icon-circle icon-resources">
+                      <i class="fas fa-tachometer-alt"></i>
                     </div>
                   </div>
-                  <div class="card-item-title mb-2">
-                    <label class="main-content-label">Emblemas Hospedados</label>
+                  <div class="resource-title">
+                    <h4 class="resource-title-text">Uso de Recursos</h4>
+                    <span class="uptime-badge">{{ stats.uptime }}</span>
                   </div>
-                  <div class="card-item-body">
-                    <div class="card-item-stat">
-                      <h2 class="stat-number">{{ stats.emblemas }}</h2>
-                      <small class="stat-label">Emblemas ativos</small>
+                </div>
+
+                <div class="resource-metrics">
+                  <div class="resource-item" :data-tooltip="'CPU: ' + Math.round(stats.uso_cpu * 4.7 / 100) + 'GHz de 4.7GHz (Core i7-8700K)'">
+                    <div class="resource-label">
+                      <i class="fas fa-microchip"></i>
+                      <span>CPU</span>
+                    </div>
+                    <div class="resource-value">
+                      <span class="value">{{ stats.uso_cpu }}%</span>
+                      <div class="resource-bar">
+                        <div class="resource-fill cpu-fill" :style="{ width: stats.uso_cpu + '%' }"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="resource-item" :data-tooltip="'RAM: ' + Math.round(stats.uso_ram * 32 / 100) + 'GB de 32GB (DDR4 Dual-Channel)'">
+                    <div class="resource-label">
+                      <i class="fas fa-memory"></i>
+                      <span>RAM</span>
+                    </div>
+                    <div class="resource-value">
+                      <span class="value">{{ stats.uso_ram }}%</span>
+                      <div class="resource-bar">
+                        <div class="resource-fill ram-fill" :style="{ width: stats.uso_ram + '%' }"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -195,7 +218,11 @@ interface Log {
 const stats = ref({
   ativos: 0,
   revendas: 0,
-  emblemas: 0
+  emblemas: 0,
+  inativos: 0,
+  uso_cpu: 0,
+  uso_ram: 0,
+  uptime: ''
 })
 
 const recentHotels = ref<Hotel[]>([])
@@ -223,7 +250,11 @@ const loadStats = async () => {
     stats.value = {
       ativos: 15,
       revendas: 8,
-      emblemas: 127
+      emblemas: 127,
+      inativos: 3,
+      uso_cpu: 72,
+      uso_ram: 64,
+      uptime: '7d 14h 32m'
     }
 
     // Dados simulados de hotéis recentes
@@ -504,6 +535,115 @@ onMounted(() => {
   margin-top: 4px;
 }
 
+/* Resource Card */
+.resource-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.resource-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resource-title-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.uptime-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.resource-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.resource-item:last-child {
+  border-bottom: none;
+}
+
+.resource-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.resource-label i {
+  width: 14px;
+  text-align: center;
+  color: rgba(168, 85, 247, 0.8);
+}
+
+.resource-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 80px;
+}
+
+.resource-value .value {
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+}
+
+.resource-bar {
+  width: 60px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.resource-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.cpu-fill {
+  background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+}
+
+.ram-fill {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
 /* Card de Tabela */
 .card-table {
   min-height: auto;
@@ -651,6 +791,283 @@ onMounted(() => {
   margin-right: 4px;
 }
 
+/* Cards Modernos */
+.galaxy-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  min-height: 180px;
+}
+
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+}
+
+.card-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #a855f7, #667eea, #764ba2);
+  border-radius: 20px 20px 0 0;
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+/* Metric Cards */
+.metric-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.metric-icon .icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(102, 126, 234, 0.4));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor;
+}
+
+.icon-servers {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: white;
+}
+
+.icon-clients {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+}
+
+.icon-plan {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.icon-admin {
+  background: linear-gradient(135deg, #7c3aed 0%, #581c87 100%);
+  color: white;
+}
+
+.icon-users {
+  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+  color: white;
+}
+
+.icon-resources {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.metric-info {
+  flex: 1;
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 4px 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.metric-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 2px 0;
+}
+
+.metric-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+.metric-trend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 8px;
+}
+
+.metric-trend i {
+  color: #22c55e;
+}
+
+.metric-trend.positive i {
+  color: #22c55e;
+}
+
+.metric-trend.warning i {
+  color: #f59e0b;
+}
+
+.metric-trend.normal i {
+  color: #22c55e;
+}
+
+/* Plan Card */
+.plan-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.plan-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 4px 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.plan-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.plan-features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.feature-item i {
+  color: rgba(168, 85, 247, 0.8);
+  width: 16px;
+  text-align: center;
+}
+
+/* Cards Antigos - Manter compatibilidade */
+.icon-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  border-radius: 16px;
+}
+
+.icon-active {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+}
+
+.icon-resellers {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+}
+
+.icon-emblems {
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
+}
+
+.icon-wrapper i {
+  position: relative;
+  z-index: 1;
+}
+
+.card-item-title {
+  margin-bottom: 12px;
+}
+
+.main-content-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-item-stat {
+  margin-top: 8px;
+}
+
+.stat-number {
+  color: white;
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-top: 4px;
+}
+
 /* Responsividade */
 @media (max-width: 768px) {
   .dashboard-title {
@@ -670,4 +1087,43 @@ onMounted(() => {
     padding: 12px 8px;
   }
 }
+
+/* Tooltips */
+.resource-item {
+  position: relative;
+  cursor: help;
+}
+
+.resource-item:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+  opacity: 1;
+  pointer-events: none;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.resource-item:hover::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+  z-index: 1000;
+  pointer-events: none;
+}
 </style>
+

@@ -145,9 +145,13 @@ const handleReinstall = async () => {
     '- Configurar o emulador de acordo com os dados do servidor\n\n' +
     'Esta ação é IRREVERSÍVEL!'
 
-  if (confirm(confirmMessage)) {
-    performReinstall()
-  }
+  showModal(
+    'Confirmar Reinstalação',
+    confirmMessage,
+    'confirm',
+    true,
+    performReinstall
+  )
 }
 
 const performReinstall = async () => {

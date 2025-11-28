@@ -116,7 +116,7 @@
     <footer class="main-footer">
       <div class="footer-container">
         <div class="footer-left">
-          <span class="footer-text">Todos os direitos reservados à GalaxyServers</span>
+          <span class="footer-text">Todos os direitos reservados à <a href="https://galaxyservers.com.br" target="_blank" rel="noopener noreferrer" class="footer-link">GalaxyServers</a></span>
         </div>
         <div class="footer-right">
           <span class="footer-version">
@@ -161,7 +161,24 @@ const pageTitle = computed(() => {
 })
 
 const isActive = (path: string) => {
-  return route.path === path || route.path.startsWith(path + '/')
+  // Para rotas principais, só ativa se for exatamente a rota ou uma sub-rota direta
+  // Mas não ativa se houver uma sub-rota específica ativa
+  if (path === '/reseller/servers') {
+    // Verifica se alguma sub-rota específica está ativa
+    const subRoutes = ['/reseller/servers/create']
+    const isSubRouteActive = subRoutes.some(subRoute => route.path === subRoute)
+
+    // Se uma sub-rota específica está ativa, o menu principal não deve ficar ativo
+    if (isSubRouteActive) {
+      return false
+    }
+
+    // Caso contrário, ativa se for a rota principal ou começar com ela
+    return route.path === path || route.path.startsWith(path + '/')
+  }
+
+  // Para rotas específicas (sublinks), só ativa se for exatamente igual
+  return route.path === path
 }
 
 // Verifica se alguma rota filha está ativa e abre o submenu automaticamente
@@ -766,6 +783,18 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
   font-family: 'Roboto', sans-serif;
+}
+
+.footer-link {
+  color: #a855f7;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #9333ea;
+  text-decoration: underline;
 }
 
 .footer-right {

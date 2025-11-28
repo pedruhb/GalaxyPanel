@@ -1,5 +1,16 @@
 <template>
   <div class="dashboard-galaxy">
+    <!-- Galaxy Modal -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      :show-cancel="modal.showCancel"
+      @close="closeModal"
+      @confirm="handleModalConfirm"
+      @cancel="closeModal"
+    />
     <div class="dashboard-header mb-4">
       <h1 class="dashboard-title">
         <i class="fas fa-code mr-2"></i>
@@ -8,21 +19,18 @@
       <p class="dashboard-subtitle">Gerencie suas chaves de API e consulte a documentação completa</p>
     </div>
 
-    <!-- Alertas -->
-    <div v-if="successMessage" class="alert alert-success" role="alert">
-      <button aria-label="Close" class="close" type="button" @click="successMessage = ''">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <strong>Sucesso!</strong> {{ successMessage }}
-    </div>
 
     <!-- Chave API -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-key mr-2"></i>
-        Sua Chave API
-      </h3>
-      <p class="section-description">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-key mr-2"></i>
+            Sua Chave API
+          </h3>
+          <p class="card-subtitle-galaxy">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+        </div>
       <div class="api-key-container">
         <div class="api-key-display">
           <code class="api-key-value">{{ showApiKey ? apiKey : maskedApiKey }}</code>
@@ -42,15 +50,20 @@
           <span>Atenção: Ao regenerar, a chave anterior será invalidada imediatamente.</span>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Autenticação -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-shield-alt mr-2"></i>
-        Autenticação
-      </h3>
-      <p class="section-description">Todas as requisições devem incluir sua chave API no header:</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-shield-alt mr-2"></i>
+            Autenticação
+          </h3>
+          <p class="card-subtitle-galaxy">Todas as requisições devem incluir sua chave API no header:</p>
+        </div>
       <div class="code-block">
         <div class="code-header">
           <span class="code-label">Header</span>
@@ -70,15 +83,20 @@
         <pre><code>curl -X GET "https://api.galaxyservers.com/api/servers" \
   -H "Authorization: Bearer {{ showApiKey ? apiKey : maskedApiKey }}"</code></pre>
       </div>
+      </div>
     </div>
 
     <!-- Endpoints -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-plug mr-2"></i>
-        Endpoints Disponíveis
-      </h3>
-      <p class="section-description">Documentação completa de todos os endpoints da API</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-plug mr-2"></i>
+            Endpoints Disponíveis
+          </h3>
+          <p class="card-subtitle-galaxy">Documentação completa de todos os endpoints da API</p>
+        </div>
 
       <!-- Filtros de Endpoints -->
       <div class="endpoints-filters">
@@ -215,15 +233,20 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Integração WHMCS -->
     <div class="galaxy-card mb-4">
-      <h3 class="section-title">
-        <i class="fas fa-puzzle-piece mr-2"></i>
-        Integração WHMCS
-      </h3>
-      <p class="section-description">Módulo para integração com WHMCS disponível para download</p>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-puzzle-piece mr-2"></i>
+            Integração WHMCS
+          </h3>
+          <p class="card-subtitle-galaxy">Módulo para integração com WHMCS disponível para download</p>
+        </div>
       <div class="whmcs-info">
         <div class="whmcs-item">
           <i class="fas fa-download"></i>
@@ -247,14 +270,19 @@
           </ol>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Rate Limits -->
     <div class="galaxy-card">
-      <h3 class="section-title">
-        <i class="fas fa-tachometer-alt mr-2"></i>
-        Limites de Taxa
-      </h3>
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-tachometer-alt mr-2"></i>
+            Limites de Taxa
+          </h3>
+        </div>
       <div class="rate-limits-info">
         <div class="rate-limit-item">
           <div class="rate-limit-icon">
@@ -279,12 +307,15 @@
         <i class="fas fa-exclamation-triangle"></i>
         <span>Exceder os limites resultará em erro 429 (Too Many Requests). Use cache quando possível.</span>
       </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useToast } from '@/composables/useToast'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Parameter {
   name: string
@@ -309,10 +340,22 @@ interface Endpoint {
 
 const apiKey = ref('galaxy_api_key_123456789')
 const showApiKey = ref(false)
-const successMessage = ref('')
+// Toast notifications
+const { success, error } = useToast()
 const endpointFilter = ref('')
 const methodFilter = ref('')
 const expandedEndpoints = ref<Record<string, boolean>>({})
+
+// Modal state
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false
+})
+
+let onConfirmCallback: (() => void) | null = null
 
 const maskedApiKey = computed(() => {
   if (!apiKey.value) return ''
@@ -331,11 +374,12 @@ const endpoints = ref<Endpoint[]>([
   {
     method: 'GET',
     path: '/api/servers',
-    description: 'Lista todos os servidores do revendedor autenticado',
+    description: 'Lista todos os servidores hospedados no sistema',
     parameters: [
       { name: 'page', type: 'integer', required: false, description: 'Número da página (padrão: 1)' },
       { name: 'limit', type: 'integer', required: false, description: 'Itens por página (padrão: 10, máx: 100)' },
-      { name: 'status', type: 'string', required: false, description: 'Filtrar por status (ativo, suspenso)' }
+      { name: 'status', type: 'string', required: false, description: 'Filtrar por status (ativo, suspenso)' },
+      { name: 'owner', type: 'string', required: false, description: 'Filtrar por dono (admin, reseller)' }
     ],
     exampleResponse: {
       success: true,
@@ -345,7 +389,7 @@ const endpoints = ref<Endpoint[]>([
           usuario: 'galaxy_admin',
           hotel_url: 'hotel1.galaxyservers.com',
           status: 'ativo',
-          dono_tipo: 'reseller'
+          dono_tipo: 'admin'
         }
       ],
       pagination: {
@@ -364,14 +408,16 @@ const endpoints = ref<Endpoint[]>([
   {
     method: 'POST',
     path: '/api/servers',
-    description: 'Cria um novo servidor no sistema (será automaticamente atribuído ao revendedor autenticado)',
+    description: 'Cria um novo servidor no sistema',
     parameters: [
       { name: 'usuario', type: 'string', required: true, description: 'Nome de usuário do servidor' },
       { name: 'senha', type: 'string', required: true, description: 'Senha do servidor' },
       { name: 'email', type: 'string', required: true, description: 'Email do cliente' },
       { name: 'nome', type: 'string', required: true, description: 'Nome do hotel' },
       { name: 'url', type: 'string', required: true, description: 'URL do hotel' },
-      { name: 'plano_id', type: 'integer', required: true, description: 'ID do plano' }
+      { name: 'plano_id', type: 'integer', required: true, description: 'ID do plano' },
+      { name: 'dono_tipo', type: 'string', required: true, description: 'Tipo de dono (admin, reseller)' },
+      { name: 'reseller_id', type: 'integer', required: false, description: 'ID do revendedor (se dono_tipo = reseller)' }
     ],
     exampleResponse: {
       success: true,
@@ -479,8 +525,33 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
+    path: '/api/resellers',
+    description: 'Lista todos os revendedores',
+    parameters: [
+      { name: 'page', type: 'integer', required: false, description: 'Número da página' },
+      { name: 'limit', type: 'integer', required: false, description: 'Itens por página' }
+    ],
+    exampleResponse: {
+      success: true,
+      data: [
+        {
+          id: 1,
+          usuario: 'revendedor1',
+          email: 'rev1@email.com',
+          servidores_count: 5,
+          status: 'ativo'
+        }
+      ]
+    },
+    responseCodes: [
+      { code: 200, description: 'Requisição bem-sucedida' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'GET',
     path: '/api/plans',
-    description: 'Lista todos os planos de servidores disponíveis para o revendedor',
+    description: 'Lista todos os planos de servidores disponíveis',
     exampleResponse: {
       success: true,
       data: [
@@ -501,11 +572,12 @@ const endpoints = ref<Endpoint[]>([
   {
     method: 'POST',
     path: '/api/messages',
-    description: 'Envia uma mensagem para os servidores do revendedor autenticado',
+    description: 'Envia uma mensagem para servidores ou revendedores',
     parameters: [
       { name: 'title', type: 'string', required: true, description: 'Título da mensagem' },
       { name: 'content', type: 'string', required: true, description: 'Conteúdo da mensagem' },
-      { name: 'type', type: 'string', required: true, description: 'Tipo (info, warning, success, danger)' }
+      { name: 'type', type: 'string', required: true, description: 'Tipo (info, warning, success, danger)' },
+      { name: 'target', type: 'string', required: true, description: 'Destino (servers, resellers, all)' }
     ],
     exampleResponse: {
       success: true,
@@ -525,13 +597,14 @@ const endpoints = ref<Endpoint[]>([
   {
     method: 'GET',
     path: '/api/stats',
-    description: 'Obtém estatísticas dos servidores do revendedor autenticado',
+    description: 'Obtém estatísticas gerais do sistema',
     exampleResponse: {
       success: true,
       data: {
-        servidores_ativos: 5,
-        servidores_suspensos: 1,
-        total_servidores: 6
+        servidores_ativos: 150,
+        servidores_suspensos: 5,
+        revendas_ativas: 25,
+        emblemas_hospedados: 500
       }
     },
     responseCodes: [
@@ -612,66 +685,119 @@ const getExampleBody = (endpoint: Endpoint) => {
 
 const copyApiKey = () => {
   navigator.clipboard.writeText(apiKey.value)
-  successMessage.value = 'Chave API copiada para a área de transferência!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  success('Chave API copiada para a área de transferência!')
 }
 
 const copyCode = (key: string) => {
   // Implementar cópia de código específico
-  successMessage.value = 'Código copiado para a área de transferência!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  success('Código copiado para a área de transferência!')
+}
+
+// Modal functions
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel
+  }
+  onConfirmCallback = onConfirm
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+  onConfirmCallback = null
+}
+
+const handleModalConfirm = () => {
+  if (onConfirmCallback) {
+    onConfirmCallback()
+  }
+  closeModal()
 }
 
 const regenerateKey = () => {
-  if (!confirm('Tem certeza que deseja regenerar a chave API? A chave atual será invalidada imediatamente.')) {
-    return
-  }
-  
-  apiKey.value = 'galaxy_api_key_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
-  successMessage.value = 'Chave API regenerada com sucesso!'
-  setTimeout(() => {
-    successMessage.value = ''
-  }, 3000)
+  showModal(
+    'Confirmar Regeneração',
+    'Tem certeza que deseja regenerar a chave API? A chave atual será invalidada imediatamente e você precisará atualizar todas as suas integrações.',
+    'confirm',
+    true,
+    () => {
+      // Execute regeneration
+      apiKey.value = 'galaxy_api_key_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
+      success('Chave API regenerada com sucesso!')
+    }
+  )
 }
 </script>
 
 <style scoped>
-.page-galaxy {
-  width: 100%;
+/* Galaxy Card Components */
+.galaxy-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+  margin-bottom: 24px;
 }
 
-.dashboard-header {
-  margin-top: 0;
-  margin-bottom: 30px;
+.galaxy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
+  border-color: rgba(168, 85, 247, 0.5);
 }
 
-.dashboard-title {
+.card-glow {
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.card-body {
+  position: relative;
+  z-index: 1;
+}
+
+.card-header-galaxy {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.card-title-galaxy {
   color: white;
-  font-size: 32px;
+  font-size: 20px;
   font-weight: 700;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  margin: 0 0 8px 0;
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
-.dashboard-subtitle {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 16px;
+.card-subtitle-galaxy {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
   margin: 0;
 }
 
+/* Existing styles */
 .galaxy-card {
-  background: rgba(30, 30, 50, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   margin-bottom: 24px;
 }
 
@@ -1178,6 +1304,7 @@ const regenerateKey = () => {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+  text-decoration: none;
 }
 
 .btn-sm {
@@ -1293,5 +1420,26 @@ const regenerateKey = () => {
     flex-direction: column;
     text-align: center;
   }
+}
+
+.dashboard-header {
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+.dashboard-title {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 20px rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin: 0;
 }
 </style>

@@ -32,10 +32,12 @@
         >
       </div>
 
-      <button class="btn ripple btn-main-primary btn-block" :disabled="loading" type="submit">
-        <span v-if="loading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
-        {{ loading ? 'Enviando...' : 'Enviar Instruções' }}
-      </button>
+      <div class="form-actions">
+        <button class="btn btn-primary" :disabled="loading" type="submit">
+          <span v-if="loading" class="spinner mr-2"></span>
+          {{ loading ? 'Enviando...' : 'Enviar Instruções' }}
+        </button>
+      </div>
 
       <div class="text-center mt-3">
         <router-link to="/login" class="text-primary">Voltar ao Login</router-link>
@@ -118,16 +120,59 @@ const handleForgotPassword = async () => {
   margin-bottom: 0;
 }
 
-.btn-block {
-  width: 100%;
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
 .mr-2 {
   margin-right: 0.5rem;
 }
 
-.spinner-border-sm {
-  width: 1rem;
-  height: 1rem;
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>

@@ -1,5 +1,16 @@
 <template>
   <div class="dashboard-galaxy">
+    <!-- Galaxy Modal -->
+    <GalaxyModal
+      :is-open="modal.isOpen"
+      :title="modal.title"
+      :message="modal.message"
+      :type="modal.type"
+      :show-cancel="modal.showCancel"
+      @close="closeModal"
+      @confirm="handleModalConfirm"
+      @cancel="closeModal"
+    />
     <div class="dashboard-header mb-4">
       <h1 class="dashboard-title">
         <i class="fas fa-code mr-2"></i>
@@ -304,6 +315,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useToast } from '@/composables/useToast'
+import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Parameter {
   name: string
@@ -333,6 +345,17 @@ const { success, error } = useToast()
 const endpointFilter = ref('')
 const methodFilter = ref('')
 const expandedEndpoints = ref<Record<string, boolean>>({})
+
+// Modal state
+const modal = ref({
+  isOpen: false,
+  title: '',
+  message: '',
+  type: 'info' as 'success' | 'error' | 'warning' | 'info' | 'confirm',
+  showCancel: false
+})
+
+let onConfirmCallback: (() => void) | null = null
 
 const maskedApiKey = computed(() => {
   if (!apiKey.value) return ''
@@ -670,13 +693,42 @@ const copyCode = (key: string) => {
   success('Código copiado para a área de transferência!')
 }
 
-const regenerateKey = () => {
-  if (!confirm('Tem certeza que deseja regenerar a chave API? A chave atual será invalidada imediatamente.')) {
-    return
+// Modal functions
+const showModal = (title: string, message: string, type: 'success' | 'error' | 'warning' | 'info' | 'confirm' = 'info', showCancel = false, onConfirm: (() => void) | null = null) => {
+  modal.value = {
+    isOpen: true,
+    title,
+    message,
+    type,
+    showCancel
   }
-  
-  apiKey.value = 'galaxy_api_key_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
-  success('Chave API regenerada com sucesso!')
+  onConfirmCallback = onConfirm
+}
+
+const closeModal = () => {
+  modal.value.isOpen = false
+  onConfirmCallback = null
+}
+
+const handleModalConfirm = () => {
+  if (onConfirmCallback) {
+    onConfirmCallback()
+  }
+  closeModal()
+}
+
+const regenerateKey = () => {
+  showModal(
+    'Confirmar Regeneração',
+    'Tem certeza que deseja regenerar a chave API? A chave atual será invalidada imediatamente e você precisará atualizar todas as suas integrações.',
+    'confirm',
+    true,
+    () => {
+      // Execute regeneration
+      apiKey.value = 'galaxy_api_key_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now().toString(36)
+      success('Chave API regenerada com sucesso!')
+    }
+  )
 }
 </script>
 

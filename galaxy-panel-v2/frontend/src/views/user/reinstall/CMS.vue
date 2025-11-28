@@ -40,22 +40,36 @@
                 <i class="fas fa-list"></i>
                 CMS Disponíveis
               </label>
-              <select 
-                v-model="selectedCMS" 
-                @change="onCMSChange"
-                class="cms-select"
-                required
-              >
-                <option value="">Selecione uma CMS...</option>
-                <option 
-                  v-for="cms in availableCMS" 
-                  :key="cms.id" 
-                  :value="cms.id"
-                  :disabled="cms.disabled"
+              <div class="custom-select-wrapper">
+                <div
+                  class="custom-select"
+                  data-select="cms"
+                  @click="toggleSelect('cms')"
+                  :class="{ 'open': selectOpen.cms }"
                 >
-                  {{ cms.nome }}{{ cms.disabled ? ` - Plano mínimo: ${cms.plano_minimo}` : '' }}
-                </option>
-              </select>
+                  <div class="custom-select-value">
+                    <span v-if="!selectedCMS" class="placeholder">Selecione uma CMS...</span>
+                    <span v-else class="selected-value">
+                      {{ selectedCMSData?.nome }}{{ selectedCMSData?.disabled ? ` - Plano mínimo: ${selectedCMSData.plano_minimo}` : '' }}
+                    </span>
+                  </div>
+                  <div class="custom-select-arrow">
+                    <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.cms }"></i>
+                  </div>
+                </div>
+                <div class="custom-select-dropdown" v-show="selectOpen.cms">
+                  <div
+                    class="custom-select-option"
+                    v-for="cms in availableCMS"
+                    :key="cms.id"
+                    @click="selectOption('cms', cms.id)"
+                    :class="{ 'selected': selectedCMS === cms.id, 'disabled': cms.disabled }"
+                    :style="{ pointerEvents: cms.disabled ? 'none' : 'auto' }"
+                  >
+                    {{ cms.nome }}{{ cms.disabled ? ` - Plano mínimo: ${cms.plano_minimo}` : '' }}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Screenshots da CMS -->
@@ -95,9 +109,9 @@
                 </div>
               </div>
               <div class="info-item">
-                <i class="fas fa-tag"></i>
+                <i class="fas fa-file-alt"></i>
                 <div>
-                  <strong>Tipo:</strong> {{ selectedCMSData.tipo }}
+                  <strong>Descrição:</strong> {{ selectedCMSData.descricao }}
                 </div>
               </div>
               <div v-if="selectedCMSData.plano_minimo" class="info-item">
@@ -128,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
 
@@ -136,6 +150,7 @@ interface CMS {
   id: number
   nome: string
   tipo: string
+  descricao: string
   plano_minimo: number
   nome_arquivo: string
   screenshots: string[]
@@ -146,6 +161,11 @@ const availableCMS = ref<CMS[]>([])
 const selectedCMS = ref<number | null>(null)
 const isReinstalling = ref(false)
 const userPlan = ref(1) // Simulação - será substituído pela API real
+
+// Custom select state
+const selectOpen = ref({
+  cms: false
+})
 
 // Toast notifications
 const { success, error } = useToast()
@@ -183,6 +203,47 @@ const handleModalConfirm = () => {
   closeModal()
 }
 
+// Custom select functions
+const toggleSelect = (field: string) => {
+  const wasOpen = selectOpen.value[field as keyof typeof selectOpen.value]
+  selectOpen.value[field as keyof typeof selectOpen.value] = !wasOpen
+
+  // Calculate dropdown position for fixed positioning
+  if (!wasOpen) {
+    nextTick(() => {
+      const selectEl = document.querySelector(`[data-select="${field}"]`) as HTMLElement
+      if (selectEl) {
+        const rect = selectEl.getBoundingClientRect()
+        const dropdownWidth = rect.width
+        const dropdownLeft = rect.left
+        const dropdownTop = rect.bottom + 8
+
+        selectEl.style.setProperty('--dropdown-width', `${dropdownWidth}px`)
+        selectEl.style.setProperty('--dropdown-left', `${dropdownLeft}px`)
+        selectEl.style.setProperty('--dropdown-top', `${dropdownTop}px`)
+      }
+    })
+  }
+}
+
+const selectOption = (field: string, value: number | string) => {
+  if (field === 'cms') {
+    selectedCMS.value = typeof value === 'string' ? parseInt(value) : value
+    onCMSChange()
+  }
+  selectOpen.value[field as keyof typeof selectOpen.value] = false
+}
+
+// Close dropdown when clicking outside
+const handleClickOutside = (event: Event) => {
+  const target = event.target as HTMLElement
+  if (!target.closest('.custom-select-wrapper')) {
+    Object.keys(selectOpen.value).forEach(key => {
+      selectOpen.value[key as keyof typeof selectOpen.value] = false
+    })
+  }
+}
+
 const selectedCMSData = computed(() => {
   if (!selectedCMS.value) return null
   return availableCMS.value.find(cms => cms.id === selectedCMS.value)
@@ -199,6 +260,7 @@ const loadAvailableCMS = async () => {
         id: 1,
         nome: 'Brain CMS',
         tipo: 'brain',
+        descricao: 'CMS simples e leve, ideal para hotéis pequenos. Interface intuitiva e recursos essenciais.',
         plano_minimo: 1,
         nome_arquivo: 'brain.tar',
         screenshots: [
@@ -212,6 +274,7 @@ const loadAvailableCMS = async () => {
         id: 2,
         nome: 'Cosmic CMS',
         tipo: 'cosmic',
+        descricao: 'CMS avançada com recursos premium. Inclui sistema de conquistas, eventos e integração avançada.',
         plano_minimo: 2,
         nome_arquivo: 'cosmic.tar',
         screenshots: [
@@ -225,6 +288,7 @@ const loadAvailableCMS = async () => {
         id: 3,
         nome: 'Custom CMS',
         tipo: 'custom',
+        descricao: 'CMS totalmente personalizável com recursos exclusivos. Perfeito para hotéis grandes e corporativos.',
         plano_minimo: 3,
         nome_arquivo: 'custom.tar',
         screenshots: [
@@ -250,9 +314,13 @@ const handleImageError = (index: number) => {
 const handleReinstall = async () => {
   if (!selectedCMS.value) return
 
-  if (confirm('Tem certeza que deseja reinstalar o CMS? Isso irá apagar todo o conteúdo da public_html e reinstalar o CMS selecionado.')) {
-    performReinstall()
-  }
+  showModal(
+    'Confirmar Reinstalação',
+    'Tem certeza que deseja reinstalar o CMS? Isso irá apagar todo o conteúdo da public_html e reinstalar o CMS selecionado.',
+    'confirm',
+    true,
+    performReinstall
+  )
 }
 
 const performReinstall = async () => {
@@ -279,6 +347,11 @@ const performReinstall = async () => {
 
 onMounted(() => {
   loadAvailableCMS()
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
 })
 </script>
 
@@ -407,33 +480,156 @@ onMounted(() => {
   margin-bottom: 12px;
 }
 
-.cms-select {
+/* Custom Select Styles */
+.custom-select-wrapper {
+  position: relative;
   width: 100%;
-  padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.custom-select {
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.9) 0%, rgba(30, 30, 60, 0.9) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
   border-radius: 12px;
-  color: #ffffff;
-  font-size: 14px;
-  transition: all 0.3s ease;
-  outline: none;
+  padding: 14px 16px;
+  color: white;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-.cms-select:focus {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(168, 85, 247, 0.6);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+.custom-select::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.1), transparent);
+  transition: left 0.5s;
+  z-index: 1;
 }
 
-.cms-select option {
-  background: rgba(30, 27, 75, 0.95);
-  color: #ffffff;
+.custom-select:hover::before {
+  left: 100%;
 }
 
-.cms-select option:disabled {
+.custom-select:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.08);
+}
+
+.custom-select.open {
+  border-color: rgba(168, 85, 247, 0.8);
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15), 0 0 20px rgba(168, 85, 247, 0.1);
+}
+
+.custom-select-value {
+  flex: 1;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.custom-select-value .placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.custom-select-value .selected-value {
+  color: white;
+  font-weight: 500;
+}
+
+.custom-select-arrow {
+  margin-left: 12px;
+  transition: transform 0.3s ease;
+  z-index: 2;
+}
+
+.custom-select-arrow .rotated {
+  transform: rotate(180deg);
+}
+
+.custom-select-arrow i {
+  color: rgba(168, 85, 247, 0.8);
+  font-size: 14px;
+}
+
+.custom-select-dropdown {
+  position: fixed;
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.95) 0%, rgba(30, 30, 60, 0.95) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  animation: dropdownSlideIn 0.3s ease;
+  width: var(--dropdown-width);
+  left: var(--dropdown-left);
+  top: var(--dropdown-top);
+}
+
+.custom-select-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+  background: rgba(168, 85, 247, 0.1);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+.custom-select-option {
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-option:hover {
+  background: rgba(168, 85, 247, 0.15);
+  color: white;
+}
+
+.custom-select-option.selected {
+  background: rgba(168, 85, 247, 0.2);
+  color: white;
+  border-left: 3px solid rgba(168, 85, 247, 0.8);
+  font-weight: 600;
+}
+
+.custom-select-option.disabled {
   color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Screenshots */

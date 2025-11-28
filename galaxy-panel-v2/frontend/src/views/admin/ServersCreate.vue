@@ -10,7 +10,17 @@
 
     <!-- Formulário -->
     <div class="galaxy-card">
-      <form @submit.prevent="handleCreateServer">
+      <div class="card-glow"></div>
+      <div class="card-body">
+        <div class="card-header-galaxy">
+          <h3 class="card-title-galaxy">
+            <i class="fas fa-server mr-2"></i>
+            Criar Servidor
+          </h3>
+          <p class="card-subtitle-galaxy">Preencha os dados abaixo para criar um novo servidor</p>
+        </div>
+
+        <form @submit.prevent="handleCreateServer">
         <div class="form-grid">
           <!-- Informações de Acesso -->
           <div class="form-group">
@@ -122,6 +132,7 @@
             <div class="custom-select-wrapper" :class="{ 'error': !isFieldValid('plano') }">
               <div
                 class="custom-select"
+                data-select="plano"
                 @click="toggleSelect('plano')"
                 :class="{ 'open': selectOpen.plano }"
               >
@@ -156,6 +167,7 @@
             <div class="custom-select-wrapper">
               <div
                 class="custom-select"
+                data-select="dono_tipo"
                 @click="toggleSelect('dono_tipo')"
                 :class="{ 'open': selectOpen.dono_tipo }"
               >
@@ -196,6 +208,7 @@
             <div class="custom-select-wrapper">
               <div
                 class="custom-select"
+                data-select="reseller"
                 @click="toggleSelect('reseller')"
                 :class="{ 'open': selectOpen.reseller }"
               >
@@ -231,13 +244,14 @@
             {{ loading ? 'Criando servidor...' : 'Criar Servidor' }}
           </button>
         </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useToast } from '@/composables/useToast'
 
 // Composables
@@ -250,11 +264,6 @@ interface Plan {
   vesta_nome: string
 }
 
-interface Reseller {
-  id: number
-  usuario: string
-  email: string
-}
 
 // Form data
 const form = ref({
@@ -263,9 +272,7 @@ const form = ref({
   email: '',
   nome: '',
   url: '',
-  plano: '',
-  dono_tipo: 'admin',
-  reseller_id: ''
+  plano: ''
 })
 
 // Form states
@@ -275,20 +282,14 @@ const formErrors = ref<Record<string, string>>({})
 
 // Select states
 const selectOpen = ref({
-  plano: false,
-  dono_tipo: false,
-  reseller: false
+  plano: false
 })
 
 // Search states
-const searchQuery = ref({
-  reseller: ''
-})
+const searchQuery = ref({})
 
 // Data
 const plans = ref<Plan[]>([])
-const resellers = ref<Reseller[]>([])
-
 // Validation functions
 const validateField = (field: string, value: string) => {
   let isValid = true
@@ -355,12 +356,6 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'reseller_id':
-      if (form.value.dono_tipo === 'reseller' && !value) {
-        errorMessage = 'Revendedor é obrigatório'
-        isValid = false
-      }
-      break
   }
 
   formErrors.value[field] = errorMessage
@@ -378,7 +373,25 @@ const isFieldValid = (field: string) => {
 
 // Select functions
 const toggleSelect = (field: string) => {
-  selectOpen.value[field as keyof typeof selectOpen.value] = !selectOpen.value[field as keyof typeof selectOpen.value]
+  const wasOpen = selectOpen.value[field as keyof typeof selectOpen.value]
+  selectOpen.value[field as keyof typeof selectOpen.value] = !wasOpen
+
+  // Calculate dropdown position for fixed positioning
+  if (!wasOpen) {
+    nextTick(() => {
+      const selectEl = document.querySelector(`[data-select="${field}"]`) as HTMLElement
+      if (selectEl) {
+        const rect = selectEl.getBoundingClientRect()
+        const dropdownWidth = rect.width
+        const dropdownLeft = rect.left
+        const dropdownTop = rect.bottom + 8
+
+        selectEl.style.setProperty('--dropdown-width', `${dropdownWidth}px`)
+        selectEl.style.setProperty('--dropdown-left', `${dropdownLeft}px`)
+        selectEl.style.setProperty('--dropdown-top', `${dropdownTop}px`)
+      }
+    })
+  }
 }
 
 const selectOption = (field: string, value: any) => {
@@ -412,17 +425,6 @@ const loadPlans = async () => {
   }
 }
 
-const loadResellers = async () => {
-  try {
-    // Simulação de dados - em produção seria uma chamada API
-    resellers.value = [
-      { id: 1, usuario: 'revendedor1', email: 'rev1@email.com' },
-      { id: 2, usuario: 'revendedor2', email: 'rev2@email.com' }
-    ]
-  } catch (err) {
-    error('Erro ao carregar revendedores')
-  }
-}
 
 // Form submission
 const handleCreateServer = async () => {
@@ -438,12 +440,6 @@ const handleCreateServer = async () => {
   const requiredFields = ['usuario', 'senha', 'email', 'nome', 'url', 'plano']
   const allValid = requiredFields.every(field => validateField(field, form.value[field as keyof typeof form.value] as string))
 
-  if (form.value.dono_tipo === 'reseller') {
-    if (!validateField('reseller_id', form.value.reseller_id)) {
-      error('Selecione um revendedor.')
-      return
-    }
-  }
 
   if (!allValid) {
     error('Preencha todos os campos obrigatórios corretamente.')
@@ -470,7 +466,6 @@ const handleCreateServer = async () => {
 // Lifecycle hooks
 onMounted(() => {
   loadPlans()
-  loadResellers()
 
   // Event listener for closing selects when clicking outside
   document.addEventListener('click', handleClickOutsideSelect)
@@ -702,19 +697,19 @@ select.form-input:focus {
 }
 
 .custom-select-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
+  position: fixed;
   background: linear-gradient(135deg, rgba(20, 20, 40, 0.95) 0%, rgba(30, 30, 60, 0.95) 100%);
   border: 2px solid rgba(168, 85, 247, 0.3);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.1);
   backdrop-filter: blur(20px);
-  z-index: 1000;
+  z-index: 9999;
   max-height: 200px;
   overflow-y: auto;
   animation: dropdownSlideIn 0.3s ease;
+  width: var(--dropdown-width);
+  left: var(--dropdown-left);
+  top: var(--dropdown-top);
 }
 
 .custom-select-dropdown::-webkit-scrollbar {

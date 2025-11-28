@@ -87,14 +87,14 @@
             <div class="modal-footer">
               <button
                 @click="closeMessageModal"
-                class="galaxy-btn galaxy-btn-secondary"
+                class="btn-secondary"
                 :disabled="sending"
               >
                 Cancelar
               </button>
               <button
                 @click="sendMessage"
-                class="galaxy-btn galaxy-btn-primary"
+                class="btn-primary"
                 :disabled="sending || !message.title.trim() || !message.content.trim()"
               >
                 <i v-if="sending" class="fas fa-spinner fa-spin"></i>
@@ -210,6 +210,9 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, Transition, Teleport } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
+import { useToast } from '@/composables/useToast'
+
+const { success, error } = useToast()
 
 interface Message {
   id: number
@@ -350,8 +353,7 @@ const sendMessage = async () => {
 
     messages.value.unshift(newMessage)
     closeMessageModal()
-    successMessage.value = 'Mensagem enviada com sucesso!'
-    setTimeout(() => successMessage.value = '', 5000)
+    success('Mensagem enviada com sucesso!')
   } catch (error) {
     errorMessage.value = 'Erro ao enviar mensagem. Tente novamente.'
     setTimeout(() => errorMessage.value = '', 5000)
@@ -360,19 +362,6 @@ const sendMessage = async () => {
   }
 }
 
-const toggleMessageById = async (messageId: number) => {
-  try {
-    const msg = messages.value.find(m => m.id === messageId)
-    if (msg) {
-      msg.active = !msg.active
-      // Simulação - será substituído pela API
-      successMessage.value = `Mensagem ${msg.active ? 'ativada' : 'desativada'} com sucesso!`
-      setTimeout(() => successMessage.value = '', 3000)
-    }
-  } catch (error) {
-    errorMessage.value = 'Erro ao alterar status da mensagem.'
-  }
-}
 
 const getModalIconClass = () => {
   return 'icon-primary'
@@ -382,12 +371,13 @@ const confirmDeleteMessage = (msg: Message) => {
   confirmModal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
-    message: `Tem certeza que deseja excluir a mensagem "${msg.title}"?`,
-    type: 'warning',
-    showCancel: true,
-    action: 'delete',
-    messageId: msg.id
+    message: `Tem certeza que deseja excluir a mensagem "${msg.title}"? Esta ação não pode ser desfeita.`,
+    type: 'confirm',
+    showCancel: true
   }
+
+  // Armazenar a mensagem para deletar
+  ;(confirmModal.value as any).messageToDelete = msg
 }
 
 const confirmToggleMessage = (msg: Message) => {
@@ -397,40 +387,43 @@ const confirmToggleMessage = (msg: Message) => {
     title: `Confirmar Ação`,
     message: `Tem certeza que deseja ${action} a mensagem "${msg.title}"?`,
     type: 'confirm',
-    showCancel: true,
-    action: 'toggle',
-    messageId: msg.id
+    showCancel: true
   }
+
+  // Armazenar a mensagem para toggle
+  ;(confirmModal.value as any).messageToToggle = msg
 }
 
 const closeConfirmModal = () => {
   confirmModal.value.isOpen = false
-  confirmModal.value.action = ''
-  confirmModal.value.messageId = 0
+  // Limpar referências
+  delete (confirmModal.value as any).messageToToggle
+  delete (confirmModal.value as any).messageToDelete
 }
 
 const handleConfirmAction = async () => {
-  const { action, messageId } = confirmModal.value
+  const modal = confirmModal.value as any
 
-  if (action === 'delete') {
-    await deleteMessageById(messageId)
-  } else if (action === 'toggle') {
-    await toggleMessageById(messageId)
+  if (modal.messageToToggle) {
+    // Toggle status da mensagem
+    const msg = modal.messageToToggle
+    msg.active = !msg.active
+    success(`Mensagem ${msg.active ? 'ativada' : 'ocultada'} com sucesso!`)
+  }
+
+  if (modal.messageToDelete) {
+    // Deletar mensagem
+    const msg = modal.messageToDelete
+    const index = messages.value.findIndex(m => m.id === msg.id)
+    if (index > -1) {
+      messages.value.splice(index, 1)
+      success('Mensagem excluída com sucesso!')
+    }
   }
 
   closeConfirmModal()
 }
 
-const deleteMessageById = async (messageId: number) => {
-  try {
-    // Simulação - será substituído pela API
-    messages.value = messages.value.filter(m => m.id !== messageId)
-    successMessage.value = 'Mensagem excluída com sucesso!'
-    setTimeout(() => successMessage.value = '', 3000)
-  } catch (error) {
-    errorMessage.value = 'Erro ao excluir mensagem.'
-  }
-}
 
 onMounted(() => {
   loadMessages()
@@ -730,7 +723,47 @@ onMounted(() => {
   justify-content: flex-end;
   padding: 24px;
   border-top: 1px solid rgba(168, 85, 247, 0.2);
-  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Botões padrão */
+.btn-secondary,
+.btn-primary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8) 0%, rgba(102, 126, 234, 0.8) 100%);
+  color: white;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .galaxy-btn {
