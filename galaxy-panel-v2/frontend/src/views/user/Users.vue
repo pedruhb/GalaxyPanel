@@ -405,8 +405,6 @@ const newUsersToday = computed(() => {
 })
 const staffCount = computed(() => users.value.filter(u => u.rank >= 3).length)
 
-const totalPages = computed(() => Math.ceil(filteredUsers.value.length / itemsPerPage.value))
-
 // Funções
 const loadUsers = async () => {
   loading.value = true
@@ -415,57 +413,23 @@ const loadUsers = async () => {
     // const response = await axios.get('/api/users')
     await new Promise(resolve => setTimeout(resolve, 1000))
 
-    // Dados simulados
-    users.value = [
-      {
-        id: 1,
-        username: 'TestUser1',
-        mail: 'test1@hotel.com',
-        credits: 15000,
-        diamonds: 500,
-        rank: 1,
-        motto: 'Bem-vindo ao meu hotel!',
-        last_online: Date.now() / 1000 - 3600, // 1 hora atrás
-        online: true,
-        account_created: Date.now() / 1000 - 86400 * 30 // 30 dias atrás
-      },
-      {
-        id: 2,
-        username: 'VIPUser',
-        mail: 'vip@hotel.com',
-        credits: 50000,
-        diamonds: 1500,
-        rank: 2,
-        motto: 'VIP Member',
-        last_online: Date.now() / 1000 - 7200, // 2 horas atrás
-        online: false,
-        account_created: Date.now() / 1000 - 86400 * 15 // 15 dias atrás
-      },
-      {
-        id: 3,
-        username: 'Moderator',
-        mail: 'mod@hotel.com',
-        credits: 100000,
-        diamonds: 2500,
-        rank: 3,
-        motto: 'Moderador do hotel',
-        last_online: Date.now() / 1000 - 1800, // 30 minutos atrás
-        online: true,
-        account_created: Date.now() / 1000 - 86400 * 60 // 60 dias atrás
-      },
-      {
-        id: 4,
-        username: 'Admin',
-        mail: 'admin@hotel.com',
-        credits: 999999,
-        diamonds: 9999,
-        rank: 4,
-        motto: 'Administrador',
-        last_online: Date.now() / 1000 - 300, // 5 minutos atrás
-        online: true,
-        account_created: Date.now() / 1000 - 86400 * 90 // 90 dias atrás
-      }
-    ]
+    // Dados simulados - gerando mais usuários para testar paginação
+    const mockUsers = []
+    for (let i = 1; i <= 150; i++) {
+      mockUsers.push({
+        id: i,
+        username: `User${i.toString().padStart(3, '0')}`,
+        mail: `user${i}@hotel.com`,
+        credits: Math.floor(Math.random() * 100000) + 1000,
+        diamonds: Math.floor(Math.random() * 1000) + 10,
+        rank: Math.floor(Math.random() * 4) + 1,
+        motto: `Motto do usuário ${i}`,
+        last_online: Date.now() / 1000 - Math.floor(Math.random() * 86400 * 7), // Últimos 7 dias
+        online: Math.random() > 0.7, // 30% online
+        account_created: Date.now() / 1000 - Math.floor(Math.random() * 86400 * 365) // Último ano
+      })
+    }
+    users.value = mockUsers
   } catch (err) {
     error('Erro ao carregar usuários')
     console.error('Erro ao carregar usuários:', err)
