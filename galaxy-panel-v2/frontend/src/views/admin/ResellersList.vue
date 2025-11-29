@@ -11,17 +11,23 @@
 
     <!-- Card de Revendedores -->
     <div class="card-wrapper">
-      <div class="galaxy-card">
-        <div class="card-glow"></div>
-        <div class="card-body">
-          <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-users"></i>
-              Revendedores
-            </h3>
+      <div class="action-card">
+        <div class="action-header">
+          <div class="action-icon">
+            <i class="fas fa-users"></i>
           </div>
+          <div class="action-info">
+            <h3 class="action-title">Revendedores</h3>
+            <p class="action-description">Gerencie todos os revendedores do sistema</p>
+          </div>
+          <button @click="openCreateModal" class="btn-galaxy-primary">
+            <i class="fas fa-plus"></i>
+            Novo Revendedor
+          </button>
+        </div>
+        <div class="action-content">
 
-          <!-- Filtros -->
+        <!-- Filtros -->
           <div class="filters-section">
             <div class="search-input-wrapper">
               <input
@@ -72,6 +78,10 @@
                   <button @click="toggleStatus(reseller.id)" class="btn btn-sm" :class="reseller.status === 'ativo' ? 'btn-secondary' : 'btn-success'">
                     <i :class="reseller.status === 'ativo' ? 'fas fa-ban' : 'fas fa-check'"></i>
                     {{ reseller.status === 'ativo' ? 'Desativar' : 'Ativar' }}
+                  </button>
+                  <button @click="confirmDeleteReseller(reseller)" class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i>
+                    Apagar
                   </button>
                 </div>
               </td>
@@ -133,10 +143,222 @@
     </div>
 
   </div>
+
+  <!-- Modal de criar revendedor -->
+  <Teleport to="body">
+    <Transition name="modal">
+      <div v-if="showCreateModal" class="modal-overlay" @click="closeModal">
+        <div class="modal-container">
+          <div class="modal-card" @click.stop>
+            <div class="modal-header">
+              <h3 class="modal-title">
+                <i class="fas fa-user-plus"></i>
+                Criar Novo Revendedor
+              </h3>
+              <button @click="closeModal" class="btn-close">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <form @submit.prevent="submitReseller" class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resellerName" class="form-label">Nome do Revendedor *</label>
+                  <input
+                    id="resellerName"
+                    v-model="currentReseller.nome"
+                    type="text"
+                    class="form-input"
+                    placeholder="Ex: João Silva"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resellerEmail" class="form-label">Email *</label>
+                  <input
+                    id="resellerEmail"
+                    v-model="currentReseller.email"
+                    type="email"
+                    class="form-input"
+                    placeholder="Ex: joao@exemplo.com"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resellerUsername" class="form-label">Nome de Usuário *</label>
+                  <input
+                    id="resellerUsername"
+                    v-model="currentReseller.usuario"
+                    type="text"
+                    class="form-input"
+                    placeholder="Ex: joaosilva"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="resellerPassword" class="form-label">Senha *</label>
+                  <input
+                    id="resellerPassword"
+                    v-model="currentReseller.senha"
+                    type="password"
+                    class="form-input"
+                    placeholder="Digite uma senha segura"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="fas fa-box"></i> Plano *
+                  </label>
+                  <div class="custom-select-wrapper">
+                    <div
+                      class="custom-select"
+                      data-select="plano"
+                      @click="toggleSelect('plano')"
+                      :class="{ 'open': selectOpen.plano }"
+                    >
+                      <div class="custom-select-value">
+                        <span v-if="!currentReseller.plano_id" class="placeholder">Selecione um plano...</span>
+                        <span v-else class="selected-value">
+                          {{ getSelectedPlanName(currentReseller.plano_id) }}
+                        </span>
+                      </div>
+                      <div class="custom-select-arrow">
+                        <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.plano }"></i>
+                      </div>
+                    </div>
+                    <div class="custom-select-dropdown" v-show="selectOpen.plano">
+                      <div
+                        class="custom-select-option"
+                        v-for="plan in availablePlans"
+                        :key="plan.id"
+                        @click="selectOption('plano', plan.id)"
+                        :class="{ 'selected': currentReseller.plano_id === plan.id }"
+                      >
+                        {{ plan.nome }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" @click="closeModal" class="btn btn-secondary">
+                  Cancelar
+                </button>
+                <button type="submit" :disabled="saving" class="btn btn-primary">
+                  <i v-if="saving" class="fas fa-spinner fa-spin"></i>
+                  <i v-else class="fas fa-save"></i>
+                  {{ saving ? 'Criando...' : 'Criar Revendedor' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+
+  <!-- Modal de confirmação de exclusão -->
+  <Teleport to="body">
+    <Transition name="modal">
+      <div v-if="showDeleteModal" class="modal-overlay" @click="closeDeleteModal">
+        <div class="modal-container">
+          <div class="modal-card" @click.stop>
+            <div class="modal-header">
+              <h3 class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Confirmar Exclusão
+              </h3>
+              <button @click="closeDeleteModal" class="btn-close">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <form class="modal-body">
+              <div class="warning-message">
+                <div class="warning-icon">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="warning-content">
+                  <h4>ATENÇÃO: Ação Irreversível</h4>
+                  <p>Você está prestes a excluir a revenda <strong>{{ resellerToDelete?.usuario }}</strong>.</p>
+                  <p class="danger-text">Esta ação irá excluir permanentemente:</p>
+                  <ul class="danger-list">
+                    <li>✅ A conta da revenda</li>
+                    <li>❌ Todos os hotéis criados por esta revenda</li>
+                    <li>❌ Todos os dados dos hotéis</li>
+                    <li>❌ Todos os usuários dos hotéis</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Lista de hotéis -->
+              <div v-if="resellerHotels.length > 0" class="hotels-list">
+                <h5>Hotéis que serão excluídos:</h5>
+                <div class="hotels-grid">
+                  <div v-for="hotel in resellerHotels" :key="hotel.id" class="hotel-item">
+                    <div class="hotel-info">
+                      <i class="fas fa-building"></i>
+                      <div>
+                        <strong>{{ hotel.name }}</strong>
+                        <small>
+                          <a :href="hotel.url" target="_blank" class="hotel-link">
+                            {{ hotel.url }}
+                          </a>
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="confirmation-text">
+                <p>Digite <strong>"EXCLUIR"</strong> para confirmar:</p>
+                <input
+                  v-model="deleteConfirmation"
+                  type="text"
+                  class="form-input confirmation-input"
+                  placeholder="Digite EXCLUIR"
+                >
+              </div>
+
+              <div class="form-actions">
+                <button type="button" @click="closeDeleteModal" class="btn-secondary">
+                  <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button
+                  @click="deleteReseller"
+                  :disabled="!canDelete || deleting"
+                  class="btn-primary"
+                >
+                  <i v-if="deleting" class="fas fa-spinner fa-spin"></i>
+                  <i v-else class="fas fa-trash"></i>
+                  {{ deleting ? 'Excluindo...' : 'Excluir Revenda' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useToast } from '@/composables/useToast'
 
 interface Reseller {
@@ -147,12 +369,45 @@ interface Reseller {
   status: 'ativo' | 'inativo'
 }
 
+interface Plan {
+  id: number
+  nome: string
+  espaco: number
+  memoria_ram: number
+  max_servidores: number
+  status: 'ativo' | 'inativo'
+}
+
 const resellers = ref<Reseller[]>([])
 const loadingAction = ref<number | null>(null)
 // Toast notifications
 const { success, error } = useToast()
 const currentPage = ref(1)
 const itemsPerPage = ref(10)
+
+// Modal state
+const showCreateModal = ref(false)
+const saving = ref(false)
+const currentReseller = ref({
+  nome: '',
+  email: '',
+  usuario: '',
+  senha: '',
+  plano_id: ''
+})
+const availablePlans = ref<Plan[]>([])
+
+// Custom select state
+const selectOpen = ref({
+  plano: false
+})
+
+// Delete modal state
+const showDeleteModal = ref(false)
+const resellerToDelete = ref<Reseller | null>(null)
+const resellerHotels = ref<any[]>([])
+const deleteConfirmation = ref('')
+const deleting = ref(false)
 
 const filters = ref({
   search: '',
@@ -216,6 +471,134 @@ const editReseller = (reseller: Reseller) => {
   console.log('Editar revendedor:', reseller)
 }
 
+// Modal functions
+const openCreateModal = () => {
+  currentReseller.value = {
+    nome: '',
+    email: '',
+    usuario: '',
+    senha: '',
+    plano_id: ''
+  }
+  showCreateModal.value = true
+}
+
+const closeModal = () => {
+  showCreateModal.value = false
+}
+
+// Custom select functions
+const toggleSelect = (selectName: string) => {
+  selectOpen.value[selectName] = !selectOpen.value[selectName]
+}
+
+const selectOption = (selectName: string, value: any) => {
+  if (selectName === 'plano') {
+    currentReseller.value.plano_id = value
+  }
+  selectOpen.value[selectName] = false
+}
+
+const getSelectedPlanName = (planId: any) => {
+  const plan = availablePlans.value.find(p => p.id === planId)
+  return plan ? plan.nome : ''
+}
+
+// Click outside handler for custom selects
+const handleClickOutside = (event: Event) => {
+  const target = event.target as HTMLElement
+  if (!target.closest('.custom-select-wrapper')) {
+    selectOpen.value.plano = false
+  }
+}
+
+const submitReseller = async () => {
+  if (saving.value) return
+
+  try {
+    saving.value = true
+
+    // Validação básica
+    if (!currentReseller.value.nome || !currentReseller.value.email ||
+        !currentReseller.value.usuario || !currentReseller.value.senha ||
+        !currentReseller.value.plano_id) {
+      error('Preencha todos os campos obrigatórios.')
+      return
+    }
+
+    // Simulação de criação
+    await new Promise(resolve => setTimeout(resolve, 1500))
+
+    const newReseller: Reseller = {
+      id: Date.now(),
+      usuario: currentReseller.value.usuario,
+      email: currentReseller.value.email,
+      servidores_count: 0,
+      status: 'ativo'
+    }
+
+    resellers.value.unshift(newReseller)
+    success('Revendedor criado com sucesso!')
+    closeModal()
+
+  } catch (error) {
+    error('Erro ao criar revendedor.')
+  } finally {
+    saving.value = false
+  }
+}
+
+// Delete modal functions
+const confirmDeleteReseller = (reseller: Reseller) => {
+  resellerToDelete.value = reseller
+
+  // Simular busca de hotéis criados pela revenda
+  resellerHotels.value = [
+    { id: 1, name: 'Hotel Paradise', url: 'https://hotelparadise.com' },
+    { id: 2, name: 'Galaxy Resort', url: 'https://galaxyresort.com' },
+    { id: 3, name: 'Starlight Hotel', url: 'https://starlighthotel.com' }
+  ]
+
+  deleteConfirmation.value = ''
+  showDeleteModal.value = true
+}
+
+const closeDeleteModal = () => {
+  showDeleteModal.value = false
+  resellerToDelete.value = null
+  resellerHotels.value = []
+  deleteConfirmation.value = ''
+}
+
+const canDelete = computed(() => {
+  return deleteConfirmation.value.toUpperCase() === 'EXCLUIR'
+})
+
+const deleteReseller = async () => {
+  if (!canDelete.value || deleting.value || !resellerToDelete.value) return
+
+  try {
+    deleting.value = true
+
+    // Simulação de exclusão
+    await new Promise(resolve => setTimeout(resolve, 2000))
+
+    // Remover da lista
+    const index = resellers.value.findIndex(r => r.id === resellerToDelete.value!.id)
+    if (index !== -1) {
+      resellers.value.splice(index, 1)
+    }
+
+    success(`Revendedor ${resellerToDelete.value.usuario} e todos os seus hotéis foram excluídos com sucesso!`)
+    closeDeleteModal()
+
+  } catch (error) {
+    error('Erro ao excluir revendedor.')
+  } finally {
+    deleting.value = false
+  }
+}
+
 const toggleStatus = async (resellerId: number) => {
   if (loadingAction.value) return
 
@@ -247,8 +630,20 @@ const loadResellers = async () => {
   }
 }
 
+// Initialize available plans
+availablePlans.value = [
+  { id: 1, nome: 'Plano Básico', espaco: 1024, memoria_ram: 512, max_servidores: 5, status: 'ativo' },
+  { id: 2, nome: 'Plano Intermediário', espaco: 2048, memoria_ram: 1024, max_servidores: 10, status: 'ativo' },
+  { id: 3, nome: 'Plano Avançado', espaco: 4096, memoria_ram: 2048, max_servidores: 20, status: 'ativo' }
+]
+
 onMounted(() => {
   loadResellers()
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
 })
 </script>
 
@@ -618,5 +1013,513 @@ onMounted(() => {
     justify-content: center;
   }
 
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
+}
+
+/* Delete Modal Styles */
+.warning-message {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.warning-message .warning-icon {
+  font-size: 24px;
+  color: #ef4444;
+  margin-bottom: 12px;
+}
+
+.warning-message h4 {
+  color: #ef4444;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.warning-message p {
+  color: white;
+  margin: 0 0 16px 0;
+  font-size: 14px;
+}
+
+.danger-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.danger-list li {
+  color: white;
+  font-size: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hotels-list {
+  margin-top: 24px;
+}
+
+.hotels-list h5 {
+  color: #ef4444;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.hotels-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.hotel-item {
+  background: rgba(20, 20, 40, 0.5);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.hotel-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hotel-info i {
+  color: #a855f7;
+  font-size: 16px;
+}
+
+.hotel-info strong {
+  color: white;
+  font-size: 14px;
+  display: block;
+}
+
+.hotel-info small {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.hotel-link {
+  color: #a855f7;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hotel-link:hover {
+  color: #c084fc;
+  text-decoration: underline;
+}
+
+.confirmation-text {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.confirmation-text p {
+  color: white;
+  margin: 0 0 12px 0;
+  font-size: 14px;
+}
+
+.confirmation-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(20, 20, 40, 0.8);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.confirmation-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.confirmation-input.error {
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+
+.modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.modal-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.form-group {
+  width: 100%;
+}
+
+.form-label {
+  display: block;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+
+/* Modal Animations */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-card {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .modal-card {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* Custom Select Styles */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select {
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.9) 0%, rgba(30, 30, 60, 0.9) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+  overflow: hidden;
+}
+
+.custom-select::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.custom-select:hover::before {
+  left: 100%;
+}
+
+.custom-select:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.08);
+}
+
+.custom-select.open {
+  border-color: rgba(168, 85, 247, 0.8);
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15), 0 0 20px rgba(168, 85, 247, 0.1);
+}
+
+.custom-select-value {
+  flex: 1;
+  overflow: hidden;
+}
+
+.custom-select-value .placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+
+.custom-select-value .selected-value {
+  color: white;
+  font-weight: 500;
+}
+
+.custom-select-arrow {
+  margin-left: 12px;
+  transition: transform 0.3s ease;
+}
+
+.custom-select-arrow .rotated {
+  transform: rotate(180deg);
+}
+
+.custom-select-arrow i {
+  color: rgba(168, 85, 247, 0.8);
+  font-size: 14px;
+}
+
+.custom-select-dropdown {
+  position: fixed;
+  background: linear-gradient(135deg, rgba(20, 20, 40, 0.95) 0%, rgba(30, 30, 60, 0.95) 100%);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.1);
+  backdrop-filter: blur(20px);
+  z-index: 9999;
+  max-height: 200px;
+  overflow-y: auto;
+  animation: dropdownSlideIn 0.3s ease;
+  width: var(--dropdown-width);
+  left: var(--dropdown-left);
+  top: var(--dropdown-top);
+}
+
+.custom-select-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+  background: rgba(168, 85, 247, 0.1);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.5);
+  border-radius: 3px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+.custom-select-option {
+  padding: 12px 16px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  font-size: 14px;
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-option:hover {
+  background: rgba(168, 85, 247, 0.15);
+  color: white;
+}
+
+.custom-select-option.selected {
+  background: rgba(168, 85, 247, 0.2);
+  color: white;
+  border-left: 3px solid rgba(168, 85, 247, 0.8);
+  font-weight: 600;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 </style>

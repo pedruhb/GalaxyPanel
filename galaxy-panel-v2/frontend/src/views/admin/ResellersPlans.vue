@@ -23,21 +23,23 @@
 
     <!-- Card de Planos de Revendedores -->
     <div class="card-wrapper">
-      <div class="galaxy-card">
-        <div class="card-glow"></div>
-        <div class="card-body">
-          <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-box"></i>
-              Planos de Revendedores
-            </h3>
-            <button @click="openCreateModal" class="btn-galaxy-primary">
-              <i class="fas fa-plus"></i>
-              Novo Plano
-            </button>
+      <div class="action-card">
+        <div class="action-header">
+          <div class="action-icon">
+            <i class="fas fa-box"></i>
           </div>
+          <div class="action-info">
+            <h3 class="action-title">Planos de Revendedores</h3>
+            <p class="action-description">Gerencie os planos disponíveis para revendedores</p>
+          </div>
+          <button @click="openCreateModal" class="btn-galaxy-primary">
+            <i class="fas fa-plus"></i>
+            Novo Plano
+          </button>
+        </div>
+        <div class="action-content">
 
-          <!-- Filtros -->
+        <!-- Filtros -->
           <div class="filters-section">
             <div class="search-input-wrapper">
               <input
@@ -59,6 +61,7 @@
                   <tr>
                     <th>Nome</th>
                     <th>Espaço (MB)</th>
+                    <th>RAM (MB)</th>
                     <th>Máx. Servidores</th>
                     <th>Status</th>
                     <th>Ações</th>
@@ -68,6 +71,7 @@
                   <tr v-for="plan in paginatedPlans" :key="plan.id">
                     <td>{{ plan.nome }}</td>
                     <td>{{ plan.espaco }}</td>
+                    <td>{{ plan.memoria_ram }}</td>
                     <td>{{ plan.max_servidores }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
@@ -88,7 +92,7 @@
                     </td>
                   </tr>
                   <tr v-if="paginatedPlans.length === 0">
-                    <td colspan="5" class="text-center">
+                    <td colspan="6" class="text-center">
                       <div class="empty-state">
                         <i class="fas fa-box-open"></i>
                         <p>Nenhum plano encontrado</p>
@@ -136,7 +140,7 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="planSpace" class="form-label">Espaço (MB) *</label>
+                  <label for="planSpace" class="form-label">Espaço de Disco (MB) *</label>
                   <input
                     id="planSpace"
                     v-model.number="currentPlan.espaco"
@@ -151,13 +155,28 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="maxServers" class="form-label">Máx. Servidores *</label>
+                  <label for="planRam" class="form-label">Memória RAM (MB) *</label>
+                  <input
+                    id="planRam"
+                    v-model.number="currentPlan.memoria_ram"
+                    type="number"
+                    class="form-input"
+                    placeholder="Ex: 512"
+                    min="1"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="maxServers" class="form-label">Máximo de Servidores *</label>
                   <input
                     id="maxServers"
                     v-model.number="currentPlan.max_servidores"
                     type="number"
                     class="form-input"
-                    placeholder="Ex: 5"
+                    placeholder="Ex: 10"
                     min="1"
                     required
                   >
@@ -191,6 +210,7 @@ interface Plan {
   id: number
   nome: string
   espaco: number
+  memoria_ram: number
   max_servidores: number
   status: 'ativo' | 'inativo'
 }
@@ -280,7 +300,7 @@ const getStatusBadgeClass = (status: string) => {
 
 // Modal methods
 const openCreateModal = () => {
-  currentPlan.value = { id: 0, nome: '', espaco: 0, max_servidores: 0 }
+  currentPlan.value = { id: 0, nome: '', espaco: 0, memoria_ram: 0, max_servidores: 0 }
   showCreateModal.value = true
 }
 
@@ -436,6 +456,225 @@ onMounted(() => {
 @media (max-width: 480px) {
   .dashboard-title {
     font-size: 24px;
+  }
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+
+.modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 16px;
+  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.modal-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.form-group {
+  width: 100%;
+}
+
+.form-label {
+  display: block;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* Modal Animations */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-card {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .modal-card {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
   }
 }
 </style>

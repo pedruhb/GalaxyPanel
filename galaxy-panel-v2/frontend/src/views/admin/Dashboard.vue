@@ -119,12 +119,14 @@
             <div class="card-glow"></div>
             <div class="card-body">
               <div class="card-header-galaxy">
-                <div>
-                  <h3 class="card-title-galaxy">
-                    <i class="fas fa-hotel mr-2"></i>
-                    Últimos Hotéis Criados
-                  </h3>
-                  <p class="card-subtitle-galaxy">Veja abaixo os últimos hotéis criados no sistema</p>
+                <div class="action-header">
+                  <div class="action-icon">
+                    <i class="fas fa-hotel"></i>
+                  </div>
+                  <div class="action-info">
+                    <h3 class="action-title">Últimos Hotéis Criados</h3>
+                    <p class="action-description">Veja os últimos hotéis criados no sistema</p>
+                  </div>
                 </div>
               </div>
               <div class="table-wrapper">
@@ -168,11 +170,15 @@
           <div class="card-glow"></div>
           <div class="card-body">
             <div class="card-header-galaxy">
-              <h3 class="card-title-galaxy">
-                <i class="fas fa-list-alt mr-2"></i>
-                Últimos Log's
-              </h3>
-              <p class="card-subtitle-galaxy">Últimas interações do Painel</p>
+              <div class="action-header">
+                <div class="action-icon">
+                  <i class="fas fa-list-alt"></i>
+                </div>
+                <div class="action-info">
+                  <h3 class="action-title">Últimos Logs</h3>
+                  <p class="action-description">Últimas interações do painel</p>
+                </div>
+              </div>
             </div>
             <div class="logs-container">
               <div v-for="log in recentLogs" :key="log.id" class="log-item">
@@ -1124,6 +1130,44 @@ onMounted(() => {
   border-top-color: rgba(0, 0, 0, 0.9);
   z-index: 1000;
   pointer-events: none;
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
 }
 </style>
 

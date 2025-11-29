@@ -21,16 +21,17 @@
 
 
     <!-- Chave API -->
-    <div class="galaxy-card mb-4">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-key mr-2"></i>
-            Sua Chave API
-          </h3>
-          <p class="card-subtitle-galaxy">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+    <div class="action-card mb-4">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-key"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Sua Chave API</h3>
+          <p class="action-description">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+        </div>
+      </div>
+      <div class="action-content">
       <div class="api-key-container">
         <div class="api-key-display">
           <code class="api-key-value">{{ showApiKey ? apiKey : maskedApiKey }}</code>
@@ -54,16 +55,17 @@
     </div>
 
     <!-- Autenticação -->
-    <div class="galaxy-card mb-4">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-shield-alt mr-2"></i>
-            Autenticação
-          </h3>
-          <p class="card-subtitle-galaxy">Todas as requisições devem incluir sua chave API no header:</p>
+    <div class="action-card mb-4">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-shield-alt"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Autenticação</h3>
+          <p class="action-description">Todas as requisições devem incluir sua chave API no header</p>
+        </div>
+      </div>
+      <div class="action-content">
       <div class="code-block">
         <div class="code-header">
           <span class="code-label">Header</span>
@@ -87,16 +89,17 @@
     </div>
 
     <!-- Endpoints -->
-    <div class="galaxy-card mb-4">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-plug mr-2"></i>
-            Endpoints Disponíveis
-          </h3>
-          <p class="card-subtitle-galaxy">Documentação completa de todos os endpoints da API</p>
+    <div class="action-card mb-4">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-plug"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Endpoints Disponíveis</h3>
+          <p class="action-description">Documentação completa de todos os endpoints da API</p>
+        </div>
+      </div>
+      <div class="action-content">
 
       <!-- Filtros de Endpoints -->
       <div class="endpoints-filters">
@@ -237,16 +240,17 @@
     </div>
 
     <!-- Integração WHMCS -->
-    <div class="galaxy-card mb-4">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-puzzle-piece mr-2"></i>
-            Integração WHMCS
-          </h3>
-          <p class="card-subtitle-galaxy">Módulo para integração com WHMCS disponível para download</p>
+    <div class="action-card mb-4">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-puzzle-piece"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Integração WHMCS</h3>
+          <p class="action-description">Módulo para integração com WHMCS disponível para download</p>
+        </div>
+      </div>
+      <div class="action-content">
       <div class="whmcs-info">
         <div class="whmcs-item">
           <i class="fas fa-download"></i>
@@ -274,15 +278,17 @@
     </div>
 
     <!-- Rate Limits -->
-    <div class="galaxy-card">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-tachometer-alt mr-2"></i>
-            Limites de Taxa
-          </h3>
+    <div class="action-card">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-tachometer-alt"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Limites de Taxa</h3>
+          <p class="action-description">Informações sobre os limites de requisições da API</p>
+        </div>
+      </div>
+      <div class="action-content">
       <div class="rate-limits-info">
         <div class="rate-limit-item">
           <div class="rate-limit-icon">
@@ -1307,6 +1313,11 @@ const regenerateKey = () => {
   text-decoration: none;
 }
 
+.btn i {
+  opacity: 1 !important;
+  color: inherit;
+}
+
 .btn-sm {
   padding: 6px 12px;
   font-size: 12px;
@@ -1441,5 +1452,64 @@ const regenerateKey = () => {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>

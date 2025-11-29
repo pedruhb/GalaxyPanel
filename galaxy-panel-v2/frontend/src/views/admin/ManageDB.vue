@@ -23,19 +23,21 @@
 
     <!-- Card de Bancos de Dados -->
     <div class="card-wrapper">
-      <div class="galaxy-card">
-        <div class="card-glow"></div>
-        <div class="card-body">
-          <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-database"></i>
-              Bancos Disponíveis
-            </h3>
-            <button @click="showUploadModal = true" class="btn-galaxy-primary">
-              <i class="fas fa-plus"></i>
-              Adicionar Banco
-            </button>
+      <div class="action-card">
+        <div class="action-header">
+          <div class="action-icon">
+            <i class="fas fa-database"></i>
           </div>
+          <div class="action-info">
+            <h3 class="action-title">Bancos Disponíveis</h3>
+            <p class="action-description">Gerencie os releases de banco de dados disponíveis para instalação</p>
+          </div>
+          <button @click="showUploadModal = true" class="btn-galaxy-primary">
+            <i class="fas fa-plus"></i>
+            Adicionar Banco
+          </button>
+        </div>
+        <div class="action-content">
 
           <!-- Tabela de Bancos -->
           <div class="table-wrapper">
@@ -116,11 +118,10 @@
     </div>
   </div>
 
-    <!-- Backdrop do modal -->
-    <div v-if="showUploadModal" class="modal-backdrop fade show" @click="closeUploadModal">    </div>
-
     <!-- Modal de upload de DB -->
-    <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeUploadModal">
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showUploadModal" class="cms-modal-overlay" @click="closeUploadModal">
       <div class="cms-modal" @click.stop>
         <div class="cms-modal-header">
           <h3 class="cms-modal-title">
@@ -231,6 +232,8 @@
         </div>
       </div>
     </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -1147,8 +1150,142 @@ onMounted(() => {
   font-size: 12px;
 }
 
-/* ===== MODAL SIMPLES QUE FUNCIONA ===== */
-.cms-modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1050;padding:20px}.cms-modal{background:linear-gradient(135deg,rgba(30,27,75,0.95),rgba(49,46,129,0.95));border:1px solid rgba(168,85,247,0.3);border-radius:20px;max-width:900px;width:100%;max-height:80vh;overflow-y:auto;color:white}.cms-modal::-webkit-scrollbar{width:8px}.cms-modal::-webkit-scrollbar-track{background:rgba(20,20,40,0.5);border-radius:4px}.cms-modal::-webkit-scrollbar-thumb{background:linear-gradient(135deg,#667eea,#764ba2);border-radius:4px;border:1px solid rgba(168,85,247,0.3)}.cms-modal::-webkit-scrollbar-thumb:hover{background:linear-gradient(135deg,#5a67d8,#6b46c1);box-shadow:0 0 8px rgba(168,85,247,0.5)}.cms-modal{scrollbar-width:thin;scrollbar-color:#667eea rgba(20,20,40,0.5)}.cms-modal-header{display:flex;align-items:center;justify-content:space-between;padding:24px 30px;border-bottom:1px solid rgba(168,85,247,0.2)}.cms-modal-title{font-size:24px;margin:0;display:flex;align-items:center;text-shadow:0 2px 10px rgba(168,85,247,0.5)}.cms-modal-close{background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:8px;border-radius:8px;transition:all 0.3s}.cms-modal-close:hover{background:rgba(255,255,255,0.1);color:white}.cms-modal-body{padding:30px}
+/* ===== MODAL COM BLUR E ANIMAÇÃO ===== */
+.cms-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.cms-modal {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: white;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.cms-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.cms-modal::-webkit-scrollbar-track {
+  background: rgba(20, 20, 40, 0.5);
+  border-radius: 4px;
+}
+
+.cms-modal::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 4px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.cms-modal::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5a67d8, #6b46c1);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.5);
+}
+
+.cms-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #667eea rgba(20, 20, 40, 0.5);
+}
+
+.cms-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 30px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+.cms-modal-title {
+  font-size: 24px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  text-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+  gap: 8px;
+}
+
+.cms-modal-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.cms-modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.cms-modal-body {
+  padding: 30px;
+}
+
+/* Modal Animations */
+.modal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .cms-modal {
+  animation: modalSlideIn 0.3s ease;
+}
+
+.modal-leave-active .cms-modal {
+  animation: modalSlideOut 0.2s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideOut {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+}
 
 /* ===== CARD HEADER ===== */
 .card-header {
@@ -1273,5 +1410,64 @@ onMounted(() => {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
   margin: 0;
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>

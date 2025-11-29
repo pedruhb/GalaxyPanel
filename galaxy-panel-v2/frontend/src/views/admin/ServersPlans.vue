@@ -22,21 +22,23 @@
 
     <!-- Card de Planos -->
     <div class="card-wrapper">
-      <div class="galaxy-card">
-        <div class="card-glow"></div>
-        <div class="card-body">
-          <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-list mr-2"></i>
-              Planos Cadastrados
-            </h3>
-            <button @click="openCreateModal" class="btn-galaxy-primary">
-              <i class="fas fa-plus"></i>
-              Novo Plano
-            </button>
+      <div class="action-card">
+        <div class="action-header">
+          <div class="action-icon">
+            <i class="fas fa-list"></i>
           </div>
+          <div class="action-info">
+            <h3 class="action-title">Planos Cadastrados</h3>
+            <p class="action-description">Gerencie os planos disponíveis para criação de servidores</p>
+          </div>
+          <button @click="openCreateModal" class="btn-galaxy-primary">
+            <i class="fas fa-plus"></i>
+            Novo Plano
+          </button>
+        </div>
+        <div class="action-content">
 
-          <!-- Filtros -->
+        <!-- Filtros -->
           <div class="filters-section mb-4">
             <div class="search-container">
               <div class="search-input-wrapper">
@@ -59,23 +61,25 @@
                 <thead>
                   <tr>
                     <th>Nome</th>
+                    <th>Código HestiaCP</th>
                     <th>Espaço (MB)</th>
-                    <th>Máx. Servidores</th>
+                    <th>RAM Emulador (MB)</th>
                     <th>Status</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="paginatedPlans.length === 0">
-                    <td colspan="5" class="text-center empty-state">
+                    <td colspan="6" class="text-center empty-state">
                       <i class="fas fa-inbox"></i>
                       <p>Nenhum plano encontrado</p>
                     </td>
                   </tr>
                   <tr v-for="plan in paginatedPlans" :key="plan.id">
                     <td class="text-white">{{ plan.nome }}</td>
+                    <td class="text-white">{{ plan.codigo_hestiacp }}</td>
                     <td class="text-white">{{ plan.espaco }}</td>
-                    <td class="text-white">{{ plan.max_servidores }}</td>
+                    <td class="text-white">{{ plan.memoria_ram_emulador }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
                         {{ plan.status === 'ativo' ? 'Ativo' : 'Inativo' }}
@@ -169,6 +173,20 @@
 
                 <div class="form-row">
                   <div class="form-group">
+                    <label for="hestiacpCode" class="form-label">Código do HestiaCP *</label>
+                    <input
+                      id="hestiacpCode"
+                      v-model="currentPlan.codigo_hestiacp"
+                      type="text"
+                      class="form-input"
+                      placeholder="Ex: basic_plan"
+                      required
+                    >
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
                     <label for="planSpace" class="form-label">Espaço em Disco (MB) *</label>
                     <input
                       id="planSpace"
@@ -184,13 +202,13 @@
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label for="maxServers" class="form-label">Máximo de Servidores *</label>
+                    <label for="emulatorRam" class="form-label">Memória RAM para emulador (MB) *</label>
                     <input
-                      id="maxServers"
-                      v-model.number="currentPlan.max_servidores"
+                      id="emulatorRam"
+                      v-model.number="currentPlan.memoria_ram_emulador"
                       type="number"
                       class="form-input"
-                      placeholder="Ex: 5"
+                      placeholder="Ex: 512"
                       min="1"
                       required
                     >
@@ -223,8 +241,9 @@ import { useToast } from '@/composables/useToast'
 interface Plan {
   id: number
   nome: string
+  codigo_hestiacp: string
   espaco: number
-  max_servidores: number
+  memoria_ram_emulador: number
   status: 'ativo' | 'inativo'
 }
 
@@ -1023,5 +1042,64 @@ onMounted(() => {
   .dashboard-title {
     font-size: 24px;
   }
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>
