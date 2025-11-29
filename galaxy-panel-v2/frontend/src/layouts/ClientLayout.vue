@@ -96,51 +96,21 @@
                   <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/domains') }" to="/manage/domains">Domínios</router-link>
                 </li>
                 <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/password') }" to="/manage/password">Alterar Senha</router-link>
-                </li>
-                <li class="nav-sub-item">
                   <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/backups') }" to="/manage/backups">Backups</router-link>
                 </li>
-              </ul>
-            </li>
-
-            <!-- Reinstalação -->
-            <li class="nav-item">
-              <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('reinstall')">
-                <span class="shape1"></span><span class="shape2"></span>
-                <i class="fas fa-redo sidemenu-icon"></i>
-                <span class="sidemenu-label">Reinstalação</span>
-                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.reinstall }"></i>
-              </a>
-              <ul class="nav-sub" :class="{ 'show': openMenus.reinstall }">
                 <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/reinstall/cms') }" to="/reinstall/cms">Reinstalar CMS</router-link>
-                </li>
-                <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/reinstall/database') }" to="/reinstall/database">Reinstalar Banco</router-link>
-                </li>
-                <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/reinstall/emulator') }" to="/reinstall/emulator">Reinstalar Emulador</router-link>
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/password') }" to="/manage/password">Alterar Senha</router-link>
                 </li>
               </ul>
             </li>
 
-            <!-- Logs -->
+            <!-- API & Documentação -->
             <li class="nav-item">
-              <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('logs')">
+              <router-link class="nav-link" :class="{ 'active': isActive('/manage/api') }" to="/manage/api">
                 <span class="shape1"></span><span class="shape2"></span>
-                <i class="fas fa-file-alt sidemenu-icon"></i>
-                <span class="sidemenu-label">Logs</span>
-                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.logs }"></i>
-              </a>
-              <ul class="nav-sub" :class="{ 'show': openMenus.logs }">
-                <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/logs/chats') }" to="/logs/chats">Logs de Conversas</router-link>
-                </li>
-                <li class="nav-sub-item">
-                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/logs/console') }" to="/logs/console">Logs de Console</router-link>
-                </li>
-              </ul>
+                <i class="fas fa-code sidemenu-icon"></i>
+                <span class="sidemenu-label">API & Documentação</span>
+              </router-link>
             </li>
           </ul>
         </div>

@@ -56,42 +56,6 @@
       </div>
     </div>
 
-    <!-- Informações Adicionais -->
-    <div class="database-details mb-4">
-      <div class="details-grid">
-        <div class="detail-card">
-          <div class="detail-header">
-            <i class="fas fa-code-branch"></i>
-            <span>Versão MySQL</span>
-          </div>
-          <div class="detail-value">{{ dbVersion }}</div>
-        </div>
-
-        <div class="detail-card">
-          <div class="detail-header">
-            <i class="fas fa-clock"></i>
-            <span>Uptime</span>
-          </div>
-          <div class="detail-value">{{ dbUptime }}</div>
-        </div>
-
-        <div class="detail-card">
-          <div class="detail-header">
-            <i class="fas fa-shield-alt"></i>
-            <span>Charset</span>
-          </div>
-          <div class="detail-value">{{ dbCharset }}</div>
-        </div>
-
-        <div class="detail-card">
-          <div class="detail-header">
-            <i class="fas fa-globe"></i>
-            <span>Collation</span>
-          </div>
-          <div class="detail-value">{{ dbCollation }}</div>
-        </div>
-      </div>
-    </div>
 
     <!-- Ações do Banco -->
     <div class="database-actions">
@@ -119,37 +83,6 @@
         </div>
       </div>
 
-      <div class="action-card">
-        <div class="action-header">
-          <div class="action-icon">
-            <i class="fas fa-chart-line"></i>
-          </div>
-          <div class="action-info">
-            <h3 class="action-title">Estatísticas</h3>
-            <p class="action-description">Informações sobre o uso do banco de dados</p>
-          </div>
-        </div>
-        <div class="action-content">
-          <div class="stats-grid">
-            <div class="stat-item">
-              <span class="stat-label">Tabelas:</span>
-              <span class="stat-value">{{ dbStats.tables }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Registros:</span>
-              <span class="stat-value">{{ dbStats.records.toLocaleString() }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Tamanho:</span>
-              <span class="stat-value">{{ formatBytes(dbStats.size) }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Último backup:</span>
-              <span class="stat-value">{{ dbStats.lastBackup }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Modal de Confirmação -->
@@ -178,21 +111,10 @@ const dbHost = ref('mysql.galaxyservers.com.br')
 const dbUser = ref('user_hotel_001') // Será obtido da API
 const dbName = ref('hotel_db_001') // Será obtido da API
 const dbPassword = ref('') // Será gerado dinamicamente
-const dbVersion = ref('8.0.34')
-const dbUptime = ref('15 dias, 8 horas')
-const dbCharset = ref('utf8mb4')
-const dbCollation = ref('utf8mb4_unicode_ci')
 
 // Loading state
 const loading = ref(false)
 
-// Database Statistics
-const dbStats = ref({
-  tables: 45,
-  records: 125430,
-  size: 256 * 1024 * 1024, // 256MB em bytes
-  lastBackup: '2 horas atrás'
-})
 
 // Modal de confirmação
 const confirmModal = ref({
@@ -261,20 +183,6 @@ const handleConfirmAction = () => {
   closeConfirmModal()
 }
 
-// Carregar estatísticas do banco
-const loadDatabaseStats = async () => {
-  try {
-    // Simulação - será substituído pela API real
-    // const response = await axios.get('/api/database/stats')
-    console.log('Carregando estatísticas do banco de dados...')
-  } catch (err) {
-    console.error('Erro ao carregar estatísticas:', err)
-  }
-}
-
-onMounted(() => {
-  loadDatabaseStats()
-})
 </script>
 
 <style scoped>
@@ -374,59 +282,6 @@ onMounted(() => {
   font-size: 12px;
 }
 
-/* Database Details */
-.database-details {
-  background: rgba(30, 27, 75, 0.8);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 20px;
-  padding: 24px;
-}
-
-.details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.detail-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(168, 85, 247, 0.2);
-  border-radius: 12px;
-  padding: 16px;
-  transition: all 0.3s ease;
-}
-
-.detail-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(168, 85, 247, 0.4);
-}
-
-.detail-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.detail-header i {
-  color: #a855f7;
-  font-size: 14px;
-}
-
-.detail-header span {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.detail-value {
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
-}
 
 /* Database Actions */
 .database-actions {
@@ -503,29 +358,6 @@ onMounted(() => {
   justify-content: flex-start;
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stat-label {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.stat-value {
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-}
 
 /* Botões */
 .btn {
@@ -569,10 +401,6 @@ onMounted(() => {
   .database-info-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 768px) {
@@ -590,10 +418,6 @@ onMounted(() => {
 
   .action-card {
     padding: 20px;
-  }
-
-  .stats-grid {
-    grid-template-columns: 1fr;
   }
 
   .action-buttons {

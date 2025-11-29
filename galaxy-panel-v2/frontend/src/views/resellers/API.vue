@@ -25,11 +25,15 @@
       <div class="card-glow"></div>
       <div class="card-body">
         <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-key mr-2"></i>
-            Sua Chave API
-          </h3>
-          <p class="card-subtitle-galaxy">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+          <div class="action-header">
+            <div class="action-icon">
+              <i class="fas fa-key"></i>
+            </div>
+            <div class="action-info">
+              <h3 class="action-title">Sua Chave API</h3>
+              <p class="action-description">Use esta chave para autenticar suas requisições à API. Mantenha-a segura e não compartilhe.</p>
+            </div>
+          </div>
         </div>
       <div class="api-key-container">
         <div class="api-key-display">
@@ -58,11 +62,15 @@
       <div class="card-glow"></div>
       <div class="card-body">
         <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-shield-alt mr-2"></i>
-            Autenticação
-          </h3>
-          <p class="card-subtitle-galaxy">Todas as requisições devem incluir sua chave API no header:</p>
+          <div class="action-header">
+            <div class="action-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="action-info">
+              <h3 class="action-title">Autenticação</h3>
+              <p class="action-description">Todas as requisições devem incluir sua chave API no header</p>
+            </div>
+          </div>
         </div>
       <div class="code-block">
         <div class="code-header">
@@ -91,11 +99,15 @@
       <div class="card-glow"></div>
       <div class="card-body">
         <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-plug mr-2"></i>
-            Endpoints Disponíveis
-          </h3>
-          <p class="card-subtitle-galaxy">Documentação completa de todos os endpoints da API</p>
+          <div class="action-header">
+            <div class="action-icon">
+              <i class="fas fa-plug"></i>
+            </div>
+            <div class="action-info">
+              <h3 class="action-title">Endpoints Disponíveis</h3>
+              <p class="action-description">Documentação completa de todos os endpoints da API</p>
+            </div>
+          </div>
         </div>
 
       <!-- Filtros de Endpoints -->
@@ -241,10 +253,15 @@
       <div class="card-glow"></div>
       <div class="card-body">
         <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-puzzle-piece mr-2"></i>
-            Integração WHMCS
-          </h3>
+          <div class="action-header">
+            <div class="action-icon">
+              <i class="fas fa-puzzle-piece"></i>
+            </div>
+            <div class="action-info">
+              <h3 class="action-title">Integração WHMCS</h3>
+              <p class="action-description">Módulo para integração com WHMCS disponível para download</p>
+            </div>
+          </div>
           <p class="card-subtitle-galaxy">Módulo para integração com WHMCS disponível para download</p>
         </div>
       <div class="whmcs-info">
@@ -278,10 +295,15 @@
       <div class="card-glow"></div>
       <div class="card-body">
         <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-tachometer-alt mr-2"></i>
-            Limites de Taxa
-          </h3>
+          <div class="action-header">
+            <div class="action-icon">
+              <i class="fas fa-tachometer-alt"></i>
+            </div>
+            <div class="action-info">
+              <h3 class="action-title">Limites de Taxa</h3>
+              <p class="action-description">Informações sobre os limites de requisições da API</p>
+            </div>
+          </div>
         </div>
       <div class="rate-limits-info">
         <div class="rate-limit-item">
@@ -1323,6 +1345,10 @@ const regenerateKey = () => {
   box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
 }
 
+.btn-primary i {
+  color: white !important;
+}
+
 .btn-secondary {
   background: rgba(255, 255, 255, 0.1);
   color: white;
@@ -1440,6 +1466,44 @@ const regenerateKey = () => {
 .dashboard-subtitle {
   color: rgba(255, 255, 255, 0.7);
   font-size: 16px;
+  margin: 0;
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
   margin: 0;
 }
 </style>

@@ -26,10 +26,15 @@
         <div class="card-glow"></div>
         <div class="card-body">
           <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-server"></i>
-              Servidores
-            </h3>
+            <div class="action-header">
+              <div class="action-icon">
+                <i class="fas fa-server"></i>
+              </div>
+              <div class="action-info">
+                <h3 class="action-title">Servidores Hospedados</h3>
+                <p class="action-description">Gerencie os servidores dos seus clientes</p>
+              </div>
+            </div>
           </div>
 
           <!-- Filtros -->
@@ -83,11 +88,11 @@
                       <div class="action-buttons">
                         <button
                           class="btn btn-sm btn-primary"
-                          title="Ver Detalhes"
-                          @click="viewServer(server.id)"
+                          title="Acessar conta do cliente"
+                          @click="accessClientAccount(server)"
                         >
-                          <i class="fas fa-eye"></i>
-                          Ver
+                          <i class="fas fa-sign-in-alt"></i>
+                          Acessar
                         </button>
                         <button
                           class="btn btn-sm btn-warning"
@@ -175,8 +180,21 @@ const applyFilters = () => {
   )
 }
 
-const viewServer = (serverId: number) => {
-  router.push(`/resellers/servers/${serverId}`)
+const accessClientAccount = async (server: any) => {
+  try {
+    // Simular login na conta do cliente
+    // Aqui seria feita uma chamada para a API para obter token de acesso
+    success(`Acessando conta do cliente: ${server.cliente_nome}`)
+
+    // Simular delay de processamento
+    await new Promise(resolve => setTimeout(resolve, 1500))
+
+    // Redirecionar para o dashboard do cliente
+    router.push('/dashboard')
+
+  } catch (error) {
+    error('Erro ao acessar conta do cliente')
+  }
 }
 
 const editServer = (serverId: number) => {
@@ -322,6 +340,44 @@ onMounted(() => {
 }
 
 /* Responsividade */
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
 @media (max-width: 768px) {
   .action-buttons {
     flex-direction: column;

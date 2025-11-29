@@ -9,16 +9,17 @@
     </div>
 
     <!-- Card Principal -->
-    <div class="galaxy-card">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-shield-alt mr-2"></i>
-            Configurações de Segurança
-          </h3>
-          <p class="card-subtitle-galaxy">Atualize sua senha para manter sua conta protegida</p>
+    <div class="action-card">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-shield-alt"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Configurações de Segurança</h3>
+          <p class="action-description">Atualize sua senha para manter sua conta protegida</p>
+        </div>
+      </div>
+      <div class="action-content">
 
         <form @submit.prevent="handleSubmit" class="password-form">
           <!-- Senha Atual -->
@@ -580,5 +581,63 @@ onMounted(() => {
 
 .mb-4 {
   margin-bottom: 24px;
+}
+
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>

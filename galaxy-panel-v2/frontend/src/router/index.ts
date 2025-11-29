@@ -88,6 +88,18 @@ const router = createRouter({
           meta: { title: 'GalaxyPanel - Gestão de Emblemas', requiresAuth: true, userType: 'client' }
         },
         {
+          path: 'logs',
+          name: 'Logs',
+          component: () => import('@/views/user/Logs.vue'),
+          meta: { title: 'GalaxyPanel - Logs de Atividade', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/api',
+          name: 'API',
+          component: () => import('@/views/user/API.vue'),
+          meta: { title: 'GalaxyPanel - API de Integração', requiresAuth: true, userType: 'client' }
+        },
+        {
           path: 'manage/files',
           name: 'ManageFiles',
           component: () => import('@/views/user/manage/Files.vue'),
@@ -315,7 +327,7 @@ const clearAuthData = () => {
 
 // Guard de autenticação
 router.beforeEach((to, from, next) => {
-  document.title = to.meta?.title || 'GalaxyPanel'
+  document.title = to.meta?.title as string || 'GalaxyPanel'
 
   // Verificar se o usuário está autenticado (localStorage ou sessionStorage)
   const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
