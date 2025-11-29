@@ -86,6 +86,36 @@ const router = createRouter({
           name: 'Badges',
           component: () => import('@/views/user/Badges.vue'),
           meta: { title: 'GalaxyPanel - Gestão de Emblemas', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/files',
+          name: 'ManageFiles',
+          component: () => import('@/views/user/manage/Files.vue'),
+          meta: { title: 'GalaxyPanel - Gerenciador de Arquivos', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/database',
+          name: 'ManageDatabase',
+          component: () => import('@/views/user/manage/Database.vue'),
+          meta: { title: 'GalaxyPanel - Gestão de Banco de Dados', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/domains',
+          name: 'ManageDomains',
+          component: () => import('@/views/user/manage/Domains.vue'),
+          meta: { title: 'GalaxyPanel - Gestão de Domínios', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/password',
+          name: 'ManagePassword',
+          component: () => import('@/views/user/manage/Password.vue'),
+          meta: { title: 'GalaxyPanel - Alterar Senha', requiresAuth: true, userType: 'client' }
+        },
+        {
+          path: 'manage/backups',
+          name: 'ManageBackups',
+          component: () => import('@/views/user/manage/Backups.vue'),
+          meta: { title: 'GalaxyPanel - Gestão de Backups', requiresAuth: true, userType: 'client' }
         }
       ]
     },

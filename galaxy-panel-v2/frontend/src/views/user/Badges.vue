@@ -215,19 +215,21 @@
 
     <!-- Card de Emblemas -->
     <div class="card-wrapper">
-      <div class="galaxy-card">
-        <div class="card-glow"></div>
-        <div class="card-body">
-          <div class="card-header-galaxy">
-            <h3 class="card-title-galaxy">
-              <i class="fas fa-shield-alt"></i>
-              Emblemas Hospedados
-            </h3>
-            <button @click="openCreateModal" class="btn-galaxy-primary">
-              <i class="fas fa-plus"></i>
-              Novo Emblema
-            </button>
+      <div class="action-card">
+        <div class="action-header">
+          <div class="action-icon">
+            <i class="fas fa-shield-alt"></i>
           </div>
+          <div class="action-info">
+            <h3 class="action-title">Emblemas Hospedados</h3>
+            <p class="action-description">Gerencie os emblemas do seu hotel</p>
+          </div>
+          <button @click="openCreateModal" class="btn-galaxy-primary">
+            <i class="fas fa-plus"></i>
+            Novo Emblema
+          </button>
+        </div>
+        <div class="action-content">
 
           <!-- Filtros -->
           <div class="filters-section">
@@ -764,26 +766,6 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
-/* Galaxy Card */
-.galaxy-card {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(49, 46, 129, 0.8) 100%);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  border-radius: 20px;
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.galaxy-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(168, 85, 247, 0.4);
-  border-color: rgba(168, 85, 247, 0.5);
-}
 
 .card-glow {
   position: absolute;
@@ -1496,5 +1478,64 @@ onMounted(() => {
 .btn-clear-file:hover {
   background: rgba(239, 68, 68, 0.3);
   color: white;
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>

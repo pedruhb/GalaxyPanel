@@ -28,16 +28,17 @@
     </div>
 
     <!-- Card de Controles -->
-    <div class="galaxy-card mb-4">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <h3 class="card-title-galaxy">
-            <i class="fas fa-power-off"></i>
-            Controles do Emulador
-          </h3>
-          <p class="card-subtitle-galaxy">Ligue, desligue ou reinicie o emulador</p>
+    <div class="action-card mb-4">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-power-off"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Controles do Emulador</h3>
+          <p class="action-description">Ligue, desligue ou reinicie o emulador</p>
+        </div>
+      </div>
+      <div class="action-content">
         <div class="controls-container">
           <button 
             @click="handleStart" 
@@ -68,37 +69,34 @@
     </div>
 
     <!-- Card do Console -->
-    <div class="galaxy-card card-console">
-      <div class="card-glow"></div>
-      <div class="card-body">
-        <div class="card-header-galaxy">
-          <div class="console-header">
-            <div>
-              <h3 class="card-title-galaxy">
-                <i class="fas fa-terminal"></i>
-                Console em Tempo Real
-              </h3>
-              <p class="card-subtitle-galaxy">Visualize os logs do emulador em tempo real</p>
-            </div>
-            <div class="console-controls">
-              <button 
-                @click="toggleConsole" 
-                class="galaxy-btn galaxy-btn-small"
-                :class="consoleRunning ? 'galaxy-btn-danger' : 'galaxy-btn-success'"
-              >
-                <i :class="consoleRunning ? 'fas fa-pause' : 'fas fa-play'"></i>
-                {{ consoleRunning ? 'Pausar' : 'Iniciar' }}
-              </button>
-              <button 
-                @click="clearConsole" 
-                class="galaxy-btn galaxy-btn-small galaxy-btn-secondary"
-              >
-                <i class="fas fa-trash"></i>
-                Limpar
-              </button>
-            </div>
-          </div>
+    <div class="action-card card-console">
+      <div class="action-header">
+        <div class="action-icon">
+          <i class="fas fa-terminal"></i>
         </div>
+        <div class="action-info">
+          <h3 class="action-title">Console em Tempo Real</h3>
+          <p class="action-description">Visualize os logs do emulador em tempo real</p>
+        </div>
+        <div class="console-controls">
+          <button
+            @click="toggleConsole"
+            class="galaxy-btn galaxy-btn-small"
+            :class="consoleRunning ? 'galaxy-btn-danger' : 'galaxy-btn-success'"
+          >
+            <i :class="consoleRunning ? 'fas fa-pause' : 'fas fa-play'"></i>
+            {{ consoleRunning ? 'Pausar' : 'Iniciar' }}
+          </button>
+          <button
+            @click="clearConsole"
+            class="galaxy-btn galaxy-btn-small galaxy-btn-secondary"
+          >
+            <i class="fas fa-trash"></i>
+            Limpar
+          </button>
+        </div>
+      </div>
+      <div class="action-content">
         <div class="console-container" ref="consoleContainer">
           <div class="console-output" ref="consoleOutput">
             <div 
@@ -645,6 +643,65 @@ onUnmounted(() => {
     margin-left: auto;
     flex-shrink: 0;
   }
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>
 

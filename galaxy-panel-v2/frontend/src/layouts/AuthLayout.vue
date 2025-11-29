@@ -22,7 +22,7 @@
       <!-- Footer -->
       <div class="text-center">
         <p class="text-sm text-gray-500">
-          © 2024 GalaxyServers. Todos os direitos reservados.
+          © 2025 GalaxyServers. Todos os direitos reservados.
         </p>
       </div>
     </div>

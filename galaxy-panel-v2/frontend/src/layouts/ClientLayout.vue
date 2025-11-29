@@ -77,6 +77,33 @@
               </ul>
             </li>
 
+            <!-- Gestão -->
+            <li class="nav-item">
+              <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('manage')">
+                <span class="shape1"></span><span class="shape2"></span>
+                <i class="fas fa-cogs sidemenu-icon"></i>
+                <span class="sidemenu-label">Gestão</span>
+                <i class="angle fas fa-chevron-right" :class="{ 'rotate-90': openMenus.manage }"></i>
+              </a>
+              <ul class="nav-sub" :class="{ 'show': openMenus.manage }">
+                <li class="nav-sub-item">
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/files') }" to="/manage/files">Arquivos</router-link>
+                </li>
+                <li class="nav-sub-item">
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/database') }" to="/manage/database">Banco de Dados</router-link>
+                </li>
+                <li class="nav-sub-item">
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/domains') }" to="/manage/domains">Domínios</router-link>
+                </li>
+                <li class="nav-sub-item">
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/password') }" to="/manage/password">Alterar Senha</router-link>
+                </li>
+                <li class="nav-sub-item">
+                  <router-link class="nav-sub-link" :class="{ 'active': isActive('/manage/backups') }" to="/manage/backups">Backups</router-link>
+                </li>
+              </ul>
+            </li>
+
             <!-- Reinstalação -->
             <li class="nav-item">
               <a class="nav-link with-sub" href="#" @click.prevent="toggleSubmenu('reinstall')">
@@ -193,6 +220,7 @@ const loading = ref(false)
 const sidebarOpen = ref(false)
 const openMenus = ref({
   emulator: false,
+  manage: false,
   reinstall: false,
   logs: false
 })
@@ -230,7 +258,12 @@ const checkActiveSubmenu = () => {
   if (currentPath.startsWith('/emulator')) {
     openMenus.value.emulator = true
   }
-  
+
+  // Gestão
+  if (currentPath.startsWith('/manage')) {
+    openMenus.value.manage = true
+  }
+
   // Reinstalação
   if (currentPath.startsWith('/reinstall')) {
     openMenus.value.reinstall = true

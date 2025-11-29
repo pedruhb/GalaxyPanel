@@ -93,18 +93,17 @@
 
         <!-- Gráfico de Onlines -->
         <div class="chart-col">
-          <div class="galaxy-card card-chart">
-            <div class="card-glow"></div>
-            <div class="card-body">
-              <div class="card-header-galaxy">
-                <div>
-                  <h3 class="card-title-galaxy">
-                    <i class="fas fa-chart-line"></i>
-                    Gráfico de Onlines
-                  </h3>
-                  <p class="card-subtitle-galaxy">Visualize a evolução de usuários online ao longo do tempo</p>
-                </div>
+          <div class="action-card">
+            <div class="action-header">
+              <div class="action-icon">
+                <i class="fas fa-chart-line"></i>
               </div>
+              <div class="action-info">
+                <h3 class="action-title">Gráfico de Onlines</h3>
+                <p class="action-description">Visualize a evolução de usuários online ao longo do tempo</p>
+              </div>
+            </div>
+            <div class="action-content">
               <div class="chart-container">
                 <canvas ref="chartCanvas"></canvas>
               </div>
@@ -189,16 +188,17 @@
 
         <!-- Card Mensagens -->
         <div class="messages-card">
-          <div class="galaxy-card card-messages">
-            <div class="card-glow"></div>
-            <div class="card-body">
-              <div class="card-header-galaxy">
-                <h3 class="card-title-galaxy">
-                  <i class="fas fa-comments"></i>
-                  Mensagens
-                </h3>
-                <p class="card-subtitle-galaxy">Avisos do administrador</p>
+          <div class="action-card">
+            <div class="action-header">
+              <div class="action-icon">
+                <i class="fas fa-comments"></i>
               </div>
+              <div class="action-info">
+                <h3 class="action-title">Mensagens</h3>
+                <p class="action-description">Avisos do administrador</p>
+              </div>
+            </div>
+            <div class="action-content">
               <div class="messages-container">
                 <div v-if="mensagens.length === 0" class="empty-messages">
                   <i class="fas fa-inbox"></i>
@@ -673,32 +673,7 @@ onUnmounted(() => {
   margin-left: 4px;
 }
 
-/* Chart Card */
-.card-chart {
-  min-height: 400px;
-}
 
-.card-header-galaxy {
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.card-title-galaxy {
-  color: white;
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-subtitle-galaxy {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 14px;
-  margin: 0;
-}
 
 .chart-container {
   position: relative;
@@ -1213,12 +1188,6 @@ onUnmounted(() => {
 }
 
 /* Messages Card */
-.card-messages {
-  min-height: 500px;
-  max-height: 600px;
-  display: flex;
-  flex-direction: column;
-}
 
 .messages-container {
   flex: 1;
@@ -1333,6 +1302,75 @@ onUnmounted(() => {
   .chart-container {
     height: 250px;
   }
+
+  .action-card {
+    padding: 20px;
+  }
+
+  .action-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
 }
 </style>
 
