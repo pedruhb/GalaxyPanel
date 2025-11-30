@@ -57,10 +57,10 @@ class ServerService {
         };
         // Limpeza periódica do cache
         setInterval(() => this.cleanExpiredCache(), 60000);
-        // Health check inicial
-        this.performHealthCheck().catch(() => {
-            logger_1.Logger.warn('Initial server service health check failed');
-        });
+        // Health check inicial - DISABLED TEMPORARILY
+        // this.performHealthCheck().catch(() => {
+        //   Logger.warn('Initial server service health check failed')
+        // })
     }
     // Métodos de suporte padronizados
     validateServerInput(data) {

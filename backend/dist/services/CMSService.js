@@ -49,10 +49,10 @@ class CMSService {
         };
         // Limpeza periódica do cache
         setInterval(() => this.cleanExpiredCache(), 60000);
-        // Health check inicial
-        this.performHealthCheck().catch(() => {
-            logger_1.default.warn('Initial CMS health check failed');
-        });
+        // Health check inicial - DISABLED TEMPORARILY
+        // this.performHealthCheck().catch(() => {
+        //   Logger.warn('Initial CMS health check failed')
+        // })
     }
     /**
      * Validate CMS input data

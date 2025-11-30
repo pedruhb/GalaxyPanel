@@ -109,10 +109,10 @@ class HestiaCPService {
                 'Content-Type': 'application/x-www-form-urlencoded'
             }
         });
-        // Health check inicial
-        this.performHealthCheck().catch(() => {
-            logger_1.Logger.warn('Initial HestiaCP health check failed');
-        });
+        // Health check inicial - DISABLED TEMPORARILY
+        // this.performHealthCheck().catch(() => {
+        //   Logger.warn('Initial HestiaCP health check failed')
+        // })
         // Limpeza periódica do cache
         setInterval(() => this.cleanExpiredCache(), 60000); // 1 minute
     }

@@ -93,9 +93,10 @@ class BackupService {
             successThreshold: parseInt(process.env.BACKUP_CIRCUIT_SUCCESS_THRESHOLD || '2')
         };
         setInterval(() => this.cleanExpiredCache(), 60000);
-        this.performHealthCheck().catch(() => {
-            logger_1.Logger.warn('Initial backup service health check failed');
-        });
+        // Health check inicial - DISABLED TEMPORARILY
+        // this.performHealthCheck().catch(() => {
+        //   Logger.warn('Initial backup service health check failed')
+        // })
     }
     /**
      * Clean expired cache entries

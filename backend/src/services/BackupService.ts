@@ -121,9 +121,10 @@ export class BackupService {
     }
 
     setInterval(() => this.cleanExpiredCache(), 60000)
-    this.performHealthCheck().catch(() => {
-      Logger.warn('Initial backup service health check failed')
-    })
+    // Health check inicial - DISABLED TEMPORARILY
+    // this.performHealthCheck().catch(() => {
+    //   Logger.warn('Initial backup service health check failed')
+    // })
   }
 
   /**

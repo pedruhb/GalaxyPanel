@@ -140,27 +140,30 @@ class App {
       }
     })
 
-    // Métricas (protegidas)
+    // Métricas (protegidas) - DISABLED TEMPORARILY
     this.app.get('/metrics', async (req, res) => {
       try {
-        // Cache metrics for 30 seconds to avoid excessive health checks
-        const now = Date.now()
-        if (!this.lastMetricsTime || (now - this.lastMetricsTime) > 30000) {
-          this.cachedMetrics = {
-            system: await this.monitoringService.getSystemMetrics(),
-            application: await this.monitoringService.getApplicationMetrics(),
-            timestamp: new Date().toISOString()
-          }
-          this.lastMetricsTime = now
-          Logger.debug('Metrics refreshed and cached')
-        } else {
-          Logger.debug('Returning cached metrics')
-        }
-
-        res.json(this.cachedMetrics)
+        // Temporarily disabled to prevent excessive health checks
+        res.json({
+          system: {
+            cpu: { usage: 0, cores: 0, model: 'Disabled' },
+            memory: { total: 0, used: 0, free: 0, usage_percent: 0 },
+            disk: { total: 0, used: 0, free: 0, usage_percent: 0 },
+            network: { interfaces: [], connections: 0 },
+            process: { pid: process.pid, uptime: 0, memory_usage: 0 }
+          },
+          application: {
+            requests: { total: 0, errors: 0, avg_response_time: 0 },
+            database: { connections: { active: 0, idle: 0, total: 0 } },
+            cache: { hits: 0, misses: 0, hit_rate: 0, keys_count: 0 },
+            users: { active_sessions: 0, total_users: 0, online_users: 0 }
+          },
+          timestamp: new Date().toISOString(),
+          status: 'disabled'
+        })
       } catch (error) {
         res.status(500).json({
-          error: 'Failed to retrieve metrics',
+          error: 'Metrics temporarily disabled',
           timestamp: new Date().toISOString()
         })
       }
