@@ -36,6 +36,30 @@ export declare class BackupService {
     private backupDir;
     constructor();
     /**
+     * Clean expired cache entries
+     */
+    private cleanExpiredCache;
+    /**
+     * Get cached data if valid
+     */
+    private getCache;
+    /**
+     * Set cache data
+     */
+    private setCache;
+    /**
+     * Update circuit breaker state
+     */
+    private updateCircuitBreaker;
+    /**
+     * Update metrics
+     */
+    private updateMetrics;
+    /**
+     * Perform comprehensive health check
+     */
+    private performHealthCheck;
+    /**
      * Inicializar diretório de backups
      */
     initialize(): Promise<void>;
@@ -82,5 +106,21 @@ export declare class BackupService {
      * Retorna null pois o download deve ser feito diretamente do HestiaCP
      */
     getBackupDownloadPath(id: number): Promise<string | null>;
+    /**
+     * Get backup service metrics and health status
+     */
+    getMetrics(): any;
+    /**
+     * Get backup service alerts
+     */
+    getAlerts(): any;
+    /**
+     * Clear backup cache
+     */
+    clearCache(): void;
+    /**
+     * Test backup service connectivity
+     */
+    testConnection(): Promise<any>;
 }
 //# sourceMappingURL=BackupService.d.ts.map

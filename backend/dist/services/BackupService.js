@@ -98,6 +98,109 @@ class BackupService {
         });
     }
     /**
+     * Clean expired cache entries
+     */
+    cleanExpiredCache() {
+        const now = Date.now();
+        for (const [key, entry] of this.cache.entries()) {
+            if (now > entry.timestamp + entry.ttl) {
+                this.cache.delete(key);
+            }
+        }
+    }
+    /**
+     * Get cached data if valid
+     */
+    getCache(key) {
+        if (!this.cacheEnabled)
+            return null;
+        const entry = this.cache.get(key);
+        if (!entry)
+            return null;
+        if (Date.now() > entry.timestamp + entry.ttl) {
+            this.cache.delete(key);
+            return null;
+        }
+        return entry.data;
+    }
+    /**
+     * Set cache data
+     */
+    setCache(key, data, ttl) {
+        if (!this.cacheEnabled)
+            return;
+        this.cache.set(key, {
+            data,
+            timestamp: Date.now(),
+            ttl: ttl || this.cacheTTL
+        });
+    }
+    /**
+     * Update circuit breaker state
+     */
+    updateCircuitBreaker(success) {
+        if (success) {
+            switch (this.circuitBreaker.state) {
+                case 'half-open':
+                    this.circuitBreaker.successCount++;
+                    if (this.circuitBreaker.successCount >= this.circuitBreaker.successThreshold) {
+                        this.circuitBreaker.state = 'closed';
+                        this.circuitBreaker.failures = 0;
+                        logger_1.Logger.info('Backup circuit breaker transitioned to closed state');
+                    }
+                    break;
+                case 'closed':
+                    this.circuitBreaker.failures = Math.max(0, this.circuitBreaker.failures - 1);
+                    break;
+            }
+        }
+        else {
+            this.circuitBreaker.failures++;
+            this.circuitBreaker.lastFailureTime = Date.now();
+            if (this.circuitBreaker.failures >= this.circuitBreaker.failureThreshold) {
+                this.circuitBreaker.state = 'open';
+                logger_1.Logger.warn(`Backup circuit breaker opened after ${this.circuitBreaker.failures} failures`);
+            }
+        }
+    }
+    /**
+     * Update metrics
+     */
+    updateMetrics(startTime, success) {
+        const responseTime = Date.now() - startTime;
+        this.metrics.totalRequests++;
+        if (success) {
+            this.metrics.successfulRequests++;
+        }
+        else {
+            this.metrics.failedRequests++;
+        }
+        this.metrics.averageResponseTime =
+            (this.metrics.averageResponseTime * (this.metrics.totalRequests - 1) + responseTime) / this.metrics.totalRequests;
+        this.updateCircuitBreaker(success);
+    }
+    /**
+     * Perform comprehensive health check
+     */
+    async performHealthCheck() {
+        try {
+            // Test database connectivity
+            await this.db.query('SELECT 1');
+            // Test file system access
+            await this.fileService.ensureDirectory(this.backupDir);
+            // Test log service
+            await this.logService.logAction(1, 'health_check', 'BackupService health check', 'system');
+            this.metrics.isHealthy = true;
+            this.metrics.lastHealthCheck = new Date();
+            logger_1.Logger.debug('Backup service health check passed');
+        }
+        catch (error) {
+            this.metrics.isHealthy = false;
+            this.metrics.lastHealthCheck = new Date();
+            logger_1.Logger.warn('Backup service health check failed:', error);
+        }
+    }
+    /**
      * Inicializar diretório de backups
      */
     async initialize() {
@@ -453,6 +556,108 @@ class BackupService {
         catch (error) {
             logger_1.Logger.error('Erro ao obter caminho de download do backup:', error);
             return null;
+        }
+    }
+    /**
+     * Get backup service metrics and health status
+     */
+    getMetrics() {
+        return {
+            totalRequests: this.metrics.totalRequests,
+            successfulRequests: this.metrics.successfulRequests,
+            failedRequests: this.metrics.failedRequests,
+            successRate: this.metrics.totalRequests > 0 ?
+                (this.metrics.successfulRequests / this.metrics.totalRequests) * 100 : 0,
+            errorRate: this.metrics.totalRequests > 0 ?
+                (this.metrics.failedRequests / this.metrics.totalRequests) * 100 : 0,
+            averageResponseTime: this.metrics.averageResponseTime,
+            circuitBreaker: {
+                state: this.circuitBreaker.state,
+                failures: this.circuitBreaker.failures,
+                failureThreshold: this.circuitBreaker.failureThreshold,
+                recoveryTimeout: this.circuitBreaker.recoveryTimeout,
+                timeSinceLastFailure: Date.now() - this.circuitBreaker.lastFailureTime
+            },
+            cache: {
+                size: this.cache.size,
+                enabled: this.cacheEnabled
+            },
+            health: {
+                status: this.metrics.isHealthy,
+                lastCheck: this.metrics.lastHealthCheck
+            }
+        };
+    }
+    /**
+     * Get backup service alerts
+     */
+    getAlerts() {
+        const alerts = {
+            critical: [],
+            warnings: [],
+            info: []
+        };
+        if (this.circuitBreaker.state === 'open') {
+            alerts.critical.push('Backup circuit breaker is OPEN - service unavailable');
+        }
+        else if (this.circuitBreaker.state === 'half-open') {
+            alerts.warnings.push('Backup circuit breaker is HALF-OPEN - testing recovery');
+        }
+        const errorRate = this.metrics.totalRequests > 0 ?
+            (this.metrics.failedRequests / this.metrics.totalRequests) * 100 : 0;
+        if (errorRate > 50) {
+            alerts.critical.push(`High backup error rate: ${errorRate.toFixed(1)}%`);
+        }
+        else if (errorRate > 20) {
+            alerts.warnings.push(`Elevated backup error rate: ${errorRate.toFixed(1)}%`);
+        }
+        if (this.metrics.averageResponseTime > 10000) {
+            alerts.critical.push(`Slow backup response time: ${this.metrics.averageResponseTime.toFixed(0)}ms`);
+        }
+        else if (this.metrics.averageResponseTime > 5000) {
+            alerts.warnings.push(`Elevated backup response time: ${this.metrics.averageResponseTime.toFixed(0)}ms`);
+        }
+        if (!this.metrics.isHealthy) {
+            alerts.critical.push('Backup service health check failed');
+        }
+        return alerts;
+    }
+    /**
+     * Clear backup cache
+     */
+    clearCache() {
+        this.cache.clear();
+        logger_1.Logger.info('Backup cache cleared');
+    }
+    /**
+     * Test backup service connectivity
+     */
+    async testConnection() {
+        try {
+            await this.db.query('SELECT 1');
+            await this.fileService.ensureDirectory(this.backupDir);
+            await this.logService.logAction(1, 'test', 'BackupService connection test', 'system');
+            return {
+                success: true,
+                message: 'Backup service is healthy',
+                details: {
+                    database: 'connected',
+                    filesystem: 'accessible',
+                    logging: 'functional',
+                    circuitBreaker: this.circuitBreaker.state,
+                    metrics: this.getMetrics()
+                }
+            };
+        }
+        catch (error) {
+            return {
+                success: false,
+                message: `Backup service test failed: ${error.message}`,
+                details: {
+                    error: error.message,
+                    circuitBreaker: this.circuitBreaker.state
+                }
+            };
         }
     }
 }

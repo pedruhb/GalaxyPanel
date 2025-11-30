@@ -254,6 +254,7 @@ const requestTimeout = (timeoutMs = 30000) => {
             clearTimeout(timeout);
         });
         next();
+        return;
     };
 };
 exports.requestTimeout = requestTimeout;
