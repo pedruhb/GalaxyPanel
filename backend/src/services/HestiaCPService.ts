@@ -501,7 +501,7 @@ export class HestiaCPService {
       return this.executeCommandDirect(cmd, params)
     } else {
       Logger.debug(`Using API for HestiaCP command: ${cmd}`)
-      return this.executeCommand(cmd, params)
+      return this.makeRequest(cmd, params)
     }
   }
 
