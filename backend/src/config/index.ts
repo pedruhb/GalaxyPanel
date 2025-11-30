@@ -52,6 +52,7 @@ export interface AppConfig {
     maxFileSize: number;
   };
   logLevel: string;
+  corsEnabled: boolean;
   corsOrigins: string[];
   rateLimit: {
     windowMs: number;
@@ -122,6 +123,7 @@ const config: AppConfig = {
     maxFileSize: parseInt(process.env.DATABASE_MAX_FILE_SIZE || '52428800'), // 50MB
   },
   logLevel: process.env.LOG_LEVEL || 'info',
+  corsEnabled: process.env.CORS_ENABLED !== 'false', // Default: true
   corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:8080,http://localhost:3000').split(','),
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'), // 15 minutes

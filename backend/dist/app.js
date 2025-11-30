@@ -42,13 +42,19 @@ class App {
             },
             crossOriginEmbedderPolicy: false
         }));
-        // CORS
-        this.app.use((0, cors_1.default)({
-            origin: config_1.config.corsOrigins,
-            credentials: true,
-            methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-            allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-        }));
+        // CORS - Configurável
+        if (config_1.config.corsEnabled) {
+            this.app.use((0, cors_1.default)({
+                origin: config_1.config.corsOrigins,
+                credentials: true,
+                methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+                allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+            }));
+            logger_1.Logger.info(`🔒 CORS habilitado - Origins: ${config_1.config.corsOrigins.join(', ')}`);
+        }
+        else {
+            logger_1.Logger.info(`🌐 CORS desabilitado - API pública`);
+        }
         // Compressão
         this.app.use((0, compression_1.default)({
             level: 6,
@@ -215,7 +221,6 @@ class App {
                 logger_1.Logger.info(`📊 Health check: http://localhost:${port}/health`);
                 logger_1.Logger.info(`📈 Métricas: http://localhost:${port}/metrics`);
                 logger_1.Logger.info(`🌍 Ambiente: ${config_1.config.NODE_ENV || 'development'}`);
-                logger_1.Logger.info(`🔒 CORS Origins: ${config_1.config.corsOrigins.join(', ')}`);
             });
         }
         catch (error) {

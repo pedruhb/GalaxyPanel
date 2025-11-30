@@ -60,13 +60,18 @@ class App {
       crossOriginEmbedderPolicy: false
     }))
 
-    // CORS
-    this.app.use(cors({
-      origin: config.corsOrigins,
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-    }))
+    // CORS - Configurável
+    if (config.corsEnabled) {
+      this.app.use(cors({
+        origin: config.corsOrigins,
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+      }))
+      Logger.info(`🔒 CORS habilitado - Origins: ${config.corsOrigins.join(', ')}`)
+    } else {
+      Logger.info(`🌐 CORS desabilitado - API pública`)
+    }
 
     // Compressão
     this.app.use(compression({
@@ -252,7 +257,6 @@ class App {
         Logger.info(`📊 Health check: http://localhost:${port}/health`)
         Logger.info(`📈 Métricas: http://localhost:${port}/metrics`)
         Logger.info(`🌍 Ambiente: ${config.NODE_ENV || 'development'}`)
-        Logger.info(`🔒 CORS Origins: ${config.corsOrigins.join(', ')}`)
       })
     } catch (error) {
       Logger.error('Erro ao iniciar servidor:', error)

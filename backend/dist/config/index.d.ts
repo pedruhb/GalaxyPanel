@@ -48,6 +48,7 @@ export interface AppConfig {
         maxFileSize: number;
     };
     logLevel: string;
+    corsEnabled: boolean;
     corsOrigins: string[];
     rateLimit: {
         windowMs: number;
