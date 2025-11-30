@@ -43,7 +43,6 @@ const logger_1 = require("@/utils/logger");
 const CacheService_1 = require("./CacheService");
 class MonitoringService {
     constructor() {
-        this.db = database_1.default.getInstance();
         this.cache = CacheService_1.CacheService.getInstance();
         this.startTime = Date.now();
         this.requestCount = 0;
@@ -195,10 +194,11 @@ class MonitoringService {
      */
     async getUserStats() {
         try {
+            const db = database_1.default.getInstance();
             const [activeResult, totalResult, onlineResult] = await Promise.all([
-                this.db.query('SELECT COUNT(*) as count FROM user_sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)'),
-                this.db.query('SELECT COUNT(*) as count FROM users'),
-                this.db.query('SELECT COUNT(*) as count FROM users WHERE online = 1')
+                db.query('SELECT COUNT(*) as count FROM user_sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)'),
+                db.query('SELECT COUNT(*) as count FROM users'),
+                db.query('SELECT COUNT(*) as count FROM users WHERE online = 1')
             ]);
             return {
                 active_sessions: activeResult[0].count,
@@ -220,12 +220,13 @@ class MonitoringService {
      */
     async saveMetrics() {
         try {
+            const db = database_1.default.getInstance();
             const [systemMetrics, appMetrics] = await Promise.all([
                 this.getSystemMetrics(),
                 this.getApplicationMetrics()
             ]);
             // Salvar métricas do sistema
-            await this.db.query(`
+            await db.query(`
         INSERT INTO system_metrics
         (timestamp, cpu_usage, cpu_cores, memory_total, memory_used, memory_free,
          disk_total, disk_used, disk_free, network_connections, process_uptime, process_memory)
@@ -245,7 +246,7 @@ class MonitoringService {
                 systemMetrics.process.memory_usage
             ]);
             // Salvar métricas da aplicação
-            await this.db.query(`
+            await db.query(`
         INSERT INTO application_metrics
         (timestamp, requests_total, requests_errors, response_time_avg, db_connections_active,
          db_connections_idle, db_connections_total, db_queries_per_second, cache_hits, cache_misses,
@@ -278,11 +279,12 @@ class MonitoringService {
      */
     async getMetricsHistory(hours = 24) {
         try {
+            const db = database_1.default.getInstance();
             const cutoffDate = new Date();
             cutoffDate.setHours(cutoffDate.getHours() - hours);
             const [systemMetrics, appMetrics] = await Promise.all([
-                this.db.query('SELECT * FROM system_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate]),
-                this.db.query('SELECT * FROM application_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate])
+                db.query('SELECT * FROM system_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate]),
+                db.query('SELECT * FROM application_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate])
             ]);
             return {
                 system: systemMetrics.map(row => ({
@@ -358,7 +360,8 @@ class MonitoringService {
         const checks = {};
         try {
             // Verificar banco de dados
-            await this.db.query('SELECT 1');
+            const db = database_1.default.getInstance();
+            await db.query('SELECT 1');
             checks.database = { status: 'ok' };
         }
         catch (error) {

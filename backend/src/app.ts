@@ -31,6 +31,8 @@ import { MonitoringService } from './services/MonitoringService'
 class App {
   public app: express.Application
   private monitoringService: MonitoringService
+  private cachedMetrics: any = null
+  private lastMetricsTime: number = 0
 
   constructor() {
     this.app = express()
@@ -141,14 +143,21 @@ class App {
     // Métricas (protegidas)
     this.app.get('/metrics', async (req, res) => {
       try {
-        const systemMetrics = await this.monitoringService.getSystemMetrics()
-        const appMetrics = await this.monitoringService.getApplicationMetrics()
+        // Cache metrics for 30 seconds to avoid excessive health checks
+        const now = Date.now()
+        if (!this.lastMetricsTime || (now - this.lastMetricsTime) > 30000) {
+          this.cachedMetrics = {
+            system: await this.monitoringService.getSystemMetrics(),
+            application: await this.monitoringService.getApplicationMetrics(),
+            timestamp: new Date().toISOString()
+          }
+          this.lastMetricsTime = now
+          Logger.debug('Metrics refreshed and cached')
+        } else {
+          Logger.debug('Returning cached metrics')
+        }
 
-        res.json({
-          system: systemMetrics,
-          application: appMetrics,
-          timestamp: new Date().toISOString()
-        })
+        res.json(this.cachedMetrics)
       } catch (error) {
         res.status(500).json({
           error: 'Failed to retrieve metrics',

@@ -58,7 +58,6 @@ export interface ApplicationMetrics {
     };
 }
 export declare class MonitoringService {
-    private db;
     private cache;
     private startTime;
     private requestCount;

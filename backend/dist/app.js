@@ -18,6 +18,8 @@ const requestLogger_1 = require("./middleware/requestLogger");
 const MonitoringService_1 = require("./services/MonitoringService");
 class App {
     constructor() {
+        this.cachedMetrics = null;
+        this.lastMetricsTime = 0;
         this.app = (0, express_1.default)();
         this.monitoringService = new MonitoringService_1.MonitoringService();
         this.initializeMiddlewares();
@@ -114,13 +116,21 @@ class App {
         // Métricas (protegidas)
         this.app.get('/metrics', async (req, res) => {
             try {
-                const systemMetrics = await this.monitoringService.getSystemMetrics();
-                const appMetrics = await this.monitoringService.getApplicationMetrics();
-                res.json({
-                    system: systemMetrics,
-                    application: appMetrics,
-                    timestamp: new Date().toISOString()
-                });
+                // Cache metrics for 30 seconds to avoid excessive health checks
+                const now = Date.now();
+                if (!this.lastMetricsTime || (now - this.lastMetricsTime) > 30000) {
+                    this.cachedMetrics = {
+                        system: await this.monitoringService.getSystemMetrics(),
+                        application: await this.monitoringService.getApplicationMetrics(),
+                        timestamp: new Date().toISOString()
+                    };
+                    this.lastMetricsTime = now;
+                    logger_1.Logger.debug('Metrics refreshed and cached');
+                }
+                else {
+                    logger_1.Logger.debug('Returning cached metrics');
+                }
+                res.json(this.cachedMetrics);
             }
             catch (error) {
                 res.status(500).json({

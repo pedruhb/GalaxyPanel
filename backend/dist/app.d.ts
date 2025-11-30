@@ -2,6 +2,8 @@ import express from 'express';
 declare class App {
     app: express.Application;
     private monitoringService;
+    private cachedMetrics;
+    private lastMetricsTime;
     constructor();
     private initializeMiddlewares;
     private initializeRoutes;
