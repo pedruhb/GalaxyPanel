@@ -91,7 +91,7 @@ const consoleFormat = winston.format.combine(
     if (info.requestId) output += ` req:${info.requestId}`
     if (info.duration) output += ` ${info.duration}ms`
     if (info.statusCode) output += ` status:${info.statusCode}`
-    if (info.error) output += `\n  Error: ${info.error.message}`
+    if (info.error && info.error instanceof Error) output += `\n  Error: ${info.error.message}`
 
     return output
   })
