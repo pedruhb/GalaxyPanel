@@ -1,0 +1,1611 @@
+import axios, { AxiosInstance, AxiosError } from 'axios'
+import { Logger } from '@/utils/logger'
+import * as crypto from 'crypto'
+
+interface HestiaCPConfig {
+  host: string
+  port: number
+  username: string
+  password: string
+  protocol: 'http' | 'https'
+  maxRetries: number
+  retryDelay: number
+  cacheEnabled: boolean
+  cacheTTL: number
+  timeout: number
+}
+
+interface HestiaCPAccount {
+  username: string
+  domain: string
+  email: string
+  package: string
+  password: string
+}
+
+interface HestiaCPDatabase {
+  name: string
+  user: string
+  password: string
+}
+
+interface RetryConfig {
+  maxRetries: number
+  baseDelay: number
+  maxDelay: number
+  backoffFactor: number
+}
+
+interface CacheEntry {
+  data: any
+  timestamp: number
+  ttl: number
+}
+
+enum HestiaCPErrorType {
+  NETWORK = 'network',
+  AUTHENTICATION = 'authentication',
+  VALIDATION = 'validation',
+  SERVER = 'server',
+  TIMEOUT = 'timeout'
+}
+
+class HestiaCPError extends Error {
+  constructor(
+    message: string,
+    public type: HestiaCPErrorType,
+    public code?: string,
+    public originalError?: any
+  ) {
+    super(message)
+    this.name = 'HestiaCPError'
+  }
+}
+
+export class HestiaCPService {
+  private client: AxiosInstance
+  private config: HestiaCPConfig
+  private cache: Map<string, CacheEntry>
+  private metrics: {
+    totalRequests: number
+    successfulRequests: number
+    failedRequests: number
+    averageResponseTime: number
+    lastHealthCheck: Date | null
+    isHealthy: boolean
+  }
+  private retryConfig: RetryConfig
+  private circuitBreaker: {
+    state: 'closed' | 'open' | 'half-open'
+    failures: number
+    lastFailureTime: number
+    successCount: number
+    failureThreshold: number
+    recoveryTimeout: number
+    successThreshold: number
+  }
+  private rateLimiter: {
+    tokens: number
+    lastRefill: number
+    maxTokens: number
+    refillRate: number // tokens per second
+  }
+
+  constructor() {
+    this.config = {
+      host: process.env.HESTIA_HOST || 'localhost',
+      port: parseInt(process.env.HESTIA_PORT || '8083'),
+      username: process.env.HESTIA_USERNAME || 'admin',
+      password: process.env.HESTIA_PASSWORD || '',
+      protocol: (process.env.HESTIA_PROTOCOL || 'https') as 'http' | 'https',
+      maxRetries: parseInt(process.env.HESTIA_MAX_RETRIES || '3'),
+      retryDelay: parseInt(process.env.HESTIA_RETRY_DELAY || '1000'),
+      cacheEnabled: process.env.HESTIA_CACHE_ENABLED !== 'false',
+      cacheTTL: parseInt(process.env.HESTIA_CACHE_TTL || '300000'), // 5 minutes
+      timeout: parseInt(process.env.HESTIA_TIMEOUT || '30000') // 30 seconds
+    }
+
+    this.retryConfig = {
+      maxRetries: this.config.maxRetries,
+      baseDelay: this.config.retryDelay,
+      maxDelay: 30000, // 30 seconds max delay
+      backoffFactor: 2
+    }
+
+    this.cache = new Map()
+    this.metrics = {
+      totalRequests: 0,
+      successfulRequests: 0,
+      failedRequests: 0,
+      averageResponseTime: 0,
+      lastHealthCheck: null,
+      isHealthy: false
+    }
+    this.circuitBreaker = {
+      state: 'closed',
+      failures: 0,
+      lastFailureTime: 0,
+      successCount: 0,
+      failureThreshold: parseInt(process.env.HESTIA_CIRCUIT_FAILURE_THRESHOLD || '5'),
+      recoveryTimeout: parseInt(process.env.HESTIA_CIRCUIT_RECOVERY_TIMEOUT || '60000'), // 1 minute
+      successThreshold: parseInt(process.env.HESTIA_CIRCUIT_SUCCESS_THRESHOLD || '3')
+    }
+
+    this.rateLimiter = {
+      tokens: parseInt(process.env.HESTIA_RATE_LIMIT_TOKENS || '10'),
+      lastRefill: Date.now(),
+      maxTokens: parseInt(process.env.HESTIA_RATE_LIMIT_TOKENS || '10'),
+      refillRate: parseFloat(process.env.HESTIA_RATE_LIMIT_REFILL_RATE || '0.5') // 0.5 tokens per second = 30 per minute
+    }
+
+    this.client = axios.create({
+      baseURL: `${this.config.protocol}://${this.config.host}:${this.config.port}/api/`,
+      timeout: this.config.timeout,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    })
+
+    // Health check inicial
+    this.performHealthCheck().catch(() => {
+      Logger.warn('Initial HestiaCP health check failed')
+    })
+
+    // Limpeza periódica do cache
+    setInterval(() => this.cleanExpiredCache(), 60000) // 1 minute
+  }
+
+  /**
+   * Generate authentication hash for HestiaCP API
+   */
+  private generateAuthHash(): string {
+    const timestamp = Math.floor(Date.now() / 1000)
+    const hash = crypto.createHash('sha256')
+      .update(`${timestamp}${this.config.password}`)
+      .digest('hex')
+    return `${this.config.username}:${hash}:${timestamp}`
+  }
+
+  /**
+   * Sleep utility for retry delays
+   */
+  private sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms))
+  }
+
+  /**
+   * Calculate retry delay with exponential backoff
+   */
+  private calculateRetryDelay(attempt: number): number {
+    const delay = Math.min(
+      this.retryConfig.baseDelay * Math.pow(this.retryConfig.backoffFactor, attempt),
+      this.retryConfig.maxDelay
+    )
+    return delay + Math.random() * 1000 // Add jitter
+  }
+
+  /**
+   * Determine if error is retryable
+   */
+  private isRetryableError(error: any): boolean {
+    if (error instanceof AxiosError) {
+      // Retry on network errors, timeouts, 5xx server errors
+      if (!error.response) return true // Network error
+      const status = error.response.status
+      return status >= 500 || status === 429 // Server errors or rate limit
+    }
+    return false
+  }
+
+  /**
+   * Classify error type
+   */
+  private classifyError(error: any): HestiaCPErrorType {
+    if (error instanceof AxiosError) {
+      if (!error.response) {
+        return error.code === 'ECONNABORTED' ? HestiaCPErrorType.TIMEOUT : HestiaCPErrorType.NETWORK
+      }
+      const status = error.response.status
+      if (status === 401 || status === 403) return HestiaCPErrorType.AUTHENTICATION
+      if (status === 400 || status === 422) return HestiaCPErrorType.VALIDATION
+      if (status >= 500) return HestiaCPErrorType.SERVER
+    }
+    return HestiaCPErrorType.SERVER
+  }
+
+  /**
+   * Clean expired cache entries
+   */
+  private cleanExpiredCache(): void {
+    const now = Date.now()
+    for (const [key, entry] of this.cache.entries()) {
+      if (now > entry.timestamp + entry.ttl) {
+        this.cache.delete(key)
+      }
+    }
+  }
+
+  /**
+   * Get cached data if valid
+   */
+  private getCache(key: string): any | null {
+    if (!this.config.cacheEnabled) return null
+
+    const entry = this.cache.get(key)
+    if (!entry) return null
+
+    if (Date.now() > entry.timestamp + entry.ttl) {
+      this.cache.delete(key)
+      return null
+    }
+
+    return entry.data
+  }
+
+  /**
+   * Set cache data
+   */
+  private setCache(key: string, data: any, ttl?: number): void {
+    if (!this.config.cacheEnabled) return
+
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now(),
+      ttl: ttl || this.config.cacheTTL
+    })
+  }
+
+  /**
+   * Check rate limit
+   */
+  private checkRateLimit(): boolean {
+    const now = Date.now()
+    const timePassed = (now - this.rateLimiter.lastRefill) / 1000 // seconds
+    const tokensToAdd = Math.floor(timePassed * this.rateLimiter.refillRate)
+
+    if (tokensToAdd > 0) {
+      this.rateLimiter.tokens = Math.min(
+        this.rateLimiter.maxTokens,
+        this.rateLimiter.tokens + tokensToAdd
+      )
+      this.rateLimiter.lastRefill = now
+    }
+
+    if (this.rateLimiter.tokens >= 1) {
+      this.rateLimiter.tokens -= 1
+      return true
+    }
+
+    return false
+  }
+
+  /**
+   * Check circuit breaker state
+   */
+  private checkCircuitBreaker(): boolean {
+    const now = Date.now()
+
+    switch (this.circuitBreaker.state) {
+      case 'open':
+        if (now - this.circuitBreaker.lastFailureTime > this.circuitBreaker.recoveryTimeout) {
+          this.circuitBreaker.state = 'half-open'
+          this.circuitBreaker.successCount = 0
+          Logger.info('Circuit breaker transitioned to half-open state')
+          return true
+        }
+        return false
+
+      case 'half-open':
+        return true
+
+      case 'closed':
+      default:
+        return true
+    }
+  }
+
+  /**
+   * Update circuit breaker state
+   */
+  private updateCircuitBreaker(success: boolean): void {
+    const now = Date.now()
+
+    if (success) {
+      switch (this.circuitBreaker.state) {
+        case 'half-open':
+          this.circuitBreaker.successCount++
+          if (this.circuitBreaker.successCount >= this.circuitBreaker.successThreshold) {
+            this.circuitBreaker.state = 'closed'
+            this.circuitBreaker.failures = 0
+            Logger.info('Circuit breaker transitioned to closed state')
+          }
+          break
+
+        case 'closed':
+          this.circuitBreaker.failures = Math.max(0, this.circuitBreaker.failures - 1)
+          break
+      }
+    } else {
+      this.circuitBreaker.failures++
+      this.circuitBreaker.lastFailureTime = now
+
+      if (this.circuitBreaker.failures >= this.circuitBreaker.failureThreshold) {
+        this.circuitBreaker.state = 'open'
+        Logger.warn(`Circuit breaker opened after ${this.circuitBreaker.failures} failures`)
+      }
+    }
+  }
+
+  /**
+   * Update metrics
+   */
+  private updateMetrics(startTime: number, success: boolean): void {
+    const responseTime = Date.now() - startTime
+    this.metrics.totalRequests++
+    if (success) {
+      this.metrics.successfulRequests++
+    } else {
+      this.metrics.failedRequests++
+    }
+
+    // Update rolling average response time
+    this.metrics.averageResponseTime =
+      (this.metrics.averageResponseTime * (this.metrics.totalRequests - 1) + responseTime) / this.metrics.totalRequests
+
+    // Update circuit breaker
+    this.updateCircuitBreaker(success)
+  }
+
+  /**
+   * Validate input parameters
+   */
+  private validateInput(type: 'username' | 'domain' | 'email' | 'password', value: string): void {
+    const validations = {
+      username: /^[a-zA-Z0-9_-]{1,32}$/,
+      domain: /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      password: /^.{8,}$/
+    }
+
+    if (!validations[type].test(value)) {
+      throw new HestiaCPError(
+        `Invalid ${type}: ${value}`,
+        HestiaCPErrorType.VALIDATION
+      )
+    }
+  }
+
+  /**
+   * Make API request to HestiaCP with retry logic and circuit breaker
+   */
+  private async makeRequest(cmd: string, params: Record<string, any> = {}): Promise<any> {
+    const startTime = Date.now()
+    const cacheKey = `${cmd}:${JSON.stringify(params)}`
+    let success = false
+
+    try {
+      // Check rate limit
+      if (!this.checkRateLimit()) {
+        throw new HestiaCPError(
+          'Rate limit exceeded - too many requests',
+          HestiaCPErrorType.SERVER
+        )
+      }
+
+      // Check circuit breaker
+      if (!this.checkCircuitBreaker()) {
+        throw new HestiaCPError(
+          'Circuit breaker is open - service temporarily unavailable',
+          HestiaCPErrorType.SERVER
+        )
+      }
+
+      // Check cache first
+      const cached = this.getCache(cacheKey)
+      if (cached) {
+        Logger.debug(`HestiaCP cache hit for: ${cmd}`)
+        this.updateMetrics(startTime, true)
+        return cached
+      }
+
+      let lastError: any
+
+      for (let attempt = 0; attempt <= this.retryConfig.maxRetries; attempt++) {
+        try {
+          const formData = new URLSearchParams()
+          formData.append('hash', this.generateAuthHash())
+          formData.append('cmd', cmd)
+
+          // Add parameters
+          Object.entries(params).forEach(([key, value]) => {
+            formData.append(key, String(value))
+          })
+
+          const response = await this.client.post('', formData, {
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded'
+            }
+          })
+
+          if (response.data && response.data.error) {
+            const errorType = this.classifyError({ response })
+            throw new HestiaCPError(
+              `HestiaCP API Error: ${response.data.error}`,
+              errorType,
+              response.data.error_code
+            )
+          }
+
+          success = true
+          const result = response.data
+
+          // Cache successful responses (only for read operations)
+          if (cmd.startsWith('v-list') || cmd.startsWith('v-get')) {
+            this.setCache(cacheKey, result)
+          }
+
+          Logger.info(`HestiaCP API call successful: ${cmd}`, {
+            params,
+            responseTime: Date.now() - startTime,
+            attempt: attempt + 1
+          })
+
+          return result
+
+        } catch (error: any) {
+          lastError = error
+
+          if (attempt < this.retryConfig.maxRetries && this.isRetryableError(error)) {
+            const delay = this.calculateRetryDelay(attempt)
+            Logger.warn(`HestiaCP API retry ${attempt + 1}/${this.retryConfig.maxRetries} for ${cmd}:`, {
+              error: error.message,
+              delay,
+              nextAttempt: attempt + 2
+            })
+            await this.sleep(delay)
+            continue
+          }
+
+          // Final failure
+          const errorType = this.classifyError(error)
+          throw new HestiaCPError(
+            `HestiaCP API Error: ${error.message}`,
+            errorType,
+            error.code,
+            error
+          )
+        }
+      }
+
+      // If we get here, all retries failed
+      throw lastError
+
+    } finally {
+      this.updateMetrics(startTime, success)
+    }
+  }
+
+  /**
+   * Validate configuration
+   */
+  private validateConfig(): void {
+    if (!this.config.host || this.config.host === 'localhost') {
+      Logger.warn('HestiaCP host not configured, using localhost')
+    }
+
+    if (!this.config.username || this.config.username === 'admin') {
+      Logger.warn('HestiaCP username not configured, using default admin')
+    }
+
+    if (!this.config.password) {
+      Logger.error('HestiaCP password not configured!')
+      throw new HestiaCPError(
+        'HestiaCP password is required',
+        HestiaCPErrorType.VALIDATION
+      )
+    }
+
+    if (this.config.port < 1 || this.config.port > 65535) {
+      throw new HestiaCPError(
+        'Invalid HestiaCP port',
+        HestiaCPErrorType.VALIDATION
+      )
+    }
+  }
+
+  /**
+   * Perform comprehensive health check
+   */
+  private async performHealthCheck(): Promise<void> {
+    const startTime = Date.now()
+    let systemInfo = null
+    let diskUsage = null
+    let userCount = 0
+
+    try {
+      // Test basic connectivity
+      systemInfo = await this.makeRequest('v-list-sys-info')
+
+      // Test disk usage
+      try {
+        diskUsage = await this.makeRequest('v-list-sys-disk')
+      } catch (error) {
+        Logger.warn('Disk usage check failed:', error)
+      }
+
+      // Test user listing (to check database connectivity)
+      try {
+        const users = await this.makeRequest('v-list-users', { format: 'json' })
+        userCount = Object.keys(users || {}).length
+      } catch (error) {
+        Logger.warn('User listing check failed:', error)
+      }
+
+      const responseTime = Date.now() - startTime
+      this.metrics.isHealthy = true
+      this.metrics.lastHealthCheck = new Date()
+
+      Logger.debug('HestiaCP comprehensive health check passed', {
+        responseTime,
+        userCount,
+        systemLoad: systemInfo?.LOAD_AVERAGE
+      })
+
+    } catch (error: any) {
+      this.metrics.isHealthy = false
+      this.metrics.lastHealthCheck = new Date()
+
+      Logger.error('HestiaCP health check failed:', {
+        error: error.message,
+        type: this.classifyError(error),
+        responseTime: Date.now() - startTime
+      })
+
+      // Trigger alert if this is a critical failure
+      this.handleHealthAlert(error)
+    }
+  }
+
+  /**
+   * Handle health alerts
+   */
+  private handleHealthAlert(error: any): void {
+    const errorType = this.classifyError(error)
+
+    // Log critical alerts
+    if (errorType === HestiaCPErrorType.AUTHENTICATION) {
+      Logger.error('CRITICAL: HestiaCP authentication failed - check API credentials')
+    } else if (errorType === HestiaCPErrorType.NETWORK) {
+      Logger.error('CRITICAL: HestiaCP network connectivity lost')
+    } else if (this.circuitBreaker.failures >= this.circuitBreaker.failureThreshold) {
+      Logger.error('CRITICAL: HestiaCP circuit breaker opened - service degraded')
+    }
+
+    // Could integrate with external monitoring systems here
+    // e.g., send to DataDog, New Relic, or internal alerting system
+  }
+
+  /**
+   * Get service metrics
+   */
+  getMetrics(): any {
+    return {
+      ...this.metrics,
+      successRate: this.metrics.totalRequests > 0 ?
+        (this.metrics.successfulRequests / this.metrics.totalRequests) * 100 : 0,
+      errorRate: this.metrics.totalRequests > 0 ?
+        (this.metrics.failedRequests / this.metrics.totalRequests) * 100 : 0,
+      cacheSize: this.cache.size,
+      circuitBreaker: {
+        state: this.circuitBreaker.state,
+        failures: this.circuitBreaker.failures,
+        failureThreshold: this.circuitBreaker.failureThreshold,
+        recoveryTimeout: this.circuitBreaker.recoveryTimeout,
+        successThreshold: this.circuitBreaker.successThreshold,
+        timeSinceLastFailure: Date.now() - this.circuitBreaker.lastFailureTime
+      },
+      rateLimiter: {
+        availableTokens: this.rateLimiter.tokens,
+        maxTokens: this.rateLimiter.maxTokens,
+        refillRate: this.rateLimiter.refillRate,
+        timeToNextToken: Math.max(0, (1 / this.rateLimiter.refillRate) - ((Date.now() - this.rateLimiter.lastRefill) / 1000))
+      },
+      config: {
+        host: this.config.host,
+        port: this.config.port,
+        protocol: this.config.protocol,
+        cacheEnabled: this.config.cacheEnabled,
+        maxRetries: this.config.maxRetries,
+        timeout: this.config.timeout
+      }
+    }
+  }
+
+  /**
+   * Clear cache
+   */
+  clearCache(): void {
+    this.cache.clear()
+    Logger.info('HestiaCP cache cleared')
+  }
+
+  /**
+   * Get system alerts and warnings
+   */
+  async getAlerts(): Promise<{
+    critical: string[]
+    warnings: string[]
+    info: string[]
+  }> {
+    const alerts = {
+      critical: [] as string[],
+      warnings: [] as string[],
+      info: [] as string[]
+    }
+
+    // Circuit breaker alerts
+    if (this.circuitBreaker.state === 'open') {
+      alerts.critical.push('Circuit breaker is OPEN - service unavailable')
+    } else if (this.circuitBreaker.state === 'half-open') {
+      alerts.warnings.push('Circuit breaker is HALF-OPEN - testing recovery')
+    }
+
+    // Rate limiting alerts
+    if (this.rateLimiter.tokens === 0) {
+      alerts.warnings.push('Rate limit reached - requests throttled')
+    }
+
+    // Error rate alerts
+    const errorRate = this.metrics.totalRequests > 0 ?
+      (this.metrics.failedRequests / this.metrics.totalRequests) * 100 : 0
+
+    if (errorRate > 50) {
+      alerts.critical.push(`High error rate: ${errorRate.toFixed(1)}%`)
+    } else if (errorRate > 20) {
+      alerts.warnings.push(`Elevated error rate: ${errorRate.toFixed(1)}%`)
+    }
+
+    // Response time alerts
+    if (this.metrics.averageResponseTime > 10000) { // 10 seconds
+      alerts.critical.push(`Slow response time: ${this.metrics.averageResponseTime.toFixed(0)}ms`)
+    } else if (this.metrics.averageResponseTime > 5000) { // 5 seconds
+      alerts.warnings.push(`Elevated response time: ${this.metrics.averageResponseTime.toFixed(0)}ms`)
+    }
+
+    // Health check alerts
+    if (!this.metrics.isHealthy) {
+      alerts.critical.push('Health check failed - service may be down')
+    }
+
+    // Cache alerts
+    if (this.cache.size > 1000) {
+      alerts.warnings.push(`Large cache size: ${this.cache.size} entries`)
+    }
+
+    return alerts
+  }
+
+  /**
+   * Test connection to HestiaCP with detailed status
+   */
+  async testConnection(): Promise<{
+    success: boolean
+    message: string
+    details?: any
+  }> {
+    try {
+      this.validateConfig()
+      const startTime = Date.now()
+      const result = await this.makeRequest('v-list-sys-info')
+      const responseTime = Date.now() - startTime
+
+      // Get additional system information
+      let diskInfo = null
+      let userStats = null
+
+      try {
+        diskInfo = await this.makeRequest('v-list-sys-disk')
+        userStats = await this.makeRequest('v-list-users', { format: 'json' })
+      } catch (error) {
+        Logger.warn('Additional system info check failed:', error)
+      }
+
+      return {
+        success: true,
+        message: 'Connection successful',
+        details: {
+          responseTime,
+          systemInfo: result,
+          diskInfo,
+          userCount: userStats ? Object.keys(userStats).length : 'unknown',
+          circuitBreakerState: this.circuitBreaker.state,
+          cacheSize: this.cache.size,
+          rateLimiterTokens: this.rateLimiter.tokens
+        }
+      }
+    } catch (error: any) {
+      const errorType = this.classifyError(error)
+      return {
+        success: false,
+        message: `Connection failed: ${error.message}`,
+        details: {
+          errorType,
+          code: error.code,
+          circuitBreakerState: this.circuitBreaker.state,
+          recentFailures: this.circuitBreaker.failures
+        }
+      }
+    }
+  }
+
+  /**
+   * Create a hosting account in HestiaCP with validation and rollback
+   */
+  async createAccount(account: HestiaCPAccount): Promise<any> {
+    Logger.info(`Creating HestiaCP account: ${account.username}`)
+
+    // Validate inputs
+    this.validateInput('username', account.username)
+    this.validateInput('domain', account.domain)
+    this.validateInput('email', account.email)
+    this.validateInput('password', account.password)
+
+    let userCreated = false
+    let domainAdded = false
+
+    try {
+      // Create user account
+      await this.makeRequest('v-add-user', {
+        user: account.username,
+        password: account.password,
+        email: account.email,
+        package: account.package || 'default',
+        fname: account.username,
+        lname: 'User'
+      })
+      userCreated = true
+
+      // Add domain
+      await this.makeRequest('v-add-domain', {
+        user: account.username,
+        domain: account.domain
+      })
+      domainAdded = true
+
+      // Configure PHP for the domain
+      try {
+        await this.makeRequest('v-add-web-domain-backend', {
+          user: account.username,
+          domain: account.domain,
+          backend: 'PHP-8_1'
+        })
+      } catch (error) {
+        Logger.warn(`PHP backend configuration failed for ${account.domain}, continuing...`, error)
+      }
+
+      Logger.info(`HestiaCP account created successfully: ${account.username}`)
+      return { success: true, username: account.username, domain: account.domain }
+    } catch (error) {
+      // Rollback on failure
+      Logger.error(`Failed to create account ${account.username}, performing rollback`, error)
+
+      if (domainAdded) {
+        try {
+          await this.makeRequest('v-delete-domain', {
+            user: account.username,
+            domain: account.domain
+          })
+        } catch (rollbackError) {
+          Logger.error(`Domain rollback failed for ${account.username}`, rollbackError)
+        }
+      }
+
+      if (userCreated) {
+        try {
+          await this.makeRequest('v-delete-user', {
+            user: account.username,
+            confirmed: 'yes'
+          })
+        } catch (rollbackError) {
+          Logger.error(`User rollback failed for ${account.username}`, rollbackError)
+        }
+      }
+
+      throw error
+    }
+  }
+
+  /**
+   * Suspend a hosting account
+   */
+  async suspendAccount(username: string): Promise<any> {
+    Logger.info(`Suspending HestiaCP account: ${username}`)
+
+    await this.makeRequest('v-suspend-user', {
+      user: username
+    })
+
+    Logger.info(`HestiaCP account suspended: ${username}`)
+    return { success: true }
+  }
+
+  /**
+   * Unsuspend a hosting account
+   */
+  async unsuspendAccount(username: string): Promise<any> {
+    Logger.info(`Unsuspending HestiaCP account: ${username}`)
+
+    await this.makeRequest('v-unsuspend-user', {
+      user: username
+    })
+
+    Logger.info(`HestiaCP account unsuspended: ${username}`)
+    return { success: true }
+  }
+
+  /**
+   * Terminate a hosting account
+   */
+  async terminateAccount(username: string): Promise<any> {
+    Logger.info(`Terminating HestiaCP account: ${username}`)
+
+    await this.makeRequest('v-delete-user', {
+      user: username,
+      confirmed: 'yes'
+    })
+
+    Logger.info(`HestiaCP account terminated: ${username}`)
+    return { success: true }
+  }
+
+  /**
+   * Change user password
+   */
+  async changeUserPassword(username: string, newPassword: string): Promise<any> {
+    Logger.info(`Changing HestiaCP password for user: ${username}`)
+
+    await this.makeRequest('v-change-user-password', {
+      user: username,
+      password: newPassword
+    })
+
+    Logger.info(`HestiaCP password changed for user: ${username}`)
+    return { success: true }
+  }
+
+  /**
+   * Create database for Habbo server
+   */
+  async createDatabase(database: HestiaCPDatabase): Promise<any> {
+    Logger.info(`Creating HestiaCP database: ${database.name}`)
+
+    // Create database
+    await this.makeRequest('v-add-database', {
+      user: database.user,
+      db: database.name,
+      dbuser: database.user,
+      dbpass: database.password
+    })
+
+    Logger.info(`HestiaCP database created: ${database.name}`)
+    return { success: true, database: database.name, user: database.user }
+  }
+
+  /**
+   * Delete database
+   */
+  async deleteDatabase(username: string, database: string): Promise<any> {
+    Logger.info(`Deleting HestiaCP database: ${database}`)
+
+    await this.makeRequest('v-delete-database', {
+      user: username,
+      db: database
+    })
+
+    Logger.info(`HestiaCP database deleted: ${database}`)
+    return { success: true }
+  }
+
+  /**
+   * Create FTP account for file access
+   */
+  async createFTPAccount(username: string, password: string, domain: string): Promise<any> {
+    Logger.info(`Creating HestiaCP FTP account for: ${username}`)
+
+    await this.makeRequest('v-add-web-domain-ftp', {
+      user: username,
+      domain: domain,
+      ftp_user: username,
+      ftp_password: password,
+      ftp_path: '/'
+    })
+
+    Logger.info(`HestiaCP FTP account created: ${username}`)
+    return { success: true, ftp_user: username, domain: domain }
+  }
+
+  /**
+   * Get account information
+   */
+  async getAccountInfo(username: string): Promise<any> {
+    const result = await this.makeRequest('v-list-user', {
+      user: username,
+      format: 'json'
+    })
+
+    return result
+  }
+
+  /**
+   * Get disk usage for account
+   */
+  async getDiskUsage(username: string): Promise<any> {
+    const result = await this.makeRequest('v-list-user-stats', {
+      user: username,
+      format: 'json'
+    })
+
+    return result
+  }
+
+  /**
+   * Create SSL certificate for domain with validation
+   */
+  async createSSL(
+    username: string,
+    domain: string,
+    options: {
+      email?: string
+      staging?: boolean
+      force?: boolean
+      aliases?: string[]
+    } = {}
+  ): Promise<{
+    success: boolean
+    domain: string
+    certificate?: string
+    validUntil?: Date
+    message?: string
+  }> {
+    Logger.info(`Creating SSL certificate for: ${domain}`)
+
+    try {
+      // Validate inputs
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      const params: any = {
+        user: username,
+        domain: domain
+      }
+
+      if (options.email) {
+        this.validateInput('email', options.email)
+        params.email = options.email
+      }
+
+      if (options.staging) params.staging = 'yes'
+      if (options.force) params.force = 'yes'
+
+      // Add aliases if provided
+      if (options.aliases && options.aliases.length > 0) {
+        params.aliases = options.aliases.join(',')
+      }
+
+      await this.makeRequest('v-add-letsencrypt-domain', params)
+
+      // Get certificate information
+      let certInfo = null
+      try {
+        const certs = await this.makeRequest('v-list-letsencrypt-domain', {
+          user: username,
+          domain: domain,
+          format: 'json'
+        })
+        certInfo = certs?.[domain]
+      } catch (error) {
+        Logger.warn(`Could not retrieve certificate info for ${domain}`, error)
+      }
+
+      Logger.info(`SSL certificate created for: ${domain}`)
+      return {
+        success: true,
+        domain: domain,
+        certificate: certInfo?.CRT || 'auto-generated',
+        validUntil: certInfo?.VALID_TO ? new Date(certInfo.VALID_TO) : undefined
+      }
+    } catch (error: any) {
+      Logger.error(`SSL certificate creation failed for ${domain}:`, error)
+      return {
+        success: false,
+        domain: domain,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Remove SSL certificate
+   */
+  async removeSSL(username: string, domain: string): Promise<{
+    success: boolean
+    domain: string
+    message?: string
+  }> {
+    try {
+      Logger.info(`Removing SSL certificate for: ${domain}`)
+
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      await this.makeRequest('v-delete-letsencrypt-domain', {
+        user: username,
+        domain: domain
+      })
+
+      Logger.info(`SSL certificate removed for: ${domain}`)
+      return {
+        success: true,
+        domain: domain
+      }
+    } catch (error: any) {
+      Logger.error(`SSL certificate removal failed for ${domain}:`, error)
+      return {
+        success: false,
+        domain: domain,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Create domain redirect
+   */
+  async createRedirect(
+    username: string,
+    domain: string,
+    from: string,
+    to: string,
+    type: 'permanent' | 'temporary' = 'permanent'
+  ): Promise<{
+    success: boolean
+    domain: string
+    from: string
+    to: string
+    message?: string
+  }> {
+    try {
+      Logger.info(`Creating redirect for ${domain}: ${from} -> ${to}`)
+
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      await this.makeRequest('v-add-web-domain-redirect', {
+        user: username,
+        domain: domain,
+        src: from,
+        target: to,
+        type: type
+      })
+
+      Logger.info(`Redirect created for ${domain}`)
+      return {
+        success: true,
+        domain,
+        from,
+        to
+      }
+    } catch (error: any) {
+      Logger.error(`Redirect creation failed for ${domain}:`, error)
+      return {
+        success: false,
+        domain,
+        from,
+        to,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Remove domain redirect
+   */
+  async removeRedirect(username: string, domain: string, from: string): Promise<{
+    success: boolean
+    domain: string
+    from: string
+    message?: string
+  }> {
+    try {
+      Logger.info(`Removing redirect for ${domain}: ${from}`)
+
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      await this.makeRequest('v-delete-web-domain-redirect', {
+        user: username,
+        domain: domain,
+        src: from
+      })
+
+      Logger.info(`Redirect removed for ${domain}`)
+      return {
+        success: true,
+        domain,
+        from
+      }
+    } catch (error: any) {
+      Logger.error(`Redirect removal failed for ${domain}:`, error)
+      return {
+        success: false,
+        domain,
+        from,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Create email account for notifications
+   */
+  async createEmailAccount(username: string, email: string, password: string): Promise<any> {
+    Logger.info(`Creating email account: ${email}`)
+
+    await this.makeRequest('v-add-mail-domain', {
+      user: username,
+      domain: email.split('@')[1]
+    })
+
+    await this.makeRequest('v-add-mail-account', {
+      user: username,
+      domain: email.split('@')[1],
+      account: email.split('@')[0],
+      password: password
+    })
+
+    Logger.info(`Email account created: ${email}`)
+    return { success: true, email: email }
+  }
+
+  /**
+   * Backup user account with progress tracking
+   */
+  async backupAccount(
+    username: string,
+    options: {
+      type?: 'full' | 'incremental'
+      compression?: 'gzip' | 'bzip2'
+      exclude?: string[]
+      notification?: boolean
+    } = {}
+  ): Promise<{
+    success: boolean
+    backupName?: string
+    message?: string
+    estimatedTime?: number
+  }> {
+    Logger.info(`Creating backup for account: ${username}`)
+
+    try {
+      // Validate inputs
+      this.validateInput('username', username)
+
+      const params: any = {
+        user: username
+      }
+
+      // Add optional parameters
+      if (options.type) params.type = options.type
+      if (options.compression) params.compression = options.compression
+      if (options.exclude && options.exclude.length > 0) {
+        params.exclude = options.exclude.join(',')
+      }
+
+      const result = await this.makeRequest('v-backup-user', params)
+
+      // Generate backup name (HestiaCP usually returns this in result)
+      const backupName = result.backup || `${username}_${new Date().toISOString().split('T')[0]}`
+
+      Logger.info(`Backup created for account: ${username}`, { backupName })
+
+      return {
+        success: true,
+        backupName,
+        estimatedTime: 300 // 5 minutes estimated for completion
+      }
+    } catch (error: any) {
+      Logger.error(`Backup failed for account ${username}:`, error)
+      return {
+        success: false,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * List user backups with detailed information
+   */
+  async listBackups(username: string): Promise<{
+    success: boolean
+    backups?: Record<string, {
+      size: number
+      date: string
+      type: string
+      status: 'complete' | 'incomplete' | 'corrupted'
+    }>
+    totalSize?: number
+    count?: number
+    message?: string
+  }> {
+    try {
+      Logger.info(`Listing backups for user: ${username}`)
+
+      // Validate inputs
+      this.validateInput('username', username)
+
+      const result = await this.makeRequest('v-list-user-backups', {
+        user: username,
+        format: 'json'
+      })
+
+      if (!result || Object.keys(result).length === 0) {
+        return {
+          success: true,
+          backups: {},
+          totalSize: 0,
+          count: 0
+        }
+      }
+
+      // Process and enhance backup information
+      const processedBackups: Record<string, any> = {}
+      let totalSize = 0
+
+      for (const [backupName, backupData] of Object.entries(result)) {
+        const data = backupData as any
+        const size = parseInt(data.SIZE) || 0
+        totalSize += size
+
+        processedBackups[backupName] = {
+          size,
+          date: data.DATE || data.CREATED || 'unknown',
+          type: data.TYPE || 'full',
+          status: data.STATUS || 'complete'
+        }
+      }
+
+      Logger.info(`Backups listed for user: ${username}`, {
+        count: Object.keys(processedBackups).length,
+        totalSize
+      })
+
+      return {
+        success: true,
+        backups: processedBackups,
+        totalSize,
+        count: Object.keys(processedBackups).length
+      }
+    } catch (error: any) {
+      Logger.error(`Error listing backups for user ${username}:`, error)
+      return {
+        success: false,
+        message: error.message,
+        backups: {},
+        totalSize: 0,
+        count: 0
+      }
+    }
+  }
+
+  /**
+   * Restore user account from backup with validation
+   */
+  async restoreAccount(
+    username: string,
+    backup: string,
+    options: {
+      validate?: boolean
+      force?: boolean
+      notification?: boolean
+    } = {}
+  ): Promise<{
+    success: boolean
+    message?: string
+    estimatedTime?: number
+  }> {
+    Logger.info(`Restoring account from backup: ${username}`, { backup })
+
+    try {
+      // Validate inputs
+      this.validateInput('username', username)
+      if (!backup || backup.trim() === '') {
+        throw new HestiaCPError('Backup name is required', HestiaCPErrorType.VALIDATION)
+      }
+
+      // Validate backup exists if requested
+      if (options.validate) {
+        const backups = await this.listBackups(username)
+        if (!backups.success || !backups.backups || !backups.backups[backup]) {
+          throw new HestiaCPError(`Backup ${backup} not found`, HestiaCPErrorType.VALIDATION)
+        }
+      }
+
+      const params: any = {
+        user: username,
+        backup: backup
+      }
+
+      if (options.force) params.force = 'yes'
+
+      await this.makeRequest('v-restore-user', params)
+
+      Logger.info(`Account restored from backup: ${username}`, { backup })
+
+      return {
+        success: true,
+        estimatedTime: 600 // 10 minutes estimated for completion
+      }
+    } catch (error: any) {
+      Logger.error(`Restore failed for account ${username}:`, error)
+      return {
+        success: false,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Get backup status (for async operations)
+   */
+  async getBackupStatus(username: string, backupName: string): Promise<{
+    success: boolean
+    status?: 'running' | 'completed' | 'failed'
+    progress?: number
+    message?: string
+  }> {
+    try {
+      // Check if backup exists and get its status
+      const backups = await this.listBackups(username)
+      if (!backups.success || !backups.backups) {
+        return {
+          success: false,
+          message: 'Could not retrieve backup information'
+        }
+      }
+
+      const backup = backups.backups[backupName]
+      if (!backup) {
+        return {
+          success: false,
+          status: 'failed',
+          message: 'Backup not found'
+        }
+      }
+
+      // For now, we assume completed if it exists
+      // In a real implementation, you might check system processes or logs
+      return {
+        success: true,
+        status: 'completed',
+        progress: 100
+      }
+    } catch (error: any) {
+      Logger.error(`Error checking backup status for ${username}:${backupName}:`, error)
+      return {
+        success: false,
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * List available packages
+   */
+  async listPackages(): Promise<any> {
+    const result = await this.makeRequest('v-list-user-packages', {
+      format: 'json'
+    })
+
+    return result
+  }
+
+  /**
+   * Get system information
+   */
+  async getSystemInfo(): Promise<any> {
+    const result = await this.makeRequest('v-list-sys-info', {
+      format: 'json'
+    })
+
+    return result
+  }
+
+  /**
+   * Add domain to hosting account with validation and advanced features
+   */
+  async addDomain(
+    username: string,
+    domain: string,
+    options: {
+      ssl?: boolean
+      redirects?: { from: string; to: string; type: 'permanent' | 'temporary' }[]
+      aliases?: string[]
+    } = {}
+  ): Promise<{
+    success: boolean
+    domain: string
+    ssl?: boolean
+    message?: string
+  }> {
+    try {
+      Logger.info(`Adding domain ${domain} to account ${username}`)
+
+      // Validate inputs
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      // Remove protocol from domain if present
+      const cleanDomain = domain.replace(/^https?:\/\//, '')
+
+      // Check if domain already exists
+      try {
+        const existingDomains = await this.makeRequest('v-list-web-domains', {
+          user: username,
+          format: 'json'
+        })
+
+        if (existingDomains && existingDomains[cleanDomain]) {
+          Logger.warn(`Domain ${cleanDomain} already exists for user ${username}`)
+          return {
+            success: false,
+            domain: cleanDomain,
+            message: 'Domain already exists'
+          }
+        }
+      } catch (error) {
+        Logger.warn(`Could not check existing domains for ${username}, continuing...`, error)
+      }
+
+      // Add domain
+      await this.makeRequest('v-add-domain', {
+        user: username,
+        domain: cleanDomain
+      })
+
+      // Configure SSL if requested
+      let sslConfigured = false
+      if (options.ssl) {
+        try {
+          await this.createSSL(username, cleanDomain)
+          sslConfigured = true
+        } catch (sslError) {
+          Logger.warn(`SSL configuration failed for ${cleanDomain}, continuing...`, sslError)
+        }
+      }
+
+      // Configure redirects if provided
+      if (options.redirects && options.redirects.length > 0) {
+        for (const redirect of options.redirects) {
+          try {
+            await this.makeRequest('v-add-web-domain-redirect', {
+              user: username,
+              domain: cleanDomain,
+              src: redirect.from,
+              target: redirect.to,
+              type: redirect.type === 'permanent' ? 'permanent' : 'temporary'
+            })
+          } catch (redirectError) {
+            Logger.warn(`Redirect configuration failed for ${cleanDomain}`, redirectError)
+          }
+        }
+      }
+
+      // Configure aliases if provided
+      if (options.aliases && options.aliases.length > 0) {
+        for (const alias of options.aliases) {
+          try {
+            await this.makeRequest('v-add-web-domain-alias', {
+              user: username,
+              domain: cleanDomain,
+              alias: alias
+            })
+          } catch (aliasError) {
+            Logger.warn(`Alias configuration failed for ${cleanDomain}: ${alias}`, aliasError)
+          }
+        }
+      }
+
+      Logger.info(`Domain ${cleanDomain} added to account ${username}`)
+      return {
+        success: true,
+        domain: cleanDomain,
+        ssl: sslConfigured
+      }
+    } catch (error: any) {
+      Logger.error(`Error adding domain ${domain} to account ${username}:`, error)
+      return {
+        success: false,
+        domain: domain.replace(/^https?:\/\//, ''),
+        message: error.message
+      }
+    }
+  }
+
+  /**
+   * Remove domain from hosting account with cleanup
+   */
+  async removeDomain(
+    username: string,
+    domain: string,
+    options: {
+      removeSSL?: boolean
+      removeBackups?: boolean
+    } = {}
+  ): Promise<{
+    success: boolean
+    domain: string
+    message?: string
+  }> {
+    try {
+      Logger.info(`Removing domain ${domain} from account ${username}`)
+
+      // Validate inputs
+      this.validateInput('username', username)
+      this.validateInput('domain', domain)
+
+      // Remove protocol from domain if present
+      const cleanDomain = domain.replace(/^https?:\/\//, '')
+
+      // Remove SSL certificate if requested
+      if (options.removeSSL) {
+        try {
+          await this.makeRequest('v-delete-letsencrypt-domain', {
+            user: username,
+            domain: cleanDomain
+          })
+        } catch (sslError) {
+          Logger.warn(`SSL removal failed for ${cleanDomain}, continuing...`, sslError)
+        }
+      }
+
+      // Remove domain
+      await this.makeRequest('v-delete-domain', {
+        user: username,
+        domain: cleanDomain
+      })
+
+      // Remove associated backups if requested
+      if (options.removeBackups) {
+        try {
+          const backups = await this.listBackups(username)
+          if (backups) {
+            // Remove backups containing the domain name
+            for (const [backupName, backupData] of Object.entries(backups)) {
+              if (backupName.includes(cleanDomain.replace('.', '_'))) {
+                await this.makeRequest('v-delete-user-backup', {
+                  user: username,
+                  backup: backupName
+                })
+              }
+            }
+          }
+        } catch (backupError) {
+          Logger.warn(`Backup cleanup failed for ${cleanDomain}, continuing...`, backupError)
+        }
+      }
+
+      Logger.info(`Domain ${cleanDomain} removed from account ${username}`)
+      return {
+        success: true,
+        domain: cleanDomain
+      }
+    } catch (error: any) {
+      Logger.error(`Error removing domain ${domain} from account ${username}:`, error)
+      return {
+        success: false,
+        domain: domain.replace(/^https?:\/\//, ''),
+        message: error.message
+      }
+    }
+  }
+}

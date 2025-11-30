@@ -1,0 +1,460 @@
+import { Request, Response } from 'express'
+import { DatabaseService, CreateDatabaseReleaseRequest, UpdateDatabaseReleaseRequest } from '@/services/DatabaseService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
+import { config } from '@/config'
+import multer from 'multer'
+import * as path from 'path'
+
+export class DatabaseController {
+  private databaseService: DatabaseService
+  private upload: multer.Multer
+
+  constructor() {
+    this.databaseService = new DatabaseService()
+
+    // Configurar multer para upload de arquivos SQL
+    const storage = multer.diskStorage({
+      destination: (req, file, cb) => {
+        cb(null, config.database?.uploadPath || './uploads/database-releases')
+      },
+      filename: (req, file, cb) => {
+        const uniqueName = `temp_${Date.now()}_${file.originalname}`
+        cb(null, uniqueName)
+      }
+    })
+
+    const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+      if (path.extname(file.originalname).toLowerCase() === '.sql') {
+        cb(null, true)
+      } else {
+        cb(new Error('Apenas arquivos SQL são aceitos'))
+      }
+    }
+
+    this.upload = multer({
+      storage,
+      fileFilter,
+      limits: {
+        fileSize: config.database?.maxFileSize || 50 * 1024 * 1024 // 50MB default
+      }
+    })
+  }
+
+  /**
+   * Listar releases de banco de dados
+   */
+  async index(req: Request, res: Response): Promise<void> {
+    try {
+      const releases = await this.databaseService.findAll()
+
+      const response: ApiResponse = {
+        success: true,
+        data: releases
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao listar releases de banco:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Buscar release por ID
+   */
+  async show(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const releaseId = parseInt(id)
+
+      if (isNaN(releaseId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do release inválido'
+        })
+        return
+      }
+
+      const release = await this.databaseService.findById(releaseId)
+
+      if (!release) {
+        res.status(404).json({
+          success: false,
+          message: 'Release não encontrado'
+        })
+        return
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        data: release
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao buscar release:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Obter último release ativo
+   */
+  async getLatestActive(req: Request, res: Response): Promise<void> {
+    try {
+      const release = await this.databaseService.getLatestActive()
+
+      const response: ApiResponse = {
+        success: true,
+        data: release
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao buscar último release ativo:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Criar release de banco
+   */
+  async create(req: Request, res: Response): Promise<void> {
+    try {
+      const { nome, versao, descricao } = req.body
+      const currentUser = (req as any).user
+
+      // Validações
+      if (!nome?.trim()) {
+        res.status(400).json({
+          success: false,
+          message: 'Nome é obrigatório',
+          errors: { nome: 'Nome é obrigatório' }
+        })
+        return
+      }
+
+      if (!versao?.trim()) {
+        res.status(400).json({
+          success: false,
+          message: 'Versão é obrigatória',
+          errors: { versao: 'Versão é obrigatória' }
+        })
+        return
+      }
+
+      if (!descricao?.trim()) {
+        res.status(400).json({
+          success: false,
+          message: 'Descrição é obrigatória',
+          errors: { descricao: 'Descrição é obrigatória' }
+        })
+        return
+      }
+
+      if (!req.file) {
+        res.status(400).json({
+          success: false,
+          message: 'Arquivo SQL é obrigatório',
+          errors: { arquivo: 'Arquivo SQL é obrigatório' }
+        })
+        return
+      }
+
+      const request: CreateDatabaseReleaseRequest = {
+        nome: nome.trim(),
+        versao: versao.trim(),
+        descricao: descricao.trim(),
+        arquivo: req.file
+      }
+
+      const release = await this.databaseService.create(request, currentUser?.id || 0)
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Release de banco criado com sucesso',
+        data: release
+      }
+
+      res.status(201).json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao criar release de banco:', error)
+
+      if (error.message.includes('já existe')) {
+        res.status(400).json({
+          success: false,
+          message: error.message
+        })
+        return
+      }
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Atualizar release
+   */
+  async update(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const releaseId = parseInt(id)
+
+      if (isNaN(releaseId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do release inválido'
+        })
+        return
+      }
+
+      const { nome, versao, descricao, status } = req.body
+
+      const updateRequest: UpdateDatabaseReleaseRequest = {}
+
+      if (nome !== undefined) updateRequest.nome = nome?.trim()
+      if (versao !== undefined) updateRequest.versao = versao?.trim()
+      if (descricao !== undefined) updateRequest.descricao = descricao?.trim()
+      if (status !== undefined) updateRequest.status = status
+
+      const release = await this.databaseService.update(releaseId, updateRequest)
+
+      if (!release) {
+        res.status(404).json({
+          success: false,
+          message: 'Release não encontrado'
+        })
+        return
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Release atualizado com sucesso',
+        data: release
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao atualizar release:', error)
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Deletar release
+   */
+  async destroy(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const releaseId = parseInt(id)
+
+      if (isNaN(releaseId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do release inválido'
+        })
+        return
+      }
+
+      const success = await this.databaseService.delete(releaseId)
+
+      if (!success) {
+        res.status(404).json({
+          success: false,
+          message: 'Release não encontrado'
+        })
+        return
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Release removido com sucesso'
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao deletar release:', error)
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Download do arquivo SQL
+   */
+  async download(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const releaseId = parseInt(id)
+
+      if (isNaN(releaseId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do release inválido'
+        })
+        return
+      }
+
+      const release = await this.databaseService.findById(releaseId)
+
+      if (!release || !release.arquivo_path) {
+        res.status(404).json({
+          success: false,
+          message: 'Arquivo não encontrado'
+        })
+        return
+      }
+
+      // Verificar se arquivo existe
+      const fs = require('fs')
+      if (!fs.existsSync(release.arquivo_path)) {
+        res.status(404).json({
+          success: false,
+          message: 'Arquivo não encontrado no sistema'
+        })
+        return
+      }
+
+      // Enviar arquivo
+      const fileName = `${release.nome}_${release.versao}.sql`
+      res.download(release.arquivo_path, fileName, (error) => {
+        if (error) {
+          Logger.error('Erro ao fazer download do arquivo:', error)
+        }
+      })
+    } catch (error) {
+      Logger.error('Erro no download:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Executar SQL ativo em servidor (para criação/reinstalação de hotéis)
+   */
+  async executeActiveOnServer(req: Request, res: Response): Promise<void> {
+    try {
+      const { serverId } = req.params
+      const serverIdNum = parseInt(serverId)
+
+      if (isNaN(serverIdNum)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do servidor inválido'
+        })
+        return
+      }
+
+      const success = await this.databaseService.executeActiveSqlOnServer(serverIdNum)
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'SQL ativo executado com sucesso no servidor'
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao executar SQL ativo:', error)
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Executar SQL em servidor
+   */
+  async executeOnServer(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const { serverId } = req.body
+      const releaseId = parseInt(id)
+      const serverIdNum = parseInt(serverId)
+
+      if (isNaN(releaseId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do release inválido'
+        })
+        return
+      }
+
+      if (isNaN(serverIdNum)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do servidor inválido'
+        })
+        return
+      }
+
+      const success = await this.databaseService.executeSqlOnServer(releaseId, serverIdNum)
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'SQL executado com sucesso no servidor'
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao executar SQL:', error)
+
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Estatísticas dos releases
+   */
+  async stats(req: Request, res: Response): Promise<void> {
+    try {
+      const stats = await this.databaseService.getStats()
+
+      const response: ApiResponse = {
+        success: true,
+        data: stats
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao obter estatísticas:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Middleware de upload
+   */
+  uploadFile() {
+    return this.upload.single('arquivo')
+  }
+}
