@@ -228,31 +228,10 @@ const loadPlugins = async () => {
         antivirusStatus: plugin.antivirus_status || 'unknown'
       }))
     } else {
-      // Fallback para dados mock
-      plugins.value = [
-        {
-          id: 1,
-          nome: 'custom_commands.jar',
-          tamanho: 245760,
-          modificacao: Date.now() / 1000 - 86400,
-          antivirusStatus: 'clean'
-        },
-      {
-        id: 2,
-        nome: 'room_effects.jar',
-        tamanho: 189440,
-        modificacao: Date.now() / 1000 - 172800,
-        antivirusStatus: 'clean'
-      },
-      {
-        id: 3,
-        nome: 'new_plugin.jar',
-        tamanho: 156672,
-        modificacao: Date.now() / 1000 - 3600,
-        antivirusStatus: 'scanning'
-      }
-    ]
-  } catch (error) {
+      plugins.value = []
+      showErrorToast('Erro ao carregar lista de plugins')
+    }
+  } catch (error: any) {
     console.error('Erro ao carregar plugins:', error)
   }
 }

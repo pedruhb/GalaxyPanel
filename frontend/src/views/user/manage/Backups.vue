@@ -81,7 +81,7 @@
                   <td>
                     <span class="backup-name">{{ backup.name }}</span>
                   </td>
-              <td>
+                  <td>
                 <span class="backup-size">{{ formatBytes(backup.size) }}</span>
               </td>
               <td>
@@ -193,44 +193,12 @@ const loadBackups = async () => {
         status: backup.status || 'completed',
         createdAt: new Date(backup.created_at || Date.now())
       }))
+      filteredBackups.value = [...backups.value]
     } else {
-      // Fallback para dados mock em caso de erro
       backups.value = []
+      filteredBackups.value = []
+      showErrorToast('Erro ao carregar lista de backups')
     }
-      {
-        id: 2,
-        name: 'backup-database-2024-01-14',
-        type: 'database',
-        size: 500 * 1024 * 1024, // 500MB
-        status: 'completed',
-        createdAt: new Date(Date.now() - 2 * 86400000) // 2 dias atrás
-      },
-      {
-        id: 3,
-        name: 'backup-files-2024-01-13',
-        type: 'files',
-        size: 1.8 * 1024 * 1024 * 1024, // 1.8GB
-        status: 'completed',
-        createdAt: new Date(Date.now() - 3 * 86400000) // 3 dias atrás
-      },
-      {
-        id: 4,
-        name: 'backup-full-2024-01-12',
-        type: 'full',
-        size: 2.3 * 1024 * 1024 * 1024, // 2.3GB
-        status: 'processing',
-        createdAt: new Date(Date.now() - 4 * 86400000) // 4 dias atrás
-      },
-      {
-        id: 5,
-        name: 'backup-database-2024-01-11',
-        type: 'database',
-        size: 450 * 1024 * 1024, // 450MB
-        status: 'failed',
-        createdAt: new Date(Date.now() - 5 * 86400000) // 5 dias atrás
-      }
-    ]
-    filteredBackups.value = [...backups.value]
 
     // const response = await axios.get('/api/backups/user/my-backups')
     // backups.value = response.data.data || []

@@ -262,40 +262,18 @@ const loadServers = async () => {
           data_criacao: new Date(server.created_at).getTime()
         }))
     } else {
-      // Fallback para dados mock em caso de erro
       servers.value = []
+      showErrorToast('Erro ao carregar lista de servidores')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar servidores:', error)
-    // Fallback para dados mock em caso de erro
     servers.value = []
+    showErrorToast(error.response?.data?.message || 'Erro ao carregar servidores')
   }
 }
 
 onMounted(async () => {
   await loadServers()
-})
-    {
-      id: 3,
-      cliente: 'Pedro Oliveira',
-      hotel_nome: 'Star Hotel',
-      hotel_url: 'star-hotel.com',
-      status: 'suspenso',
-      plano: 'Premium',
-      data_criacao: Date.now() - 259200000
-    },
-    {
-      id: 4,
-      cliente: 'Ana Costa',
-      hotel_nome: 'Luxury Palace',
-      hotel_url: 'luxury-palace.com',
-      status: 'ativo',
-      plano: 'Enterprise',
-      data_criacao: Date.now() - 345600000
-    }
-  ]
-
-  filteredServers.value = [...servers.value]
 })
 </script>
 

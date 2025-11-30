@@ -261,45 +261,17 @@ const loadAvailableCMS = async () => {
         tipo: cms.name.toLowerCase().replace(' cms', ''),
         descricao: cms.description,
         plano_minimo: 1,
-        nome_arquivo: cms.name.toLowerCase().replace(' ', '_') + '.zip'
-        descricao: 'CMS simples e leve, ideal para hotéis pequenos. Interface intuitiva e recursos essenciais.',
-        plano_minimo: 1,
-        nome_arquivo: 'brain.tar',
+        nome_arquivo: cms.name.toLowerCase().replace(' ', '_') + '.zip',
         screenshots: [
-          'https://via.placeholder.com/400x200/667eea/ffffff?text=Brain+CMS+1',
-          'https://via.placeholder.com/400x200/764ba2/ffffff?text=Brain+CMS+2',
-          'https://via.placeholder.com/400x200/7c3aed/ffffff?text=Brain+CMS+3'
+          'https://via.placeholder.com/400x200/667eea/ffffff?text=' + cms.name.replace(' ', '+') + '+1'
         ],
         disabled: false
-      },
-      {
-        id: 2,
-        nome: 'Cosmic CMS',
-        tipo: 'cosmic',
-        descricao: 'CMS avançada com recursos premium. Inclui sistema de conquistas, eventos e integração avançada.',
-        plano_minimo: 2,
-        nome_arquivo: 'cosmic.tar',
-        screenshots: [
-          'https://via.placeholder.com/400x200/667eea/ffffff?text=Cosmic+CMS+1',
-          'https://via.placeholder.com/400x200/764ba2/ffffff?text=Cosmic+CMS+2',
-          'https://via.placeholder.com/400x200/7c3aed/ffffff?text=Cosmic+CMS+3'
-        ],
-        disabled: userPlan.value < 2
-      },
-      {
-        id: 3,
-        nome: 'Custom CMS',
-        tipo: 'custom',
-        descricao: 'CMS totalmente personalizável com recursos exclusivos. Perfeito para hotéis grandes e corporativos.',
-        plano_minimo: 3,
-        nome_arquivo: 'custom.tar',
-        screenshots: [
-          'https://via.placeholder.com/400x200/667eea/ffffff?text=Custom+CMS+1'
-        ],
-        disabled: userPlan.value < 3
-      }
-    ]
-  } catch (error) {
+      }))
+    } else {
+      availableCMS.value = []
+      showErrorToast('Erro ao carregar versões de CMS disponíveis')
+    }
+  } catch (error: any) {
     console.error('Erro ao carregar CMS disponíveis:', error)
   }
 }

@@ -401,37 +401,15 @@ const loadBadges = async () => {
       }))
       filteredBadges.value = [...badges.value]
     } else {
-      // Fallback para dados mock em caso de erro
-      badges.value = [
-        {
-          id: 1,
-          code: 'TEST_BADGE001',
-          name: 'Emblema de Teste',
-          description: 'Emblema para testes',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: 2,
-          code: 'TEST_BADGE002',
-          name: 'Emblema Premium',
-          description: 'Emblema especial para usuários premium',
-          created_at: new Date(Date.now() - 86400000).toISOString()
-        },
-        {
-          id: 3,
-          code: 'TEST_BADGE003',
-          name: 'Emblema VIP',
-          description: '',
-          created_at: new Date(Date.now() - 172800000).toISOString()
-        }
-      ]
-      filteredBadges.value = [...badges.value]
+      badges.value = []
+      filteredBadges.value = []
+      showErrorToast('Erro ao carregar lista de emblemas')
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar emblemas:', error)
-    // Fallback para dados mock em caso de erro
     badges.value = []
     filteredBadges.value = []
+    showErrorToast(error.response?.data?.message || 'Erro ao carregar emblemas')
   } finally {
     isLoading.value = false
   }

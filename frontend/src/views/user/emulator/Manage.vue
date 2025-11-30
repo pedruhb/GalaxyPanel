@@ -158,12 +158,12 @@ const loadEmulatorInfo = async () => {
         uptime: data.uptime || '0d 0h 0m'
       }
     } else {
-      // Fallback para dados mock em caso de erro
       emulatorInfo.value = {
-        versaoEmu: 'Arcturus Morningstar',
-        versaoPlugin: '2.0.0',
-        uptime: '0d 0h 0m'
+        versaoEmu: 'N/A',
+        versaoPlugin: 'N/A',
+        uptime: 'N/A'
       }
+      showErrorToast('Erro ao carregar informações do emulador')
     }
   } catch (error) {
     console.error('Erro ao carregar informações do emulador:', error)

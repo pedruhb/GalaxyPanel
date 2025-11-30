@@ -159,17 +159,9 @@ const loadLogs = async (offset = 0, append = false) => {
     if (response.data.success) {
       logs.value = response.data.data.logs || []
     } else {
-      // Fallback para dados mock
       logs.value = []
+      showErrorToast('Erro ao carregar logs de console')
     }
-
-    const newLogs: ConsoleLog[] = Array.from({ length: itemsPerPage }, (_, i) => ({
-      id: offset + i + 1,
-      from_username: `Usuario${offset + i + 1}`,
-      to_username: `Usuario${offset + i + 2}`,
-      message: `Mensagem privada de exemplo ${offset + i + 1}`,
-      timestamp: Date.now() - ((offset + i) * 60000) // Timestamps decrescentes
-    }))
 
     if (append) {
       allLogs.value.push(...newLogs)

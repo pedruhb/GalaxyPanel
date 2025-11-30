@@ -162,18 +162,9 @@ const loadLogs = async (offset = 0, append = false) => {
     if (response.data.success) {
       logs.value = response.data.data.logs || []
     } else {
-      // Fallback para dados mock
       logs.value = []
+      showErrorToast('Erro ao carregar logs de chat')
     }
-
-    const newLogs: ChatLog[] = Array.from({ length: itemsPerPage }, (_, i) => ({
-      id: offset + i + 1,
-      username: `Usuario${offset + i + 1}`,
-      room_id: Math.floor(Math.random() * 100) + 1,
-      room_name: `Quarto ${Math.floor(Math.random() * 100) + 1}`,
-      message: `Mensagem de exemplo ${offset + i + 1}`,
-      timestamp: Date.now() - ((offset + i) * 60000) // Timestamps decrescentes
-    }))
 
     if (append) {
       allLogs.value.push(...newLogs)

@@ -463,35 +463,10 @@ const loadSettings = async () => {
         value: config.value || ''
       }))
     } else {
-      // Fallback para dados mock
-      settings.value = [
-        { key: 'hotel.name', value: 'Meu Hotel' },
-        { key: 'hotel.currency', value: 'credits' },
-      { key: 'hotel.currency.symbol', value: 'C' },
-      { key: 'hotel.welcome.message', value: 'Bem-vindo ao hotel!' },
-      { key: 'hotel.max.users', value: '500' },
-      { key: 'hotel.max.rooms', value: '100' },
-      { key: 'hotel.max.friends', value: '300' },
-      { key: 'hotel.max.furni', value: '5000' },
-      { key: 'hotel.max.pets', value: '5' },
-      { key: 'hotel.max.groups', value: '10' },
-      { key: 'hotel.max.guilds', value: '5' },
-      { key: 'hotel.max.badges', value: '20' },
-      { key: 'hotel.max.achievements', value: '50' },
-      { key: 'hotel.max.quests', value: '10' },
-      { key: 'hotel.max.catalog.pages', value: '100' },
-      { key: 'hotel.max.catalog.items', value: '1000' },
-      { key: 'hotel.max.catalog.furni', value: '500' },
-      { key: 'hotel.max.catalog.badges', value: '200' },
-      { key: 'hotel.max.catalog.clothing', value: '300' },
-      { key: 'hotel.max.catalog.pets', value: '50' },
-      { key: 'hotel.max.catalog.quests', value: '20' },
-      { key: 'hotel.max.catalog.achievements', value: '100' },
-      { key: 'hotel.max.catalog.rooms', value: '100' },
-      { key: 'hotel.max.catalog.groups', value: '50' },
-      { key: 'hotel.max.catalog.guilds', value: '25' }
-    ]
-  } catch (error) {
+      settings.value = []
+      showErrorToast('Erro ao carregar configurações do emulador')
+    }
+  } catch (error: any) {
     console.error('Erro ao carregar configurações:', error)
   }
 }

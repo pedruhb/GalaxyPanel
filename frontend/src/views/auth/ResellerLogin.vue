@@ -192,8 +192,9 @@ const handleLogin = async () => {
       localStorage.setItem('auth_token', token)
     localStorage.setItem('user', JSON.stringify(fakeUser))
 
-    // Redirecionar para dashboard
-    router.push('/reseller/dashboard')
+      // Redirecionar para dashboard
+      router.push('/reseller/dashboard')
+    }
   } catch (error: any) {
     errorMessage.value = error.response?.data?.message || 'Erro ao fazer login. Tente novamente.'
   } finally {

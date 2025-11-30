@@ -190,10 +190,11 @@ const handleLogin = async () => {
 
       // Salvar token e dados do usuário
       localStorage.setItem('auth_token', token)
-    localStorage.setItem('user', JSON.stringify(fakeUser))
+      localStorage.setItem('user', JSON.stringify(user))
 
-    // Redirecionar para dashboard do cliente
-    router.push('/dashboard')
+      // Redirecionar para dashboard do cliente
+      router.push('/dashboard')
+    }
   } catch (error: any) {
     errorMessage.value = error.response?.data?.message || 'Erro ao fazer login. Tente novamente.'
   } finally {

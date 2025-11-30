@@ -228,8 +228,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Chart, registerables } from 'chart.js'
+import { useToast } from '@/composables/useToast'
 
 Chart.register(...registerables)
+
+const { error: showErrorToast } = useToast()
 
 interface Mensagem {
   id: number
@@ -332,27 +335,11 @@ const loadStats = async () => {
         uptime: data.uptime || '0d 0h 0m'
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar estatísticas:', error)
-    // Fallback para dados mock em caso de erro
-    stats.value = {
-      picoUsuarios: 1250,
-      picoUsuariosOntem: 1180,
-      picoUsuariosVariacao: 6,
-      usuariosOnline: 850,
-      quartosAtivos: 320,
-      eventosHoje: 45,
-      eventosOntem: 38,
-      eventosVariacao: 18,
-      espacoUsado: 2.1 * 1024 * 1024 * 1024,
-      espacoTotal: 10 * 1024 * 1024 * 1024,
-      espacoPercentual: 21,
-      usoCpu: 45,
-      usoRam: 62,
-      hotelUrl: 'galaxy-hotel.com',
-      status: 'online',
-      uptime: '5d 12h 30m'
-    }
+    // Manter valores padrão em caso de erro
+    error.value = error.response?.data?.message || 'Erro ao carregar dados do dashboard'
+    showErrorToast('Erro ao carregar estatísticas do dashboard')
   }
 }
 
@@ -368,17 +355,10 @@ const loadMensagens = async () => {
         data: msg.data || msg.created_at || Date.now() / 1000
       }))
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar mensagens:', error)
-    // Fallback para dados mock em caso de erro
-    mensagens.value = [
-      {
-        id: 1,
-        autor: 'Sistema',
-        mensagem: 'Bem-vindo ao painel! Algumas funcionalidades podem estar temporariamente indisponíveis.',
-        data: Date.now() / 1000 - 3600
-      }
-    ]
+    mensagens.value = []
+    showErrorToast('Erro ao carregar mensagens do dashboard')
   }
 }
 

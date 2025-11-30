@@ -311,25 +311,10 @@ const loadAvailableTexts = async () => {
         value: text.value || ''
       }))
     } else {
-      // Fallback para dados mock
-      availableTexts.value = [
-        { key: 'welcome.message', value: 'Bem-vindo ao hotel!' },
-        { key: 'hotel.name', value: 'Meu Hotel' },
-      { key: 'hotel.description', value: 'O melhor hotel do universo' },
-      { key: 'hotel.currency.name', value: 'Créditos' },
-      { key: 'hotel.currency.symbol', value: 'C' },
-      { key: 'hotel.max.users', value: '500' },
-      { key: 'hotel.max.rooms', value: '100' },
-      { key: 'hotel.max.friends', value: '300' },
-      { key: 'hotel.max.furni', value: '5000' },
-      { key: 'hotel.max.pets', value: '5' },
-      { key: 'hotel.max.groups', value: '10' },
-      { key: 'hotel.max.guilds', value: '5' },
-      { key: 'hotel.max.badges', value: '20' },
-      { key: 'hotel.max.achievements', value: '50' },
-      { key: 'hotel.max.quests', value: '10' }
-    ]
-    
+      availableTexts.value = []
+      showErrorToast('Erro ao carregar textos do emulador')
+    }
+
     // Se houver chave na query, selecionar automaticamente
     const keyFromQuery = route.query.chave as string
     if (keyFromQuery) {
@@ -340,7 +325,7 @@ const loadAvailableTexts = async () => {
         currentText.value = { ...foundText }
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar textos disponíveis:', error)
   }
 }

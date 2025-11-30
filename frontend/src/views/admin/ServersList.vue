@@ -440,43 +440,10 @@ const loadServers = async () => {
         dono_tipo: server.reseller_id ? 'reseller' : 'admin'
       }))
     } else {
-      // Fallback para dados mock em caso de erro
-      servers.value = [
-        {
-          id: 1,
-          usuario: 'admin_hotel',
-          cliente_email: 'cliente1@galaxyservers.com',
-          hotel_url: 'admin.galaxyservers.com',
-          porta_tcp: 30001,
-          porta_mus: 30002,
-          porta_nitro: 30003,
-          bloqueado: 'nao',
-          dono_tipo: 'admin'
-        }
-      {
-        id: 2,
-        usuario: 'star_hotel',
-        cliente_email: 'cliente2@galaxyservers.com',
-        hotel_url: 'star.galaxyservers.com',
-        porta_tcp: 30004,
-        porta_mus: 30005,
-        porta_nitro: 30006,
-        bloqueado: 'sim',
-        dono_tipo: 'reseller'
-      },
-      {
-        id: 3,
-        usuario: 'cosmic_retro',
-        cliente_email: 'cliente3@galaxyservers.com',
-        hotel_url: 'cosmic.galaxyservers.com',
-        porta_tcp: 30007,
-        porta_mus: 30008,
-        porta_nitro: 30009,
-        bloqueado: 'nao',
-        dono_tipo: 'reseller'
-      }
-    ]
-  } catch (error) {
+      servers.value = []
+      showErrorToast('Erro ao carregar lista de servidores')
+    }
+  } catch (error: any) {
     errorMessage.value = 'Erro ao carregar lista de servidores.'
   }
 }

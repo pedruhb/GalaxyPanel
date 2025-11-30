@@ -682,6 +682,7 @@ const handleUploadCMS = async () => {
       cmsForm.config_path = ''
       cmsForm.config_content = ''
       cmsForm.allowed_plans = []
+    }
   } catch (error: any) {
     showModal('Erro', error.message || 'Erro ao enviar CMS.', 'error')
   } finally {
