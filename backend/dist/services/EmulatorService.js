@@ -243,7 +243,7 @@ class EmulatorService {
                 await fs.mkdir(emulatorBaseDir, { recursive: true });
             });
             // Test Linux process service
-            await this.linuxService.getRunningProcesses().catch(() => {
+            await this.linuxService.listProcesses().catch(() => {
                 logger_1.Logger.warn('Linux process service health check failed');
             });
             this.metrics.isHealthy = true;
@@ -915,7 +915,7 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
             const emulatorBaseDir = path_1.default.join(process.cwd(), 'emulators');
             await fs.access(emulatorBaseDir);
             // Test Linux process service
-            const processes = await this.linuxService.getRunningProcesses();
+            const processes = await this.linuxService.listProcesses();
             // Test cache functionality
             if (this.cacheEnabled) {
                 this.setCache('test', 'test_value', 1000);

@@ -416,9 +416,32 @@ class HestiaCPService {
             }
             // Build command arguments
             const args = [cmd];
-            // Add username and password for authentication
-            args.push(this.config.username);
-            args.push(this.config.password);
+            // Commands that don't need authentication when executed locally
+            const noAuthCommands = [
+                // System information commands
+                'v-list-sys-info',
+                'v-list-sys-disk',
+                'v-list-sys-services',
+                'v-list-sys-health',
+                'v-list-sys-config',
+                // User listing (read-only)
+                'v-list-users',
+                'v-list-user',
+                // Domain/Web listing (read-only)
+                'v-list-web-domains',
+                'v-list-domains',
+                // Database listing (read-only)
+                'v-list-databases',
+                // Backup listing (read-only)
+                'v-list-user-backups',
+                // Mail domains (read-only)
+                'v-list-mail-domains'
+            ];
+            // Add username and password for authentication (skip for read-only commands)
+            if (!noAuthCommands.includes(cmd)) {
+                args.push(this.config.username);
+                args.push(this.config.password);
+            }
             // Add other parameters
             Object.entries(params).forEach(([key, value]) => {
                 if (value !== undefined && value !== null) {
@@ -486,12 +509,14 @@ class HestiaCPService {
      * Find the correct HestiaCP binary path
      */
     findHestiaBinary(command) {
+        // Remove 'v-' prefix if present to avoid duplication
+        const cleanCommand = command.startsWith('v-') ? command.substring(2) : command;
         const possiblePaths = [
-            path.join(this.config.vBinPath, `v-${command}`),
-            path.join(this.config.vBinPath, `v-${command}.sh`),
-            `v-${command}`,
-            `/usr/local/hestia/bin/v-${command}`,
-            `/usr/bin/v-${command}`
+            path.join(this.config.vBinPath, `v-${cleanCommand}`),
+            path.join(this.config.vBinPath, `v-${cleanCommand}.sh`),
+            `v-${cleanCommand}`,
+            `/usr/local/hestia/bin/v-${cleanCommand}`,
+            `/usr/bin/v-${cleanCommand}`
         ];
         // Try to find an existing binary
         for (const binaryPath of possiblePaths) {

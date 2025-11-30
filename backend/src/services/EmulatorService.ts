@@ -268,7 +268,7 @@ export class EmulatorService {
       })
 
       // Test Linux process service
-      await this.linuxService.getRunningProcesses().catch(() => {
+      await this.linuxService.listProcesses().catch(() => {
         Logger.warn('Linux process service health check failed')
       })
 
@@ -1057,7 +1057,7 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
       await fs.access(emulatorBaseDir)
 
       // Test Linux process service
-      const processes = await this.linuxService.getRunningProcesses()
+      const processes = await this.linuxService.listProcesses()
 
       // Test cache functionality
       if (this.cacheEnabled) {
