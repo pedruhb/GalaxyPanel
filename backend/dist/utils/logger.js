@@ -87,7 +87,7 @@ const consoleFormat = winston_1.default.format.combine(winston_1.default.format.
         output += ` ${info.duration}ms`;
     if (info.statusCode)
         output += ` status:${info.statusCode}`;
-    if (info.error)
+    if (info.error && info.error instanceof Error)
         output += `\n  Error: ${info.error.message}`;
     return output;
 }));

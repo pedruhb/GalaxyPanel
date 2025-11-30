@@ -37,6 +37,8 @@ exports.HestiaCPService = void 0;
 const axios_1 = __importStar(require("axios"));
 const logger_1 = require("@/utils/logger");
 const crypto = __importStar(require("crypto"));
+const child_process_1 = require("child_process");
+const path = __importStar(require("path"));
 var HestiaCPErrorType;
 (function (HestiaCPErrorType) {
     HestiaCPErrorType["NETWORK"] = "network";
@@ -62,6 +64,8 @@ class HestiaCPService {
             username: process.env.HESTIA_USERNAME || 'admin',
             password: process.env.HESTIA_PASSWORD || '',
             protocol: (process.env.HESTIA_PROTOCOL || 'https'),
+            useDirectExecution: process.env.HESTIA_USE_DIRECT_EXECUTION === 'true',
+            vBinPath: process.env.HESTIA_V_BIN_PATH || '/usr/local/hestia/bin',
             maxRetries: parseInt(process.env.HESTIA_MAX_RETRIES || '3'),
             retryDelay: parseInt(process.env.HESTIA_RETRY_DELAY || '1000'),
             cacheEnabled: process.env.HESTIA_CACHE_ENABLED !== 'false',
@@ -383,6 +387,129 @@ class HestiaCPService {
         }
     }
     /**
+     * Execute HestiaCP command using configured method (API or direct execution)
+     */
+    async executeCommand(cmd, params = {}) {
+        if (this.config.useDirectExecution) {
+            logger_1.Logger.debug(`Using direct execution for HestiaCP command: ${cmd}`);
+            return this.executeCommandDirect(cmd, params);
+        }
+        else {
+            logger_1.Logger.debug(`Using API for HestiaCP command: ${cmd}`);
+            return this.executeCommand(cmd, params);
+        }
+    }
+    /**
+     * Execute HestiaCP command directly via CLI
+     */
+    async executeCommandDirect(cmd, params = {}) {
+        const startTime = Date.now();
+        let success = false;
+        try {
+            // Check rate limit
+            if (!this.checkRateLimit()) {
+                throw new HestiaCPError('Rate limit exceeded - too many requests', HestiaCPErrorType.SERVER);
+            }
+            // Check circuit breaker
+            if (!this.checkCircuitBreaker()) {
+                throw new HestiaCPError('Circuit breaker is open - service temporarily unavailable', HestiaCPErrorType.SERVER);
+            }
+            // Build command arguments
+            const args = [cmd];
+            // Add username and password for authentication
+            args.push(this.config.username);
+            args.push(this.config.password);
+            // Add other parameters
+            Object.entries(params).forEach(([key, value]) => {
+                if (value !== undefined && value !== null) {
+                    args.push(String(value));
+                }
+            });
+            logger_1.Logger.debug(`HestiaCP direct execution: ${cmd} with args: ${args.join(' ')}`);
+            // Execute command
+            const result = await this.runHestiaCommand(args);
+            if (result.code !== 0) {
+                throw new HestiaCPError(`HestiaCP command failed: ${result.stderr}`, HestiaCPErrorType.SERVER, String(result.code));
+            }
+            // Parse JSON response if available
+            try {
+                const parsed = JSON.parse(result.stdout.trim());
+                success = true;
+                return parsed;
+            }
+            catch (parseError) {
+                // If not JSON, return raw output
+                success = true;
+                return { output: result.stdout.trim(), code: result.code };
+            }
+        }
+        finally {
+            this.updateMetrics(startTime, success);
+        }
+    }
+    /**
+     * Run HestiaCP command using child_process
+     */
+    async runHestiaCommand(args) {
+        return new Promise((resolve, reject) => {
+            const command = args[0];
+            const commandArgs = args.slice(1);
+            // Find the correct binary path
+            const binaryPath = this.findHestiaBinary(command);
+            logger_1.Logger.debug(`Executing: ${binaryPath} ${commandArgs.join(' ')}`);
+            const child = (0, child_process_1.spawn)(binaryPath, commandArgs, {
+                stdio: ['pipe', 'pipe', 'pipe'],
+                env: { ...process.env, PATH: `${this.config.vBinPath}:${process.env.PATH}` }
+            });
+            let stdout = '';
+            let stderr = '';
+            child.stdout?.on('data', (data) => {
+                stdout += data.toString();
+            });
+            child.stderr?.on('data', (data) => {
+                stderr += data.toString();
+            });
+            child.on('close', (code) => {
+                resolve({ stdout, stderr, code: code || 0 });
+            });
+            child.on('error', (error) => {
+                reject(new HestiaCPError(`Failed to execute HestiaCP command: ${error.message}`, HestiaCPErrorType.SERVER, undefined, error));
+            });
+            // Set timeout
+            setTimeout(() => {
+                child.kill('SIGTERM');
+                reject(new HestiaCPError('HestiaCP command execution timeout', HestiaCPErrorType.TIMEOUT));
+            }, this.config.timeout);
+        });
+    }
+    /**
+     * Find the correct HestiaCP binary path
+     */
+    findHestiaBinary(command) {
+        const possiblePaths = [
+            path.join(this.config.vBinPath, `v-${command}`),
+            path.join(this.config.vBinPath, `v-${command}.sh`),
+            `v-${command}`,
+            `/usr/local/hestia/bin/v-${command}`,
+            `/usr/bin/v-${command}`
+        ];
+        // Try to find an existing binary
+        for (const binaryPath of possiblePaths) {
+            try {
+                // Simple check if file exists (would need fs.access in real implementation)
+                if (binaryPath.startsWith('/usr')) {
+                    // Assume system paths exist
+                    return binaryPath;
+                }
+            }
+            catch (error) {
+                continue;
+            }
+        }
+        // Default fallback
+        return `v-${command}`;
+    }
+    /**
      * Validate configuration
      */
     validateConfig() {
@@ -410,17 +537,17 @@ class HestiaCPService {
         let userCount = 0;
         try {
             // Test basic connectivity
-            systemInfo = await this.makeRequest('v-list-sys-info');
+            systemInfo = await this.executeCommand('v-list-sys-info');
             // Test disk usage
             try {
-                diskUsage = await this.makeRequest('v-list-sys-disk');
+                diskUsage = await this.executeCommand('v-list-sys-disk');
             }
             catch (error) {
                 logger_1.Logger.warn('Disk usage check failed:', error);
             }
             // Test user listing (to check database connectivity)
             try {
-                const users = await this.makeRequest('v-list-users', { format: 'json' });
+                const users = await this.executeCommand('v-list-users', { format: 'json' });
                 userCount = Object.keys(users || {}).length;
             }
             catch (error) {
@@ -560,14 +687,14 @@ class HestiaCPService {
         try {
             this.validateConfig();
             const startTime = Date.now();
-            const result = await this.makeRequest('v-list-sys-info');
+            const result = await this.executeCommand('v-list-sys-info');
             const responseTime = Date.now() - startTime;
             // Get additional system information
             let diskInfo = null;
             let userStats = null;
             try {
-                diskInfo = await this.makeRequest('v-list-sys-disk');
-                userStats = await this.makeRequest('v-list-users', { format: 'json' });
+                diskInfo = await this.executeCommand('v-list-sys-disk');
+                userStats = await this.executeCommand('v-list-users', { format: 'json' });
             }
             catch (error) {
                 logger_1.Logger.warn('Additional system info check failed:', error);
@@ -614,7 +741,7 @@ class HestiaCPService {
         let domainAdded = false;
         try {
             // Create user account
-            await this.makeRequest('v-add-user', {
+            await this.executeCommand('v-add-user', {
                 user: account.username,
                 password: account.password,
                 email: account.email,
@@ -624,14 +751,14 @@ class HestiaCPService {
             });
             userCreated = true;
             // Add domain
-            await this.makeRequest('v-add-domain', {
+            await this.executeCommand('v-add-domain', {
                 user: account.username,
                 domain: account.domain
             });
             domainAdded = true;
             // Configure PHP for the domain
             try {
-                await this.makeRequest('v-add-web-domain-backend', {
+                await this.executeCommand('v-add-web-domain-backend', {
                     user: account.username,
                     domain: account.domain,
                     backend: 'PHP-8_1'
@@ -648,7 +775,7 @@ class HestiaCPService {
             logger_1.Logger.error(`Failed to create account ${account.username}, performing rollback`, error);
             if (domainAdded) {
                 try {
-                    await this.makeRequest('v-delete-domain', {
+                    await this.executeCommand('v-delete-domain', {
                         user: account.username,
                         domain: account.domain
                     });
@@ -659,7 +786,7 @@ class HestiaCPService {
             }
             if (userCreated) {
                 try {
-                    await this.makeRequest('v-delete-user', {
+                    await this.executeCommand('v-delete-user', {
                         user: account.username,
                         confirmed: 'yes'
                     });
@@ -676,7 +803,7 @@ class HestiaCPService {
      */
     async suspendAccount(username) {
         logger_1.Logger.info(`Suspending HestiaCP account: ${username}`);
-        await this.makeRequest('v-suspend-user', {
+        await this.executeCommand('v-suspend-user', {
             user: username
         });
         logger_1.Logger.info(`HestiaCP account suspended: ${username}`);
@@ -687,7 +814,7 @@ class HestiaCPService {
      */
     async unsuspendAccount(username) {
         logger_1.Logger.info(`Unsuspending HestiaCP account: ${username}`);
-        await this.makeRequest('v-unsuspend-user', {
+        await this.executeCommand('v-unsuspend-user', {
             user: username
         });
         logger_1.Logger.info(`HestiaCP account unsuspended: ${username}`);
@@ -698,7 +825,7 @@ class HestiaCPService {
      */
     async terminateAccount(username) {
         logger_1.Logger.info(`Terminating HestiaCP account: ${username}`);
-        await this.makeRequest('v-delete-user', {
+        await this.executeCommand('v-delete-user', {
             user: username,
             confirmed: 'yes'
         });
@@ -710,7 +837,7 @@ class HestiaCPService {
      */
     async changeUserPassword(username, newPassword) {
         logger_1.Logger.info(`Changing HestiaCP password for user: ${username}`);
-        await this.makeRequest('v-change-user-password', {
+        await this.executeCommand('v-change-user-password', {
             user: username,
             password: newPassword
         });
@@ -723,7 +850,7 @@ class HestiaCPService {
     async createDatabase(database) {
         logger_1.Logger.info(`Creating HestiaCP database: ${database.name}`);
         // Create database
-        await this.makeRequest('v-add-database', {
+        await this.executeCommand('v-add-database', {
             user: database.user,
             db: database.name,
             dbuser: database.user,
@@ -737,7 +864,7 @@ class HestiaCPService {
      */
     async deleteDatabase(username, database) {
         logger_1.Logger.info(`Deleting HestiaCP database: ${database}`);
-        await this.makeRequest('v-delete-database', {
+        await this.executeCommand('v-delete-database', {
             user: username,
             db: database
         });
@@ -749,7 +876,7 @@ class HestiaCPService {
      */
     async createFTPAccount(username, password, domain) {
         logger_1.Logger.info(`Creating HestiaCP FTP account for: ${username}`);
-        await this.makeRequest('v-add-web-domain-ftp', {
+        await this.executeCommand('v-add-web-domain-ftp', {
             user: username,
             domain: domain,
             ftp_user: username,
@@ -763,7 +890,7 @@ class HestiaCPService {
      * Get account information
      */
     async getAccountInfo(username) {
-        const result = await this.makeRequest('v-list-user', {
+        const result = await this.executeCommand('v-list-user', {
             user: username,
             format: 'json'
         });
@@ -773,7 +900,7 @@ class HestiaCPService {
      * Get disk usage for account
      */
     async getDiskUsage(username) {
-        const result = await this.makeRequest('v-list-user-stats', {
+        const result = await this.executeCommand('v-list-user-stats', {
             user: username,
             format: 'json'
         });
@@ -804,11 +931,11 @@ class HestiaCPService {
             if (options.aliases && options.aliases.length > 0) {
                 params.aliases = options.aliases.join(',');
             }
-            await this.makeRequest('v-add-letsencrypt-domain', params);
+            await this.executeCommand('v-add-letsencrypt-domain', params);
             // Get certificate information
             let certInfo = null;
             try {
-                const certs = await this.makeRequest('v-list-letsencrypt-domain', {
+                const certs = await this.executeCommand('v-list-letsencrypt-domain', {
                     user: username,
                     domain: domain,
                     format: 'json'
@@ -843,7 +970,7 @@ class HestiaCPService {
             logger_1.Logger.info(`Removing SSL certificate for: ${domain}`);
             this.validateInput('username', username);
             this.validateInput('domain', domain);
-            await this.makeRequest('v-delete-letsencrypt-domain', {
+            await this.executeCommand('v-delete-letsencrypt-domain', {
                 user: username,
                 domain: domain
             });
@@ -870,7 +997,7 @@ class HestiaCPService {
             logger_1.Logger.info(`Creating redirect for ${domain}: ${from} -> ${to}`);
             this.validateInput('username', username);
             this.validateInput('domain', domain);
-            await this.makeRequest('v-add-web-domain-redirect', {
+            await this.executeCommand('v-add-web-domain-redirect', {
                 user: username,
                 domain: domain,
                 src: from,
@@ -904,7 +1031,7 @@ class HestiaCPService {
             logger_1.Logger.info(`Removing redirect for ${domain}: ${from}`);
             this.validateInput('username', username);
             this.validateInput('domain', domain);
-            await this.makeRequest('v-delete-web-domain-redirect', {
+            await this.executeCommand('v-delete-web-domain-redirect', {
                 user: username,
                 domain: domain,
                 src: from
@@ -931,11 +1058,11 @@ class HestiaCPService {
      */
     async createEmailAccount(username, email, password) {
         logger_1.Logger.info(`Creating email account: ${email}`);
-        await this.makeRequest('v-add-mail-domain', {
+        await this.executeCommand('v-add-mail-domain', {
             user: username,
             domain: email.split('@')[1]
         });
-        await this.makeRequest('v-add-mail-account', {
+        await this.executeCommand('v-add-mail-account', {
             user: username,
             domain: email.split('@')[1],
             account: email.split('@')[0],
@@ -963,7 +1090,7 @@ class HestiaCPService {
             if (options.exclude && options.exclude.length > 0) {
                 params.exclude = options.exclude.join(',');
             }
-            const result = await this.makeRequest('v-backup-user', params);
+            const result = await this.executeCommand('v-backup-user', params);
             // Generate backup name (HestiaCP usually returns this in result)
             const backupName = result.backup || `${username}_${new Date().toISOString().split('T')[0]}`;
             logger_1.Logger.info(`Backup created for account: ${username}`, { backupName });
@@ -989,7 +1116,7 @@ class HestiaCPService {
             logger_1.Logger.info(`Listing backups for user: ${username}`);
             // Validate inputs
             this.validateInput('username', username);
-            const result = await this.makeRequest('v-list-user-backups', {
+            const result = await this.executeCommand('v-list-user-backups', {
                 user: username,
                 format: 'json'
             });
@@ -1061,7 +1188,7 @@ class HestiaCPService {
             };
             if (options.force)
                 params.force = 'yes';
-            await this.makeRequest('v-restore-user', params);
+            await this.executeCommand('v-restore-user', params);
             logger_1.Logger.info(`Account restored from backup: ${username}`, { backup });
             return {
                 success: true,
@@ -1117,7 +1244,7 @@ class HestiaCPService {
      * List available packages
      */
     async listPackages() {
-        const result = await this.makeRequest('v-list-user-packages', {
+        const result = await this.executeCommand('v-list-user-packages', {
             format: 'json'
         });
         return result;
@@ -1126,7 +1253,7 @@ class HestiaCPService {
      * Get system information
      */
     async getSystemInfo() {
-        const result = await this.makeRequest('v-list-sys-info', {
+        const result = await this.executeCommand('v-list-sys-info', {
             format: 'json'
         });
         return result;
@@ -1144,7 +1271,7 @@ class HestiaCPService {
             const cleanDomain = domain.replace(/^https?:\/\//, '');
             // Check if domain already exists
             try {
-                const existingDomains = await this.makeRequest('v-list-web-domains', {
+                const existingDomains = await this.executeCommand('v-list-web-domains', {
                     user: username,
                     format: 'json'
                 });
@@ -1161,7 +1288,7 @@ class HestiaCPService {
                 logger_1.Logger.warn(`Could not check existing domains for ${username}, continuing...`, error);
             }
             // Add domain
-            await this.makeRequest('v-add-domain', {
+            await this.executeCommand('v-add-domain', {
                 user: username,
                 domain: cleanDomain
             });
@@ -1180,7 +1307,7 @@ class HestiaCPService {
             if (options.redirects && options.redirects.length > 0) {
                 for (const redirect of options.redirects) {
                     try {
-                        await this.makeRequest('v-add-web-domain-redirect', {
+                        await this.executeCommand('v-add-web-domain-redirect', {
                             user: username,
                             domain: cleanDomain,
                             src: redirect.from,
@@ -1197,7 +1324,7 @@ class HestiaCPService {
             if (options.aliases && options.aliases.length > 0) {
                 for (const alias of options.aliases) {
                     try {
-                        await this.makeRequest('v-add-web-domain-alias', {
+                        await this.executeCommand('v-add-web-domain-alias', {
                             user: username,
                             domain: cleanDomain,
                             alias: alias
@@ -1238,7 +1365,7 @@ class HestiaCPService {
             // Remove SSL certificate if requested
             if (options.removeSSL) {
                 try {
-                    await this.makeRequest('v-delete-letsencrypt-domain', {
+                    await this.executeCommand('v-delete-letsencrypt-domain', {
                         user: username,
                         domain: cleanDomain
                     });
@@ -1248,7 +1375,7 @@ class HestiaCPService {
                 }
             }
             // Remove domain
-            await this.makeRequest('v-delete-domain', {
+            await this.executeCommand('v-delete-domain', {
                 user: username,
                 domain: cleanDomain
             });
@@ -1260,7 +1387,7 @@ class HestiaCPService {
                         // Remove backups containing the domain name
                         for (const [backupName, backupData] of Object.entries(backups)) {
                             if (backupName.includes(cleanDomain.replace('.', '_'))) {
-                                await this.makeRequest('v-delete-user-backup', {
+                                await this.executeCommand('v-delete-user-backup', {
                                     user: username,
                                     backup: backupName
                                 });

@@ -76,6 +76,22 @@ export declare class HestiaCPService {
      */
     private makeRequest;
     /**
+     * Execute HestiaCP command using configured method (API or direct execution)
+     */
+    private executeCommand;
+    /**
+     * Execute HestiaCP command directly via CLI
+     */
+    private executeCommandDirect;
+    /**
+     * Run HestiaCP command using child_process
+     */
+    private runHestiaCommand;
+    /**
+     * Find the correct HestiaCP binary path
+     */
+    private findHestiaBinary;
+    /**
      * Validate configuration
      */
     private validateConfig;
