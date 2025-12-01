@@ -1,0 +1,50 @@
+# Alternative .htaccess for API subdomain proxy
+# Use this if you can place it in the api.galaxyservers.com.br root directory
+
+RewriteEngine On
+
+# CORS headers for all requests
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "https://panel.galaxyservers.com.br"
+    Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+    Header always set Access-Control-Allow-Headers "DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"
+    Header always set Access-Control-Allow-Credentials "true"
+    Header always set Access-Control-Max-Age "86400"
+</IfModule>
+
+# Handle preflight OPTIONS requests
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule ^(.*)$ $1 [R=200,L]
+</IfModule>
+
+# Proxy all requests to localhost:3000
+<IfModule mod_proxy.c>
+    ProxyPass / http://127.0.0.1:3000/
+    ProxyPassReverse / http://127.0.0.1:3000/
+
+    # Proxy settings
+    ProxyPreserveHost On
+    ProxyRequests Off
+
+    # Timeout settings
+    ProxyTimeout 30
+
+    # Headers
+    RequestHeader set X-Forwarded-Proto "https"
+    RequestHeader set X-Forwarded-Port "443"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options DENY
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Error documents
+ErrorDocument 404 "API Not Found"
+ErrorDocument 500 "API Server Error"
