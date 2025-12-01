@@ -3,11 +3,6 @@
 # Enable rewrite engine
 RewriteEngine On
 
-# API Proxy - redirect all requests to PHP proxy
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ proxy.php [L,QSA]
-
 # Handle client-side routing (SPA fallback to index.html)
 RewriteBase /
 RewriteRule ^index\.html$ - [L]
