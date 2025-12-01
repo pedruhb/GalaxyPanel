@@ -41,7 +41,7 @@ server {
     }
 
         # --- Proxy para o serviço Node.js local na porta 5173 ---
-        proxy_pass http://127.0.0.1:5173;
+        proxy_pass http://127.0.0.1:5173$request_uri;
 
         # Headers Essenciais para o Proxy Reverso e SSL
         proxy_set_header Host $host;
