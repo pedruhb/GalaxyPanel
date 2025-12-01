@@ -88,7 +88,7 @@
             <i class="fas fa-copy"></i> Copiar
           </button>
         </div>
-        <pre><code>curl -X GET "https://api.galaxyservers.com/api/servers" \
+        <pre><code>curl -X GET "https://api.galaxyservers.com/servers" \
   -H "Authorization: Bearer {{ showApiKey ? apiKey : maskedApiKey }}"</code></pre>
       </div>
       </div>
@@ -396,7 +396,7 @@ const toggleApiKey = () => {
 const endpoints = ref<Endpoint[]>([
   {
     method: 'GET',
-    path: '/api/servers',
+    path: '/servers',
     description: 'Lista todos os servidores hospedados no sistema',
     parameters: [
       { name: 'page', type: 'integer', required: false, description: 'Número da página (padrão: 1)' },
@@ -430,7 +430,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'POST',
-    path: '/api/servers',
+    path: '/servers',
     description: 'Cria um novo servidor no sistema',
     parameters: [
       { name: 'usuario', type: 'string', required: true, description: 'Nome de usuário do servidor' },
@@ -461,7 +461,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/api/servers/{id}',
+    path: '/servers/{id}',
     description: 'Obtém detalhes de um servidor específico',
     parameters: [
       { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
@@ -531,7 +531,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'DELETE',
-    path: '/api/servers/{id}',
+    path: '/servers/{id}',
     description: 'Remove um servidor do sistema',
     parameters: [
       { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
@@ -548,7 +548,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/api/resellers',
+    path: '/resellers',
     description: 'Lista todos os revendedores',
     parameters: [
       { name: 'page', type: 'integer', required: false, description: 'Número da página' },
@@ -573,7 +573,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/api/plans',
+    path: '/plans',
     description: 'Lista todos os planos de servidores disponíveis',
     exampleResponse: {
       success: true,
@@ -594,7 +594,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'POST',
-    path: '/api/messages',
+    path: '/messages',
     description: 'Envia uma mensagem para servidores ou revendedores',
     parameters: [
       { name: 'title', type: 'string', required: true, description: 'Título da mensagem' },
@@ -619,7 +619,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/api/stats',
+    path: '/stats',
     description: 'Obtém estatísticas gerais do sistema',
     exampleResponse: {
       success: true,

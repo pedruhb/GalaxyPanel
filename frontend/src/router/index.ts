@@ -388,7 +388,7 @@ router.beforeEach((to, from, next) => {
     ;(async () => {
       try {
         const axios = (await import('axios')).default
-        const response = await axios.get('/api/auth/verify', {
+        const response = await axios.get('/auth/verify', {
           baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
           headers: {
             Authorization: `Bearer ${token}`

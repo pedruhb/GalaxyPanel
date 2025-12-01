@@ -82,7 +82,7 @@
             <i class="fas fa-copy"></i> Copiar
           </button>
         </div>
-        <pre><code>curl -X GET "https://api.galaxyservers.com/v1/api/badges" \
+        <pre><code>curl -X GET "https://api.galaxyservers.com/badges" \
   -H "Authorization: Bearer {{ showApiKey ? apiKey : maskedApiKey }}"</code></pre>
       </div>
       </div>
@@ -436,7 +436,7 @@ const endpoints = ref<Endpoint[]>([
   // Emblemas
   {
     method: 'GET',
-    path: '/api/badges',
+    path: '/badges',
     description: 'Listar todos os emblemas disponíveis no seu hotel',
     parameters: [
       { name: 'page', type: 'integer', required: false, description: 'Número da página (padrão: 1)' },
@@ -470,7 +470,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'POST',
-    path: '/api/badges',
+    path: '/badges',
     description: 'Criar um novo emblema no seu hotel',
     parameters: [
       { name: 'code', type: 'string', required: true, description: 'Código único do emblema' },
@@ -547,7 +547,7 @@ const endpoints = ref<Endpoint[]>([
   // Emulador
   {
     method: 'POST',
-    path: '/api/emulator/start',
+    path: '/emulator/start',
     description: 'Iniciar o emulador do seu hotel',
     exampleResponse: {
       success: true,
@@ -566,7 +566,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'POST',
-    path: '/api/emulator/stop',
+    path: '/emulator/stop',
     description: 'Parar o emulador do seu hotel',
     exampleResponse: {
       success: true,
@@ -584,7 +584,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'POST',
-    path: '/api/emulator/restart',
+    path: '/emulator/restart',
     description: 'Reiniciar o emulador do seu hotel',
     exampleResponse: {
       success: true,

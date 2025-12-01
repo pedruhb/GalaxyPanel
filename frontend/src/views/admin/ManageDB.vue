@@ -261,7 +261,7 @@ const { success, error } = useToast()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 // API base URL
-const API_BASE = '/api/database'
+const API_BASE = '/database'
 
 const modal = ref({
   isOpen: false,

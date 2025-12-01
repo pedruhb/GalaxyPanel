@@ -23,8 +23,7 @@ export const useVersion = () => {
 
       // Versão do backend via API
       try {
-        const response = await axios.get('/api/version', {
-          baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+        const response = await axios.get('/version', {
           timeout: 2000 // Timeout de 2 segundos
         })
 

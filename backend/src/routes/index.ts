@@ -50,6 +50,16 @@ router.use('/plans', plansRoutes)
 router.use('/messages', messagesRoutes)
 router.use('/reinstall', reinstallRoutes)
 
+// Version endpoint
+router.get('/version', (req, res) => {
+  res.json({
+    version: '2.0.0',
+    name: 'Galaxy Panel API',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString()
+  })
+})
+
 // Health check
 router.get('/health', (req, res) => {
   res.json({

@@ -99,23 +99,23 @@ class App {
     this.app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
     // Rate limiting geral
-    this.app.use('/api', generalRateLimit)
+    this.app.use('/', generalRateLimit)
 
     // Rate limiting específico para autenticação
-    this.app.use('/api/auth/login', authRateLimit)
-    this.app.use('/api/resellers/login', authRateLimit)
+    this.app.use('/auth/login', authRateLimit)
+    this.app.use('/resellers/login', authRateLimit)
 
     // Rate limiting para criação de recursos
-    this.app.use('/api/admin/servers', createRateLimit)
-    this.app.use('/api/resellers/accounts', createRateLimit)
+    this.app.use('/admin/servers', createRateLimit)
+    this.app.use('/resellers/accounts', createRateLimit)
 
     // Rate limiting para operações pesadas
-    this.app.use('/api/admin/backups', heavyOperationRateLimit)
-    this.app.use('/api/mobis/import', heavyOperationRateLimit)
-    this.app.use('/api/filters/import', heavyOperationRateLimit)
+    this.app.use('/admin/backups', heavyOperationRateLimit)
+    this.app.use('/mobis/import', heavyOperationRateLimit)
+    this.app.use('/filters/import', heavyOperationRateLimit)
 
     // Rate limiting para revendedores
-    this.app.use('/api/resellers', resellerRateLimit)
+    this.app.use('/resellers', resellerRateLimit)
 
     // Middlewares de segurança e logging
     this.app.use(securityHeaders)
@@ -175,7 +175,7 @@ class App {
     })
 
     // API routes
-    this.app.use('/api', routes)
+    this.app.use('/', routes)
 
     // 404 handler
     this.app.use('*', (req, res) => {

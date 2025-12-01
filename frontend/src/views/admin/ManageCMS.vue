@@ -482,7 +482,7 @@ const toggleCmsStatus = async (cmsId: number) => {
     const newStatus = cms.status === 'ativo' ? 'inativo' : 'ativo'
 
     // Chamar API para atualizar status
-    const response = await fetch(`/api/cms/${cmsId}`, {
+    const response = await fetch(`/cms/${cmsId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -534,7 +534,7 @@ const setDefaultCms = async (cmsId: number) => {
     try {
       const token = localStorage.getItem('auth_token')
       if (token) {
-        await fetch(`/api/cms/${cmsId}/default`, {
+        await fetch(`/cms/${cmsId}/default`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
