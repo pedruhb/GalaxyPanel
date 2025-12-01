@@ -18,6 +18,13 @@ export class AuthController {
    */
   async login(req: Request, res: Response): Promise<void> {
     try {
+      Logger.info(`Tentativa de login: ${req.path}`, {
+        username: req.body?.username,
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path
+      })
+
       const credentials: LoginRequest = req.body
 
       if (!credentials.username || !credentials.password) {

@@ -36,6 +36,15 @@ class App {
 
   constructor() {
     this.app = express()
+
+    // Configurar trust proxy para funcionar com proxy reverso (Nginx)
+    // Valor padrão: 1 (confia no primeiro proxy)
+    // Pode ser configurado via TRUST_PROXY_LEVEL (0 = desabilitado, 1+ = nível de confiança)
+    const trustProxyLevel = parseInt(process.env.TRUST_PROXY_LEVEL || '1', 10)
+    if (trustProxyLevel > 0) {
+      this.app.set('trust proxy', trustProxyLevel)
+    }
+
     this.monitoringService = new MonitoringService()
 
     this.initializeMiddlewares()
@@ -104,6 +113,7 @@ class App {
     // Rate limiting específico para autenticação
     this.app.use('/auth/login', authRateLimit)
     this.app.use('/resellers/login', authRateLimit)
+    this.app.use('/admin/login', authRateLimit)
 
     // Rate limiting para criação de recursos
     this.app.use('/admin/servers', createRateLimit)

@@ -14,6 +14,12 @@ class AuthController {
      */
     async login(req, res) {
         try {
+            logger_1.Logger.info(`Tentativa de login: ${req.path}`, {
+                username: req.body?.username,
+                ip: req.ip,
+                userAgent: req.get('User-Agent'),
+                path: req.path
+            });
             const credentials = req.body;
             if (!credentials.username || !credentials.password) {
                 res.status(400).json({

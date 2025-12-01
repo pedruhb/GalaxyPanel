@@ -181,10 +181,9 @@ const handleLogin = async () => {
   loading.value = true
 
   try {
-    const response = await axios.post('/auth/login', {
+    const response = await axios.post('/admin/login', {
       username: form.value.usuario,
-      password: form.value.senha,
-      type: 'admin'
+      password: form.value.senha
     })
 
     if (response.data.success) {

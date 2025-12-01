@@ -390,7 +390,7 @@ export class UserService {
   async findByUsername(username: string): Promise<User | null> {
     try {
       const sql = `
-        SELECT id, username, email, role, is_active, last_login, created_at, updated_at
+        SELECT id, username, password, email, role, is_active, last_login, created_at, updated_at
         FROM administrators
         WHERE username = ?
       `
