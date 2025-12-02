@@ -21,7 +21,7 @@ export const up = async (db: Database): Promise<void> => {
     `)
 
     // Criar chave API principal se não existir
-    const [existingKeys] = await db.query(
+    const existingKeys = await db.query(
       'SELECT id FROM admin_api_keys WHERE name = ? AND is_active = TRUE',
       ['Principal']
     ) as any[]

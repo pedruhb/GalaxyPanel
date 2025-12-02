@@ -274,20 +274,20 @@ const loadStats = async () => {
         revendas: data.revendas_ativas || 0,
         emblemas: data.emblemas_hospedados || 0,
         inativos: data.servidores_suspensos || 0,
-        uso_cpu: 72, // TODO: implementar monitoramento de recursos do servidor
-        uso_ram: 64, // TODO: implementar monitoramento de recursos do servidor
-        uptime: '7d 14h 32m' // TODO: implementar uptime do servidor
+        uso_cpu: data.uso_cpu || 0,
+        uso_ram: data.uso_ram || 0,
+        uptime: data.uptime || 'N/A'
       }
     } else {
       // Fallback para dados mock em caso de erro
       stats.value = {
-        ativos: 15,
-        revendas: 8,
-        emblemas: 127,
-        inativos: 3,
-        uso_cpu: 72,
-        uso_ram: 64,
-        uptime: '7d 14h 32m'
+        ativos: 0,
+        revendas: 0,
+        emblemas: 0,
+        inativos: 0,
+        uso_cpu: 0,
+        uso_ram: 0,
+        uptime: 'N/A'
       }
     }
 
