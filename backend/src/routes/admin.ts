@@ -4,6 +4,7 @@ import { AuthController } from '@/controllers/AuthController'
 import { EmulatorController } from '@/controllers/EmulatorController'
 import { BackupController } from '@/controllers/BackupController'
 import { AdminStatsController } from '@/controllers/AdminStatsController'
+import { AdminApiKeyController } from '@/controllers/AdminApiKeyController'
 import { authenticateToken, requirePermission } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
@@ -18,6 +19,7 @@ const authController = new AuthController()
 const emulatorController = new EmulatorController()
 const backupController = new BackupController()
 const adminStatsController = new AdminStatsController()
+const adminApiKeyController = new AdminApiKeyController()
 
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController))
@@ -57,5 +59,10 @@ router.put('/backups/settings', backupController.updateSettings.bind(backupContr
 router.get('/stats', adminStatsController.stats.bind(adminStatsController))
 router.get('/recent-hotels', adminStatsController.recentHotels.bind(adminStatsController))
 router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsController))
+
+// ===== GERENCIAMENTO DE API KEYS =====
+router.get('/api-keys', adminApiKeyController.index.bind(adminApiKeyController))
+router.post('/api-keys', adminApiKeyController.store.bind(adminApiKeyController))
+router.post('/api-keys/regenerate', adminApiKeyController.regenerate.bind(adminApiKeyController))
 
 export default router

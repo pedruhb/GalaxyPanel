@@ -187,6 +187,7 @@
 <script setup lang="ts">
   import { ref, computed, onMounted } from 'vue'
   import { Transition } from 'vue'
+  import axios from 'axios'
   import GalaxyModal from '@/components/GalaxyModal.vue'
 
 interface Server {

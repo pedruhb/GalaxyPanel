@@ -235,6 +235,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import axios from 'axios'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
 

@@ -82,7 +82,7 @@
             <i class="fas fa-copy"></i> Copiar
           </button>
         </div>
-        <pre><code>curl -X GET "https://api.galaxyservers.com/servers" \
+        <pre><code>curl -X GET "https://api.galaxyservers.com.br/servers" \
   -H "Authorization: Bearer {{ showApiKey ? apiKey : maskedApiKey }}"</code></pre>
       </div>
       </div>
@@ -445,7 +445,7 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/api/servers/{id}',
+    path: '/servers/{id}',
     description: 'Obtém detalhes de um servidor específico',
     parameters: [
       { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
@@ -473,49 +473,79 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'PUT',
-    path: '/api/servers/{id}/suspend',
-    description: 'Suspende um servidor',
+    path: '/servers/{id}',
+    description: 'Atualiza um servidor',
     parameters: [
-      { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
+      { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' },
+      { name: 'usuario', type: 'string', required: false, description: 'Nome de usuário do servidor' },
+      { name: 'senha', type: 'string', required: false, description: 'Senha do servidor' },
+      { name: 'email', type: 'string', required: false, description: 'Email do cliente' },
+      { name: 'nome', type: 'string', required: false, description: 'Nome do hotel' },
+      { name: 'url', type: 'string', required: false, description: 'URL do hotel' },
+      { name: 'plano_id', type: 'integer', required: false, description: 'ID do plano' }
     ],
     exampleResponse: {
       success: true,
-      message: 'Servidor suspenso com sucesso',
+      message: 'Servidor atualizado com sucesso',
+      data: {
+        id: 1,
+        usuario: 'galaxy_admin_updated',
+        hotel_url: 'hotel1-updated.galaxyservers.com'
+      }
+    },
+    responseCodes: [
+      { code: 200, description: 'Servidor atualizado com sucesso' },
+      { code: 404, description: 'Servidor não encontrado' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'PATCH',
+    path: '/servers/{id}/status',
+    description: 'Suspende ou reativa um servidor',
+    parameters: [
+      { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' },
+      { name: 'status', type: 'string', required: true, description: 'Novo status (ativo, suspenso)' }
+    ],
+    exampleResponse: {
+      success: true,
+      message: 'Status do servidor atualizado',
       data: {
         id: 1,
         status: 'suspenso'
       }
     },
     responseCodes: [
-      { code: 200, description: 'Servidor suspenso com sucesso' },
+      { code: 200, description: 'Status atualizado com sucesso' },
       { code: 404, description: 'Servidor não encontrado' },
       { code: 401, description: 'Chave API inválida ou ausente' }
     ]
   },
   {
-    method: 'PUT',
-    path: '/api/servers/{id}/activate',
-    description: 'Ativa um servidor suspenso',
+    method: 'PATCH',
+    path: '/servers/{id}/domain',
+    description: 'Altera o domínio do servidor',
     parameters: [
-      { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
+      { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' },
+      { name: 'new_domain', type: 'string', required: true, description: 'Novo domínio do hotel' }
     ],
     exampleResponse: {
       success: true,
-      message: 'Servidor ativado com sucesso',
+      message: 'Domínio alterado com sucesso',
       data: {
         id: 1,
-        status: 'ativo'
+        hotel_url: 'novohotel.galaxyservers.com'
       }
     },
     responseCodes: [
-      { code: 200, description: 'Servidor ativado com sucesso' },
+      { code: 200, description: 'Domínio alterado com sucesso' },
       { code: 404, description: 'Servidor não encontrado' },
       { code: 401, description: 'Chave API inválida ou ausente' }
     ]
   },
   {
     method: 'DELETE',
-    path: '/api/servers/{id}',
+    path: '/servers/{id}',
     description: 'Remove um servidor do sistema',
     parameters: [
       { name: 'id', type: 'integer', required: true, description: 'ID do servidor (path parameter)' }
@@ -532,21 +562,22 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'GET',
-    path: '/resellers',
-    description: 'Lista todos os revendedores',
+    path: '/plans',
+    description: 'Lista todos os planos de servidores disponíveis',
     parameters: [
-      { name: 'page', type: 'integer', required: false, description: 'Número da página' },
-      { name: 'limit', type: 'integer', required: false, description: 'Itens por página' }
+      { name: 'active_only', type: 'boolean', required: false, description: 'Mostrar apenas planos ativos' }
     ],
     exampleResponse: {
       success: true,
       data: [
         {
           id: 1,
-          usuario: 'revendedor1',
-          email: 'rev1@email.com',
-          servidores_count: 5,
-          status: 'ativo'
+          nome: 'Galaxy Basic',
+          espaco: 1024,
+          memoria_ram_emulador: 2048,
+          price: 29.99,
+          status: 'ativo',
+          is_active: true
         }
       ]
     },
@@ -556,18 +587,85 @@ const endpoints = ref<Endpoint[]>([
     ]
   },
   {
-    method: 'GET',
+    method: 'POST',
     path: '/plans',
-    description: 'Lista todos os planos de servidores disponíveis',
+    description: 'Cria um novo plano',
+    parameters: [
+      { name: 'nome', type: 'string', required: true, description: 'Nome do plano' },
+      { name: 'espaco', type: 'integer', required: true, description: 'Espaço em disco (MB)' },
+      { name: 'memoria_ram_emulador', type: 'integer', required: true, description: 'Memória RAM do emulador (MB)' },
+      { name: 'price', type: 'number', required: true, description: 'Preço do plano' },
+      { name: 'description', type: 'string', required: false, description: 'Descrição do plano' }
+    ],
+    exampleResponse: {
+      success: true,
+      data: {
+        id: 1,
+        nome: 'Galaxy Basic',
+        espaco: 1024,
+        memoria_ram_emulador: 2048,
+        price: 29.99,
+        status: 'ativo',
+        created_at: '2025-11-23T10:30:00Z'
+      }
+    },
+    responseCodes: [
+      { code: 201, description: 'Plano criado com sucesso' },
+      { code: 400, description: 'Dados inválidos' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'GET',
+    path: '/resellers/accounts',
+    description: 'Lista todas as contas de revendedores',
+    parameters: [
+      { name: 'page', type: 'integer', required: false, description: 'Número da página' },
+      { name: 'limit', type: 'integer', required: false, description: 'Itens por página' }
+    ],
     exampleResponse: {
       success: true,
       data: [
         {
           id: 1,
-          nome: 'Galaxy Basic',
-          vesta_nome: 'galaxy_basic',
-          espaco: 1024,
-          permissoes_count: 5
+          username: 'revendedor1',
+          email: 'rev1@email.com',
+          used_hotels: 5,
+          used_disk_space: 5120,
+          is_active: true
+        }
+      ],
+      pagination: {
+        page: 1,
+        limit: 50,
+        total: 25,
+        totalPages: 1
+      }
+    },
+    responseCodes: [
+      { code: 200, description: 'Requisição bem-sucedida' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'GET',
+    path: '/messages',
+    description: 'Lista todas as mensagens do sistema',
+    parameters: [
+      { name: 'page', type: 'integer', required: false, description: 'Número da página' },
+      { name: 'limit', type: 'integer', required: false, description: 'Itens por página' },
+      { name: 'active_only', type: 'boolean', required: false, description: 'Mostrar apenas mensagens ativas' }
+    ],
+    exampleResponse: {
+      success: true,
+      data: [
+        {
+          id: 1,
+          title: 'Manutenção Programada',
+          content: 'O sistema passará por manutenção amanhã às 2h',
+          type: 'warning',
+          is_active: true,
+          created_at: '2025-11-23T10:30:00Z'
         }
       ]
     },
@@ -579,31 +677,32 @@ const endpoints = ref<Endpoint[]>([
   {
     method: 'POST',
     path: '/messages',
-    description: 'Envia uma mensagem para servidores ou revendedores',
+    description: 'Cria uma nova mensagem no sistema',
     parameters: [
       { name: 'title', type: 'string', required: true, description: 'Título da mensagem' },
       { name: 'content', type: 'string', required: true, description: 'Conteúdo da mensagem' },
-      { name: 'type', type: 'string', required: true, description: 'Tipo (info, warning, success, danger)' },
-      { name: 'target', type: 'string', required: true, description: 'Destino (servers, resellers, all)' }
+      { name: 'type', type: 'string', required: true, description: 'Tipo (info, warning, success, danger)' }
     ],
     exampleResponse: {
       success: true,
-      message: 'Mensagem enviada com sucesso',
       data: {
-        id: 123,
-        title: 'Atualização do Sistema',
-        sent_at: '2025-11-23T10:30:00Z'
+        id: 1,
+        title: 'Nova Atualização Disponível',
+        content: 'Uma nova versão do painel foi lançada',
+        type: 'info',
+        is_active: true,
+        created_at: '2025-11-23T10:30:00Z'
       }
     },
     responseCodes: [
-      { code: 201, description: 'Mensagem enviada com sucesso' },
+      { code: 201, description: 'Mensagem criada com sucesso' },
       { code: 400, description: 'Dados inválidos' },
       { code: 401, description: 'Chave API inválida ou ausente' }
     ]
   },
   {
     method: 'GET',
-    path: '/stats',
+    path: '/admin/stats',
     description: 'Obtém estatísticas gerais do sistema',
     exampleResponse: {
       success: true,
@@ -611,8 +710,59 @@ const endpoints = ref<Endpoint[]>([
         servidores_ativos: 150,
         servidores_suspensos: 5,
         revendas_ativas: 25,
-        emblemas_hospedados: 500
+        emblemas_hospedados: 500,
+        uso_cpu: 72,
+        uso_ram: 64,
+        uptime: '7d 14h 32m'
       }
+    },
+    responseCodes: [
+      { code: 200, description: 'Requisição bem-sucedida' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'GET',
+    path: '/admin/recent-hotels',
+    description: 'Lista os hotéis criados recentemente',
+    parameters: [
+      { name: 'limit', type: 'integer', required: false, description: 'Número máximo de resultados (padrão: 5)' }
+    ],
+    exampleResponse: {
+      success: true,
+      data: [
+        {
+          id: 1,
+          usuario: 'admin',
+          hotel_nome: 'Galaxy Hotel',
+          hotel_url: 'hotel.galaxyservers.com',
+          cliente_email: 'cliente@email.com',
+          data_criacao: 1732342200
+        }
+      ]
+    },
+    responseCodes: [
+      { code: 200, description: 'Requisição bem-sucedida' },
+      { code: 401, description: 'Chave API inválida ou ausente' }
+    ]
+  },
+  {
+    method: 'GET',
+    path: '/admin/recent-logs',
+    description: 'Lista os logs de auditoria recentes',
+    parameters: [
+      { name: 'limit', type: 'integer', required: false, description: 'Número máximo de resultados (padrão: 10)' }
+    ],
+    exampleResponse: {
+      success: true,
+      data: [
+        {
+          id: 1,
+          usuario: 'admin',
+          log: 'Criou novo servidor Galaxy Hotel',
+          data: 1732342200
+        }
+      ]
     },
     responseCodes: [
       { code: 200, description: 'Requisição bem-sucedida' },
@@ -661,14 +811,14 @@ const toggleEndpoint = (path: string) => {
 }
 
 const getRequestExample = (endpoint: Endpoint) => {
-  const baseUrl = 'https://api.galaxyservers.com'
+  const baseUrl = 'https://api.galaxyservers.com.br'
   const key = showApiKey.value ? apiKey.value : maskedApiKey.value
   let example = `curl -X ${endpoint.method} "${baseUrl}${endpoint.path}" \\\n  -H "Authorization: Bearer ${key}"`
-  
+
   if (endpoint.method === 'POST' || endpoint.method === 'PUT') {
     example += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(getExampleBody(endpoint), null, 2)}'`
   }
-  
+
   return example
 }
 

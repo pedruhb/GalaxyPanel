@@ -211,6 +211,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, Transition, Teleport } from 'vue'
+import axios from 'axios'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
 

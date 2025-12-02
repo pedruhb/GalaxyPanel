@@ -253,6 +253,7 @@
 
 <script setup lang="ts">
 import { ref, nextTick, onMounted, onUnmounted } from 'vue'
+import axios from 'axios'
 import { useToast } from '@/composables/useToast'
 
 // Composables
