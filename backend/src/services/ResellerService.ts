@@ -492,9 +492,9 @@ export class ResellerService {
       Logger.info(`Conta de revendedor criada: ${request.username} (ID: ${accountId})`)
 
       // Registrar log
-      await this.logService.logAdminAction(
-        createdBy,
-        'RESELLER_ACCOUNT_CREATED',
+      await this.logService.logResellerAction(
+        accountId,
+        'ACCOUNT_CREATED',
         `Conta de revendedor criada: ${request.username} (Plano: ${plan.name})`,
         undefined
       )
@@ -566,9 +566,9 @@ export class ResellerService {
         Logger.info(`Conta de revendedor atualizada: ${account.username} (ID: ${id})`)
 
         // Registrar log
-        await this.logService.logAdminAction(
-          0,
-          'RESELLER_ACCOUNT_UPDATED',
+        await this.logService.logResellerAction(
+          account.id,
+          'ACCOUNT_UPDATED',
           `Conta de revendedor atualizada: ${account.username}`,
           undefined
         )
@@ -605,9 +605,9 @@ export class ResellerService {
       Logger.info(`Conta de revendedor removida: ${account.username} (ID: ${id})`)
 
       // Registrar log
-      await this.logService.logAdminAction(
-        0,
-        'RESELLER_ACCOUNT_DELETED',
+      await this.logService.logResellerAction(
+        account.id,
+        'ACCOUNT_DELETED',
         `Conta de revendedor removida: ${account.username}`,
         undefined
       )

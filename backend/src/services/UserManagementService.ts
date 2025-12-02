@@ -327,10 +327,10 @@ export class UserManagementService {
         Logger.info(`Usuário atualizado: ${user.username} (ID: ${userId})`)
 
         // Registrar log
-        await this.logService.logAdminAction(
-          0,
-          'USER_UPDATED',
-          `Usuário ${user.username} atualizado`,
+        await this.logService.logUserAction(
+          userId,
+          'PROFILE_UPDATED',
+          `Perfil do usuário ${user.username} atualizado`,
           undefined
         )
       }

@@ -470,6 +470,52 @@ export class LogService {
   }
 
   /**
+   * Registrar ação do revendedor
+   */
+  async logResellerAction(resellerId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void> {
+    try {
+      // Importação dinâmica para evitar dependência circular
+      const { AuditService } = await import('./AuditService')
+      const auditService = new AuditService()
+      await auditService.logAuditEntry({
+        user_id: resellerId,
+        user_type: 'reseller',
+        action: `RESELLER_${action.toUpperCase()}`,
+        resource_type: 'reseller',
+        resource_id: serverId?.toString(),
+        description: details || '',
+        ip_address: ipAddress,
+        severity: 'medium'
+      })
+    } catch (error) {
+      Logger.error('Erro ao registrar ação do revendedor:', error)
+    }
+  }
+
+  /**
+   * Registrar ação do usuário
+   */
+  async logUserAction(userId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void> {
+    try {
+      // Importação dinâmica para evitar dependência circular
+      const { AuditService } = await import('./AuditService')
+      const auditService = new AuditService()
+      await auditService.logAuditEntry({
+        user_id: userId,
+        user_type: 'user',
+        action: `USER_${action.toUpperCase()}`,
+        resource_type: 'user',
+        resource_id: serverId?.toString(),
+        description: details || '',
+        ip_address: ipAddress,
+        severity: 'low'
+      })
+    } catch (error) {
+      Logger.error('Erro ao registrar ação do usuário:', error)
+    }
+  }
+
+  /**
    * Registrar ação do sistema
    */
   async logSystemAction(action: string, details?: string, serverId?: number): Promise<void> {

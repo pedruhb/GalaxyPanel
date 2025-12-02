@@ -56,7 +56,7 @@ export class SystemMonitorService {
       const memoryUsage = Math.round((memData.used / memData.total) * 100)
 
       // Calcular uptime
-      const uptimeSeconds = osData.uptime
+      const uptimeSeconds = osData.uptime || 0
       const uptimeFormatted = this.formatUptime(uptimeSeconds)
 
       // Calcular uso do disco
@@ -135,6 +135,11 @@ export class SystemMonitorService {
    * Formata o uptime em dias, horas e minutos
    */
   private formatUptime(seconds: number): string {
+    // Validar entrada
+    if (!seconds || isNaN(seconds) || seconds < 0) {
+      return 'N/A'
+    }
+
     const days = Math.floor(seconds / 86400)
     const hours = Math.floor((seconds % 86400) / 3600)
     const minutes = Math.floor((seconds % 3600) / 60)

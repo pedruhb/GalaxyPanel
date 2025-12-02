@@ -14,7 +14,7 @@
         <div class="text-right">
           <p class="text-xs text-gray-400">
             <i class="fas fa-clock mr-1"></i>
-            Última atualização: {{ lastUpdate.toLocaleTimeString('pt-BR') }}
+            Última atualização: {{ formatRelativeTime(lastUpdate) }}
           </p>
         </div>
       </div>
@@ -221,6 +221,9 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
+import { useTime } from '@/composables/useTime'
+
+const { formatRelativeTime } = useTime()
 
 interface Hotel {
   id: number
