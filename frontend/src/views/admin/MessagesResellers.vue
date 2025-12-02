@@ -365,21 +365,16 @@ const sendMessage = async () => {
     })
 
     if (response.data.success) {
-      messages.value.unshift({
-        id: response.data.data.message.id,
-        title: response.data.data.message.title,
-        content: response.data.data.message.content,
-        type: 'info',
-        active: response.data.data.message.active,
-        created_at: response.data.data.message.created_at
-      })
+      // Recarregar mensagens após envio
+      await loadMessages()
       closeMessageModal()
       success('Mensagem enviada com sucesso!')
     } else {
       throw new Error(response.data.message || 'Erro ao enviar mensagem')
     }
-  } catch (error) {
-    errorMessage.value = 'Erro ao enviar mensagem. Tente novamente.'
+  } catch (error: any) {
+    console.error('Erro ao enviar mensagem:', error)
+    errorMessage.value = error.response?.data?.message || 'Erro ao enviar mensagem. Tente novamente.'
     setTimeout(() => errorMessage.value = '', 5000)
   } finally {
     sending.value = false

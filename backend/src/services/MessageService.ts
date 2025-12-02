@@ -56,18 +56,24 @@ export class MessageService {
         params.push(target)
       }
 
+      // DEBUG: Testar query simples primeiro
+      const [testResult] = await this.db.query('SELECT COUNT(*) as total FROM admin_messages')
+      console.log('DEBUG: Total messages in DB:', (testResult as any)[0].total)
+
       // Contar total
       const [countResult] = await this.db.query(
         `SELECT COUNT(*) as total FROM admin_messages ${whereClause}`,
         params
       )
       const total = (countResult as any)[0].total
+      console.log('DEBUG: Filtered count:', total, 'whereClause:', whereClause, 'params:', params)
 
       // Buscar mensagens
       const [messages] = await this.db.query(
         `SELECT * FROM admin_messages ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
         [...params, limit, offset]
       )
+      console.log('DEBUG: Messages found:', (messages as any[]).length)
 
       const totalPages = Math.ceil(total / limit)
 

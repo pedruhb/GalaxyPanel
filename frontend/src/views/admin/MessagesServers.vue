@@ -371,24 +371,24 @@ const sendMessage = async () => {
   sending.value = true
 
   try {
-    // Simulação de delay da API
-    await new Promise(resolve => setTimeout(resolve, 1500))
-
-    // Simulação - será substituído pela API
-    const newMessage: Message = {
-      id: Date.now(),
+    const response = await axios.post('/messages', {
       title: message.title.trim(),
       content: message.content.trim(),
-      type: message.type,
-      active: true,
-      created_at: new Date().toISOString()
-    }
+      target: 'servers', // Específico para servidores
+      active: true
+    })
 
-    messages.value.unshift(newMessage)
-    closeMessageModal()
-    success('Mensagem enviada com sucesso!')
-  } catch (error) {
-    errorMessage.value = 'Erro ao enviar mensagem. Tente novamente.'
+    if (response.data.success) {
+      // Recarregar mensagens após envio
+      await loadMessages()
+      closeMessageModal()
+      success('Mensagem enviada com sucesso!')
+    } else {
+      throw new Error(response.data.message || 'Erro ao enviar mensagem')
+    }
+  } catch (error: any) {
+    console.error('Erro ao enviar mensagem:', error)
+    errorMessage.value = error.response?.data?.message || 'Erro ao enviar mensagem. Tente novamente.'
     setTimeout(() => errorMessage.value = '', 5000)
   } finally {
     sending.value = false

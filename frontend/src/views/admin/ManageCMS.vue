@@ -8,7 +8,7 @@
       :message="modal.message"
       :type="modal.type"
       @close="closeModal"
-      @confirm="closeModal"
+      @confirm="handleModalConfirm"
     />
     <div class="dashboard-header mb-4">
       <h1 class="dashboard-title">
@@ -400,6 +400,13 @@ const showModal = (title: string, message: string, type: 'success' | 'error' | '
 const closeModal = () => {
   modal.value.isOpen = false
   modal.value.onConfirm = null
+}
+
+const handleModalConfirm = () => {
+  if (modal.value.onConfirm) {
+    modal.value.onConfirm()
+  }
+  closeModal()
 }
 
 const confirmDeleteCms = (cmsId: number) => {
