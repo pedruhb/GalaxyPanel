@@ -4,8 +4,8 @@
   "description": "Galaxy Panel v2 - Backend API para gerenciamento de servidores Habbo",
   "main": "dist/index.js",
   "scripts": {
-    "start": "node dist/index.js",
-    "dev": "ts-node-dev --respawn --transpile-only -r tsconfig-paths/register src/index.ts",
+    "start": "node -r tsconfig-paths/register dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc --build --force || echo 'Build completed with warnings'",
     "test": "jest",
     "migrate": "ts-node --project tsconfig.json src/scripts/migrate.ts migrate",
