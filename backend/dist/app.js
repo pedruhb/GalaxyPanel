@@ -48,16 +48,12 @@ class App {
             },
             crossOriginEmbedderPolicy: false
         }));
-        // CORS condicional - evita duplicação com servidor
+        // CORS desabilitado - API pública
         this.app.use((req, res, next) => {
-            const origin = req.headers.origin;
-            // Só define CORS se não houver origin (request direto) ou for domínio diferente
-            if (!origin || !origin.includes('galaxyservers.com.br')) {
-                res.header('Access-Control-Allow-Origin', '*');
-                res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
-                res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With');
-                res.header('Access-Control-Allow-Credentials', 'true');
-            }
+            res.header('Access-Control-Allow-Origin', '*');
+            res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+            res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With');
+            res.header('Access-Control-Allow-Credentials', 'true');
             // Handle preflight OPTIONS requests
             if (req.method === 'OPTIONS') {
                 res.sendStatus(200);
@@ -65,7 +61,7 @@ class App {
             }
             next();
         });
-        logger_1.Logger.info(`🌐 CORS condicional - evita duplicação com galaxyservers.com.br`);
+        logger_1.Logger.info(`🌐 CORS desabilitado - API pública`);
         // Compressão
         this.app.use((0, compression_1.default)({
             level: 6,
