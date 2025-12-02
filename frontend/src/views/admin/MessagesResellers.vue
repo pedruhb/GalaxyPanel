@@ -213,9 +213,16 @@ interface Message {
 const messages = ref<Message[]>([])
 // Toast notifications
 const { success, error } = useToast()
+const successMessage = ref('')
+const errorMessage = ref('')
 const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
+
+// Pagination
+const currentPage = ref(1)
+const itemsPerPage = ref(10)
+const totalItems = ref(0)
 
 // Modal de confirmação
 const confirmModal = ref({

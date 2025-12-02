@@ -233,6 +233,11 @@ const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
 
+// Pagination
+const currentPage = ref(1)
+const itemsPerPage = ref(10)
+const totalItems = ref(0)
+
 // Modal de confirmação
 const confirmModal = ref({
   isOpen: false,
