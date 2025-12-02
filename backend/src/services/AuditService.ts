@@ -154,9 +154,19 @@ export class AuditService {
         values.push(entry.metadata ? JSON.stringify(entry.metadata) : null)
       }
 
+      // Adicionar colunas de timestamp se não estiverem na lista
+      if (!insertColumns.includes('created_at')) {
+        insertColumns.push('created_at')
+        values.push(new Date())
+      }
+      if (!insertColumns.includes('updated_at')) {
+        insertColumns.push('updated_at')
+        values.push(new Date())
+      }
+
       const sql = `
-        INSERT INTO audit_logs (${insertColumns.join(', ')}, created_at, updated_at)
-        VALUES (${insertColumns.map(() => '?').join(', ')}, NOW(), NOW())
+        INSERT INTO audit_logs (${insertColumns.join(', ')})
+        VALUES (${insertColumns.map(() => '?').join(', ')})
       `
 
       const result = await this.db.query(sql, values) as any
