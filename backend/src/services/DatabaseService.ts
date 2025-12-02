@@ -506,6 +506,9 @@ export class DatabaseService {
         undefined
       )
 
+      // Clear cache after create
+      this.cache.clear()
+
       return await this.findById(releaseId) as DatabaseRelease
     } catch (error) {
       Logger.error('Erro ao criar release de banco:', error)
@@ -559,6 +562,9 @@ export class DatabaseService {
 
       await this.db.query(sql, updateValues)
 
+      // Clear cache after update
+      this.cache.clear()
+
       const release = await this.findById(id)
 
       if (release) {
@@ -603,6 +609,9 @@ export class DatabaseService {
       const result = await this.db.query(sql, [id]) as any
 
       if (result.affectedRows > 0) {
+        // Clear cache after delete
+        this.cache.clear()
+
         Logger.info(`Release de banco removido: ${release.nome} (${release.versao}) (ID: ${id})`)
 
         // Registrar log

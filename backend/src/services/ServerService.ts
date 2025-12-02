@@ -524,6 +524,9 @@ export class ServerService {
 
       await this.db.query(sql, updateValues)
 
+      // Clear cache after update
+      this.cache.clear()
+
       return await this.findById(id)
     } catch (error) {
       Logger.error('Erro ao atualizar servidor:', error)
@@ -665,6 +668,9 @@ export class ServerService {
       await transaction.execute(sql, [id])
 
       await transaction.commit()
+
+      // Clear cache after delete
+      this.cache.clear()
 
       Logger.info(`Servidor removido: ${server.usuario}`)
       return true

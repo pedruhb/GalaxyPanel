@@ -275,6 +275,9 @@ export class CMSService {
       const sql = 'UPDATE cms SET is_default = TRUE, updated_at = NOW() WHERE id = ?'
       await this.db.query(sql, [id])
 
+      // Clear cache after changing default CMS
+      this.cache.clear()
+
       Logger.info(`CMS ${id} definida como padrão`, { service: 'CMSService', method: 'setAsDefault', cmsId: id })
       return true
     } catch (error) {
@@ -674,6 +677,9 @@ export class CMSService {
 
       await this.db.query(sql, updateValues)
 
+      // Clear cache after update
+      this.cache.clear()
+
       return await this.findById(id)
     } catch (error) {
       Logger.error('Erro ao atualizar CMS:', error)
@@ -688,6 +694,9 @@ export class CMSService {
     try {
       const sql = 'UPDATE cms SET is_active = FALSE, updated_at = NOW() WHERE id = ?'
       const result = await this.db.query(sql, [id]) as any
+
+      // Clear cache after delete
+      this.cache.clear()
 
       return result.affectedRows > 0
     } catch (error) {
