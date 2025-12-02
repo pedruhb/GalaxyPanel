@@ -1,6 +1,7 @@
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
 import { LogEntry } from '@/types'
+import { AuditService } from './AuditService'
 
 export interface CreateLogRequest {
   server_id?: number
@@ -28,6 +29,7 @@ export interface AdminLogFilters extends LogFilters {
 
 export class LogService {
   private db = Database.getInstance()
+  private auditService = new AuditService()
 
   /**
    * Criar um novo log
@@ -460,13 +462,7 @@ export class LogService {
    */
   async logAdminAction(adminId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void> {
     try {
-      await this.createAdminLog({
-        admin_id: adminId,
-        server_id: serverId,
-        action,
-        details,
-        ip_address: ipAddress
-      })
+      await this.auditService.logAdminAction(adminId, action, details || '', serverId?.toString(), 'medium')
     } catch (error) {
       Logger.error('Erro ao registrar ação do admin:', error)
     }

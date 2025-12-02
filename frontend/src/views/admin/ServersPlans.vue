@@ -284,6 +284,7 @@ const modal = ref({
 const plans = ref<Plan[]>([])
 const filteredPlans = ref<Plan[]>([])
 const saving = ref(false)
+const validationErrors = ref<string[]>([])
 
 // Toast notifications
 const { success, error } = useToast()
@@ -461,15 +462,9 @@ const submitPlan = async () => {
       validationErrors.value.push('Memória RAM deve ser maior que 0')
     }
 
-    // Se há erros de validação, mostrar no modal
+    // Se há erros de validação, mostrar no toast
     if (validationErrors.value.length > 0) {
-      modal.value = {
-        isOpen: true,
-        title: 'Erro de Validação',
-        message: validationErrors.value.join('<br>'),
-        type: 'error',
-        showCancel: false
-      }
+      error(validationErrors.value.join(' • '))
       return
     }
 
@@ -546,13 +541,7 @@ const submitPlan = async () => {
     console.error('Erro ao salvar plano:', error)
 
     // Mostrar erro para o usuário
-    modal.value = {
-      isOpen: true,
-      title: 'Erro',
-      message: error.response?.data?.message || error.message || 'Erro desconhecido ao salvar plano',
-      type: 'error',
-      showCancel: false
-    }
+    error(error.response?.data?.message || error.message || 'Erro desconhecido ao salvar plano')
   } finally {
     saving.value = false
   }
@@ -622,13 +611,7 @@ const executeDeletePlan = async () => {
     }
   } catch (error: any) {
     console.error('Erro ao excluir plano:', error)
-    modal.value = {
-      isOpen: true,
-      title: 'Erro',
-      message: error.message || 'Erro ao excluir plano',
-      type: 'error',
-      showCancel: false
-    }
+    error(error.response?.data?.message || error.message || 'Erro ao excluir plano')
   } finally {
     planToDelete.value = null
   }

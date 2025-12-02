@@ -304,7 +304,7 @@ const loadMessages = async () => {
         id: msg.id,
         title: msg.title,
         content: msg.content,
-        type: msg.active ? 'info' : 'warning',
+        type: msg.type || 'info', // Usar o tipo real da mensagem
         active: msg.active,
         created_at: msg.created_at
       }))
@@ -437,11 +437,9 @@ const confirmDeleteMessage = (msg: Message) => {
 
 const openEditModal = (msg: Message) => {
   // Preencher o formulário com os dados da mensagem
-  message.value = {
-    title: msg.title,
-    content: msg.content,
-    type: msg.type
-  }
+  message.title = msg.title
+  message.content = msg.content
+  message.type = msg.type
   editingMessageId.value = msg.id
   showMessageModal.value = true
 }

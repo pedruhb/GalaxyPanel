@@ -147,7 +147,7 @@ export class AuditService {
       let sql = `
         SELECT
           al.*,
-          COALESCE(r.name, a.username, al.user_name) as display_user_name
+          COALESCE(r.username, a.username, al.user_name) as display_user_name
         FROM audit_logs al
         LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
         LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'

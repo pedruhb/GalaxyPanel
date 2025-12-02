@@ -286,7 +286,7 @@ const loadMessages = async () => {
         id: msg.id,
         title: msg.title,
         content: msg.content,
-        type: msg.active ? 'info' : 'warning',
+        type: msg.type || 'info',
         active: msg.active,
         created_at: msg.created_at
       }))

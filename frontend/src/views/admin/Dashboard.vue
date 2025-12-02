@@ -220,6 +220,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import axios from 'axios'
 
 interface Hotel {
   id: number
