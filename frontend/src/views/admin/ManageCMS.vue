@@ -213,7 +213,7 @@
                     @change="handleFileSelect"
                     accept=".zip"
                     style="display: none"
-                    required
+                    :required="!cmsForm.id"
                   >
                 </div>
               </div>
