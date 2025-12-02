@@ -606,22 +606,33 @@ export class UserService {
    */
   async authenticate(credentials: LoginRequest): Promise<User | null> {
     try {
+      Logger.info('Buscando usuário:', credentials.username)
       const user = await this.findByUsername(credentials.username)
 
-      if (!user || !user.is_active) {
+      if (!user) {
+        Logger.warn('Usuário não encontrado:', credentials.username)
         return null
       }
 
+      if (!user.is_active) {
+        Logger.warn('Usuário inativo:', credentials.username)
+        return null
+      }
+
+      Logger.info('Verificando senha para:', credentials.username)
       // Verificar senha
       const isValidPassword = await bcrypt.compare(credentials.password, user.senha)
 
       if (!isValidPassword) {
+        Logger.warn('Senha incorreta para:', credentials.username)
         return null
       }
 
+      Logger.info('Atualizando último login para:', credentials.username)
       // Atualizar último login
       await this.updateLastLogin(user.id)
 
+      Logger.info('Autenticação bem-sucedida:', credentials.username)
       return user
     } catch (error) {
       Logger.error('Erro na autenticação:', error)

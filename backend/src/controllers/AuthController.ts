@@ -27,7 +27,18 @@ export class AuthController {
 
       const credentials: LoginRequest = req.body
 
+      Logger.info('Dados recebidos no login:', {
+        hasUsername: !!credentials.username,
+        hasPassword: !!credentials.password,
+        username: credentials.username,
+        body: req.body
+      })
+
       if (!credentials.username || !credentials.password) {
+        Logger.warn('Campos obrigatórios faltando', {
+          username: credentials.username,
+          password: credentials.password ? '[PRESENTE]' : '[AUSENTE]'
+        })
         res.status(400).json({
           success: false,
           message: 'Username e password são obrigatórios',
@@ -40,15 +51,19 @@ export class AuthController {
       }
 
       // Autenticar usuário
+      Logger.info('Iniciando autenticação para:', credentials.username)
       const user = await this.userService.authenticate(credentials)
 
       if (!user) {
+        Logger.warn('Autenticação falhou para usuário:', credentials.username)
         res.status(401).json({
           success: false,
           message: 'Credenciais inválidas'
         })
         return
       }
+
+      Logger.info('Autenticação bem-sucedida para:', credentials.username)
 
       // Gerar tokens
       const tokens = this.userService.generateTokens(user)

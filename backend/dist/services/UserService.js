@@ -487,17 +487,27 @@ class UserService {
      */
     async authenticate(credentials) {
         try {
+            logger_1.default.info('Buscando usuário:', credentials.username);
             const user = await this.findByUsername(credentials.username);
-            if (!user || !user.is_active) {
+            if (!user) {
+                logger_1.default.warn('Usuário não encontrado:', credentials.username);
                 return null;
             }
+            if (!user.is_active) {
+                logger_1.default.warn('Usuário inativo:', credentials.username);
+                return null;
+            }
+            logger_1.default.info('Verificando senha para:', credentials.username);
             // Verificar senha
             const isValidPassword = await bcrypt_1.default.compare(credentials.password, user.senha);
             if (!isValidPassword) {
+                logger_1.default.warn('Senha incorreta para:', credentials.username);
                 return null;
             }
+            logger_1.default.info('Atualizando último login para:', credentials.username);
             // Atualizar último login
             await this.updateLastLogin(user.id);
+            logger_1.default.info('Autenticação bem-sucedida:', credentials.username);
             return user;
         }
         catch (error) {
