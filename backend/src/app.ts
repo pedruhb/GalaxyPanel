@@ -69,17 +69,20 @@ class App {
       crossOriginEmbedderPolicy: false
     }))
 
-    // CORS condicional - evita duplicação com servidor
+    // CORS específico para galaxyservers.com.br e subdomínios
     this.app.use((req, res, next) => {
       const origin = req.headers.origin
 
-      // Só define CORS se não houver origin (request direto) ou for domínio diferente
-      if (!origin || !origin.includes('galaxyservers.com.br')) {
+      // Permite qualquer origem de galaxyservers.com.br
+      if (origin && origin.includes('galaxyservers.com.br')) {
+        res.header('Access-Control-Allow-Origin', origin)
+      } else {
         res.header('Access-Control-Allow-Origin', '*')
-        res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
-        res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With')
-        res.header('Access-Control-Allow-Credentials', 'true')
       }
+
+      res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
+      res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With')
+      res.header('Access-Control-Allow-Credentials', 'true')
 
       // Handle preflight OPTIONS requests
       if (req.method === 'OPTIONS') {
@@ -89,7 +92,7 @@ class App {
 
       next()
     })
-    Logger.info(`🌐 CORS condicional - evita duplicação com galaxyservers.com.br`)
+    Logger.info(`🌐 CORS configurado para galaxyservers.com.br e subdomínios`)
 
     // Compressão
     this.app.use(compression({
