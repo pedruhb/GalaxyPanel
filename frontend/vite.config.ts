@@ -17,7 +17,7 @@ export default defineConfig({
     proxy: {
       // Proxy para desenvolvimento - todas as rotas que não começam com @ (assets)
       '^/(?!@)': {
-        target: 'http://localhost:5173', // Backend roda na porta 5173
+        target: 'http://localhost:3001', // Backend roda na porta 3001
         changeOrigin: true,
         secure: false,
         configure: (proxy, options) => {

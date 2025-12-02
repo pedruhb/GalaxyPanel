@@ -177,7 +177,7 @@
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label for="hestiacpCode" class="form-label">Código do HestiaCP *</label>
+                    <label for="hestiacpCode" class="form-label">Plano HestiaCP *</label>
                     <div class="custom-select-wrapper">
                       <div
                         class="custom-select"
@@ -192,11 +192,11 @@
                       <div v-if="showPackagesDropdown" class="custom-select-dropdown">
                         <div
                           v-for="pkg in hestiaPackages"
-                          :key="pkg"
+                          :key="pkg.name"
                           class="custom-select-option"
                           @click="selectPackage(pkg)"
                         >
-                          {{ pkg }}
+                          {{ pkg.name }}
                         </div>
                         <div v-if="hestiaPackages.length === 0" class="custom-select-option disabled">
                           Carregando packages...
@@ -416,18 +416,28 @@ const loadHestiaPackages = async () => {
   try {
     const response = await axios.get('/plans/hestia-packages')
     if (response.data.success) {
-      // Extrair nomes dos packages da resposta
+      // Os dados já vêm filtrados e estruturados do backend
       hestiaPackages.value = response.data.data || []
     }
   } catch (error) {
     console.error('Erro ao carregar packages HestiaCP:', error)
-    // Fallback com packages padrão
-    hestiaPackages.value = ['basic_plan', 'pro_plan', 'premium_plan', 'enterprise_plan']
+    // Fallback com packages padrão quando HestiaCP não estiver disponível
+    hestiaPackages.value = [
+      { name: 'habbo_1', diskQuota: 2048, shell: 'bash' },
+      { name: 'habbo_2', diskQuota: 4096, shell: 'bash' },
+      { name: 'habbo_3', diskQuota: 6144, shell: 'bash' },
+      { name: 'habbo_4', diskQuota: 10240, shell: 'bash' },
+      { name: 'habbo_5', diskQuota: 20480, shell: 'bash' }
+    ]
   }
 }
 
-const selectPackage = (packageName: string) => {
-  currentPlan.value.codigo_hestiacp = packageName
+const selectPackage = (packageData: any) => {
+  currentPlan.value.codigo_hestiacp = packageData.name
+  // Definir automaticamente o espaço em disco baseado no DISK_QUOTA do package
+  if (packageData.diskQuota && packageData.diskQuota !== 'unlimited') {
+    currentPlan.value.espaco = packageData.diskQuota
+  }
   showPackagesDropdown.value = false
 }
 
@@ -436,16 +446,33 @@ const submitPlan = async () => {
 
   try {
     saving.value = true
+
+    // Validação adicional no frontend
+    if (!currentPlan.value.nome?.trim()) {
+      throw new Error('Nome do plano é obrigatório')
+    }
+    if (!currentPlan.value.codigo_hestiacp?.trim()) {
+      throw new Error('Selecione um plano HestiaCP')
+    }
+    if (!currentPlan.value.espaco || currentPlan.value.espaco <= 0) {
+      throw new Error('Espaço em disco deve ser maior que 0')
+    }
+    if (!currentPlan.value.memoria_ram_emulador || currentPlan.value.memoria_ram_emulador <= 0) {
+      throw new Error('Memória RAM deve ser maior que 0')
+    }
+
     if (showCreateModal.value) {
       // Criar novo plano
-      const response = await axios.post('/plans', {
-        nome: currentPlan.value.nome,
-        codigo_hestiacp: currentPlan.value.codigo_hestiacp,
-        espaco: currentPlan.value.espaco,
-        memoria_ram_emulador: currentPlan.value.memoria_ram_emulador,
-        max_servers: currentPlan.value.max_servidores,
+      const requestData = {
+        nome: currentPlan.value.nome.trim(),
+        codigo_hestiacp: currentPlan.value.codigo_hestiacp.trim(),
+        espaco: Number(currentPlan.value.espaco),
+        memoria_ram_emulador: Number(currentPlan.value.memoria_ram_emulador),
+        max_servers: Number(currentPlan.value.max_servidores) || 0,
         status: 'ativo'
-      })
+      }
+
+      const response = await axios.post('/plans', requestData)
 
       if (response.data.success) {
         plans.value.push({
@@ -473,14 +500,16 @@ const submitPlan = async () => {
       }
     } else {
       // Editar plano existente
-      const response = await axios.put(`/plans/${currentPlan.value.id}`, {
-        nome: currentPlan.value.nome,
-        codigo_hestiacp: currentPlan.value.codigo_hestiacp,
-        espaco: currentPlan.value.espaco,
-        memoria_ram_emulador: currentPlan.value.memoria_ram_emulador,
-        max_servers: currentPlan.value.max_servidores,
+      const requestData = {
+        nome: currentPlan.value.nome.trim(),
+        codigo_hestiacp: currentPlan.value.codigo_hestiacp.trim(),
+        espaco: Number(currentPlan.value.espaco),
+        memoria_ram_emulador: Number(currentPlan.value.memoria_ram_emulador),
+        max_servers: Number(currentPlan.value.max_servidores) || 0,
         status: currentPlan.value.status
-      })
+      }
+
+      const response = await axios.put(`/plans/${currentPlan.value.id}`, requestData)
 
       if (response.data.success) {
         modal.value = {

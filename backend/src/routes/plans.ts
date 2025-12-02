@@ -14,18 +14,39 @@ router.get('/hestia-packages', requirePermission('admin.plans.manage'), async (r
   try {
     const { HestiaCPService } = await import('@/services/HestiaCPService')
     const hestiaService = new HestiaCPService()
-    const packages = await hestiaService.listPackages()
+    const rawPackages = await hestiaService.listPackages()
+
+    // Filtrar apenas packages com SHELL = "bash" e extrair informações relevantes
+    const filteredPackages: any[] = []
+
+    if (rawPackages && typeof rawPackages === 'object') {
+      for (const [packageName, packageData] of Object.entries(rawPackages)) {
+        if (packageData && typeof packageData === 'object' && (packageData as any).SHELL === 'bash') {
+          filteredPackages.push({
+            name: packageName,
+            diskQuota: parseInt((packageData as any).DISK_QUOTA) || 0,
+            shell: (packageData as any).SHELL
+          })
+        }
+      }
+    }
 
     res.json({
       success: true,
-      data: packages
+      data: filteredPackages
     })
   } catch (error) {
     console.error('Erro ao listar packages Hestia:', error)
     // Fallback para packages padrão quando HestiaCP não estiver disponível
     res.json({
       success: true,
-      data: ['basic_plan', 'pro_plan', 'premium_plan', 'enterprise_plan', 'starter_plan', 'advanced_plan']
+      data: [
+        { name: 'habbo_1', diskQuota: 2048, shell: 'bash' },
+        { name: 'habbo_2', diskQuota: 4096, shell: 'bash' },
+        { name: 'habbo_3', diskQuota: 6144, shell: 'bash' },
+        { name: 'habbo_4', diskQuota: 10240, shell: 'bash' },
+        { name: 'habbo_5', diskQuota: 20480, shell: 'bash' }
+      ]
     })
   }
 })

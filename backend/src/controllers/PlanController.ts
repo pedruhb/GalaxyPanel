@@ -66,11 +66,16 @@ export class PlanController {
     try {
       const { nome, codigo_hestiacp, espaco, memoria_ram_emulador, status = 'ativo', description, price } = req.body
 
-      // Validar campos obrigatórios
-      if (!nome || !codigo_hestiacp || !espaco || !memoria_ram_emulador) {
+      // Validar e sanitizar campos obrigatórios
+      const sanitizedNome = String(nome || '').trim()
+      const sanitizedCodigo = String(codigo_hestiacp || '').trim()
+      const sanitizedEspaco = Number(espaco)
+      const sanitizedMemoria = Number(memoria_ram_emulador)
+
+      if (!sanitizedNome || !sanitizedCodigo || isNaN(sanitizedEspaco) || sanitizedEspaco <= 0 || isNaN(sanitizedMemoria) || sanitizedMemoria <= 0) {
         res.status(400).json({
           success: false,
-          message: 'Campos obrigatórios: nome, codigo_hestiacp, espaco, memoria_ram_emulador',
+          message: 'Campos obrigatórios inválidos: nome, codigo_hestiacp, espaco (deve ser > 0), memoria_ram_emulador (deve ser > 0)',
           timestamp: new Date().toISOString()
         })
         return
@@ -79,7 +84,7 @@ export class PlanController {
       // Verificar se código já existe
       const existingPlan = await this.db.query(
         'SELECT id FROM plans WHERE codigo_hestiacp = ?',
-        [codigo_hestiacp]
+        [sanitizedCodigo]
       )
 
       if (existingPlan.length > 0) {
@@ -99,16 +104,16 @@ export class PlanController {
       `
 
       const values = [
-        nome,
-        codigo_hestiacp,
-        espaco,
-        memoria_ram_emulador,
+        sanitizedNome,
+        sanitizedCodigo,
+        sanitizedEspaco,
+        sanitizedMemoria,
         status,
         description || null,
         price || 0,
-        nome, // name = nome
-        codigo_hestiacp, // hestia_name = codigo_hestiacp
-        espaco, // disk_space = espaco
+        sanitizedNome, // name = nome
+        sanitizedCodigo, // hestia_name = codigo_hestiacp
+        sanitizedEspaco, // disk_space = espaco
         status === 'ativo' ? 1 : 0 // is_active
       ]
 

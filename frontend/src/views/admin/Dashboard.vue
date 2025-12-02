@@ -31,10 +31,6 @@
                     <span class="metric-desc">Em operação</span>
                   </div>
                 </div>
-                <div class="metric-trend">
-                  <i class="fas fa-arrow-up"></i>
-                  <span>+12% este mês</span>
-                </div>
               </div>
             </div>
           </div>
@@ -55,10 +51,6 @@
                     <p class="metric-label">Revendas Ativas</p>
                     <span class="metric-desc">Sub-revendedores</span>
                   </div>
-                </div>
-                <div class="metric-trend positive">
-                  <i class="fas fa-arrow-up"></i>
-                  <span>+8% este mês</span>
                 </div>
               </div>
             </div>
