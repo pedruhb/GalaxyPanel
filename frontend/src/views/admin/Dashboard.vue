@@ -5,8 +5,13 @@
       <h1 class="dashboard-title">
         <i class="fas fa-rocket mr-2"></i>
         Painel de Controle Galáctico
+        <i v-if="isLoadingStats" class="fas fa-sync-alt fa-spin ml-2 text-blue-400" title="Atualizando dados..."></i>
       </h1>
       <p class="dashboard-subtitle">Bem-vindo ao centro de comando do GalaxyPanel</p>
+      <p class="text-xs text-gray-400 mt-1">
+        <i class="fas fa-clock mr-1"></i>
+        Última atualização: {{ lastUpdate.toLocaleTimeString('pt-BR') }}
+      </p>
     </div>
 
     <!-- Row -->
@@ -208,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 
 interface Hotel {
   id: number
@@ -339,8 +344,38 @@ const loadStats = async () => {
   }
 }
 
+// Estado de carregamento
+const isLoadingStats = ref(false)
+const lastUpdate = ref(new Date())
+
+// Auto-refresh interval (atualizar a cada 30 segundos)
+let refreshInterval: number | null = null
+
+const loadStatsWithLoading = async () => {
+  isLoadingStats.value = true
+  try {
+    await loadStats()
+    lastUpdate.value = new Date()
+  } finally {
+    isLoadingStats.value = false
+  }
+}
+
 onMounted(() => {
-  loadStats()
+  loadStatsWithLoading()
+
+  // Configurar atualização automática a cada 30 segundos
+  refreshInterval = setInterval(() => {
+    loadStatsWithLoading()
+  }, 30000) // 30 segundos
+})
+
+onUnmounted(() => {
+  // Limpar o interval quando o componente for desmontado
+  if (refreshInterval) {
+    clearInterval(refreshInterval)
+    refreshInterval = null
+  }
 })
 </script>
 

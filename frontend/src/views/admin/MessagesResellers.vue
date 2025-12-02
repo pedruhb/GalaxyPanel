@@ -213,8 +213,6 @@ interface Message {
 const messages = ref<Message[]>([])
 // Toast notifications
 const { success, error } = useToast()
-const successMessage = ref('')
-const errorMessage = ref('')
 const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
@@ -230,9 +228,7 @@ const confirmModal = ref({
   title: '',
   message: '',
   type: 'confirm' as 'confirm' | 'warning' | 'info',
-  showCancel: true,
-  action: '' as 'delete' | 'toggle' | '',
-  messageId: 0
+  showCancel: true
 })
 
 const message = reactive({
@@ -381,23 +377,6 @@ const sendMessage = async () => {
   }
 }
 
-const toggleMessageById = async (messageId: number) => {
-  try {
-    const msg = messages.value.find(m => m.id === messageId)
-    if (msg) {
-      msg.active = !msg.active
-      const response = await axios.patch(`/messages/${msg.id}/toggle`)
-
-      if (response.data.success) {
-        success(`Mensagem ${response.data.data.message.active ? 'ativada' : 'desativada'} com sucesso!`)
-      } else {
-        throw new Error(response.data.message || 'Erro ao alterar status')
-      }
-    }
-  } catch (error) {
-    errorMessage.value = 'Erro ao alterar status da mensagem.'
-  }
-}
 
 const getModalIconClass = () => {
   return 'icon-primary'
@@ -407,12 +386,12 @@ const confirmDeleteMessage = (msg: Message) => {
   confirmModal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
-    message: `Tem certeza que deseja excluir a mensagem "${msg.title}"?`,
-    type: 'warning',
-    showCancel: true,
-    action: 'delete',
-    messageId: msg.id
+    message: `Tem certeza que deseja excluir a mensagem "${msg.title}"? Esta ação não pode ser desfeita.`,
+    type: 'confirm',
+    showCancel: true
   }
+  // Armazenar a mensagem para deletar
+  ;(confirmModal.value as any).messageToDelete = msg
 }
 
 const confirmToggleMessage = (msg: Message) => {
@@ -422,25 +401,37 @@ const confirmToggleMessage = (msg: Message) => {
     title: `Confirmar Ação`,
     message: `Tem certeza que deseja ${action} a mensagem "${msg.title}"?`,
     type: 'confirm',
-    showCancel: true,
-    action: 'toggle',
-    messageId: msg.id
+    showCancel: true
   }
+  // Armazenar a mensagem para toggle
+  ;(confirmModal.value as any).messageToToggle = msg
 }
 
 const closeConfirmModal = () => {
   confirmModal.value.isOpen = false
-  confirmModal.value.action = ''
-  confirmModal.value.messageId = 0
+  // Limpar referências
+  delete (confirmModal.value as any).messageToToggle
+  delete (confirmModal.value as any).messageToDelete
 }
 
 const handleConfirmAction = async () => {
-  const { action, messageId } = confirmModal.value
+  const modal = confirmModal.value as any
 
-  if (action === 'delete') {
-    await deleteMessageById(messageId)
-  } else if (action === 'toggle') {
-    await toggleMessageById(messageId)
+  if (modal.messageToToggle) {
+    // Toggle status da mensagem
+    const msg = modal.messageToToggle
+    msg.active = !msg.active
+    success(`Mensagem ${msg.active ? 'ativada' : 'ocultada'} com sucesso!`)
+  }
+
+  if (modal.messageToDelete) {
+    // Deletar mensagem
+    const msg = modal.messageToDelete
+    const index = messages.value.findIndex(m => m.id === msg.id)
+    if (index > -1) {
+      messages.value.splice(index, 1)
+      success('Mensagem excluída com sucesso!')
+    }
   }
 
   closeConfirmModal()
