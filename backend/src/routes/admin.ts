@@ -73,4 +73,10 @@ router.post('/resellers/plans', resellerController.createPlan.bind(resellerContr
 router.put('/resellers/plans/:id', resellerController.updatePlan.bind(resellerController))
 router.delete('/resellers/plans/:id', resellerController.deletePlan.bind(resellerController))
 
+// ===== GERENCIAMENTO DE CONTAS DE REVENDEDORES =====
+router.get('/resellers/accounts', resellerController.getAccounts.bind(resellerController))
+router.post('/resellers/accounts', resellerController.createAccount.bind(resellerController))
+router.put('/resellers/accounts/:id', resellerController.updateAccount.bind(resellerController))
+router.delete('/resellers/accounts/:id', resellerController.deleteAccount.bind(resellerController))
+
 export default router

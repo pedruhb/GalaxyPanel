@@ -431,13 +431,14 @@ const executeDeleteCms = async () => {
 
     if (response.data.success) {
       cmsList.value = cmsList.value.filter(c => c.id !== cmsToDelete.value!.id)
-      showModal('Sucesso', 'CMS excluída com sucesso!', 'success')
+      success('CMS excluída com sucesso!')
     } else {
       throw new Error(response.data.message || 'Erro ao excluir CMS')
     }
     cmsToDelete.value = null
   } catch (error) {
-    showModal('Erro', 'Erro ao excluir CMS.', 'error')
+    console.error('Erro ao excluir CMS:', error)
+    error('Erro ao excluir CMS.')
   }
 }
 
@@ -483,7 +484,7 @@ const toggleCmsStatus = async (cmsId: number) => {
   try {
     const cms = cmsList.value.find(c => c.id === cmsId)
     if (!cms) {
-      showModal('Erro', 'CMS não encontrada.', 'error')
+      error('CMS não encontrada.')
       return
     }
 
@@ -497,13 +498,13 @@ const toggleCmsStatus = async (cmsId: number) => {
     if (response.data.success) {
       // Recarregar lista para refletir mudanças
       await loadCms()
-      showModal('Sucesso', `CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`, 'success')
+      success(`CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
     } else {
       throw new Error(response.data.message || 'Erro ao alterar status da CMS')
     }
   } catch (error: any) {
     console.error('Erro ao alterar status da CMS:', error)
-    showModal('Erro', error.message || 'Erro ao alterar status da CMS.', 'error')
+    error(error.message || 'Erro ao alterar status da CMS.')
   }
 }
 
@@ -511,7 +512,7 @@ const setDefaultCms = async (cmsId: number) => {
   try {
     const cms = cmsList.value.find(c => c.id === cmsId)
     if (!cms) {
-      showModal('Erro', 'CMS não encontrada.', 'error')
+      error('CMS não encontrada.')
       return
     }
 
@@ -525,13 +526,13 @@ const setDefaultCms = async (cmsId: number) => {
     if (response.data.success) {
       // Atualizar lista local
       cmsList.value.forEach(c => c.is_default = c.id === cmsId)
-      showModal('Sucesso', `CMS "${cms.nome}" definida como padrão com sucesso!`, 'success')
+      success(`CMS "${cms.nome}" definida como padrão com sucesso!`)
     } else {
       throw new Error(response.data.message || 'Erro ao definir CMS como padrão')
     }
   } catch (error: any) {
     console.error('Erro ao definir CMS como padrão:', error)
-    showModal('Erro', error.message || 'Erro ao definir CMS como padrão.', 'error')
+    error(error.message || 'Erro ao definir CMS como padrão.')
   }
 }
 
@@ -656,7 +657,7 @@ const handleUploadCMS = async () => {
     }
 
     cmsList.value.unshift(newCMS)
-      showModal('Sucesso!', 'CMS enviada com sucesso!', 'success')
+      success('CMS enviada com sucesso!')
       closeUploadModal()
       // Limpar formulário
       cmsForm.nome = ''
@@ -668,7 +669,7 @@ const handleUploadCMS = async () => {
       cmsForm.allowed_plans = []
     }
   } catch (error: any) {
-    showModal('Erro', error.message || 'Erro ao enviar CMS.', 'error')
+    error(error.message || 'Erro ao enviar CMS.')
   } finally {
     uploading.value = false
   }

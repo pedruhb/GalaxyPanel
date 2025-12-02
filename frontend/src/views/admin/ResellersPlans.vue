@@ -360,19 +360,29 @@ const submitPlan = async () => {
         max_disk_space: currentPlan.value.espaco
       }
 
+      console.log('EDIT PLAN - Current plan data:', currentPlan.value)
       console.log('EDIT PLAN - Sending data:', planData)
       console.log('EDIT PLAN - Plan ID:', currentPlan.value.id)
+      console.log('EDIT PLAN - API URL:', `/admin/resellers/plans/${currentPlan.value.id}`)
 
-      const response = await axios.put(`/admin/resellers/plans/${currentPlan.value.id}`, planData)
+      try {
+        const response = await axios.put(`/admin/resellers/plans/${currentPlan.value.id}`, planData)
 
-      console.log('EDIT PLAN - Response:', response.data)
+        console.log('EDIT PLAN - Response:', response.data)
+        console.log('EDIT PLAN - Response status:', response.status)
 
-      if (response.data.success) {
-        await loadPlans()
-        closeModal()
-        success('Plano atualizado com sucesso!')
-      } else {
-        throw new Error(response.data.message || 'Erro ao atualizar plano')
+        if (response.data.success) {
+          await loadPlans()
+          closeModal()
+          success('Plano atualizado com sucesso!')
+        } else {
+          throw new Error(response.data.message || 'Erro ao atualizar plano')
+        }
+      } catch (apiError: any) {
+        console.error('EDIT PLAN - API Error:', apiError)
+        console.error('EDIT PLAN - Response data:', apiError.response?.data)
+        console.error('EDIT PLAN - Response status:', apiError.response?.status)
+        throw apiError
       }
     }
   } catch (err: any) {
