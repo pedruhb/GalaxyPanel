@@ -1,5 +1,5 @@
 import NodeCache from 'node-cache'
-import { Logger } from '../utils/logger'
+import { Logger } from '@/utils/logger'
 
 export class CacheService {
   private cache: NodeCache

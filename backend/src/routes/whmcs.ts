@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { WHMCSController } from '../controllers/WHMCSController'
-import { authenticateToken, requirePermission } from '../middleware/auth'
+import { WHMCSController } from '@/controllers/WHMCSController'
+import { authenticateToken, requirePermission } from '@/middleware/auth'
 
 const router = Router()
 const whmcsController = new WHMCSController()

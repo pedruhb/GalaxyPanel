@@ -1,13 +1,13 @@
 import { Request, Response } from 'express'
-import { ResellerService } from '../services/ResellerService'
+import { ResellerService } from '@/services/ResellerService'
 import {
   CreateResellerPlanRequest,
   UpdateResellerPlanRequest,
   CreateResellerAccountRequest,
   UpdateResellerAccountRequest
-} from '../types'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+} from '@/types'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 
 export class ResellerController {
   private resellerService: ResellerService

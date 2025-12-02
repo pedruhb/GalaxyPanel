@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { LogController } from '../controllers/LogController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { LogController } from '@/controllers/LogController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const logController = new LogController()

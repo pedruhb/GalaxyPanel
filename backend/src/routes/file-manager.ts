@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { FileManagerController } from '../controllers/FileManagerController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { FileManagerController } from '@/controllers/FileManagerController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const fileManagerController = new FileManagerController()

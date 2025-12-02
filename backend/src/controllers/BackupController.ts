@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { BackupService, BackupRequest, RestoreRequest } from '../services/BackupService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+import { BackupService, BackupRequest, RestoreRequest } from '@/services/BackupService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 import * as path from 'path'
 
 export class BackupController {

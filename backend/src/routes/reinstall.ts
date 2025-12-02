@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { ReinstallController } from '../controllers/ReinstallController'
-import { authenticateToken } from '../middleware/auth'
+import { ReinstallController } from '@/controllers/ReinstallController'
+import { authenticateToken } from '@/middleware/auth'
 
 const router = Router()
 const reinstallController = new ReinstallController()

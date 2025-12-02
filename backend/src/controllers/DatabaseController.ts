@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { DatabaseService, CreateDatabaseReleaseRequest, UpdateDatabaseReleaseRequest } from '../services/DatabaseService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
-import { config } from '../config'
+import { DatabaseService, CreateDatabaseReleaseRequest, UpdateDatabaseReleaseRequest } from '@/services/DatabaseService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
+import { config } from '@/config'
 import multer from 'multer'
 import * as path from 'path'
 

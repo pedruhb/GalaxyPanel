@@ -1,5 +1,5 @@
-import Database from '../config/database'
-import { Logger } from '../utils/logger'
+import Database from '@/config/database'
+import { Logger } from '@/utils/logger'
 import { LogService } from './LogService'
 import {
   ResellerPlan,
@@ -8,7 +8,7 @@ import {
   UpdateResellerPlanRequest,
   CreateResellerAccountRequest,
   UpdateResellerAccountRequest
-} from '../types'
+} from '@/types'
 import bcrypt from 'bcrypt'
 
 export class ResellerService {

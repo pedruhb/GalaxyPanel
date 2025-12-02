@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { MessageService } from '../services/MessageService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+import { MessageService } from '@/services/MessageService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 
 export class MessageController {
   private messageService: MessageService

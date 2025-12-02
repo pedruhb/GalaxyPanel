@@ -1,4 +1,4 @@
-import Database from '../config/database'
+import Database from '@/config/database'
 
 export async function up(db: Database): Promise<void> {
   // Create administrators table

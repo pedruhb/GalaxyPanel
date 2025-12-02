@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { UserManagementService, UpdateUserRequest, UpdateRoomRequest } from '../services/UserManagementService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+import { UserManagementService, UpdateUserRequest, UpdateRoomRequest } from '@/services/UserManagementService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 
 export class UserManagementController {
   private userService: UserManagementService

@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { BadgeService, CreateBadgeRequest, UpdateBadgeRequest, AssignBadgeRequest } from '../services/BadgeService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
-import { config } from '../config'
+import { BadgeService, CreateBadgeRequest, UpdateBadgeRequest, AssignBadgeRequest } from '@/services/BadgeService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
+import { config } from '@/config'
 import multer from 'multer'
 import * as path from 'path'
 

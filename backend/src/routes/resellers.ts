@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { ResellerController } from '../controllers/ResellerController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { ResellerController } from '@/controllers/ResellerController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const resellerController = new ResellerController()

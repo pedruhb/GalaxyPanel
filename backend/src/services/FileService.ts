@@ -1,11 +1,11 @@
-import { IFileService } from '../types'
-import { Logger } from '../utils/logger'
+import { IFileService } from '@/types'
+import { Logger } from '@/utils/logger'
 import { createReadStream, createWriteStream, copyFile, access, constants } from 'fs'
 import { mkdir, unlink } from 'fs/promises'
 import path from 'path'
 import axios from 'axios'
 import { Client } from 'ssh2'
-import { config } from '../config'
+import { config } from '@/config'
 
 export class FileService implements IFileService {
   /**

@@ -1,11 +1,11 @@
-import Database from '../config/database'
-import { Logger } from '../utils/logger'
+import Database from '@/config/database'
+import { Logger } from '@/utils/logger'
 import bcrypt from 'bcrypt'
 import * as net from 'net'
 import { Client } from 'ssh2'
 import { readFile, writeFile, unlink, mkdir, rm } from 'fs/promises'
 import path from 'path'
-import { config } from '../config'
+import { config } from '@/config'
 
 export class PHBToolsService {
   private db = Database.getInstance()

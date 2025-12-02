@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { PluginController } from '../controllers/PluginController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { PluginController } from '@/controllers/PluginController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const pluginController = new PluginController()

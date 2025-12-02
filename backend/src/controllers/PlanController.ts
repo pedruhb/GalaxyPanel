@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import Database from '../config/database'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+import Database from '@/config/database'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 
 interface Plan {
   id: number

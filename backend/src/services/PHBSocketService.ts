@@ -1,7 +1,7 @@
 import * as net from 'net'
-import { Logger } from '../utils/logger'
-import Database from '../config/database'
-import { config } from '../config'
+import { Logger } from '@/utils/logger'
+import Database from '@/config/database'
+import { config } from '@/config'
 
 export class PHBSocketService {
   private db = Database.getInstance()

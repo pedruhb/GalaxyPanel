@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { auditController } from '../controllers/AuditController'
-import { authenticateToken, requirePermission } from '../middleware/auth'
+import { auditController } from '@/controllers/AuditController'
+import { authenticateToken, requirePermission } from '@/middleware/auth'
 
 const router = Router()
 

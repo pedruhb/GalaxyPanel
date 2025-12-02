@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { EmulatorConfigController } from '../controllers/EmulatorConfigController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { EmulatorConfigController } from '@/controllers/EmulatorConfigController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const configController = new EmulatorConfigController()

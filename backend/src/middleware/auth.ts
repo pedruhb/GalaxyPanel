@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
-import { config } from '../config'
-import { Logger } from '../utils/logger'
-import { UserService } from '../services/UserService'
+import { config } from '@/config'
+import { Logger } from '@/utils/logger'
+import { UserService } from '@/services/UserService'
 
 export interface AuthRequest extends Request {
   user?: {

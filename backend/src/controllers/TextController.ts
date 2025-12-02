@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { TextService, UpdateTextRequest } from '../services/TextService'
-import { Logger } from '../utils/logger'
-import { ApiResponse } from '../types'
+import { TextService, UpdateTextRequest } from '@/services/TextService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse } from '@/types'
 import rateLimit from 'express-rate-limit'
 
 export class TextController {

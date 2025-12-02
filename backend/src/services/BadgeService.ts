@@ -1,11 +1,11 @@
-import Database from '../config/database'
-import { Logger } from '../utils/logger'
+import Database from '@/config/database'
+import { Logger } from '@/utils/logger'
 import { LogService } from './LogService'
 import { ServerService } from './ServerService'
 import mysql from 'mysql2/promise'
 import { FileService } from './FileService'
 import { BadgeSecurityService, BadgeValidationResult } from './BadgeSecurityService'
-import { config } from '../config'
+import { config } from '@/config'
 
 export interface Badge {
   id: number

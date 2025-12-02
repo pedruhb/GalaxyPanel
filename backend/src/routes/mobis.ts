@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { MobisController } from '../controllers/MobisController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { MobisController } from '@/controllers/MobisController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const mobisController = new MobisController()

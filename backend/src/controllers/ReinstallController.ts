@@ -1,9 +1,9 @@
 import { Request, Response } from 'express'
-import { ServerService } from '../services/ServerService'
-import { EmulatorService } from '../services/EmulatorService'
-import { FileService } from '../services/FileService'
-import { Logger } from '../utils/logger'
-import { ApiResponse, AuthRequest } from '../types'
+import { ServerService } from '@/services/ServerService'
+import { EmulatorService } from '@/services/EmulatorService'
+import { FileService } from '@/services/FileService'
+import { Logger } from '@/utils/logger'
+import { ApiResponse, AuthRequest } from '@/types'
 
 export class ReinstallController {
   private serverService: ServerService

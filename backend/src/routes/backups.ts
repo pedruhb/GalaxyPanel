@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { BackupController } from '../controllers/BackupController'
-import { authenticateToken, requireAdmin } from '../middleware/auth'
+import { BackupController } from '@/controllers/BackupController'
+import { authenticateToken, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const backupController = new BackupController()

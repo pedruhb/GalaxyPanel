@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { PlanController } from '../controllers/PlanController'
-import { authenticateToken, requirePermission } from '../middleware/auth'
+import { PlanController } from '@/controllers/PlanController'
+import { authenticateToken, requirePermission } from '@/middleware/auth'
 
 const router = Router()
 const planController = new PlanController()
