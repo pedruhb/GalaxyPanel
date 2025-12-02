@@ -683,6 +683,8 @@ const handleUploadCMS = async () => {
   uploading.value = true
 
   try {
+    console.log('🔄 CMS: Iniciando upload/edição', { id: cmsForm.id, nome: cmsForm.nome })
+
     // Validações
     if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.config_path || !cmsForm.config_content) {
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
@@ -697,10 +699,14 @@ const handleUploadCMS = async () => {
       throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
     }
 
+    console.log('✅ CMS: Validações passaram', { isEdit: !!cmsForm.id })
+
     let response
 
     if (cmsForm.id) {
       // Edição
+      console.log('📝 CMS: Fazendo edição', { id: cmsForm.id })
+
       const updateData = {
         tipo: cmsForm.tipo,
         nome: cmsForm.nome,
@@ -712,7 +718,9 @@ const handleUploadCMS = async () => {
         run_composer_install: cmsForm.runComposerInstall
       }
 
+      console.log('📤 CMS: Enviando dados para API', updateData)
       response = await axios.put(`/cms/${cmsForm.id}`, updateData)
+      console.log('📥 CMS: Resposta da API', response.data)
 
       if (response.data.success) {
         // Atualizar item na lista
@@ -726,6 +734,7 @@ const handleUploadCMS = async () => {
             config_path: cmsForm.config_path
           }
         }
+        console.log('✅ CMS: Item atualizado na lista local')
         success('CMS atualizada com sucesso!')
       }
     } else {

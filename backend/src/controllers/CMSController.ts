@@ -180,6 +180,8 @@ export class CMSController {
       const { id } = req.params
       const cmsId = parseInt(id)
 
+      Logger.info(`CMS update request: ID ${cmsId}`, { body: req.body })
+
       if (isNaN(cmsId)) {
         res.status(400).json({
           success: false,
@@ -193,7 +195,7 @@ export class CMSController {
       const allowedFields = [
         'tipo', 'nome', 'nome_arquivo', 'versao', 'tamanho', 'status',
         'print1', 'print2', 'print3', 'plano_minimo', 'config_path',
-        'config_content', 'is_active'
+        'config_content', 'is_active', 'run_composer_install'
       ]
 
       allowedFields.forEach(field => {
@@ -220,6 +222,8 @@ export class CMSController {
 
       const cms = await this.cmsService.update(cmsId, updateData)
 
+      Logger.info(`CMS updated in service: ${cmsId}`, { updateData, cms: cms ? 'found' : 'not found' })
+
       if (!cms) {
         res.status(404).json({
           success: false,
@@ -228,6 +232,7 @@ export class CMSController {
         return
       }
 
+      Logger.info(`CMS update successful: ${cmsId}`)
       res.json({
         success: true,
         message: 'CMS atualizada com sucesso',
