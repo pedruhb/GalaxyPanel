@@ -69,18 +69,23 @@ class App {
       crossOriginEmbedderPolicy: false
     }))
 
-    // CORS - Configurável
-    if (config.corsEnabled) {
-      this.app.use(cors({
-        origin: config.corsOrigins,
-        credentials: true,
-        methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-      }))
-      Logger.info(`🔒 CORS habilitado - Origins: ${config.corsOrigins.join(', ')}`)
-    } else {
-      Logger.info(`🌐 CORS desabilitado - API pública`)
-    }
+    // CORS DESABILITADO - API PÚBLICA
+    // Esta API é pública, então permite qualquer origem
+    this.app.use((req, res, next) => {
+      res.header('Access-Control-Allow-Origin', '*')
+      res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
+      res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With')
+      res.header('Access-Control-Allow-Credentials', 'true')
+
+      // Handle preflight OPTIONS requests
+      if (req.method === 'OPTIONS') {
+        res.sendStatus(200)
+        return
+      }
+
+      next()
+    })
+    Logger.info(`🌐 CORS DESABILITADO - API pública`)
 
     // Compressão
     this.app.use(compression({

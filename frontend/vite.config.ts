@@ -12,12 +12,25 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    host: true, // Permite acesso de outros dispositivos
+    cors: true, // Habilita CORS no servidor de desenvolvimento
     proxy: {
       // Proxy para desenvolvimento - todas as rotas que não começam com @ (assets)
       '^/(?!@)': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:5173', // Backend roda na porta 5173
         changeOrigin: true,
-        secure: false
+        secure: false,
+        configure: (proxy, options) => {
+          proxy.on('error', (err, req, res) => {
+            console.log('proxy error', err);
+          });
+          proxy.on('proxyReq', (proxyReq, req, res) => {
+            console.log('Sending Request to the Target:', req.method, req.url);
+          });
+          proxy.on('proxyRes', (proxyRes, req, res) => {
+            console.log('Received Response from the Target:', proxyRes.statusCode, req.url);
+          });
+        }
       }
     }
   }

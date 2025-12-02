@@ -3,6 +3,14 @@
 # Enable rewrite engine
 RewriteEngine On
 
+# CORS headers for API requests (temporary solution)
+<IfModule mod_headers.c>
+  Header always set Access-Control-Allow-Origin "*" env=REQUEST_METHOD:OPTIONS
+  Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS, PATCH" env=REQUEST_METHOD:OPTIONS
+  Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With" env=REQUEST_METHOD:OPTIONS
+  Header always set Access-Control-Allow-Credentials "true" env=REQUEST_METHOD:OPTIONS
+</IfModule>
+
 # Handle client-side routing (SPA fallback to index.html)
 RewriteBase /
 RewriteRule ^index\.html$ - [L]

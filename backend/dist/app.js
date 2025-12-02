@@ -4,7 +4,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
 const compression_1 = __importDefault(require("compression"));
 const config_1 = require("./config");
@@ -49,19 +48,21 @@ class App {
             },
             crossOriginEmbedderPolicy: false
         }));
-        // CORS - Configurável
-        if (config_1.config.corsEnabled) {
-            this.app.use((0, cors_1.default)({
-                origin: config_1.config.corsOrigins,
-                credentials: true,
-                methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-                allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-            }));
-            logger_1.Logger.info(`🔒 CORS habilitado - Origins: ${config_1.config.corsOrigins.join(', ')}`);
-        }
-        else {
-            logger_1.Logger.info(`🌐 CORS desabilitado - API pública`);
-        }
+        // CORS DESABILITADO - API PÚBLICA
+        // Esta API é pública, então permite qualquer origem
+        this.app.use((req, res, next) => {
+            res.header('Access-Control-Allow-Origin', '*');
+            res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+            res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With');
+            res.header('Access-Control-Allow-Credentials', 'true');
+            // Handle preflight OPTIONS requests
+            if (req.method === 'OPTIONS') {
+                res.sendStatus(200);
+                return;
+            }
+            next();
+        });
+        logger_1.Logger.info(`🌐 CORS DESABILITADO - API pública`);
         // Compressão
         this.app.use((0, compression_1.default)({
             level: 6,
