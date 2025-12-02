@@ -167,11 +167,6 @@ class App {
       }
     })
 
-    // DEBUG: Test endpoint
-    this.app.get('/debug/messages', (req, res) => {
-      console.log('DEBUG: /debug/messages endpoint called')
-      res.json({ success: true, message: 'Debug endpoint working' })
-    })
 
     // Métricas (protegidas) - DISABLED TEMPORARILY
     this.app.get('/metrics', async (req, res) => {

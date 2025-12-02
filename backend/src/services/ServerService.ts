@@ -202,7 +202,7 @@ export class ServerService {
         client_email: row.client_email,
         username: row.username,
         password: row.password,
-        is_suspended: row.is_suspended,
+        is_suspended: Boolean(row.is_suspended),
         plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
@@ -899,7 +899,7 @@ export class ServerService {
   async findByStatus(suspended: boolean): Promise<Server[]> {
     try {
       const servers = await this.findAll()
-      return servers.filter(server => server.bloqueado === suspended)
+      return servers.filter(server => server.is_suspended === suspended)
     } catch (error) {
       Logger.error('Erro ao buscar servidores por status:', error)
       return []

@@ -56,23 +56,18 @@ export class MessageService {
         params.push(target)
       }
 
-      // DEBUG: Testar query simples primeiro
-      const [testResult] = await this.db.query('SELECT COUNT(*) as total FROM admin_messages')
-      console.log('DEBUG: Total messages in DB:', (testResult as any)[0].total)
-
       // Contar total
-      const [countResult] = await this.db.query(
+      const countResult = await this.db.query(
         `SELECT COUNT(*) as total FROM admin_messages ${whereClause}`,
         params
-      )
-      const total = (countResult as any)[0].total
-      console.log('DEBUG: Filtered count:', total, 'whereClause:', whereClause, 'params:', params)
+      ) as any[]
+      const total = countResult[0]?.total || 0
 
       // Buscar mensagens
-      const [messages] = await this.db.query(
+      const messages = await this.db.query(
         `SELECT * FROM admin_messages ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
         [...params, limit, offset]
-      )
+      ) as any[]
       console.log('DEBUG: Messages found:', (messages as any[]).length)
 
       const totalPages = Math.ceil(total / limit)
@@ -118,19 +113,19 @@ export class MessageService {
    */
   async createMessage(data: CreateMessageData): Promise<Message> {
     try {
-      const [result] = await this.db.query(
+      const result = await this.db.query(
         `INSERT INTO admin_messages (title, content, target, active, created_by, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
         [data.title, data.content, data.target, data.active, data.created_by]
-      )
+      ) as any
 
-      const insertId = (result as any).insertId
+      const insertId = result.insertId
 
       // Buscar a mensagem criada
-      const [messages] = await this.db.query(
+      const messages = await this.db.query(
         'SELECT * FROM admin_messages WHERE id = ?',
         [insertId]
-      )
+      ) as any[]
 
       const message = (messages as any[])[0]
 
@@ -193,12 +188,12 @@ export class MessageService {
       )
 
       // Buscar mensagem atualizada
-      const [messages] = await this.db.query(
+      const messages = await this.db.query(
         'SELECT * FROM admin_messages WHERE id = ?',
         [id]
-      )
+      ) as any[]
 
-      if ((messages as any[]).length === 0) {
+      if (messages.length === 0) {
         return null
       }
 
@@ -227,12 +222,12 @@ export class MessageService {
    */
   async deleteMessage(id: number): Promise<boolean> {
     try {
-      const [result] = await this.db.query(
+      const result = await this.db.query(
         'DELETE FROM admin_messages WHERE id = ?',
         [id]
-      )
+      ) as any
 
-      const affectedRows = (result as any).affectedRows
+      const affectedRows = result.affectedRows
 
       if (affectedRows > 0) {
         Logger.info(`Mensagem excluída (ID: ${id})`)
@@ -252,16 +247,16 @@ export class MessageService {
   async toggleMessageActive(id: number): Promise<Message | null> {
     try {
       // Primeiro buscar o status atual
-      const [messages] = await this.db.query(
+      const messages = await this.db.query(
         'SELECT active FROM admin_messages WHERE id = ?',
         [id]
-      )
+      ) as any[]
 
-      if ((messages as any[]).length === 0) {
+      if (messages.length === 0) {
         return null
       }
 
-      const currentActive = Boolean((messages as any[])[0].active)
+      const currentActive = Boolean(messages[0].active)
       const newActive = !currentActive
 
       // Atualizar status
@@ -271,12 +266,12 @@ export class MessageService {
       )
 
       // Buscar mensagem atualizada
-      const [updatedMessages] = await this.db.query(
+      const updatedMessages = await this.db.query(
         'SELECT * FROM admin_messages WHERE id = ?',
         [id]
-      )
+      ) as any[]
 
-      const message = (updatedMessages as any[])[0]
+      const message = updatedMessages[0]
 
       Logger.info(`Mensagem ${newActive ? 'ativada' : 'desativada'}: ${message.title} (ID: ${message.id})`)
 

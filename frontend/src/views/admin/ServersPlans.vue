@@ -178,14 +178,31 @@
                 <div class="form-row">
                   <div class="form-group">
                     <label for="hestiacpCode" class="form-label">Código do HestiaCP *</label>
-                    <input
-                      id="hestiacpCode"
-                      v-model="currentPlan.codigo_hestiacp"
-                      type="text"
-                      class="form-input"
-                      placeholder="Ex: basic_plan"
-                      required
-                    >
+                    <div class="custom-select-wrapper">
+                      <div
+                        class="custom-select"
+                        @click="showPackagesDropdown = !showPackagesDropdown"
+                      >
+                        <span v-if="currentPlan.codigo_hestiacp" class="selected-value">
+                          {{ currentPlan.codigo_hestiacp }}
+                        </span>
+                        <span v-else class="placeholder">Selecione um package do HestiaCP</span>
+                        <i class="fas fa-chevron-down select-arrow"></i>
+                      </div>
+                      <div v-if="showPackagesDropdown" class="custom-select-dropdown">
+                        <div
+                          v-for="pkg in hestiaPackages"
+                          :key="pkg"
+                          class="custom-select-option"
+                          @click="selectPackage(pkg)"
+                        >
+                          {{ pkg }}
+                        </div>
+                        <div v-if="hestiaPackages.length === 0" class="custom-select-option disabled">
+                          Carregando packages...
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -284,6 +301,10 @@ const currentPlan = ref({
   max_servidores: 0
 })
 
+// HestiaCP packages
+const hestiaPackages = ref<string[]>([])
+const showPackagesDropdown = ref(false)
+
 // Filters
 const filters = ref({
   search: ''
@@ -360,17 +381,40 @@ const getStatusBadgeClass = (status: string) => {
 // Modal methods
 const openCreateModal = () => {
   currentPlan.value = { id: 0, nome: '', espaco: 0, max_servidores: 0 }
+  loadHestiaPackages()
   showCreateModal.value = true
 }
 
 const openEditModal = (plan: Plan) => {
   currentPlan.value = { ...plan }
+  loadHestiaPackages()
   showEditModal.value = true
 }
 
 const closeModal = () => {
   showCreateModal.value = false
   showEditModal.value = false
+  showPackagesDropdown.value = false
+}
+
+// Load HestiaCP packages
+const loadHestiaPackages = async () => {
+  try {
+    const response = await axios.get('/plans/hestia-packages')
+    if (response.data.success) {
+      // Extrair nomes dos packages da resposta
+      hestiaPackages.value = response.data.data || []
+    }
+  } catch (error) {
+    console.error('Erro ao carregar packages HestiaCP:', error)
+    // Fallback com packages padrão
+    hestiaPackages.value = ['basic_plan', 'pro_plan', 'premium_plan', 'enterprise_plan']
+  }
+}
+
+const selectPackage = (packageName: string) => {
+  currentPlan.value.codigo_hestiacp = packageName
+  showPackagesDropdown.value = false
 }
 
 const submitPlan = async () => {
@@ -381,12 +425,12 @@ const submitPlan = async () => {
     if (showCreateModal.value) {
       // Criar novo plano
       const response = await axios.post('/plans', {
-        name: currentPlan.value.nome,
-        hestia_name: currentPlan.value.codigo_hestiacp,
-        disk_space: currentPlan.value.espaco,
-        ram_memory: currentPlan.value.memoria_ram_emulador,
+        nome: currentPlan.value.nome,
+        codigo_hestiacp: currentPlan.value.codigo_hestiacp,
+        espaco: currentPlan.value.espaco,
+        memoria_ram_emulador: currentPlan.value.memoria_ram_emulador,
         max_servers: currentPlan.value.max_servidores,
-        is_active: true
+        status: 'ativo'
       })
 
       if (response.data.success) {
@@ -406,12 +450,12 @@ const submitPlan = async () => {
     } else {
       // Editar plano existente
       const response = await axios.put(`/plans/${currentPlan.value.id}`, {
-        name: currentPlan.value.nome,
-        hestia_name: currentPlan.value.codigo_hestiacp,
-        disk_space: currentPlan.value.espaco,
-        ram_memory: currentPlan.value.memoria_ram_emulador,
+        nome: currentPlan.value.nome,
+        codigo_hestiacp: currentPlan.value.codigo_hestiacp,
+        espaco: currentPlan.value.espaco,
+        memoria_ram_emulador: currentPlan.value.memoria_ram_emulador,
         max_servers: currentPlan.value.max_servidores,
-        is_active: currentPlan.value.status === 'ativo'
+        status: currentPlan.value.status
       })
 
       if (response.data.success) {
@@ -1165,5 +1209,88 @@ onMounted(() => {
 .action-content {
   border-top: 1px solid rgba(168, 85, 247, 0.2);
   padding-top: 20px;
+}
+
+/* Custom Select/Dropdown Styles */
+.custom-select-wrapper {
+  position: relative;
+}
+
+.custom-select {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(30, 30, 50, 0.8);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+  min-height: 48px;
+}
+
+.custom-select:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+}
+
+.custom-select .selected-value {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.custom-select .placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.custom-select .select-arrow {
+  color: rgba(168, 85, 247, 0.8);
+  transition: transform 0.3s ease;
+}
+
+.custom-select-wrapper.active .select-arrow {
+  transform: rotate(180deg);
+}
+
+.custom-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(20, 20, 40, 0.95);
+  border: 2px solid rgba(168, 85, 247, 0.3);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.custom-select-option {
+  padding: 12px 16px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+}
+
+.custom-select-option:hover {
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-option.disabled {
+  color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+}
+
+.custom-select-option.disabled:hover {
+  background: transparent;
 }
 </style>

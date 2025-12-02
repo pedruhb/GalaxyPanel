@@ -105,6 +105,7 @@ export class AdminStatsController {
     }
   }
 
+
   private async getServersStats() {
     try {
       // Buscar servidores ativos

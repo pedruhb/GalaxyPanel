@@ -94,8 +94,8 @@ export class PlanController {
       const sql = `
         INSERT INTO plans (
           nome, codigo_hestiacp, espaco, memoria_ram_emulador, status,
-          description, price, hestia_name, disk_space, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          description, price, name, hestia_name, disk_space, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `
 
       const values = [
@@ -106,6 +106,7 @@ export class PlanController {
         status,
         description || null,
         price || 0,
+        nome, // name = nome
         codigo_hestiacp, // hestia_name = codigo_hestiacp
         espaco, // disk_space = espaco
         status === 'ativo' ? 1 : 0 // is_active
@@ -222,26 +223,56 @@ export class PlanController {
         }
       }
 
-      const sql = `
-        UPDATE plans SET
-          nome = COALESCE(?, nome),
-          codigo_hestiacp = COALESCE(?, codigo_hestiacp),
-          espaco = COALESCE(?, espaco),
-          memoria_ram_emulador = COALESCE(?, memoria_ram_emulador),
-          status = COALESCE(?, status),
-          description = COALESCE(?, description),
-          price = COALESCE(?, price),
-          hestia_name = COALESCE(?, hestia_name),
-          disk_space = COALESCE(?, disk_space),
-          is_active = CASE WHEN ? IS NOT NULL THEN ? = 'ativo' ELSE is_active END,
-          updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `
+      // Construir query dinâmica apenas com campos fornecidos
+      const updates = []
+      const values = []
 
-      const values = [
-        nome, codigo_hestiacp, espaco, memoria_ram_emulador, status,
-        description, price, codigo_hestiacp, espaco, status, status === 'ativo' ? 1 : 0, id
-      ]
+      if (nome !== undefined) {
+        updates.push('nome = ?')
+        updates.push('name = ?')
+        values.push(nome, nome)
+      }
+      if (codigo_hestiacp !== undefined) {
+        updates.push('codigo_hestiacp = ?')
+        updates.push('hestia_name = ?')
+        values.push(codigo_hestiacp, codigo_hestiacp)
+      }
+      if (espaco !== undefined) {
+        updates.push('espaco = ?')
+        updates.push('disk_space = ?')
+        values.push(espaco, espaco)
+      }
+      if (memoria_ram_emulador !== undefined) {
+        updates.push('memoria_ram_emulador = ?')
+        values.push(memoria_ram_emulador)
+      }
+      if (status !== undefined) {
+        updates.push('status = ?')
+        updates.push('is_active = ?')
+        values.push(status, status === 'ativo' ? 1 : 0)
+      }
+      if (description !== undefined) {
+        updates.push('description = ?')
+        values.push(description)
+      }
+      if (price !== undefined) {
+        updates.push('price = ?')
+        values.push(price)
+      }
+
+      if (updates.length === 0) {
+        res.status(400).json({
+          success: false,
+          message: 'Nenhum campo para atualizar',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      updates.push('updated_at = CURRENT_TIMESTAMP')
+      values.push(id)
+
+      const sql = `UPDATE plans SET ${updates.join(', ')} WHERE id = ?`
 
       await this.db.query(sql, values)
 
