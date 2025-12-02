@@ -398,35 +398,46 @@ const closeConfirmModal = () => {
   modal.value.isOpen = false
 }
 
-const handleModalConfirm = async () => {
-  if (!planToDelete.value) return
-
-  try {
-    const response = await axios.delete(`/admin/resellers/plans/${planToDelete.value.id}`)
-
-    if (response.data.success) {
-      await loadPlans()
-      success('Plano deletado com sucesso!')
-    } else {
-      throw new Error(response.data.message || 'Erro ao deletar plano')
-    }
-  } catch (err: any) {
-    console.error('Erro ao deletar plano:', err)
-    error(err.response?.data?.message || 'Erro ao deletar plano.')
-  } finally {
-    modal.value.isOpen = false
-    planToDelete.value = null
-  }
-}
-
 const confirmDeletePlan = (plan: Plan) => {
   modal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
-    message: `Tem certeza que deseja excluir o plano "${plan.nome}"?`,
-    type: 'warning',
+    message: `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
+    type: 'confirm',
     showCancel: true
   }
+
+  // Armazenar o plano para deletar
+  ;(modal.value as any).planToDelete = plan
+}
+
+const handleModalConfirm = async () => {
+  const modalData = modal.value as any
+
+  if (modalData.planToDelete) {
+    try {
+      const plan = modalData.planToDelete
+      console.log('🗑️ RESELLERS PLANS: Fazendo delete do plano', plan.id)
+
+      const response = await axios.delete(`/admin/resellers/plans/${plan.id}`)
+
+      if (response.data.success) {
+        await loadPlans()
+        success('Plano deletado com sucesso!')
+        console.log('✅ RESELLERS PLANS: Delete realizado com sucesso')
+      } else {
+        throw new Error(response.data.message || 'Erro ao deletar plano')
+      }
+    } catch (err: any) {
+      console.error('Erro ao deletar plano:', err)
+      error(err.response?.data?.message || 'Erro ao deletar plano.')
+    } finally {
+      // Limpar dados do modal
+      delete (modal.value as any).planToDelete
+    }
+  }
+
+  modal.value.isOpen = false
 }
 
 onMounted(() => {

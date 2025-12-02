@@ -64,7 +64,6 @@
                     <th>Código HestiaCP</th>
                     <th>Espaço (MB)</th>
                     <th>RAM Emulador (MB)</th>
-                    <th>Preço (R$)</th>
                     <th>Descrição</th>
                     <th>Status</th>
                     <th>Ações</th>
@@ -72,7 +71,7 @@
                 </thead>
                 <tbody>
                   <tr v-if="paginatedPlans.length === 0">
-                    <td colspan="8" class="text-center empty-state">
+                    <td colspan="7" class="text-center empty-state">
                       <i class="fas fa-inbox"></i>
                       <p>Nenhum plano encontrado</p>
                     </td>
@@ -82,7 +81,6 @@
                     <td class="text-white">{{ plan.codigo_hestiacp }}</td>
                     <td class="text-white">{{ plan.espaco }}</td>
                     <td class="text-white">{{ plan.memoria_ram_emulador }}</td>
-                    <td class="text-white">R$ {{ plan.price }}</td>
                     <td class="text-white">{{ plan.description || 'Sem descrição' }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
@@ -288,7 +286,6 @@ const validationErrors = ref<string[]>([])
 
 // Toast notifications
 const { success, error } = useToast()
-const planToDelete = ref<Plan | null>(null)
 
 // Modal states
 const showCreateModal = ref(false)
@@ -496,13 +493,7 @@ const submitPlan = async () => {
           description: response.data.data.description,
           price: response.data.data.price
         })
-        modal.value = {
-          isOpen: true,
-          title: 'Sucesso',
-          message: 'Plano criado com sucesso!',
-          type: 'success',
-          showCancel: false
-        }
+        success('Plano criado com sucesso!')
         closeModal()
         await loadPlans()
       } else {
@@ -522,13 +513,7 @@ const submitPlan = async () => {
       const response = await axios.put(`/plans/${currentPlan.value.id}`, requestData)
 
       if (response.data.success) {
-        modal.value = {
-          isOpen: true,
-          title: 'Sucesso',
-          message: 'Plano atualizado com sucesso!',
-          type: 'success',
-          showCancel: false
-        }
+        success('Plano atualizado com sucesso!')
         closeModal()
         await loadPlans()
       } else {
@@ -568,24 +553,42 @@ const closeGalaxyModal = () => {
   modal.value.onConfirm = null
 }
 
-const handleModalConfirm = () => {
-  if (modal.value.onConfirm) {
-    modal.value.onConfirm()
+const handleModalConfirm = async () => {
+  const modalData = modal.value as any
+
+  if (modalData.planToDelete) {
+    try {
+      const plan = modalData.planToDelete
+      console.log('🗑️ SERVERS PLANS: Fazendo delete do plano', plan.id)
+
+      await deletePlan(plan.id)
+      await loadPlans()
+      success('Plano excluído com sucesso!')
+      console.log('✅ SERVERS PLANS: Delete realizado com sucesso')
+    } catch (err: any) {
+      console.error('Erro ao excluir plano:', err)
+      error(err.response?.data?.message || 'Erro ao excluir plano.')
+    } finally {
+      // Limpar dados do modal
+      delete (modal.value as any).planToDelete
+    }
   }
+
   modal.value.isOpen = false
   modal.value.onConfirm = null
 }
 
 const confirmDeletePlan = (plan: Plan) => {
-  planToDelete.value = plan
   modal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
     message: `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
     type: 'confirm',
-    showCancel: true,
-    onConfirm: executeDeletePlan
+    showCancel: true
   }
+
+  // Armazenar o plano para deletar
+  ;(modal.value as any).planToDelete = plan
 }
 
 const deletePlan = async (planId: number) => {
@@ -596,25 +599,9 @@ const deletePlan = async (planId: number) => {
   }
 }
 
+// Função mantida para compatibilidade, mas agora handleModalConfirm faz o trabalho principal
 const executeDeletePlan = async () => {
-  if (!planToDelete.value) return
-
-  try {
-    await deletePlan(planToDelete.value.id)
-    await loadPlans()
-    modal.value = {
-      isOpen: true,
-      title: 'Sucesso',
-      message: 'Plano excluído com sucesso!',
-      type: 'success',
-      showCancel: false
-    }
-  } catch (error: any) {
-    console.error('Erro ao excluir plano:', error)
-    error(error.response?.data?.message || error.message || 'Erro ao excluir plano')
-  } finally {
-    planToDelete.value = null
-  }
+  // Esta função agora é chamada pelo handleModalConfirm
 }
 
 onMounted(() => {
