@@ -9,10 +9,9 @@ echo "🚀 ======================================"
 
 # Atualizando o sistema
 echo "🔄 Atualizando o sistema..."
-git stash push -- backend/.env -m "stash temporário para pull"
+git stash
 git pull
 git checkout stash@{0} -- backend/.env
-git stash drop stash@{0}
 echo "✅ Sistema atualizado"
 
 # Verificar se Node.js está instalado
