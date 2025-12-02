@@ -187,7 +187,8 @@ const handleLogin = async () => {
     })
 
     if (response.data.success) {
-      const { token, user } = response.data.data
+      const { tokens, user } = response.data.data
+      const token = tokens.access_token
 
       localStorage.setItem('auth_token', token)
       localStorage.setItem('user', JSON.stringify(user))

@@ -12,7 +12,7 @@ import './tailwind.css'
 import '@fortawesome/fontawesome-free/css/all.css'
 
 // Configurar Axios globalmente
-axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5173' // CORRIGIDO: porta do backend
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000' // Porta correta do backend
 axios.defaults.headers.common['Content-Type'] = 'application/json'
 
 // Interceptor para adicionar token automaticamente

@@ -187,11 +187,12 @@ const handleLogin = async () => {
     })
 
     if (response.data.success) {
-      const { token, user } = response.data.data
+      const { tokens, user } = response.data.data
+      const token = tokens.access_token
 
       // Salvar token e dados do usuário
       localStorage.setItem('auth_token', token)
-    localStorage.setItem('user', JSON.stringify(fakeUser))
+    localStorage.setItem('user', JSON.stringify(user))
 
       // Redirecionar para dashboard
       router.push('/reseller/dashboard')
