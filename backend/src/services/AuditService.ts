@@ -430,6 +430,34 @@ export class AuditService {
   }
 
   /**
+   * Buscar logs de auditoria recentes (formato simplificado para dashboard)
+   */
+  async getRecentLogs(limit: number = 10): Promise<any[]> {
+    try {
+      const logs = await this.db.query(`
+        SELECT
+          id,
+          user_name as usuario,
+          description as log,
+          created_at as data
+        FROM audit_logs
+        ORDER BY created_at DESC
+        LIMIT ?
+      `, [limit]) as any[]
+
+      return logs.map(log => ({
+        id: log.id,
+        usuario: log.usuario || 'Sistema',
+        log: log.log,
+        data: Math.floor(new Date(log.data).getTime() / 1000) // timestamp em segundos
+      }))
+    } catch (error) {
+      Logger.error('Erro ao buscar logs recentes:', error)
+      return []
+    }
+  }
+
+  /**
    * Sistema de personificação (login como outro usuário)
    */
   async startImpersonation(impersonatorId: number, impersonatorType: 'admin' | 'reseller', targetUserId: number, targetUserType: 'reseller' | 'user', ipAddress: string, userAgent: string): Promise<ImpersonationSession> {

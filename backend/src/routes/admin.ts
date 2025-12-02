@@ -3,6 +3,7 @@ import { ServerController } from '@/controllers/ServerController'
 import { AuthController } from '@/controllers/AuthController'
 import { EmulatorController } from '@/controllers/EmulatorController'
 import { BackupController } from '@/controllers/BackupController'
+import { AdminStatsController } from '@/controllers/AdminStatsController'
 import { authenticateToken, requirePermission } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
@@ -16,6 +17,7 @@ const serverController = new ServerController()
 const authController = new AuthController()
 const emulatorController = new EmulatorController()
 const backupController = new BackupController()
+const adminStatsController = new AdminStatsController()
 
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController))
@@ -50,5 +52,10 @@ router.post('/backups/:id/restore', backupController.restore.bind(backupControll
 router.delete('/backups/:id', backupController.destroy.bind(backupController))
 router.get('/backups/settings', backupController.getSettings.bind(backupController))
 router.put('/backups/settings', backupController.updateSettings.bind(backupController))
+
+// ===== ESTATÍSTICAS E DASHBOARD =====
+router.get('/stats', adminStatsController.stats.bind(adminStatsController))
+router.get('/recent-hotels', adminStatsController.recentHotels.bind(adminStatsController))
+router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsController))
 
 export default router

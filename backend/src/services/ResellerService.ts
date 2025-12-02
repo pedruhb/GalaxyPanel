@@ -326,6 +326,56 @@ export class ResellerService {
   }
 
   /**
+   * Buscar revendas ativas
+   */
+  async getActiveResellers(): Promise<ResellerAccount[]> {
+    try {
+      const sql = `
+        SELECT
+          ra.id, ra.username, ra.email, ra.plan_id, ra.used_hotels, ra.used_disk_space,
+          ra.is_active, ra.created_by, ra.created_at, ra.updated_at,
+          rp.name as plan_name, rp.description as plan_description, rp.max_hotels,
+          rp.max_disk_space, rp.price, rp.is_active as plan_active
+        FROM reseller_accounts ra
+        LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
+        WHERE ra.is_active = 1
+        ORDER BY ra.created_at DESC
+      `
+
+      const rows = await this.db.query(sql)
+
+      return rows.map(row => ({
+        id: row.id,
+        username: row.username,
+        email: row.email,
+        plan_id: row.plan_id,
+        used_hotels: row.used_hotels,
+        used_disk_space: row.used_disk_space,
+        used_memory: row.used_memory || 0,
+        is_active: row.is_active === 1,
+        created_by: row.created_by,
+        created_at: new Date(row.created_at),
+        updated_at: new Date(row.updated_at),
+        plan: {
+          id: row.plan_id,
+          nome: row.plan_name,
+          description: row.plan_description,
+          max_hotels: row.max_hotels,
+          max_disk_space: row.max_disk_space,
+          price: row.price,
+          status: row.plan_active === 1 ? 'ativo' : 'inativo',
+          is_active: row.plan_active === 1,
+          created_at: row.created_at,
+          updated_at: row.updated_at
+        }
+      }))
+    } catch (error) {
+      Logger.error('Erro ao buscar revendas ativas:', error)
+      return []
+    }
+  }
+
+  /**
    * Buscar conta de revendedor por username
    */
   async getAccountByUsername(username: string): Promise<ResellerAccount | null> {

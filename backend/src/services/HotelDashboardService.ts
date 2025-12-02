@@ -632,6 +632,40 @@ export class HotelDashboardService {
   }
 
   /**
+   * Buscar hotéis criados recentemente (últimos N hotéis)
+   */
+  async getRecentHotels(limit: number = 5): Promise<any[]> {
+    try {
+      // Buscar servidores criados recentemente na base administrativa
+      const [rows] = await this.serverService.db.execute(`
+        SELECT
+          s.id,
+          s.usuario,
+          s.hotel_nome,
+          s.hotel_url,
+          s.cliente_email,
+          s.created_at as data_criacao
+        FROM servers s
+        WHERE s.hotel_nome IS NOT NULL AND s.hotel_url IS NOT NULL
+        ORDER BY s.created_at DESC
+        LIMIT ?
+      `, [limit])
+
+      return (rows as any[]).map(row => ({
+        id: row.id,
+        usuario: row.usuario,
+        hotel_nome: row.hotel_nome,
+        hotel_url: row.hotel_url,
+        cliente_email: row.cliente_email,
+        data_criacao: Math.floor(new Date(row.data_criacao).getTime() / 1000) // timestamp em segundos
+      }))
+    } catch (error) {
+      Logger.error('Erro ao buscar hotéis recentes:', error)
+      return []
+    }
+  }
+
+  /**
    * Obtém informações do servidor do usuário
    */
   async getServerInfo(serverId: number): Promise<{

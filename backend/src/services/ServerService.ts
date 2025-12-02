@@ -907,6 +907,40 @@ export class ServerService {
   }
 
   /**
+   * Busca servidores ativos (não suspensos)
+   */
+  async getActiveServers(): Promise<Server[]> {
+    return this.findByStatus(false)
+  }
+
+  /**
+   * Busca servidores suspensos
+   */
+  async getSuspendedServers(): Promise<Server[]> {
+    return this.findByStatus(true)
+  }
+
+  /**
+   * Busca emblemas de um servidor específico
+   */
+  async getServerBadges(serverId: number): Promise<any[]> {
+    try {
+      const [rows] = await Database.execute(`
+        SELECT b.*
+        FROM badges b
+        INNER JOIN servers s ON b.server_id = s.id
+        WHERE s.id = ?
+        ORDER BY b.created_at DESC
+      `, [serverId])
+
+      return rows as any[]
+    } catch (error) {
+      Logger.error(`Erro ao buscar emblemas do servidor ${serverId}:`, error)
+      return []
+    }
+  }
+
+  /**
    * Listar todos os servidores com paginação
    */
   async getAllServers(page: number = 1, limit: number = 10, status?: string, owner?: string): Promise<{

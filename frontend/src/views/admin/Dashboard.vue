@@ -82,7 +82,7 @@
                 </div>
 
                 <div class="resource-metrics">
-                  <div class="resource-item" :data-tooltip="'CPU: ' + Math.round(stats.uso_cpu * 4.7 / 100) + 'GHz de 4.7GHz (Core i7-8700K)'">
+                  <div class="resource-item" :data-tooltip="'CPU: ' + (stats.cpu_info ? stats.cpu_info.modelo + ' (' + stats.cpu_info.nucleos + ' núcleos @ ' + stats.cpu_info.velocidade + 'GHz)' : 'Informações não disponíveis')">
                     <div class="resource-label">
                       <i class="fas fa-microchip"></i>
                       <span>CPU</span>
@@ -95,7 +95,7 @@
                     </div>
                   </div>
 
-                  <div class="resource-item" :data-tooltip="'RAM: ' + Math.round(stats.uso_ram * 32 / 100) + 'GB de 32GB (DDR4 Dual-Channel)'">
+                  <div class="resource-item" :data-tooltip="'RAM: ' + (stats.memoria_info ? stats.memoria_info.usada_gb + 'GB de ' + stats.memoria_info.total_gb + 'GB' : 'Informações não disponíveis')">
                     <div class="resource-label">
                       <i class="fas fa-memory"></i>
                       <span>RAM</span>
@@ -104,6 +104,19 @@
                       <span class="value">{{ stats.uso_ram }}%</span>
                       <div class="resource-bar">
                         <div class="resource-fill ram-fill" :style="{ width: stats.uso_ram + '%' }"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="resource-item" v-if="stats.disco_info" :data-tooltip="'Disco: ' + stats.disco_info.usado_gb + 'GB de ' + stats.disco_info.total_gb + 'GB'">
+                    <div class="resource-label">
+                      <i class="fas fa-hdd"></i>
+                      <span>Disco</span>
+                    </div>
+                    <div class="resource-value">
+                      <span class="value">{{ stats.disco_info.uso_percentual }}%</span>
+                      <div class="resource-bar">
+                        <div class="resource-fill disk-fill" :style="{ width: stats.disco_info.uso_percentual + '%' }"></div>
                       </div>
                     </div>
                   </div>
@@ -252,18 +265,17 @@ const truncateText = (text: string, maxLength: number) => {
 
 const loadStats = async () => {
   try {
-    const response = await axios.get('/admin/stats')
-
-    if (response.data.success) {
-      const data = response.data.data
-
+    // Carregar estatísticas principais
+    const statsResponse = await axios.get('/admin/stats')
+    if (statsResponse.data.success) {
+      const data = statsResponse.data.data
       stats.value = {
         ativos: data.servidores_ativos || 0,
         revendas: data.revendas_ativas || 0,
         emblemas: data.emblemas_hospedados || 0,
         inativos: data.servidores_suspensos || 0,
-        uso_cpu: 72, // TODO: implementar monitoramento de recursos
-        uso_ram: 64, // TODO: implementar monitoramento de recursos
+        uso_cpu: 72, // TODO: implementar monitoramento de recursos do servidor
+        uso_ram: 64, // TODO: implementar monitoramento de recursos do servidor
         uptime: '7d 14h 32m' // TODO: implementar uptime do servidor
       }
     } else {
@@ -279,47 +291,31 @@ const loadStats = async () => {
       }
     }
 
-    // TODO: Implementar endpoints para hotéis e logs recentes
-    // Dados simulados temporários
-    recentHotels.value = [
-      {
-        id: 1,
-        usuario: 'admin',
-        hotel_nome: 'Galaxy Hotel',
-        hotel_url: 'hotel.galaxyservers.com',
-        cliente_email: 'cliente@email.com',
-        data_criacao: Date.now() / 1000 - 86400
-      },
-      {
-        id: 2,
-        usuario: 'revendedor1',
-        hotel_nome: 'Star Hotel',
-        hotel_url: 'star.galaxyservers.com',
-        cliente_email: 'cliente2@email.com',
-        data_criacao: Date.now() / 1000 - 172800
+    // Carregar hotéis recentes
+    try {
+      const hotelsResponse = await axios.get('/admin/recent-hotels')
+      if (hotelsResponse.data.success) {
+        recentHotels.value = hotelsResponse.data.data
+      } else {
+        recentHotels.value = []
       }
-    ]
+    } catch (hotelsError) {
+      console.error('Erro ao carregar hotéis recentes:', hotelsError)
+      recentHotels.value = []
+    }
 
-    recentLogs.value = [
-      {
-        id: 1,
-        usuario: 'admin',
-        log: 'Criou novo servidor Galaxy Hotel',
-        data: Date.now() / 1000 - 3600
-      },
-      {
-        id: 2,
-        usuario: 'revendedor1',
-        log: 'Atualizou configurações do hotel Star Hotel',
-        data: Date.now() / 1000 - 7200
-      },
-      {
-        id: 3,
-        usuario: 'admin',
-        log: 'Aprovou novo emblema para coleção Premium',
-        data: Date.now() / 1000 - 10800
+    // Carregar logs recentes
+    try {
+      const logsResponse = await axios.get('/admin/recent-logs')
+      if (logsResponse.data.success) {
+        recentLogs.value = logsResponse.data.data
+      } else {
+        recentLogs.value = []
       }
-    ]
+    } catch (logsError) {
+      console.error('Erro ao carregar logs recentes:', logsError)
+      recentLogs.value = []
+    }
   } catch (error) {
     console.error('Erro ao carregar estatísticas:', error)
     // Fallback para dados mock em caso de erro
@@ -677,6 +673,11 @@ onMounted(() => {
 .ram-fill {
   background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
   box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+.disk-fill {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
 }
 
 /* Card de Tabela */
