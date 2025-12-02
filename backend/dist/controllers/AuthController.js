@@ -14,8 +14,24 @@ class AuthController {
      */
     async login(req, res) {
         try {
+            logger_1.Logger.info(`Tentativa de login: ${req.path}`, {
+                username: req.body?.username,
+                ip: req.ip,
+                userAgent: req.get('User-Agent'),
+                path: req.path
+            });
             const credentials = req.body;
+            logger_1.Logger.info('Dados recebidos no login:', {
+                hasUsername: !!credentials.username,
+                hasPassword: !!credentials.password,
+                username: credentials.username,
+                body: req.body
+            });
             if (!credentials.username || !credentials.password) {
+                logger_1.Logger.warn('Campos obrigatórios faltando', {
+                    username: credentials.username,
+                    password: credentials.password ? '[PRESENTE]' : '[AUSENTE]'
+                });
                 res.status(400).json({
                     success: false,
                     message: 'Username e password são obrigatórios',
@@ -27,14 +43,17 @@ class AuthController {
                 return;
             }
             // Autenticar usuário
+            logger_1.Logger.info('Iniciando autenticação para:', credentials.username);
             const user = await this.userService.authenticate(credentials);
             if (!user) {
+                logger_1.Logger.warn('Autenticação falhou para usuário:', credentials.username);
                 res.status(401).json({
                     success: false,
                     message: 'Credenciais inválidas'
                 });
                 return;
             }
+            logger_1.Logger.info('Autenticação bem-sucedida para:', credentials.username);
             // Gerar tokens
             const tokens = this.userService.generateTokens(user);
             const response = {
