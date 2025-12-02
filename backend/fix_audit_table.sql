@@ -11,7 +11,9 @@ ADD COLUMN IF NOT EXISTS reseller_id INT NULL AFTER user_name,
 ADD COLUMN IF NOT EXISTS reseller_name VARCHAR(255) NULL AFTER reseller_id,
 ADD COLUMN IF NOT EXISTS severity ENUM('low', 'medium', 'high', 'critical') DEFAULT 'medium' AFTER reseller_name,
 ADD COLUMN IF NOT EXISTS status ENUM('success', 'failed', 'warning') DEFAULT 'success' AFTER severity,
-ADD COLUMN IF NOT EXISTS metadata JSON NULL AFTER status;
+ADD COLUMN IF NOT EXISTS metadata JSON NULL AFTER status,
+ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP AFTER metadata,
+ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at;
 
 -- Adicionar índices se não existirem
 ALTER TABLE audit_logs
