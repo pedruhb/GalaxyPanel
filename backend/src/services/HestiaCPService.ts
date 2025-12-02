@@ -556,7 +556,10 @@ export class HestiaCPService {
         'v-list-user-backups',
 
         // Mail domains (read-only)
-        'v-list-mail-domains'
+        'v-list-mail-domains',
+
+        // Package listing (read-only)
+        'v-list-user-packages'
       ]
 
       // Add username and password for authentication (skip for read-only commands)

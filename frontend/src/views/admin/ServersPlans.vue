@@ -297,8 +297,13 @@ const showEditModal = ref(false)
 const currentPlan = ref({
   id: 0,
   nome: '',
+  codigo_hestiacp: '',
   espaco: 0,
-  max_servidores: 0
+  memoria_ram_emulador: 0,
+  max_servidores: 0,
+  status: 'ativo' as 'ativo' | 'inativo',
+  description: '',
+  price: ''
 })
 
 // HestiaCP packages
@@ -354,7 +359,6 @@ const loadPlans = async () => {
     }
   } catch (err) {
     console.error('Erro ao carregar planos:', err)
-    error('Erro ao carregar planos.')
     // Fallback para dados mock
     plans.value = []
     applyFilters()
@@ -380,7 +384,17 @@ const getStatusBadgeClass = (status: string) => {
 
 // Modal methods
 const openCreateModal = () => {
-  currentPlan.value = { id: 0, nome: '', espaco: 0, max_servidores: 0 }
+  currentPlan.value = {
+    id: 0,
+    nome: '',
+    codigo_hestiacp: '',
+    espaco: 0,
+    memoria_ram_emulador: 0,
+    max_servidores: 0,
+    status: 'ativo',
+    description: '',
+    price: ''
+  }
   loadHestiaPackages()
   showCreateModal.value = true
 }
@@ -436,14 +450,24 @@ const submitPlan = async () => {
       if (response.data.success) {
         plans.value.push({
           id: response.data.data.id,
-          nome: response.data.data.name,
-          codigo_hestiacp: response.data.data.hestia_name,
-          espaco: response.data.data.disk_space,
-          memoria_ram_emulador: response.data.data.ram_memory,
-          max_servidores: response.data.data.max_servers,
-          status: response.data.data.is_active ? 'ativo' : 'inativo'
+          nome: response.data.data.nome,
+          codigo_hestiacp: response.data.data.codigo_hestiacp,
+          espaco: response.data.data.espaco,
+          memoria_ram_emulador: response.data.data.memoria_ram_emulador,
+          max_servidores: response.data.data.max_servers || 0,
+          status: response.data.data.status,
+          description: response.data.data.description,
+          price: response.data.data.price
         })
-        success('Plano criado com sucesso!')
+        modal.value = {
+          isOpen: true,
+          title: 'Sucesso',
+          message: 'Plano criado com sucesso!',
+          type: 'success',
+          showCancel: false
+        }
+        closeModal()
+        await loadPlans()
       } else {
         throw new Error(response.data.message || 'Erro ao criar plano')
       }
@@ -459,11 +483,15 @@ const submitPlan = async () => {
       })
 
       if (response.data.success) {
-        const index = plans.value.findIndex(p => p.id === currentPlan.value.id)
-        if (index !== -1) {
-          plans.value[index] = { ...currentPlan.value }
-          success('Plano atualizado com sucesso!')
+        modal.value = {
+          isOpen: true,
+          title: 'Sucesso',
+          message: 'Plano atualizado com sucesso!',
+          type: 'success',
+          showCancel: false
         }
+        closeModal()
+        await loadPlans()
       } else {
         throw new Error(response.data.message || 'Erro ao atualizar plano')
       }
@@ -471,7 +499,7 @@ const submitPlan = async () => {
     applyFilters()
     closeModal()
   } catch (error) {
-    error('Erro ao salvar plano.')
+    console.error('Erro ao salvar plano:', error)
   } finally {
     saving.value = false
   }
@@ -508,19 +536,20 @@ const handleModalConfirm = () => {
 
 const confirmDeletePlan = (plan: Plan) => {
   planToDelete.value = plan
-  showModal(
-    'Confirmar Exclusão',
-    `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
-    'confirm',
-    true,
-    executeDeletePlan
-  )
+  modal.value = {
+    isOpen: true,
+    title: 'Confirmar Exclusão',
+    message: `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
+    type: 'confirm',
+    showCancel: true,
+    onConfirm: executeDeletePlan
+  }
 }
 
 const deletePlan = async (planId: number) => {
   const response = await axios.delete(`/plans/${planId}`)
 
-  if (!response.data.success) {
+  if (response.data && !response.data.success) {
     throw new Error(response.data.message || 'Erro ao excluir plano')
   }
 }
@@ -529,15 +558,25 @@ const executeDeletePlan = async () => {
   if (!planToDelete.value) return
 
   try {
-    setLoading(true)
     await deletePlan(planToDelete.value.id)
     await loadPlans()
-    showModal('Sucesso', 'Plano excluído com sucesso!', 'success')
-  } catch (error) {
+    modal.value = {
+      isOpen: true,
+      title: 'Sucesso',
+      message: 'Plano excluído com sucesso!',
+      type: 'success',
+      showCancel: false
+    }
+  } catch (error: any) {
     console.error('Erro ao excluir plano:', error)
-    showModal('Erro', 'Erro ao excluir plano', 'error')
+    modal.value = {
+      isOpen: true,
+      title: 'Erro',
+      message: error.message || 'Erro ao excluir plano',
+      type: 'error',
+      showCancel: false
+    }
   } finally {
-    setLoading(false)
     planToDelete.value = null
   }
 }

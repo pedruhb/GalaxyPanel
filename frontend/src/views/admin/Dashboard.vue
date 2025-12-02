@@ -241,7 +241,11 @@ const stats = ref({
   inativos: 0,
   uso_cpu: 0,
   uso_ram: 0,
-  uptime: ''
+  uso_disco: 0,
+  uptime: 'N/A',
+  cpu_info: null,
+  memoria_info: null,
+  disco_info: null
 })
 
 const recentHotels = ref<Hotel[]>([])
@@ -267,17 +271,37 @@ const loadStats = async () => {
   try {
     // Carregar estatísticas principais
     const statsResponse = await axios.get('/admin/stats')
+
     if (statsResponse.data.success) {
       const data = statsResponse.data.data
-      stats.value = {
+
+      // Atualizar stats de forma reativa
+      Object.assign(stats.value, {
         ativos: data.servidores_ativos || 0,
         revendas: data.revendas_ativas || 0,
         emblemas: data.emblemas_hospedados || 0,
         inativos: data.servidores_suspensos || 0,
         uso_cpu: data.uso_cpu || 0,
         uso_ram: data.uso_ram || 0,
-        uptime: data.uptime || 'N/A'
-      }
+        uso_disco: data.disco_info?.uso_percentual || 0,
+        uptime: data.uptime || 'N/A',
+        cpu_info: data.cpu_info,
+        memoria_info: data.memoria_info,
+        disco_info: data.disco_info
+      })
+    } else {
+      // Fallback para dados mock em caso de erro
+      Object.assign(stats.value, {
+        ativos: 0,
+        revendas: 0,
+        emblemas: 0,
+        inativos: 0,
+        uso_cpu: 0,
+        uso_ram: 0,
+        uso_disco: 0,
+        uptime: 'N/A'
+      })
+    }
     } else {
       // Fallback para dados mock em caso de erro
       stats.value = {
