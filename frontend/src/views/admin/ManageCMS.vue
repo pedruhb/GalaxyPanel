@@ -739,6 +739,8 @@ const handleUploadCMS = async () => {
       }
     } else {
       // Criação
+      console.log('📝 CMS: Fazendo criação')
+
       const formData = new FormData()
       formData.append('file', cmsForm.arquivo!)
       formData.append('tipo', cmsForm.tipo)
@@ -753,11 +755,20 @@ const handleUploadCMS = async () => {
         formData.append('descricao', cmsForm.descricao)
       }
 
+      console.log('📤 CMS: Enviando FormData para criação', {
+        tipo: cmsForm.tipo,
+        versao: cmsForm.versao,
+        nome: cmsForm.nome,
+        runComposerInstall: cmsForm.runComposerInstall
+      })
+
       response = await axios.post('/cms', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       })
+
+      console.log('📥 CMS: Resposta da criação', response.data)
 
       if (response.data.success) {
         // Adicionar à lista
@@ -775,6 +786,7 @@ const handleUploadCMS = async () => {
         }
 
         cmsList.value.unshift(newCMS)
+        console.log('✅ CMS: Item criado e adicionado na lista local')
         success('CMS criada com sucesso!')
       }
     }

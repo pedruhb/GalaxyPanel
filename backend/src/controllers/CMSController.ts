@@ -119,6 +119,14 @@ export class CMSController {
         runComposerInstall
       } = req.body
 
+      Logger.info('CMS create request', {
+        tipo,
+        nome,
+        nome_arquivo,
+        runComposerInstall,
+        hasFile: !!req.file
+      })
+
       // Validações básicas
       if (!tipo || !nome || !nome_arquivo || !plano_minimo || !config_path || !config_content) {
         res.status(400).json({
@@ -157,6 +165,8 @@ export class CMSController {
       }
 
       const cms = await this.cmsService.create(cmsData)
+
+      Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cms.id})`)
 
       res.status(201).json({
         success: true,
