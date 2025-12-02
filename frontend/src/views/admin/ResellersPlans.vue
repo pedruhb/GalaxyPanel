@@ -281,18 +281,12 @@ const loadPlans = async () => {
       }))
       applyFilters()
     } else {
-      // Fallback para dados mock
-      plans.value = [
-        { id: 1, nome: 'Plano Básico', espaco: 1024, max_servidores: 5, status: 'ativo' },
-        { id: 2, nome: 'Plano Premium', espaco: 2560, max_servidores: 15, status: 'ativo' },
-        { id: 3, nome: 'Plano Ultra', espaco: 5120, max_servidores: 20, status: 'ativo' }
-      ]
+      plans.value = []
       applyFilters()
     }
   } catch (err) {
     console.error('Erro ao carregar planos:', err)
     error('Erro ao carregar planos.')
-    // Fallback para dados mock
     plans.value = []
     applyFilters()
   }

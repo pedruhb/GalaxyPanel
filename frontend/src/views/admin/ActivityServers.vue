@@ -214,23 +214,11 @@ const loadLogs = async () => {
         data: new Date(log.created_at).toLocaleString('pt-BR')
       }))
     } else {
-      // Fallback para dados mock em caso de erro
-      logs.value = [
-        { id: 1, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Alterou configurações do hotel', data: '23/11/2025 08:45' },
-        { id: 2, servidor: 'Star Hotel', usuario: 'cliente2', acao: 'Criou novo quarto', data: '23/11/2025 07:30' },
-        { id: 3, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Atualizou emblemas', data: '22/11/2025 16:20' },
-        { id: 4, servidor: 'Cosmic Hotel', usuario: 'cliente3', acao: 'Moderou usuário', data: '22/11/2025 14:10' }
-      ]
+      logs.value = []
     }
   } catch (error) {
     console.error('Erro ao carregar logs:', error)
-    // Fallback para dados mock em caso de erro
-    logs.value = [
-      { id: 1, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Alterou configurações do hotel', data: '23/11/2025 08:45' },
-      { id: 2, servidor: 'Star Hotel', usuario: 'cliente2', acao: 'Criou novo quarto', data: '23/11/2025 07:30' },
-      { id: 3, servidor: 'Galaxy Hotel', usuario: 'cliente1', acao: 'Atualizou emblemas', data: '22/11/2025 16:20' },
-      { id: 4, servidor: 'Cosmic Hotel', usuario: 'cliente3', acao: 'Moderou usuário', data: '22/11/2025 14:10' }
-    ]
+    logs.value = []
   }
 }
 

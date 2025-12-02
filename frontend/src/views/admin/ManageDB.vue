@@ -504,32 +504,11 @@ const loadDatabases = async () => {
         status: db.status || 'ativo'
       }))
     } else {
-      // Fallback para dados mock
-      databases.value = [
-        {
-          id: 1,
-          nome: 'database_base.sql',
-          versao: '1.0.0',
-          descricao: 'Banco de dados base do hotel',
-          tamanho: formatFileSize(1024 * 1024),
-          data_upload: Date.now(),
-          status: 'ativo'
-        },
-        {
-          id: 2,
-          nome: 'database_updates.sql',
-          versao: '1.1.0',
-          descricao: 'Atualizações do banco de dados',
-          tamanho: formatFileSize(512 * 1024),
-          data_upload: Date.now() - 86400000,
-          status: 'ativo'
-        }
-      ]
+      databases.value = []
     }
   } catch (err) {
     console.error('Erro ao carregar bancos de dados:', err)
     error('Erro ao carregar lista de bancos de dados.')
-    // Fallback para dados mock
     databases.value = []
   }
 }

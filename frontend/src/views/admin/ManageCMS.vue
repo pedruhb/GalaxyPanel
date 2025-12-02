@@ -476,35 +476,27 @@ const toggleCmsStatus = async (cmsId: number) => {
   try {
     const cms = cmsList.value.find(c => c.id === cmsId)
     if (!cms) {
-      error('CMS não encontrada')
+      showModal('Erro', 'CMS não encontrada.', 'error')
       return
     }
 
     const newStatus = cms.status === 'ativo' ? 'inativo' : 'ativo'
 
     // Chamar API para atualizar status
-    const response = await fetch(`/cms/${cmsId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
-      },
-      body: JSON.stringify({
-        status: newStatus
-      })
+    const response = await axios.put(`/cms/${cmsId}`, {
+      status: newStatus
     })
 
-    if (!response.ok) {
-      throw new Error('Erro na API')
+    if (response.data.success) {
+      // Recarregar lista para refletir mudanças
+      await loadCms()
+      showModal('Sucesso', `CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`, 'success')
+    } else {
+      throw new Error(response.data.message || 'Erro ao alterar status da CMS')
     }
-
-    // Recarregar lista para refletir mudanças
-    await loadCms()
-
-    success(`CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
-  } catch (err) {
-    console.error('Erro ao alterar status da CMS:', err)
-    error('Erro ao alterar status da CMS')
+  } catch (error: any) {
+    console.error('Erro ao alterar status da CMS:', error)
+    showModal('Erro', error.message || 'Erro ao alterar status da CMS.', 'error')
   }
 }
 
@@ -512,7 +504,7 @@ const setDefaultCms = async (cmsId: number) => {
   try {
     const cms = cmsList.value.find(c => c.id === cmsId)
     if (!cms) {
-      error('CMS não encontrada')
+      showModal('Erro', 'CMS não encontrada.', 'error')
       return
     }
 
@@ -526,29 +518,13 @@ const setDefaultCms = async (cmsId: number) => {
     if (response.data.success) {
       // Atualizar lista local
       cmsList.value.forEach(c => c.is_default = c.id === cmsId)
-      success(`CMS "${cms.nome}" definida como padrão com sucesso!`)
+      showModal('Sucesso', `CMS "${cms.nome}" definida como padrão com sucesso!`, 'success')
     } else {
       throw new Error(response.data.message || 'Erro ao definir CMS como padrão')
     }
-
-    // Tentar API em background (não bloquear a UI)
-    try {
-      const token = localStorage.getItem('auth_token')
-      if (token) {
-        await fetch(`/cms/${cmsId}/default`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        })
-      }
-    } catch (apiError) {
-      console.warn('API não disponível, mas funcionalidade local está funcionando:', apiError)
-    }
-  } catch (err) {
-    console.error('Erro ao definir CMS como padrão:', err)
-    error('Erro ao definir CMS como padrão')
+  } catch (error: any) {
+    console.error('Erro ao definir CMS como padrão:', error)
+    showModal('Erro', error.message || 'Erro ao definir CMS como padrão.', 'error')
   }
 }
 
@@ -713,33 +689,8 @@ const loadCms = async () => {
     }
   } catch (error) {
     console.error('Erro ao carregar CMS:', error)
-    // Dados simulados como fallback
-    cmsList.value = [
-      {
-        id: 1,
-        nome: 'Cosmic CMS',
-        versao: '2.1.0',
-        descricao: 'CMS completa para hotéis Habbo',
-        tamanho: '45.2 MB',
-        data_upload: new Date(Date.now() - 86400000),
-        status: 'ativo',
-        is_default: true,
-        config_path: 'config.php',
-        screenshots: []
-      },
-    {
-      id: 2,
-      nome: 'Galaxy CMS',
-      versao: '1.8.5',
-      descricao: 'CMS leve e otimizada para performance',
-      tamanho: '32.8 MB',
-        data_upload: new Date(Date.now() - 172800000),
-      status: 'ativo',
-        is_default: false,
-      config_path: 'application/config.php',
-      screenshots: []
-    }
-  ]
+    // Começar vazio - sem dados simulados
+    cmsList.value = []
   }
 }
 

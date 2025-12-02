@@ -216,25 +216,11 @@ const loadLogs = async () => {
         ip: log.ip_address || 'N/A'
       }))
     } else {
-      // Fallback para dados mock em caso de erro
-      logs.value = [
-        { id: 1, admin: 'admin', acao: 'Criou servidor Galaxy Hotel', data: '23/11/2025 10:30', ip: '192.168.1.1' },
-        { id: 2, admin: 'admin', acao: 'Atualizou plano Galaxy Pro', data: '23/11/2025 09:15', ip: '192.168.1.1' },
-        { id: 3, admin: 'admin', acao: 'Suspendeu servidor Star Hotel', data: '23/11/2025 08:45', ip: '192.168.1.1' },
-        { id: 4, admin: 'admin', acao: 'Criou revendedor revendedor1', data: '22/11/2025 16:20', ip: '192.168.1.1' },
-        { id: 5, admin: 'admin', acao: 'Enviou mensagem para servidores', data: '22/11/2025 14:10', ip: '192.168.1.1' }
-      ]
+      logs.value = []
     }
   } catch (error) {
     console.error('Erro ao carregar logs:', error)
-    // Fallback para dados mock em caso de erro
-    logs.value = [
-      { id: 1, admin: 'admin', acao: 'Criou servidor Galaxy Hotel', data: '23/11/2025 10:30', ip: '192.168.1.1' },
-      { id: 2, admin: 'admin', acao: 'Atualizou plano Galaxy Pro', data: '23/11/2025 09:15', ip: '192.168.1.1' },
-      { id: 3, admin: 'admin', acao: 'Suspendeu servidor Star Hotel', data: '23/11/2025 08:45', ip: '192.168.1.1' },
-      { id: 4, admin: 'admin', acao: 'Criou revendedor revendedor1', data: '22/11/2025 16:20', ip: '192.168.1.1' },
-      { id: 5, admin: 'admin', acao: 'Enviou mensagem para servidores', data: '22/11/2025 14:10', ip: '192.168.1.1' }
-    ]
+    logs.value = []
   }
 }
 

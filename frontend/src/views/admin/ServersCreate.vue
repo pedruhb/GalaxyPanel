@@ -421,8 +421,8 @@ const loadPlans = async () => {
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
-        nome: plan.name,
-        vesta_nome: plan.hestia_name
+        nome: plan.nome,
+        vesta_nome: plan.codigo_hestiacp
       }))
     } else {
       // Fallback para dados mock

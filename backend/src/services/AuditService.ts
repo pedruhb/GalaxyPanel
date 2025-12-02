@@ -149,7 +149,7 @@ export class AuditService {
           al.*,
           COALESCE(r.name, a.username, u.username) as display_user_name
         FROM audit_logs al
-        LEFT JOIN resellers r ON al.user_id = r.user_id AND al.user_type = 'reseller'
+        LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
         LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
         LEFT JOIN users u ON al.user_id = u.id AND al.user_type = 'user'
         WHERE 1=1
@@ -244,7 +244,7 @@ export class AuditService {
       let countSql = `
         SELECT COUNT(*) as total
         FROM audit_logs al
-        LEFT JOIN resellers r ON al.user_id = r.user_id AND al.user_type = 'reseller'
+        LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
         LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
         LEFT JOIN users u ON al.user_id = u.id AND al.user_type = 'user'
         WHERE 1=1
@@ -758,10 +758,10 @@ export class AuditService {
       const sql = `
         SELECT COUNT(*) as count
         FROM servers s
-        JOIN resellers r ON s.reseller_id = r.id
+        JOIN reseller_accounts r ON s.reseller_id = r.id
         WHERE s.client_email IN (
           SELECT email FROM users WHERE id = ?
-        ) AND r.user_id = ?
+        ) AND r.id = ?
       `
 
       const result = await this.db.query(sql, [userId, resellerId]) as any[]

@@ -632,21 +632,11 @@ const loadResellers = async () => {
         status: account.is_active ? 'ativo' : 'inativo'
       }))
     } else {
-      // Fallback para dados mock em caso de erro
-      resellers.value = [
-        { id: 1, usuario: 'revendedor1', email: 'rev1@email.com', servidores_count: 5, status: 'ativo' },
-        { id: 2, usuario: 'revendedor2', email: 'rev2@email.com', servidores_count: 12, status: 'ativo' },
-        { id: 3, usuario: 'revendedor3', email: 'rev3@email.com', servidores_count: 3, status: 'inativo' }
-      ]
+      resellers.value = []
     }
   } catch (error) {
     console.error('Erro ao carregar revendedores:', error)
-    // Fallback para dados mock em caso de erro
-    resellers.value = [
-      { id: 1, usuario: 'revendedor1', email: 'rev1@email.com', servidores_count: 5, status: 'ativo' },
-      { id: 2, usuario: 'revendedor2', email: 'rev2@email.com', servidores_count: 12, status: 'ativo' },
-      { id: 3, usuario: 'revendedor3', email: 'rev3@email.com', servidores_count: 3, status: 'inativo' }
-    ]
+    resellers.value = []
   }
 }
 

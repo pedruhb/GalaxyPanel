@@ -654,6 +654,10 @@ export class CMSService {
         updateFields.push('ativo = ?')
         updateValues.push(data.ativo ? 1 : 0)
       }
+      if (data.status !== undefined) {
+        updateFields.push('status = ?')
+        updateValues.push(data.status)
+      }
 
       if (updateFields.length === 0) {
         return await this.findById(id)
@@ -682,7 +686,7 @@ export class CMSService {
    */
   async delete(id: number): Promise<boolean> {
     try {
-      const sql = 'UPDATE cms SET ativo = 0, updated_at = NOW() WHERE id = ?'
+      const sql = 'UPDATE cms SET is_active = FALSE, updated_at = NOW() WHERE id = ?'
       const result = await this.db.query(sql, [id]) as any
 
       return result.affectedRows > 0

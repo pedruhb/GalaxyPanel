@@ -2,6 +2,8 @@ import { Request, Response } from 'express'
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
 
+Logger.info('🔑 AdminApiKeyController loaded')
+
 interface AdminApiKey {
   id: number
   name: string
@@ -19,13 +21,17 @@ export class AdminApiKeyController {
    */
   async index(req: Request, res: Response) {
     try {
+      Logger.info('📋 Buscando chaves API do admin')
+
       const sql = `
         SELECT id, name, api_key, permissions, is_active, last_used_at, created_at, updated_at
         FROM admin_api_keys
         ORDER BY created_at DESC
       `
 
-      const rows = await Database.query(sql) as any[]
+      Logger.info('🔍 Executando query:', sql)
+      const [rows] = await Database.getInstance().getPool().execute(sql) as any[]
+      Logger.info(`📊 Encontrados ${rows.length} registros`)
 
       const apiKeys: AdminApiKey[] = rows.map(row => ({
         id: row.id,
@@ -73,11 +79,12 @@ export class AdminApiKeyController {
         VALUES (?, ?, ?, TRUE, NOW(), NOW())
       `
 
-      const result = await Database.query(sql, [
+      Logger.info('💾 Inserindo nova chave API:', { name, permissions })
+      const [result] = await Database.getInstance().getPool().execute(sql, [
         name,
         apiKey,
         JSON.stringify(permissions || [])
-      ]) as any
+      ]) as any[]
 
       // Buscar a chave criada
       const [rows] = await Database.query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId]) as any[]
@@ -116,7 +123,7 @@ export class AdminApiKeyController {
   async regenerate(req: Request, res: Response) {
     try {
       // Buscar chave principal ativa
-      const [rows] = await Database.query(
+      const [rows] = await Database.getInstance().getPool().execute(
         'SELECT id FROM admin_api_keys WHERE name = ? AND is_active = TRUE',
         ['Principal']
       ) as any[]
@@ -132,13 +139,13 @@ export class AdminApiKeyController {
       const newApiKey = this.generateApiKey()
 
       // Atualizar chave
-      await Database.query(
+      await Database.getInstance().getPool().execute(
         'UPDATE admin_api_keys SET api_key = ?, updated_at = NOW() WHERE id = ?',
         [newApiKey, apiKeyId]
       )
 
       // Buscar chave atualizada
-      const [updatedRows] = await Database.query('SELECT * FROM admin_api_keys WHERE id = ?', [apiKeyId]) as any[]
+      const [updatedRows] = await Database.getInstance().getPool().execute('SELECT * FROM admin_api_keys WHERE id = ?', [apiKeyId]) as any[]
 
       const updatedApiKey: AdminApiKey = {
         id: updatedRows[0].id,

@@ -64,13 +64,15 @@
                     <th>Código HestiaCP</th>
                     <th>Espaço (MB)</th>
                     <th>RAM Emulador (MB)</th>
+                    <th>Preço (R$)</th>
+                    <th>Descrição</th>
                     <th>Status</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="paginatedPlans.length === 0">
-                    <td colspan="6" class="text-center empty-state">
+                    <td colspan="8" class="text-center empty-state">
                       <i class="fas fa-inbox"></i>
                       <p>Nenhum plano encontrado</p>
                     </td>
@@ -80,6 +82,8 @@
                     <td class="text-white">{{ plan.codigo_hestiacp }}</td>
                     <td class="text-white">{{ plan.espaco }}</td>
                     <td class="text-white">{{ plan.memoria_ram_emulador }}</td>
+                    <td class="text-white">R$ {{ plan.price }}</td>
+                    <td class="text-white">{{ plan.description || 'Sem descrição' }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
                         {{ plan.status === 'ativo' ? 'Ativo' : 'Inativo' }}
@@ -246,6 +250,8 @@ interface Plan {
   espaco: number
   memoria_ram_emulador: number
   status: 'ativo' | 'inativo'
+  description?: string
+  price?: string
 }
 
 // Modal state
@@ -307,12 +313,13 @@ const loadPlans = async () => {
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
-        nome: plan.name,
-        codigo_hestiacp: plan.hestia_name,
-        espaco: plan.disk_space,
-        memoria_ram_emulador: plan.ram_memory,
-        max_servidores: plan.max_servers,
-        status: plan.is_active ? 'ativo' : 'inativo'
+        nome: plan.nome,
+        codigo_hestiacp: plan.codigo_hestiacp,
+        espaco: plan.espaco,
+        memoria_ram_emulador: plan.memoria_ram_emulador,
+        status: plan.status,
+        description: plan.description,
+        price: plan.price
       }))
       applyFilters()
     } else {

@@ -216,23 +216,11 @@ const loadLogs = async () => {
         ip: log.ip_address || 'N/A'
       }))
     } else {
-      // Fallback para dados mock em caso de erro
-      logs.value = [
-        { id: 1, revendedor: 'revendedor1', acao: 'Criou servidor Star Hotel', data: '23/11/2025 09:15', ip: '192.168.1.2' },
-        { id: 2, revendedor: 'revendedor1', acao: 'Atualizou configurações do hotel', data: '23/11/2025 08:30', ip: '192.168.1.2' },
-        { id: 3, revendedor: 'revendedor2', acao: 'Criou servidor Cosmic Hotel', data: '22/11/2025 15:45', ip: '192.168.1.3' },
-        { id: 4, revendedor: 'revendedor2', acao: 'Visualizou lista de servidores', data: '22/11/2025 14:20', ip: '192.168.1.3' }
-      ]
+      logs.value = []
     }
   } catch (error) {
     console.error('Erro ao carregar logs:', error)
-    // Fallback para dados mock em caso de erro
-    logs.value = [
-      { id: 1, revendedor: 'revendedor1', acao: 'Criou servidor Star Hotel', data: '23/11/2025 09:15', ip: '192.168.1.2' },
-      { id: 2, revendedor: 'revendedor1', acao: 'Atualizou configurações do hotel', data: '23/11/2025 08:30', ip: '192.168.1.2' },
-      { id: 3, revendedor: 'revendedor2', acao: 'Criou servidor Cosmic Hotel', data: '22/11/2025 15:45', ip: '192.168.1.3' },
-      { id: 4, revendedor: 'revendedor2', acao: 'Visualizou lista de servidores', data: '22/11/2025 14:20', ip: '192.168.1.3' }
-    ]
+    logs.value = []
   }
 }
 
