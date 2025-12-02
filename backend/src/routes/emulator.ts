@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { EmulatorController } from '@/controllers/EmulatorController'
+import { EmulatorController } from '../controllers/EmulatorController'
 
 const router = Router()
 const emulatorController = new EmulatorController()

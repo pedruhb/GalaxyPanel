@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
-import { MonitoringService } from '@/services/MonitoringService'
-import Logger from '@/utils/logger'
+import { MonitoringService } from '../services/MonitoringService'
+import Logger from '../utils/logger'
 import { v4 as uuidv4 } from 'uuid'
 
 const monitoringService = new MonitoringService()

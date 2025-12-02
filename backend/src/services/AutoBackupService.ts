@@ -2,10 +2,10 @@ import * as fs from 'fs/promises'
 import * as path from 'path'
 import { exec } from 'child_process'
 import { promisify } from 'util'
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
+import Database from '../config/database'
+import { Logger } from '../utils/logger'
 import { LogService } from './LogService'
-import { config } from '@/config'
+import { config } from '../config'
 
 const execAsync = promisify(exec)
 

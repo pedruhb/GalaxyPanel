@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { AuditService, AuditQuery, ImpersonationSession } from '@/services/AuditService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse, AuthRequest } from '@/types'
-import { UserService } from '@/services/UserService'
+import { AuditService, AuditQuery, ImpersonationSession } from '../services/AuditService'
+import { Logger } from '../utils/logger'
+import { ApiResponse, AuthRequest } from '../types'
+import { UserService } from '../services/UserService'
 
 export class AuditController {
   private auditService: AuditService

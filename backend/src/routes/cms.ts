@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { CMSController } from '@/controllers/CMSController'
-import { authenticateToken, requirePermission } from '@/middleware/auth'
+import { CMSController } from '../controllers/CMSController'
+import { authenticateToken, requirePermission } from '../middleware/auth'
 
 const router = Router()
 const cmsController = new CMSController()

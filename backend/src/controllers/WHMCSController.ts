@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { UserService } from '@/services/UserService'
-import { ResellerService } from '@/services/ResellerService'
-import { ServerService } from '@/services/ServerService'
-import { Logger } from '@/utils/logger'
+import { UserService } from '../services/UserService'
+import { ResellerService } from '../services/ResellerService'
+import { ServerService } from '../services/ServerService'
+import { Logger } from '../utils/logger'
 import jwt from 'jsonwebtoken'
 
 interface WHMCSAccountData {

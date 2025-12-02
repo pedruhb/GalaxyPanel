@@ -1,6 +1,6 @@
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
-import { LogEntry } from '@/types'
+import Database from '../config/database'
+import { Logger } from '../utils/logger'
+import { LogEntry } from '../types'
 
 export interface CreateLogRequest {
   server_id?: number

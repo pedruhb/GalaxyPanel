@@ -1,11 +1,11 @@
 import { Request, Response } from 'express'
-import { ServerService } from '@/services/ServerService'
-import { ResellerService } from '@/services/ResellerService'
-import { UserService } from '@/services/UserService'
-import { AuditService } from '@/services/AuditService'
-import { HestiaCPService } from '@/services/HestiaCPService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse, CreateServerRequest, UpdateServerRequest, AuthRequest } from '@/types'
+import { ServerService } from '../services/ServerService'
+import { ResellerService } from '../services/ResellerService'
+import { UserService } from '../services/UserService'
+import { AuditService } from '../services/AuditService'
+import { HestiaCPService } from '../services/HestiaCPService'
+import { Logger } from '../utils/logger'
+import { ApiResponse, CreateServerRequest, UpdateServerRequest, AuthRequest } from '../types'
 
 export class ServerController {
   private serverService: ServerService

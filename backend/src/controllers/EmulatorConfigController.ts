@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { EmulatorConfigService, UpdateSettingRequest, BulkUpdateSettingsRequest } from '@/services/EmulatorConfigService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { EmulatorConfigService, UpdateSettingRequest, BulkUpdateSettingsRequest } from '../services/EmulatorConfigService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 
 export class EmulatorConfigController {
   private configService: EmulatorConfigService

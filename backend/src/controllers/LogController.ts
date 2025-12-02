@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { LogService, LogFilters, AdminLogFilters } from '@/services/LogService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { LogService, LogFilters, AdminLogFilters } from '../services/LogService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 
 export class LogController {
   private logService: LogService

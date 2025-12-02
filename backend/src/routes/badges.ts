@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { BadgeController } from '@/controllers/BadgeController'
-import { authenticateToken, requireAdmin } from '@/middleware/auth'
+import { BadgeController } from '../controllers/BadgeController'
+import { authenticateToken, requireAdmin } from '../middleware/auth'
 
 const router = Router()
 const badgeController = new BadgeController()

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { MobisService, CreateMobisRequest, UpdateMobisRequest } from '@/services/MobisService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { MobisService, CreateMobisRequest, UpdateMobisRequest } from '../services/MobisService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 
 export class MobisController {
   private mobisService: MobisService

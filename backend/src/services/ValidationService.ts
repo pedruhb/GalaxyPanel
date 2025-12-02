@@ -1,5 +1,5 @@
 import validator from 'validator'
-import { Logger } from '@/utils/logger'
+import { Logger } from '../utils/logger'
 
 export interface ValidationResult {
   isValid: boolean

@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { MessageController } from '@/controllers/MessageController'
-import { authenticateToken, requireAdmin } from '@/middleware/auth'
+import { MessageController } from '../controllers/MessageController'
+import { authenticateToken, requireAdmin } from '../middleware/auth'
 
 const router = Router()
 const messageController = new MessageController()

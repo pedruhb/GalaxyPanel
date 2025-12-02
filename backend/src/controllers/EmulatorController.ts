@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
-import { EmulatorService } from '@/services/EmulatorService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { EmulatorService } from '../services/EmulatorService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 
 export class EmulatorController {
   private emulatorService: EmulatorService

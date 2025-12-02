@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosError } from 'axios'
-import { Logger } from '@/utils/logger'
+import { Logger } from '../utils/logger'
 import * as crypto from 'crypto'
 import { exec, spawn } from 'child_process'
 import { promisify } from 'util'

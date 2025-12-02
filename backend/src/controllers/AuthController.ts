@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { UserService, LoginRequest } from '@/services/UserService'
-import { EmailService } from '@/services/EmailService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { UserService, LoginRequest } from '../services/UserService'
+import { EmailService } from '../services/EmailService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 
 export class AuthController {
   private userService: UserService

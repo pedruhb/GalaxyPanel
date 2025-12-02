@@ -1,6 +1,6 @@
 import * as os from 'os'
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
+import Database from '../config/database'
+import { Logger } from '../utils/logger'
 import { CacheService } from './CacheService'
 
 export interface SystemMetrics {

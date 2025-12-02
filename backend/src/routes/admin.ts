@@ -1,10 +1,10 @@
 import { Router, Request, Response } from 'express'
-import { ServerController } from '@/controllers/ServerController'
-import { AuthController } from '@/controllers/AuthController'
-import { EmulatorController } from '@/controllers/EmulatorController'
-import { BackupController } from '@/controllers/BackupController'
-import { authenticateToken, requirePermission } from '@/middleware/auth'
-import { AuthRequest } from '@/types'
+import { ServerController } from '../controllers/ServerController'
+import { AuthController } from '../controllers/AuthController'
+import { EmulatorController } from '../controllers/EmulatorController'
+import { BackupController } from '../controllers/BackupController'
+import { authenticateToken, requirePermission } from '../middleware/auth'
+import { AuthRequest } from '../types'
 
 const router = Router()
 

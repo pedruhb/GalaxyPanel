@@ -1,8 +1,8 @@
 import { Request, Response } from 'express'
-import { PluginService, CreatePluginRequest, UpdatePluginRequest, PluginConfig } from '@/services/PluginService'
-import { PluginSecurityService } from '@/services/PluginSecurityService'
-import { Logger } from '@/utils/logger'
-import { ApiResponse } from '@/types'
+import { PluginService, CreatePluginRequest, UpdatePluginRequest, PluginConfig } from '../services/PluginService'
+import { PluginSecurityService } from '../services/PluginSecurityService'
+import { Logger } from '../utils/logger'
+import { ApiResponse } from '../types'
 import multer from 'multer'
 import * as path from 'path'
 

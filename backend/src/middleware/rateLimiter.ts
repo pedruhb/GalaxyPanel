@@ -1,5 +1,5 @@
 import rateLimit from 'express-rate-limit'
-import { Logger } from '@/utils/logger'
+import { Logger } from '../utils/logger'
 
 // Rate limiter geral para todas as APIs
 export const generalRateLimit = rateLimit({

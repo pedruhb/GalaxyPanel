@@ -1,9 +1,9 @@
-import Database from '@/config/database'
-import { User, Permission } from '@/types'
-import Logger from '@/utils/logger'
+import Database from '../config/database'
+import { User, Permission } from '../types'
+import Logger from '../utils/logger'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import { config } from '@/config'
+import { config } from '../config'
 
 interface UserCacheEntry {
   data: any
