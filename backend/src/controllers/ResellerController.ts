@@ -210,10 +210,12 @@ export class ResellerController {
    */
   async createAccount(req: Request, res: Response): Promise<void> {
     try {
+      console.log('CREATE ACCOUNT - Request body:', req.body)
       const { username, email, password, plan_id } = req.body
 
       // Validações
       if (!username || typeof username !== 'string' || username.trim().length === 0) {
+        console.log('CREATE ACCOUNT - Username validation failed')
         res.status(400).json({
           success: false,
           message: 'Username é obrigatório',
@@ -269,6 +271,9 @@ export class ResellerController {
         password,
         plan_id: parseInt(plan_id)
       }
+
+      console.log('CREATE ACCOUNT - Prepared request:', request)
+      console.log('CREATE ACCOUNT - Current user:', currentUser)
 
       const account = await this.resellerService.createAccount(request, currentUser.id)
 

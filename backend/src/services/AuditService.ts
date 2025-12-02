@@ -82,35 +82,82 @@ export class AuditService {
    */
   async logAuditEntry(entry: Omit<AuditEntry, 'id' | 'created_at' | 'updated_at'>): Promise<number> {
     try {
-      const sql = `
-        INSERT INTO audit_logs (
-          user_id, user_type, user_name, action, resource_type, resource_id,
-          resource_name, description, old_values, new_values, ip_address,
-          user_agent, session_id, reseller_id, reseller_name, severity,
-          status, metadata, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-      `
+      // Verificar quais colunas existem na tabela
+      const columns = await this.db.query(`
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_NAME = 'audit_logs'
+        AND TABLE_SCHEMA = DATABASE()
+      `) as any[]
 
-      const values = [
-        entry.user_id || null,
-        entry.user_type,
-        entry.user_name || null,
-        entry.action,
-        entry.resource_type,
-        entry.resource_id || null,
-        entry.resource_name || null,
-        entry.description,
-        entry.old_values ? JSON.stringify(entry.old_values) : null,
-        entry.new_values ? JSON.stringify(entry.new_values) : null,
-        entry.ip_address || null,
-        entry.user_agent || null,
-        entry.session_id || null,
-        entry.reseller_id || null,
-        entry.reseller_name || null,
-        entry.severity,
-        entry.status,
-        entry.metadata ? JSON.stringify(entry.metadata) : null
-      ]
+      const availableColumns = columns.map(col => col.COLUMN_NAME)
+
+      // Construir query dinamicamente baseada nas colunas disponíveis
+      const insertColumns = ['user_id', 'action', 'resource_type', 'description', 'created_at', 'updated_at']
+      const values = [entry.user_id || null, entry.action, entry.resource_type, entry.description]
+
+      // Adicionar colunas opcionais se existirem
+      if (availableColumns.includes('user_type')) {
+        insertColumns.push('user_type')
+        values.push(entry.user_type)
+      }
+      if (availableColumns.includes('user_name')) {
+        insertColumns.push('user_name')
+        values.push(entry.user_name || null)
+      }
+      if (availableColumns.includes('resource_id')) {
+        insertColumns.push('resource_id')
+        values.push(entry.resource_id || null)
+      }
+      if (availableColumns.includes('resource_name')) {
+        insertColumns.push('resource_name')
+        values.push(entry.resource_name || null)
+      }
+      if (availableColumns.includes('old_values')) {
+        insertColumns.push('old_values')
+        values.push(entry.old_values ? JSON.stringify(entry.old_values) : null)
+      }
+      if (availableColumns.includes('new_values')) {
+        insertColumns.push('new_values')
+        values.push(entry.new_values ? JSON.stringify(entry.new_values) : null)
+      }
+      if (availableColumns.includes('ip_address')) {
+        insertColumns.push('ip_address')
+        values.push(entry.ip_address || null)
+      }
+      if (availableColumns.includes('user_agent')) {
+        insertColumns.push('user_agent')
+        values.push(entry.user_agent || null)
+      }
+      if (availableColumns.includes('session_id')) {
+        insertColumns.push('session_id')
+        values.push(entry.session_id || null)
+      }
+      if (availableColumns.includes('reseller_id')) {
+        insertColumns.push('reseller_id')
+        values.push(entry.reseller_id || null)
+      }
+      if (availableColumns.includes('reseller_name')) {
+        insertColumns.push('reseller_name')
+        values.push(entry.reseller_name || null)
+      }
+      if (availableColumns.includes('severity')) {
+        insertColumns.push('severity')
+        values.push(entry.severity)
+      }
+      if (availableColumns.includes('status')) {
+        insertColumns.push('status')
+        values.push(entry.status)
+      }
+      if (availableColumns.includes('metadata')) {
+        insertColumns.push('metadata')
+        values.push(entry.metadata ? JSON.stringify(entry.metadata) : null)
+      }
+
+      const sql = `
+        INSERT INTO audit_logs (${insertColumns.join(', ')}, created_at, updated_at)
+        VALUES (${insertColumns.map(() => '?').join(', ')}, NOW(), NOW())
+      `
 
       const result = await this.db.query(sql, values) as any
       const auditId = result.insertId
@@ -144,14 +191,42 @@ export class AuditService {
     stats: Partial<AuditStats>
   }> {
     try {
+      // Verificar se a tabela tem a coluna user_type
+      let hasUserTypeColumn = false
+      try {
+        const checkColumn = await this.db.query(`
+          SELECT COLUMN_NAME
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_NAME = 'audit_logs'
+          AND COLUMN_NAME = 'user_type'
+          AND TABLE_SCHEMA = DATABASE()
+        `)
+        hasUserTypeColumn = checkColumn.length > 0
+      } catch (error) {
+        console.log('Erro ao verificar coluna user_type:', error)
+      }
+
       let sql = `
         SELECT
-          al.*,
+          al.*
+      `
+
+      if (hasUserTypeColumn) {
+        sql += `,
           al.user_type,
           COALESCE(r.username, a.username, 'Sistema') as display_user_name
         FROM audit_logs al
         LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
-        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'`
+      } else {
+        sql += `,
+          'admin' as user_type,
+          COALESCE(a.username, 'Sistema') as display_user_name
+        FROM audit_logs al
+        LEFT JOIN administrators a ON al.user_id = a.id`
+      }
+
+      sql += `
         WHERE 1=1
       `
 

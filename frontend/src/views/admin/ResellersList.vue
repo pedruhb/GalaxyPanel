@@ -538,8 +538,10 @@ const submitReseller = async () => {
     console.log('CREATE RESELLER - Sending data:', resellerData)
 
     // Fazer chamada para a API
+    console.log('CREATE RESELLER - Making API call to:', '/admin/resellers/accounts')
     const response = await axios.post('/admin/resellers/accounts', resellerData)
 
+    console.log('CREATE RESELLER - Response status:', response.status)
     console.log('CREATE RESELLER - Response:', response.data)
 
     if (response.data.success) {
