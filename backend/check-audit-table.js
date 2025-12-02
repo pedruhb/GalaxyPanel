@@ -1,4 +1,5 @@
 // Script para verificar se a tabela audit_logs existe e tem todas as colunas necessárias
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 
 async function checkAuditTable() {

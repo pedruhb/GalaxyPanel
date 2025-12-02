@@ -1,4 +1,5 @@
 // Script para criar a tabela audit_logs com a estrutura correta
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 
 async function createAuditTable() {

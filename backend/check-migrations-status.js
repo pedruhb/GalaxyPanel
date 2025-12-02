@@ -1,4 +1,5 @@
 // Script para verificar o status das migrations
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
