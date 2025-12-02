@@ -302,18 +302,6 @@ const loadStats = async () => {
         uptime: 'N/A'
       })
     }
-    } else {
-      // Fallback para dados mock em caso de erro
-      stats.value = {
-        ativos: 0,
-        revendas: 0,
-        emblemas: 0,
-        inativos: 0,
-        uso_cpu: 0,
-        uso_ram: 0,
-        uptime: 'N/A'
-      }
-    }
 
     // Carregar hotéis recentes
     try {
@@ -343,15 +331,16 @@ const loadStats = async () => {
   } catch (error) {
     console.error('Erro ao carregar estatísticas:', error)
     // Fallback para dados mock em caso de erro
-    stats.value = {
-      ativos: 15,
-      revendas: 8,
-      emblemas: 127,
-      inativos: 3,
-      uso_cpu: 72,
-      uso_ram: 64,
-      uptime: '7d 14h 32m'
-    }
+    Object.assign(stats.value, {
+      ativos: 0,
+      revendas: 0,
+      emblemas: 0,
+      inativos: 0,
+      uso_cpu: 0,
+      uso_ram: 0,
+      uso_disco: 0,
+      uptime: 'N/A'
+    })
 
     recentHotels.value = []
     recentLogs.value = []
