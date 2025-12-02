@@ -63,7 +63,6 @@
                     <th>Espaço (MB)</th>
                     <th>RAM (MB)</th>
                     <th>Máx. Servidores</th>
-                    <th>Status</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
@@ -73,11 +72,6 @@
                     <td>{{ plan.espaco }}</td>
                     <td>{{ plan.memoria_ram }}</td>
                     <td>{{ plan.max_servidores }}</td>
-                    <td>
-                      <span :class="getStatusBadgeClass(plan.status)">
-                        {{ plan.status === 'ativo' ? 'Ativo' : 'Inativo' }}
-                      </span>
-                    </td>
                     <td>
                       <div class="action-buttons">
                         <button @click="openEditModal(plan)" class="btn btn-sm btn-warning" title="Editar">
@@ -92,7 +86,7 @@
                     </td>
                   </tr>
                   <tr v-if="paginatedPlans.length === 0">
-                    <td colspan="6" class="text-center">
+                    <td colspan="5" class="text-center">
                       <div class="empty-state">
                         <i class="fas fa-box-open"></i>
                         <p>Nenhum plano encontrado</p>

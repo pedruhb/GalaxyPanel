@@ -694,13 +694,14 @@ export class ResellerService {
       const hashedPassword = await bcrypt.hash(request.password, 12)
 
       const sql = `
-        INSERT INTO reseller_accounts (username, email, plan_id, used_hotels, used_disk_space, used_memory, is_active, created_by, created_at, updated_at)
-        VALUES (?, ?, ?, 0, 0, 0, TRUE, ?, NOW(), NOW())
+        INSERT INTO reseller_accounts (username, email, password, plan_id, used_hotels, used_disk_space, used_memory, is_active, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 0, 0, 0, TRUE, ?, NOW(), NOW())
       `
 
       const result = await this.db.query(sql, [
         request.username.trim(),
         request.email.trim(),
+        hashedPassword,
         request.plan_id,
         createdBy
       ]) as any

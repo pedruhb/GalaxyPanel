@@ -64,6 +64,14 @@
                 <td>
                   <div class="action-buttons">
                     <button
+                      @click="editCms(cms)"
+                      class="btn btn-sm btn-secondary"
+                      title="Editar"
+                    >
+                      <i class="fas fa-edit"></i>
+                      Editar
+                    </button>
+                    <button
                       @click="setDefaultCms(cms.id)"
                       :class="['btn btn-sm', cms.is_default ? 'btn-warning' : 'btn-outline-warning']"
                       title="Definir como Padrão"
@@ -74,6 +82,7 @@
                     <button
                       class="btn btn-sm btn-primary"
                       title="Download"
+                      @click="downloadCms(cms.id)"
                     >
                       <i class="fas fa-download"></i>
                       Download
@@ -120,7 +129,7 @@
             <div class="cms-modal-header">
               <h3 class="cms-modal-title">
                 <i class="fas fa-upload"></i>
-                Adicionar Nova CMS
+                {{ cmsForm.id ? 'Editar CMS' : 'Adicionar Nova CMS' }}
               </h3>
               <button @click="closeUploadModal" class="cms-modal-close">
                 <i class="fas fa-times"></i>
@@ -303,23 +312,23 @@
 
             <!-- Opção de Composer Install -->
             <div class="form-group full-width">
-              <label class="checkbox-container">
+              <label class="form-label">
+                <i class="fab fa-php"></i> Instalação de Dependências
+              </label>
+              <div class="form-group-checkbox">
                 <input
                   type="checkbox"
+                  id="runComposerInstall"
                   v-model="cmsForm.runComposerInstall"
-                  class="checkbox-input"
+                  class="form-checkbox"
                 >
-                <span class="checkmark"></span>
-                <span class="checkbox-label">
-                  <i class="fab fa-php"></i>
-                  Executar <code>composer install</code> após extração
-                </span>
-              </label>
-              <div class="checkbox-description">
-                <small class="text-muted">
-                  Marque esta opção se a CMS utiliza dependências PHP que precisam ser instaladas via Composer após a extração dos arquivos.
-                </small>
+                <label for="runComposerInstall" class="checkbox-label-inline">
+                  Executar <code>composer install</code> após extração dos arquivos
+                </label>
               </div>
+              <small class="text-muted form-help">
+                Marque esta opção se a CMS utiliza dependências PHP que precisam ser instaladas via Composer após a extração dos arquivos.
+              </small>
             </div>
 
                 <div class="form-actions">
@@ -329,7 +338,7 @@
                   <button type="submit" :disabled="uploading" class="btn-primary">
                     <i class="fas fa-spinner fa-spin" v-if="uploading"></i>
                     <i class="fas fa-upload" v-else></i>
-                    {{ uploading ? 'Enviando...' : 'Enviar CMS' }}
+                    {{ uploading ? 'Salvando...' : (cmsForm.id ? 'Salvar Alterações' : 'Enviar CMS') }}
                   </button>
                 </div>
               </form>
@@ -402,7 +411,33 @@ const closeModal = () => {
   modal.value.onConfirm = null
 }
 
-const handleModalConfirm = () => {
+const handleModalConfirm = async () => {
+  const modalData = modal.value as any
+
+  if (modalData.cmsToDelete) {
+    try {
+      const cms = modalData.cmsToDelete
+      console.log('🗑️ CMS: Fazendo delete da CMS', cms.id)
+
+      const response = await axios.delete(`/cms/${cms.id}`)
+
+      if (response.data.success) {
+        // Remover da lista local
+        cmsList.value = cmsList.value.filter(c => c.id !== cms.id)
+        success('CMS excluída com sucesso!')
+        console.log('✅ CMS: Delete realizado com sucesso')
+      } else {
+        throw new Error(response.data.message || 'Erro ao excluir CMS')
+      }
+    } catch (err: any) {
+      console.error('Erro ao excluir CMS:', err)
+      error(err.response?.data?.message || 'Erro ao excluir CMS.')
+    } finally {
+      // Limpar dados do modal
+      delete (modal.value as any).cmsToDelete
+    }
+  }
+
   if (modal.value.onConfirm) {
     modal.value.onConfirm()
   }
@@ -412,33 +447,67 @@ const handleModalConfirm = () => {
 const confirmDeleteCms = (cmsId: number) => {
   const cms = cmsList.value.find(c => c.id === cmsId)
   if (cms) {
-    cmsToDelete.value = cms
-    showModal(
-      'Confirmar Exclusão',
-      `Tem certeza que deseja excluir a CMS "${cms.nome}"? Esta ação não pode ser desfeita.`,
-      'confirm',
-      true,
-      executeDeleteCms
-    )
+    modal.value = {
+      isOpen: true,
+      title: 'Confirmar Exclusão',
+      message: `Tem certeza que deseja excluir a CMS "${cms.nome}"? Esta ação não pode ser desfeita.`,
+      type: 'confirm',
+      showCancel: true
+    }
+
+    // Armazenar a CMS para deletar
+    ;(modal.value as any).cmsToDelete = cms
   }
 }
 
+// Função mantida para compatibilidade, mas agora handleModalConfirm faz o trabalho principal
 const executeDeleteCms = async () => {
-  if (!cmsToDelete.value) return
+  // Esta função agora é chamada pelo handleModalConfirm
+}
 
+const editCms = (cms: any) => {
+  // Preencher formulário com dados da CMS
+  cmsForm.nome = cms.nome
+  cmsForm.versao = cms.versao || ''
+  cmsForm.descricao = cms.descricao || ''
+  cmsForm.config_path = cms.config_path || ''
+  cmsForm.config_content = cms.config_content || ''
+  cmsForm.runComposerInstall = cms.run_composer_install || false
+  cmsForm.allowed_plans = cms.allowed_plans || []
+
+  // Armazenar ID para edição
+  cmsForm.id = cms.id
+
+  // Abrir modal de upload (que será usado para edição)
+  showUploadModal.value = true
+}
+
+const downloadCms = async (cmsId: number) => {
   try {
-    const response = await axios.delete(`/cms/${cmsToDelete.value!.id}`)
-
-    if (response.data.success) {
-      cmsList.value = cmsList.value.filter(c => c.id !== cmsToDelete.value!.id)
-      success('CMS excluída com sucesso!')
-    } else {
-      throw new Error(response.data.message || 'Erro ao excluir CMS')
+    const cms = cmsList.value.find(c => c.id === cmsId)
+    if (!cms) {
+      error('CMS não encontrada.')
+      return
     }
-    cmsToDelete.value = null
-  } catch (error) {
-    console.error('Erro ao excluir CMS:', error)
-    error('Erro ao excluir CMS.')
+
+    // Fazer download do arquivo
+    const response = await axios.get(`/cms/${cmsId}/download`, {
+      responseType: 'blob'
+    })
+
+    // Criar link para download
+    const url = window.URL.createObjectURL(new Blob([response.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', cms.nome_arquivo || `${cms.nome}.zip`)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+
+    success('Download iniciado com sucesso!')
+  } catch (error: any) {
+    console.error('Erro ao fazer download da CMS:', error)
+    error('Erro ao fazer download da CMS.')
   }
 }
 
@@ -496,15 +565,15 @@ const toggleCmsStatus = async (cmsId: number) => {
     })
 
     if (response.data.success) {
-      // Recarregar lista para refletir mudanças
-      await loadCms()
+      // Atualizar status local
+      cms.status = newStatus
       success(`CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
     } else {
       throw new Error(response.data.message || 'Erro ao alterar status da CMS')
     }
   } catch (error: any) {
     console.error('Erro ao alterar status da CMS:', error)
-    error(error.message || 'Erro ao alterar status da CMS.')
+    error(error.response?.data?.message || error.message || 'Erro ao alterar status da CMS.')
   }
 }
 
@@ -517,7 +586,8 @@ const setDefaultCms = async (cmsId: number) => {
     }
 
     if (cms.is_default) {
-      // Já é padrão, não fazer nada
+      // Já é padrão, mostrar aviso
+      success(`A CMS "${cms.nome}" já é a padrão.`)
       return
     }
 
@@ -540,6 +610,7 @@ const closeUploadModal = () => {
   showUploadModal.value = false
   isDragOver.value = false
   // Reset form
+  cmsForm.id = undefined
   cmsForm.nome = ''
   cmsForm.versao = ''
   cmsForm.descricao = ''
@@ -613,63 +684,110 @@ const handleUploadCMS = async () => {
 
   try {
     // Validações
-    if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.arquivo || !cmsForm.config_path || !cmsForm.config_content) {
+    if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.config_path || !cmsForm.config_content) {
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
+    }
+
+    // Para edição, arquivo não é obrigatório
+    if (!cmsForm.id && !cmsForm.arquivo) {
+      throw new Error('Selecione um arquivo ZIP para upload.')
     }
 
     if (cmsForm.allowed_plans.length === 0) {
       throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
     }
 
-    const formData = new FormData()
-    formData.append('file', cmsForm.arquivo!)
-    formData.append('tipo', cmsForm.tipo)
-    formData.append('versao', cmsForm.versao)
-    formData.append('nome', cmsForm.nome)
-    formData.append('plano_minimo', cmsForm.plano_minimo.toString())
-    formData.append('config_path', cmsForm.config_path)
-    formData.append('config_content', cmsForm.config_content)
-    formData.append('runComposerInstall', cmsForm.runComposerInstall.toString())
+    let response
 
-    if (cmsForm.descricao) {
-      formData.append('descricao', cmsForm.descricao)
-    }
-
-    const response = await axios.post('/cms', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    })
-
-    if (response.data.success) {
-      // Adicionar à lista
-      const newCMS: CMS = {
-        id: response.data.data.id,
-        nome: response.data.data.nome_arquivo,
-        versao: response.data.data.versao,
+    if (cmsForm.id) {
+      // Edição
+      const updateData = {
+        tipo: cmsForm.tipo,
+        nome: cmsForm.nome,
+        versao: cmsForm.versao,
         descricao: cmsForm.descricao,
-        tamanho: response.data.data.tamanho,
-        data_upload: new Date(response.data.data.data_upload),
-      status: 'ativo',
-      is_default: false,
-      config_path: cmsForm.config_path,
-      screenshots: []
+        plano_minimo: cmsForm.plano_minimo,
+        config_path: cmsForm.config_path,
+        config_content: cmsForm.config_content,
+        run_composer_install: cmsForm.runComposerInstall
+      }
+
+      response = await axios.put(`/cms/${cmsForm.id}`, updateData)
+
+      if (response.data.success) {
+        // Atualizar item na lista
+        const index = cmsList.value.findIndex(c => c.id === cmsForm.id)
+        if (index !== -1) {
+          cmsList.value[index] = {
+            ...cmsList.value[index],
+            nome: cmsForm.nome,
+            versao: cmsForm.versao,
+            descricao: cmsForm.descricao,
+            config_path: cmsForm.config_path
+          }
+        }
+        success('CMS atualizada com sucesso!')
+      }
+    } else {
+      // Criação
+      const formData = new FormData()
+      formData.append('file', cmsForm.arquivo!)
+      formData.append('tipo', cmsForm.tipo)
+      formData.append('versao', cmsForm.versao)
+      formData.append('nome', cmsForm.nome)
+      formData.append('plano_minimo', cmsForm.plano_minimo.toString())
+      formData.append('config_path', cmsForm.config_path)
+      formData.append('config_content', cmsForm.config_content)
+      formData.append('runComposerInstall', cmsForm.runComposerInstall.toString())
+
+      if (cmsForm.descricao) {
+        formData.append('descricao', cmsForm.descricao)
+      }
+
+      response = await axios.post('/cms', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      if (response.data.success) {
+        // Adicionar à lista
+        const newCMS: CMS = {
+          id: response.data.data.id,
+          nome: response.data.data.nome_arquivo,
+          versao: response.data.data.versao,
+          descricao: cmsForm.descricao,
+          tamanho: response.data.data.tamanho,
+          data_upload: new Date(response.data.data.data_upload),
+          status: 'ativo',
+          is_default: false,
+          config_path: cmsForm.config_path,
+          screenshots: []
+        }
+
+        cmsList.value.unshift(newCMS)
+        success('CMS criada com sucesso!')
+      }
     }
 
-    cmsList.value.unshift(newCMS)
-      success('CMS enviada com sucesso!')
-      closeUploadModal()
-      // Limpar formulário
-      cmsForm.nome = ''
-      cmsForm.versao = ''
-      cmsForm.descricao = ''
-      cmsForm.arquivo = null
-      cmsForm.config_path = ''
-      cmsForm.config_content = ''
-      cmsForm.allowed_plans = []
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Erro na operação')
     }
+
+    // Limpar formulário
+    cmsForm.id = undefined
+    cmsForm.nome = ''
+    cmsForm.versao = ''
+    cmsForm.descricao = ''
+    cmsForm.arquivo = null
+    cmsForm.config_path = ''
+    cmsForm.config_content = ''
+    cmsForm.allowed_plans = []
+
+    closeUploadModal()
   } catch (error: any) {
-    error(error.message || 'Erro ao enviar CMS.')
+    console.error('Erro na operação da CMS:', error)
+    error(error.response?.data?.message || error.message || 'Erro na operação da CMS.')
   } finally {
     uploading.value = false
   }
@@ -1772,5 +1890,37 @@ onMounted(async () => {
 
 .btn-action i {
   font-size: 12px;
+}
+
+/* Estilos para checkbox inline */
+.form-group-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.form-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #a855f7;
+  cursor: pointer;
+}
+
+.checkbox-label-inline {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin: 0;
+  user-select: none;
+}
+
+.form-help {
+  color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 12px !important;
+  line-height: 1.4;
+  margin-top: 4px;
+  display: block;
 }
 </style>
