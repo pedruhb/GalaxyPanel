@@ -7,6 +7,11 @@ echo "🚀 ======================================"
 echo "🌟  GalaxyPanel v2 - Inicialização"
 echo "🚀 ======================================"
 
+# Atualizando o sistema
+echo "🔄 Atualizando o sistema..."
+git pull
+echo "✅ Sistema atualizado"
+
 # Verificar se Node.js está instalado
 if ! command -v node &> /dev/null; then
     echo "❌ Node.js não encontrado. Instale o Node.js 18+ primeiro."
