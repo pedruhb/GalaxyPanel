@@ -69,8 +69,7 @@ class App {
       crossOriginEmbedderPolicy: false
     }))
 
-    // CORS DESABILITADO - API PÚBLICA
-    // Esta API é pública, então permite qualquer origem
+    // CORS desabilitado - API pública
     this.app.use((req, res, next) => {
       res.header('Access-Control-Allow-Origin', '*')
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
@@ -85,7 +84,7 @@ class App {
 
       next()
     })
-    Logger.info(`🌐 CORS DESABILITADO - API pública`)
+    Logger.info(`🌐 CORS desabilitado - API pública`)
 
     // Compressão
     this.app.use(compression({
