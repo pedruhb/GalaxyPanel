@@ -21,7 +21,7 @@
               <div class="modal-icon" :class="getModalIconClass()">
                 <i class="fas fa-envelope"></i>
               </div>
-              <h3 class="modal-title">Enviar Nova Mensagem</h3>
+              <h3 class="modal-title">{{ editingMessageId ? 'Editar Mensagem' : 'Enviar Nova Mensagem' }}</h3>
               <button class="modal-close" @click="closeMessageModal">
                 <i class="fas fa-times"></i>
               </button>
@@ -99,7 +99,7 @@
               >
                 <i v-if="sending" class="fas fa-spinner fa-spin"></i>
                 <i v-else class="fas fa-paper-plane"></i>
-                {{ sending ? 'Enviando...' : 'Enviar Mensagem' }}
+                {{ sending ? (editingMessageId ? 'Salvando...' : 'Enviando...') : (editingMessageId ? 'Salvar Alterações' : 'Enviar Mensagem') }}
               </button>
             </div>
           </div>
@@ -179,6 +179,10 @@
                     </td>
                     <td>
                       <div class="action-buttons">
+                        <button @click="openEditModal(msg)" class="btn btn-sm btn-primary" title="Editar mensagem">
+                          <i class="fas fa-edit"></i>
+                          Editar
+                        </button>
                         <button @click="confirmToggleMessage(msg)" class="btn btn-sm" :class="msg.active ? 'btn-warning' : 'btn-success'">
                           <i :class="msg.active ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
                           {{ msg.active ? 'Ocultar' : 'Mostrar' }}
@@ -232,6 +236,7 @@ const errorMessage = ref('')
 const showMessageModal = ref(false)
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
+const editingMessageId = ref<number | null>(null)
 
 // Pagination
 const currentPage = ref(1)
@@ -334,6 +339,7 @@ const closeMessageModal = () => {
   message.type = 'info'
   validationErrors.value = []
   sending.value = false
+  editingMessageId.value = null
 }
 
 const validateMessage = () => {
@@ -371,20 +377,36 @@ const sendMessage = async () => {
   sending.value = true
 
   try {
-    const response = await axios.post('/messages', {
-      title: message.title.trim(),
-      content: message.content.trim(),
-      target: 'servers', // Específico para servidores
-      active: true
-    })
+    let response
+
+    if (editingMessageId.value) {
+      // Editar mensagem existente
+      console.log('✏️ MESSAGES SERVERS: Editando mensagem', editingMessageId.value)
+      response = await axios.put(`/messages/${editingMessageId.value}`, {
+        title: message.title.trim(),
+        content: message.content.trim(),
+        target: 'servers',
+        active: true
+      })
+    } else {
+      // Criar nova mensagem
+      console.log('📝 MESSAGES SERVERS: Criando nova mensagem')
+      response = await axios.post('/messages', {
+        title: message.title.trim(),
+        content: message.content.trim(),
+        target: 'servers',
+        active: true
+      })
+    }
 
     if (response.data.success) {
-      // Recarregar mensagens após envio
+      // Recarregar mensagens após operação
       await loadMessages()
       closeMessageModal()
-      success('Mensagem enviada com sucesso!')
+      success(editingMessageId.value ? 'Mensagem editada com sucesso!' : 'Mensagem enviada com sucesso!')
+      console.log('✅ MESSAGES SERVERS: Operação realizada com sucesso')
     } else {
-      throw new Error(response.data.message || 'Erro ao enviar mensagem')
+      throw new Error(response.data.message || 'Erro na operação')
     }
   } catch (error: any) {
     console.error('Erro ao enviar mensagem:', error)
@@ -413,6 +435,17 @@ const confirmDeleteMessage = (msg: Message) => {
   ;(confirmModal.value as any).messageToDelete = msg
 }
 
+const openEditModal = (msg: Message) => {
+  // Preencher o formulário com os dados da mensagem
+  message.value = {
+    title: msg.title,
+    content: msg.content,
+    type: msg.type
+  }
+  editingMessageId.value = msg.id
+  showMessageModal.value = true
+}
+
 const confirmToggleMessage = (msg: Message) => {
   const action = msg.active ? 'ocultar' : 'mostrar'
   confirmModal.value = {
@@ -437,21 +470,42 @@ const closeConfirmModal = () => {
 const handleConfirmAction = async () => {
   const modal = confirmModal.value as any
 
-  if (modal.messageToToggle) {
-    // Toggle status da mensagem
-    const msg = modal.messageToToggle
-    msg.active = !msg.active
-    success(`Mensagem ${msg.active ? 'ativada' : 'ocultada'} com sucesso!`)
-  }
+  try {
+    if (modal.messageToToggle) {
+      // Toggle status da mensagem - fazer requisição real
+      const msg = modal.messageToToggle
+      console.log('🔄 MESSAGES SERVERS: Fazendo toggle da mensagem', msg.id)
 
-  if (modal.messageToDelete) {
-    // Deletar mensagem
-    const msg = modal.messageToDelete
-    const index = messages.value.findIndex(m => m.id === msg.id)
-    if (index > -1) {
-      messages.value.splice(index, 1)
-      success('Mensagem excluída com sucesso!')
+      const response = await axios.patch(`/messages/${msg.id}/toggle`)
+      if (response.data.success) {
+        msg.active = !msg.active
+        success(`Mensagem ${msg.active ? 'ativada' : 'ocultada'} com sucesso!`)
+        console.log('✅ MESSAGES SERVERS: Toggle realizado com sucesso')
+      } else {
+        throw new Error(response.data.message || 'Erro ao alterar status')
+      }
     }
+
+    if (modal.messageToDelete) {
+      // Deletar mensagem - fazer requisição real
+      const msg = modal.messageToDelete
+      console.log('🗑️ MESSAGES SERVERS: Fazendo delete da mensagem', msg.id)
+
+      const response = await axios.delete(`/messages/${msg.id}`)
+      if (response.data.success) {
+        const index = messages.value.findIndex(m => m.id === msg.id)
+        if (index > -1) {
+          messages.value.splice(index, 1)
+        }
+        success('Mensagem excluída com sucesso!')
+        console.log('✅ MESSAGES SERVERS: Delete realizado com sucesso')
+      } else {
+        throw new Error(response.data.message || 'Erro ao excluir mensagem')
+      }
+    }
+  } catch (error: any) {
+    console.error('❌ MESSAGES SERVERS: Erro na operação:', error)
+    error('Erro: ' + (error.response?.data?.message || error.message || 'Erro desconhecido'))
   }
 
   closeConfirmModal()

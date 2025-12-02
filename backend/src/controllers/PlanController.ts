@@ -81,20 +81,8 @@ export class PlanController {
         return
       }
 
-      // Verificar se código já existe
-      const existingPlan = await this.db.query(
-        'SELECT id FROM plans WHERE codigo_hestiacp = ?',
-        [sanitizedCodigo]
-      )
-
-      if (existingPlan.length > 0) {
-        res.status(409).json({
-          success: false,
-          message: 'Já existe um plano com este código HestiaCP',
-          timestamp: new Date().toISOString()
-        })
-        return
-      }
+      // Nota: Permite códigos HestiaCP duplicados, pois diferentes planos
+      // podem usar o mesmo package com configurações diferentes (ex: RAM diferente)
 
       const sql = `
         INSERT INTO plans (

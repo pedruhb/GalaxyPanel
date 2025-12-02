@@ -12,17 +12,32 @@ import './tailwind.css'
 import '@fortawesome/fontawesome-free/css/all.css'
 
 // Configurar Axios globalmente
-axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000' // Porta correta do backend
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+console.log('🌐 MAIN: Configurando API URL:', apiUrl)
+axios.defaults.baseURL = apiUrl
 axios.defaults.headers.common['Content-Type'] = 'application/json'
 
 // Interceptor para adicionar token automaticamente
 axios.interceptors.request.use((config) => {
+  console.log('📤 REQUEST:', config.method?.toUpperCase(), config.url, 'to', config.baseURL)
   const token = localStorage.getItem('auth_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
+
+// Interceptor para logar respostas
+axios.interceptors.response.use(
+  (response) => {
+    console.log('📥 RESPONSE:', response.status, response.config.method?.toUpperCase(), response.config.url)
+    return response
+  },
+  (error) => {
+    console.error('❌ REQUEST ERROR:', error.response?.status, error.config?.method?.toUpperCase(), error.config?.url, error.message)
+    return Promise.reject(error)
+  }
+)
 
 console.log('🚀 GalaxyServers Main.ts loaded!')
 console.log('🔗 API Base URL:', axios.defaults.baseURL)

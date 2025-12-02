@@ -449,17 +449,32 @@ const submitPlan = async () => {
 
     // Validação adicional no frontend
     if (!currentPlan.value.nome?.trim()) {
-      throw new Error('Nome do plano é obrigatório')
+      validationErrors.value.push('Nome do plano é obrigatório')
     }
     if (!currentPlan.value.codigo_hestiacp?.trim()) {
-      throw new Error('Selecione um plano HestiaCP')
+      validationErrors.value.push('Selecione um plano HestiaCP')
     }
     if (!currentPlan.value.espaco || currentPlan.value.espaco <= 0) {
-      throw new Error('Espaço em disco deve ser maior que 0')
+      validationErrors.value.push('Espaço em disco deve ser maior que 0')
     }
     if (!currentPlan.value.memoria_ram_emulador || currentPlan.value.memoria_ram_emulador <= 0) {
-      throw new Error('Memória RAM deve ser maior que 0')
+      validationErrors.value.push('Memória RAM deve ser maior que 0')
     }
+
+    // Se há erros de validação, mostrar no modal
+    if (validationErrors.value.length > 0) {
+      modal.value = {
+        isOpen: true,
+        title: 'Erro de Validação',
+        message: validationErrors.value.join('<br>'),
+        type: 'error',
+        showCancel: false
+      }
+      return
+    }
+
+    // Limpar erros de validação se passou na validação
+    validationErrors.value = []
 
     if (showCreateModal.value) {
       // Criar novo plano
@@ -527,8 +542,17 @@ const submitPlan = async () => {
     }
     applyFilters()
     closeModal()
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao salvar plano:', error)
+
+    // Mostrar erro para o usuário
+    modal.value = {
+      isOpen: true,
+      title: 'Erro',
+      message: error.response?.data?.message || error.message || 'Erro desconhecido ao salvar plano',
+      type: 'error',
+      showCancel: false
+    }
   } finally {
     saving.value = false
   }

@@ -2,16 +2,22 @@
   <!-- Dashboard Galáctico -->
   <div class="dashboard-galaxy">
     <div class="dashboard-header mb-4">
-      <h1 class="dashboard-title">
-        <i class="fas fa-rocket mr-2"></i>
-        Painel de Controle Galáctico
-        <i v-if="isLoadingStats" class="fas fa-sync-alt fa-spin ml-2 text-blue-400" title="Atualizando dados..."></i>
-      </h1>
-      <p class="dashboard-subtitle">Bem-vindo ao centro de comando do GalaxyPanel</p>
-      <p class="text-xs text-gray-400 mt-1">
-        <i class="fas fa-clock mr-1"></i>
-        Última atualização: {{ lastUpdate.toLocaleTimeString('pt-BR') }}
-      </p>
+      <div class="flex justify-between items-start">
+        <div>
+          <h1 class="dashboard-title">
+            <i class="fas fa-rocket mr-2"></i>
+            Painel de Controle Galáctico
+            <i v-if="isLoadingStats" class="fas fa-sync-alt fa-spin ml-2 text-blue-400" title="Atualizando dados..."></i>
+          </h1>
+          <p class="dashboard-subtitle">Bem-vindo ao centro de comando do GalaxyPanel</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-gray-400">
+            <i class="fas fa-clock mr-1"></i>
+            Última atualização: {{ lastUpdate.toLocaleTimeString('pt-BR') }}
+          </p>
+        </div>
+      </div>
     </div>
 
     <!-- Row -->
@@ -266,11 +272,14 @@ const truncateText = (text: string, maxLength: number) => {
 
 const loadStats = async () => {
   try {
+    console.log('📊 DASHBOARD: Fazendo request para /admin/stats')
     // Carregar estatísticas principais
     const statsResponse = await axios.get('/admin/stats')
+    console.log('📥 DASHBOARD: Resposta recebida:', statsResponse)
 
     if (statsResponse.data.success) {
       const data = statsResponse.data.data
+      console.log('📈 DASHBOARD: Dados recebidos:', data)
 
       // Atualizar stats de forma reativa
       Object.assign(stats.value, {
@@ -286,7 +295,10 @@ const loadStats = async () => {
         memoria_info: data.memoria_info,
         disco_info: data.disco_info
       })
+
+      console.log('✨ DASHBOARD: Stats atualizados:', stats.value)
     } else {
+      console.log('⚠️ DASHBOARD: Resposta sem sucesso, usando fallback')
       // Fallback para dados mock em caso de erro
       Object.assign(stats.value, {
         ativos: 0,
@@ -352,20 +364,27 @@ const lastUpdate = ref(new Date())
 let refreshInterval: number | null = null
 
 const loadStatsWithLoading = async () => {
+  console.log('🔄 DASHBOARD: Iniciando loadStatsWithLoading')
   isLoadingStats.value = true
   try {
     await loadStats()
     lastUpdate.value = new Date()
+    console.log('✅ DASHBOARD: loadStatsWithLoading concluído com sucesso')
+  } catch (error) {
+    console.error('❌ DASHBOARD: Erro em loadStatsWithLoading:', error)
   } finally {
     isLoadingStats.value = false
+    console.log('🏁 DASHBOARD: loadStatsWithLoading finalizado')
   }
 }
 
 onMounted(() => {
+  console.log('🚀 DASHBOARD: Componente montado, iniciando carregamento')
   loadStatsWithLoading()
 
   // Configurar atualização automática a cada 30 segundos
   refreshInterval = setInterval(() => {
+    console.log('⏰ DASHBOARD: Interval de 30s ativado')
     loadStatsWithLoading()
   }, 30000) // 30 segundos
 })
