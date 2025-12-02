@@ -192,6 +192,232 @@ export class ResellerService {
     throw new Error('Revendedores não podem deletar planos. Apenas administradores podem fazer isso.')
   }
 
+  // ===== MÉTODOS ADMIN PARA PLANOS =====
+
+  /**
+   * Listar todos os planos de revendedor (admin)
+   */
+  async getAllPlans(): Promise<ResellerPlan[]> {
+    try {
+      const sql = `
+        SELECT
+          id,
+          COALESCE(nome, name) as name,
+          description,
+          max_hotels,
+          max_disk_space,
+          price,
+          is_active,
+          created_at,
+          updated_at
+        FROM reseller_plans
+        ORDER BY created_at DESC
+      `
+      const rows = await this.db.query(sql)
+      return rows.map(row => ({
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        max_hotels: row.max_hotels,
+        max_disk_space: row.max_disk_space,
+        price: row.price,
+        is_active: Boolean(row.is_active),
+        created_at: new Date(row.created_at),
+        updated_at: new Date(row.updated_at)
+      }))
+    } catch (error) {
+      Logger.error('Erro ao listar planos:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Criar plano de revendedor (admin)
+   */
+  async createPlanAdmin(request: CreateResellerPlanRequest): Promise<ResellerPlan> {
+    try {
+      // Verificar se já existe um plano com o mesmo nome
+      const existingPlan = await this.db.query(
+        'SELECT id FROM reseller_plans WHERE name = ?',
+        [request.name]
+      )
+
+      if (existingPlan.length > 0) {
+        throw new Error('Já existe um plano com este nome')
+      }
+
+      const sql = `
+        INSERT INTO reseller_plans (
+          name, description, max_hotels, max_disk_space, price, is_active, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, 1, NOW(), NOW())
+      `
+
+      const result = await this.db.query(sql, [
+        request.name,
+        request.description,
+        request.max_hotels,
+        request.max_disk_space,
+        request.price
+      ])
+
+      const planId = result.insertId
+
+      // Registrar log
+      await this.logService.logAdminAction(
+        0, // admin_id será definido pelo contexto
+        'RESELLER_PLAN_CREATED',
+        `Plano de revendedor criado: ${request.name} (ID: ${planId})`
+      )
+
+      // Retornar o plano criado
+      const newPlan = await this.db.query(
+        'SELECT * FROM reseller_plans WHERE id = ?',
+        [planId]
+      )
+
+      return {
+        id: newPlan[0].id,
+        name: newPlan[0].name,
+        description: newPlan[0].description,
+        max_hotels: newPlan[0].max_hotels,
+        max_disk_space: newPlan[0].max_disk_space,
+        price: newPlan[0].price,
+        is_active: Boolean(newPlan[0].is_active),
+        created_at: new Date(newPlan[0].created_at),
+        updated_at: new Date(newPlan[0].updated_at)
+      }
+    } catch (error) {
+      Logger.error('Erro ao criar plano:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Atualizar plano de revendedor (admin)
+   */
+  async updatePlanAdmin(id: number, updates: UpdateResellerPlanRequest): Promise<ResellerPlan | null> {
+    try {
+      // Verificar se o plano existe
+      const existingPlan = await this.db.query(
+        'SELECT * FROM reseller_plans WHERE id = ?',
+        [id]
+      )
+
+      if (existingPlan.length === 0) {
+        return null
+      }
+
+      // Construir query de update dinamicamente
+      const updateFields: string[] = []
+      const updateValues: any[] = []
+
+      if (updates.name !== undefined) {
+        updateFields.push('name = ?')
+        updateValues.push(updates.name)
+      }
+      if (updates.description !== undefined) {
+        updateFields.push('description = ?')
+        updateValues.push(updates.description)
+      }
+      if (updates.max_hotels !== undefined) {
+        updateFields.push('max_hotels = ?')
+        updateValues.push(updates.max_hotels)
+      }
+      if (updates.max_disk_space !== undefined) {
+        updateFields.push('max_disk_space = ?')
+        updateValues.push(updates.max_disk_space)
+      }
+      if (updates.price !== undefined) {
+        updateFields.push('price = ?')
+        updateValues.push(updates.price)
+      }
+      if (updates.is_active !== undefined) {
+        updateFields.push('is_active = ?')
+        updateValues.push(updates.is_active ? 1 : 0)
+      }
+
+      if (updateFields.length === 0) {
+        throw new Error('Nenhum campo para atualizar')
+      }
+
+      updateFields.push('updated_at = NOW()')
+      updateValues.push(id)
+
+      const sql = `UPDATE reseller_plans SET ${updateFields.join(', ')} WHERE id = ?`
+      await this.db.query(sql, updateValues)
+
+      // Registrar log
+      await this.logService.logAdminAction(
+        0,
+        'RESELLER_PLAN_UPDATED',
+        `Plano de revendedor atualizado: ${existingPlan[0].name} (ID: ${id})`
+      )
+
+      // Retornar o plano atualizado
+      const updatedPlan = await this.db.query(
+        'SELECT * FROM reseller_plans WHERE id = ?',
+        [id]
+      )
+
+      return {
+        id: updatedPlan[0].id,
+        name: updatedPlan[0].name,
+        description: updatedPlan[0].description,
+        max_hotels: updatedPlan[0].max_hotels,
+        max_disk_space: updatedPlan[0].max_disk_space,
+        price: updatedPlan[0].price,
+        is_active: Boolean(updatedPlan[0].is_active),
+        created_at: new Date(updatedPlan[0].created_at),
+        updated_at: new Date(updatedPlan[0].updated_at)
+      }
+    } catch (error) {
+      Logger.error('Erro ao atualizar plano:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Deletar plano de revendedor (admin)
+   */
+  async deletePlanAdmin(id: number): Promise<boolean> {
+    try {
+      // Verificar se o plano existe
+      const existingPlan = await this.db.query(
+        'SELECT * FROM reseller_plans WHERE id = ?',
+        [id]
+      )
+
+      if (existingPlan.length === 0) {
+        return false
+      }
+
+      // Verificar se há contas usando este plano
+      const accountsUsingPlan = await this.db.query(
+        'SELECT COUNT(*) as count FROM reseller_accounts WHERE plan_id = ?',
+        [id]
+      )
+
+      if (accountsUsingPlan[0].count > 0) {
+        throw new Error('Não é possível deletar um plano que está sendo usado por contas de revendedor')
+      }
+
+      // Deletar o plano
+      await this.db.query('DELETE FROM reseller_plans WHERE id = ?', [id])
+
+      // Registrar log
+      await this.logService.logAdminAction(
+        0,
+        'RESELLER_PLAN_DELETED',
+        `Plano de revendedor deletado: ${existingPlan[0].name} (ID: ${id})`
+      )
+
+      return true
+    } catch (error) {
+      Logger.error('Erro ao deletar plano:', error)
+      throw error
+    }
+  }
+
   /**
    * Listar contas de revendedor
    */

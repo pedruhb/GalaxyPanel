@@ -225,6 +225,9 @@ import { useTime } from '@/composables/useTime'
 
 const { formatRelativeTime } = useTime()
 
+// Contador de tempo real
+let timeUpdateInterval: number | null = null
+
 interface Hotel {
   id: number
   usuario: string
@@ -391,13 +394,23 @@ onMounted(() => {
     console.log('⏰ DASHBOARD: Interval de 30s ativado')
     loadStatsWithLoading()
   }, 30000) // 30 segundos
+
+  // Configurar atualização do tempo a cada segundo
+  timeUpdateInterval = setInterval(() => {
+    // Força re-renderização do tempo relativo
+    lastUpdate.value = new Date(lastUpdate.value.getTime())
+  }, 1000) // 1 segundo
 })
 
 onUnmounted(() => {
-  // Limpar o interval quando o componente for desmontado
+  // Limpar os intervals quando o componente for desmontado
   if (refreshInterval) {
     clearInterval(refreshInterval)
     refreshInterval = null
+  }
+  if (timeUpdateInterval) {
+    clearInterval(timeUpdateInterval)
+    timeUpdateInterval = null
   }
 })
 </script>

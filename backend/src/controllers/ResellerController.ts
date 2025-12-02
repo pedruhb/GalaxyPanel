@@ -591,4 +591,172 @@ export class ResellerController {
       })
     }
   }
+
+  // ===== CRUD DE PLANOS (APENAS ADMIN) =====
+
+  /**
+   * Listar todos os planos de revendedor (para admin)
+   */
+  async getAllPlans(req: Request, res: Response): Promise<void> {
+    try {
+      const plans = await this.resellerService.getAllPlans()
+
+      const response: ApiResponse = {
+        success: true,
+        data: plans,
+        timestamp: new Date().toISOString()
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao listar planos:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor',
+        timestamp: new Date().toISOString()
+      })
+    }
+  }
+
+  /**
+   * Criar novo plano de revendedor
+   */
+  async createPlan(req: Request, res: Response): Promise<void> {
+    try {
+      const { name, description, max_hotels, max_disk_space, price } = req.body
+
+      if (!name || !description || max_hotels === undefined || max_disk_space === undefined || price === undefined) {
+        res.status(400).json({
+          success: false,
+          message: 'Campos obrigatórios: name, description, max_hotels, max_disk_space, price',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const planData: CreateResellerPlanRequest = {
+        name: name.trim(),
+        description: description.trim(),
+        max_hotels: Number(max_hotels),
+        max_disk_space: Number(max_disk_space),
+        price: Number(price)
+      }
+
+      const plan = await this.resellerService.createPlanAdmin(planData)
+
+      const response: ApiResponse = {
+        success: true,
+        data: plan,
+        message: 'Plano criado com sucesso',
+        timestamp: new Date().toISOString()
+      }
+
+      res.status(201).json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao criar plano:', error)
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor',
+        timestamp: new Date().toISOString()
+      })
+    }
+  }
+
+  /**
+   * Atualizar plano de revendedor
+   */
+  async updatePlan(req: Request, res: Response): Promise<void> {
+    try {
+      const planId = parseInt(req.params.id)
+      const { name, description, max_hotels, max_disk_space, price, is_active } = req.body
+
+      if (isNaN(planId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do plano inválido',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const updateData: UpdateResellerPlanRequest = {}
+      if (name !== undefined) updateData.name = name.trim()
+      if (description !== undefined) updateData.description = description.trim()
+      if (max_hotels !== undefined) updateData.max_hotels = Number(max_hotels)
+      if (max_disk_space !== undefined) updateData.max_disk_space = Number(max_disk_space)
+      if (price !== undefined) updateData.price = Number(price)
+      if (is_active !== undefined) updateData.is_active = Boolean(is_active)
+
+      const plan = await this.resellerService.updatePlanAdmin(planId, updateData)
+
+      if (!plan) {
+        res.status(404).json({
+          success: false,
+          message: 'Plano não encontrado',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        data: plan,
+        message: 'Plano atualizado com sucesso',
+        timestamp: new Date().toISOString()
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao atualizar plano:', error)
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor',
+        timestamp: new Date().toISOString()
+      })
+    }
+  }
+
+  /**
+   * Deletar plano de revendedor
+   */
+  async deletePlan(req: Request, res: Response): Promise<void> {
+    try {
+      const planId = parseInt(req.params.id)
+
+      if (isNaN(planId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do plano inválido',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const success = await this.resellerService.deletePlanAdmin(planId)
+
+      if (!success) {
+        res.status(404).json({
+          success: false,
+          message: 'Plano não encontrado',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Plano deletado com sucesso',
+        timestamp: new Date().toISOString()
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      Logger.error('Erro ao deletar plano:', error)
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Erro interno do servidor',
+        timestamp: new Date().toISOString()
+      })
+    }
+  }
 }

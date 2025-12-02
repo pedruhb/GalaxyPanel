@@ -5,6 +5,7 @@ import { EmulatorController } from '@/controllers/EmulatorController'
 import { BackupController } from '@/controllers/BackupController'
 import { AdminStatsController } from '@/controllers/AdminStatsController'
 import { AdminApiKeyController } from '@/controllers/AdminApiKeyController'
+import { ResellerController } from '@/controllers/ResellerController'
 import { authenticateToken, requirePermission } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
@@ -20,6 +21,7 @@ const emulatorController = new EmulatorController()
 const backupController = new BackupController()
 const adminStatsController = new AdminStatsController()
 const adminApiKeyController = new AdminApiKeyController()
+const resellerController = new ResellerController()
 
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController))
@@ -64,5 +66,11 @@ router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsContro
 router.get('/api-keys', adminApiKeyController.index.bind(adminApiKeyController))
 router.post('/api-keys', adminApiKeyController.store.bind(adminApiKeyController))
 router.post('/api-keys/regenerate', adminApiKeyController.regenerate.bind(adminApiKeyController))
+
+// ===== GERENCIAMENTO DE PLANOS DE REVENDEDORES =====
+router.get('/resellers/plans', resellerController.getAllPlans.bind(resellerController))
+router.post('/resellers/plans', resellerController.createPlan.bind(resellerController))
+router.put('/resellers/plans/:id', resellerController.updatePlan.bind(resellerController))
+router.delete('/resellers/plans/:id', resellerController.deletePlan.bind(resellerController))
 
 export default router

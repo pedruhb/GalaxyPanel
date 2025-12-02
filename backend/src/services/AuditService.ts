@@ -147,6 +147,7 @@ export class AuditService {
       let sql = `
         SELECT
           al.*,
+          al.user_type,
           COALESCE(r.username, a.username, 'Sistema') as display_user_name
         FROM audit_logs al
         LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
@@ -435,7 +436,7 @@ export class AuditService {
       const logs = await this.db.query(`
         SELECT
           id,
-          user_name as usuario,
+          COALESCE(user_name, 'Sistema') as usuario,
           description as log,
           created_at as data
         FROM audit_logs

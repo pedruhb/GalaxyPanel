@@ -637,7 +637,7 @@ export class HotelDashboardService {
   async getRecentHotels(limit: number = 5): Promise<any[]> {
     try {
       // Buscar servidores criados recentemente na base administrativa
-      const [rows] = await this.serverService.db.execute(`
+      const rows = await this.serverService.db.query(`
         SELECT
           s.id,
           s.usuario,

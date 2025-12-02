@@ -268,15 +268,15 @@ const endIndex = computed(() => Math.min(currentPage.value * itemsPerPage.value,
 // Methods
 const loadPlans = async () => {
   try {
-    const response = await axios.get('/resellers/plans')
+    const response = await axios.get('/admin/resellers/plans')
 
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
         nome: plan.name,
-        espaco: plan.disk_space,
-        memoria_ram: plan.ram_memory,
-        max_servidores: plan.max_servers,
+        espaco: plan.max_disk_space,
+        memoria_ram: plan.max_hotels, // Usando max_hotels como memória para compatibilidade
+        max_servidores: plan.max_hotels,
         status: plan.is_active ? 'ativo' : 'inativo'
       }))
       applyFilters()
@@ -332,27 +332,47 @@ const submitPlan = async () => {
 
   try {
     saving.value = true
+
     if (showCreateModal.value) {
       // Criar novo plano
-      const newPlan: Plan = {
-        id: Date.now(),
-        ...currentPlan.value,
-        status: 'ativo'
+      const planData = {
+        name: currentPlan.value.nome.trim(),
+        description: `Plano ${currentPlan.value.nome}`,
+        max_hotels: currentPlan.value.max_servidores,
+        max_disk_space: currentPlan.value.espaco,
+        price: 0 // Será definido pelo admin depois
       }
-      plans.value.push(newPlan)
-      success('Plano criado com sucesso!')
+
+      const response = await axios.post('/admin/resellers/plans', planData)
+
+      if (response.data.success) {
+        await loadPlans()
+        closeModal()
+        success('Plano criado com sucesso!')
+      } else {
+        throw new Error(response.data.message || 'Erro ao criar plano')
+      }
     } else {
       // Editar plano existente
-      const index = plans.value.findIndex(p => p.id === currentPlan.value.id)
-      if (index !== -1) {
-        plans.value[index] = { ...currentPlan.value }
+      const planData = {
+        name: currentPlan.value.nome.trim(),
+        max_hotels: currentPlan.value.max_servidores,
+        max_disk_space: currentPlan.value.espaco
+      }
+
+      const response = await axios.put(`/admin/resellers/plans/${currentPlan.value.id}`, planData)
+
+      if (response.data.success) {
+        await loadPlans()
+        closeModal()
         success('Plano atualizado com sucesso!')
+      } else {
+        throw new Error(response.data.message || 'Erro ao atualizar plano')
       }
     }
-    applyFilters()
-    closeModal()
-  } catch (error) {
-    error('Erro ao salvar plano.')
+  } catch (err: any) {
+    console.error('Erro ao salvar plano:', err)
+    error(err.response?.data?.message || 'Erro ao salvar plano.')
   } finally {
     saving.value = false
   }
@@ -363,8 +383,25 @@ const closeConfirmModal = () => {
   modal.value.isOpen = false
 }
 
-const handleModalConfirm = () => {
-  modal.value.isOpen = false
+const handleModalConfirm = async () => {
+  if (!planToDelete.value) return
+
+  try {
+    const response = await axios.delete(`/admin/resellers/plans/${planToDelete.value.id}`)
+
+    if (response.data.success) {
+      await loadPlans()
+      success('Plano deletado com sucesso!')
+    } else {
+      throw new Error(response.data.message || 'Erro ao deletar plano')
+    }
+  } catch (err: any) {
+    console.error('Erro ao deletar plano:', err)
+    error(err.response?.data?.message || 'Erro ao deletar plano.')
+  } finally {
+    modal.value.isOpen = false
+    planToDelete.value = null
+  }
 }
 
 const confirmDeletePlan = (plan: Plan) => {
