@@ -360,7 +360,12 @@ const submitPlan = async () => {
         max_disk_space: currentPlan.value.espaco
       }
 
+      console.log('EDIT PLAN - Sending data:', planData)
+      console.log('EDIT PLAN - Plan ID:', currentPlan.value.id)
+
       const response = await axios.put(`/admin/resellers/plans/${currentPlan.value.id}`, planData)
+
+      console.log('EDIT PLAN - Response:', response.data)
 
       if (response.data.success) {
         await loadPlans()

@@ -527,23 +527,32 @@ const submitReseller = async () => {
       return
     }
 
-    // Simulação de criação
-    await new Promise(resolve => setTimeout(resolve, 1500))
-
-    const newReseller: Reseller = {
-      id: Date.now(),
-      usuario: currentReseller.value.usuario,
-      email: currentReseller.value.email,
-      servidores_count: 0,
-      status: 'ativo'
+    // Preparar dados para envio
+    const resellerData = {
+      username: currentReseller.value.usuario.trim(),
+      email: currentReseller.value.email.trim(),
+      password: currentReseller.value.senha,
+      plan_id: parseInt(currentReseller.value.plano_id)
     }
 
-    resellers.value.unshift(newReseller)
-    success('Revendedor criado com sucesso!')
-    closeModal()
+    console.log('CREATE RESELLER - Sending data:', resellerData)
 
-  } catch (error) {
-    error('Erro ao criar revendedor.')
+    // Fazer chamada para a API
+    const response = await axios.post('/admin/resellers/accounts', resellerData)
+
+    console.log('CREATE RESELLER - Response:', response.data)
+
+    if (response.data.success) {
+      await loadResellers()
+      closeModal()
+      success('Revendedor criado com sucesso!')
+    } else {
+      throw new Error(response.data.message || 'Erro ao criar revendedor')
+    }
+
+  } catch (err: any) {
+    console.error('Erro ao criar revendedor:', err)
+    error(err.response?.data?.message || 'Erro ao criar revendedor.')
   } finally {
     saving.value = false
   }
@@ -640,15 +649,32 @@ const loadResellers = async () => {
   }
 }
 
-// Initialize available plans
-availablePlans.value = [
-  { id: 1, nome: 'Plano Básico', espaco: 1024, memoria_ram: 512, max_servidores: 5, status: 'ativo' },
-  { id: 2, nome: 'Plano Intermediário', espaco: 2048, memoria_ram: 1024, max_servidores: 10, status: 'ativo' },
-  { id: 3, nome: 'Plano Avançado', espaco: 4096, memoria_ram: 2048, max_servidores: 20, status: 'ativo' }
-]
+// Load available plans
+const loadAvailablePlans = async () => {
+  try {
+    const response = await axios.get('/admin/resellers/plans')
+
+    if (response.data.success) {
+      availablePlans.value = response.data.data.map((plan: any) => ({
+        id: plan.id,
+        nome: plan.name,
+        espaco: plan.max_disk_space,
+        memoria_ram: plan.max_hotels,
+        max_servidores: plan.max_hotels,
+        status: plan.is_active ? 'ativo' : 'inativo'
+      }))
+    } else {
+      availablePlans.value = []
+    }
+  } catch (err) {
+    console.error('Erro ao carregar planos:', err)
+    availablePlans.value = []
+  }
+}
 
 onMounted(() => {
   loadResellers()
+  loadAvailablePlans()
   document.addEventListener('click', handleClickOutside)
 })
 
