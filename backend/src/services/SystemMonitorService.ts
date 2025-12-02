@@ -1,4 +1,5 @@
 import * as si from 'systeminformation'
+import * as os from 'os'
 import { Logger } from '@/utils/logger'
 
 export interface SystemMetrics {
@@ -56,7 +57,7 @@ export class SystemMonitorService {
       const memoryUsage = Math.round((memData.used / memData.total) * 100)
 
       // Calcular uptime
-      const uptimeSeconds = osData.uptime || 0
+      const uptimeSeconds = os.uptime()
       const uptimeFormatted = this.formatUptime(uptimeSeconds)
 
       // Calcular uso do disco

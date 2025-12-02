@@ -249,7 +249,7 @@ export class AuditService {
         params.push(query.user_id)
       }
 
-      if (query.user_type) {
+      if (query.user_type && hasUserTypeColumn) {
         conditions.push('al.user_type = ?')
         params.push(query.user_type)
       }

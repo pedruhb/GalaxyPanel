@@ -708,14 +708,6 @@ export class ResellerService {
 
       const accountId = result.insertId
 
-      // Criar entrada na tabela de usuários do painel (se não existir)
-      const userSql = `
-        INSERT INTO users (username, senha, role, created_at, updated_at)
-        VALUES (?, ?, 'reseller', NOW(), NOW())
-        ON DUPLICATE KEY UPDATE role = 'reseller'
-      `
-      await this.db.query(userSql, [request.username.trim(), hashedPassword])
-
       Logger.info(`Conta de revendedor criada: ${request.username} (ID: ${accountId})`)
 
       // Registrar log
