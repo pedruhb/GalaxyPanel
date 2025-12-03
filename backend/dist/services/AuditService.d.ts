@@ -87,6 +87,10 @@ export declare class AuditService {
      */
     getAuditStats(filters?: Partial<AuditQuery>): Promise<AuditStats>;
     /**
+     * Buscar logs de auditoria recentes (formato simplificado para dashboard)
+     */
+    getRecentLogs(limit?: number): Promise<any[]>;
+    /**
      * Sistema de personificação (login como outro usuário)
      */
     startImpersonation(impersonatorId: number, impersonatorType: 'admin' | 'reseller', targetUserId: number, targetUserType: 'reseller' | 'user', ipAddress: string, userAgent: string): Promise<ImpersonationSession>;

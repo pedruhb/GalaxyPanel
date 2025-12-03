@@ -11,21 +11,6 @@ export declare class ResellerController {
      */
     getPlan(req: Request, res: Response): Promise<void>;
     /**
-     * Criar plano de revendedor - DESABILITADO
-     * Revendedores não podem criar planos customizados
-     */
-    createPlan(req: Request, res: Response): Promise<void>;
-    /**
-     * Atualizar plano de revendedor - DESABILITADO
-     * Revendedores não podem modificar planos
-     */
-    updatePlan(req: Request, res: Response): Promise<void>;
-    /**
-     * Deletar plano de revendedor - DESABILITADO
-     * Revendedores não podem deletar planos
-     */
-    deletePlan(req: Request, res: Response): Promise<void>;
-    /**
      * Listar contas de revendedor
      */
     getAccounts(req: Request, res: Response): Promise<void>;
@@ -61,5 +46,9 @@ export declare class ResellerController {
      * Login de revendedor
      */
     login(req: Request, res: Response): Promise<void>;
+    /**
+     * Listar todos os planos de revendedor (para admin)
+     */
+    getAllPlans(req: Request, res: Response): Promise<void>;
 }
 //# sourceMappingURL=ResellerController.d.ts.map

@@ -90,6 +90,18 @@ export declare class ServerService {
      */
     findByStatus(suspended: boolean): Promise<Server[]>;
     /**
+     * Busca servidores ativos (não suspensos)
+     */
+    getActiveServers(): Promise<Server[]>;
+    /**
+     * Busca servidores suspensos
+     */
+    getSuspendedServers(): Promise<Server[]>;
+    /**
+     * Busca emblemas de um servidor específico
+     */
+    getServerBadges(serverId: number): Promise<any[]>;
+    /**
      * Listar todos os servidores com paginação
      */
     getAllServers(page?: number, limit?: number, status?: string, owner?: string): Promise<{

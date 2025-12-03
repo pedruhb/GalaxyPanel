@@ -30,6 +30,22 @@ export declare class ResellerService {
      */
     deletePlan(id: number): Promise<boolean>;
     /**
+     * Listar todos os planos de revendedor (admin)
+     */
+    getAllPlans(): Promise<ResellerPlan[]>;
+    /**
+     * Criar plano de revendedor (admin)
+     */
+    createPlanAdmin(request: CreateResellerPlanRequest): Promise<ResellerPlan>;
+    /**
+     * Atualizar plano de revendedor (admin)
+     */
+    updatePlanAdmin(id: number, updates: UpdateResellerPlanRequest): Promise<ResellerPlan | null>;
+    /**
+     * Deletar plano de revendedor (admin)
+     */
+    deletePlanAdmin(id: number): Promise<boolean>;
+    /**
      * Listar contas de revendedor
      */
     getAccounts(page?: number, limit?: number): Promise<{
@@ -42,6 +58,10 @@ export declare class ResellerService {
      * Buscar conta de revendedor por ID
      */
     getAccountById(id: number): Promise<ResellerAccount | null>;
+    /**
+     * Buscar revendas ativas
+     */
+    getActiveResellers(): Promise<ResellerAccount[]>;
     /**
      * Buscar conta de revendedor por username
      */

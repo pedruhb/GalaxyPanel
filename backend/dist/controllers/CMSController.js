@@ -104,6 +104,13 @@ class CMSController {
     async store(req, res) {
         try {
             const { tipo, nome, nome_arquivo, print1, print2, print3, plano_minimo, config_path, config_content, runComposerInstall } = req.body;
+            logger_1.Logger.info('CMS create request', {
+                tipo,
+                nome,
+                nome_arquivo,
+                runComposerInstall,
+                hasFile: !!req.file
+            });
             // Validações básicas
             if (!tipo || !nome || !nome_arquivo || !plano_minimo || !config_path || !config_content) {
                 res.status(400).json({
@@ -138,6 +145,7 @@ class CMSController {
                 runComposerInstall: runComposerInstall === 'true' || runComposerInstall === true
             };
             const cms = await this.cmsService.create(cmsData);
+            logger_1.Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cms.id})`);
             res.status(201).json({
                 success: true,
                 message: 'CMS criada com sucesso',
@@ -159,6 +167,7 @@ class CMSController {
         try {
             const { id } = req.params;
             const cmsId = parseInt(id);
+            logger_1.Logger.info(`CMS update request: ID ${cmsId}`, { body: req.body });
             if (isNaN(cmsId)) {
                 res.status(400).json({
                     success: false,
@@ -170,7 +179,7 @@ class CMSController {
             const allowedFields = [
                 'tipo', 'nome', 'nome_arquivo', 'versao', 'tamanho', 'status',
                 'print1', 'print2', 'print3', 'plano_minimo', 'config_path',
-                'config_content', 'is_active'
+                'config_content', 'is_active', 'run_composer_install'
             ];
             allowedFields.forEach(field => {
                 if (req.body[field] !== undefined) {
@@ -193,6 +202,7 @@ class CMSController {
                 }
             }
             const cms = await this.cmsService.update(cmsId, updateData);
+            logger_1.Logger.info(`CMS updated in service: ${cmsId}`, { updateData, cms: cms ? 'found' : 'not found' });
             if (!cms) {
                 res.status(404).json({
                     success: false,
@@ -200,6 +210,7 @@ class CMSController {
                 });
                 return;
             }
+            logger_1.Logger.info(`CMS update successful: ${cmsId}`);
             res.json({
                 success: true,
                 message: 'CMS atualizada com sucesso',

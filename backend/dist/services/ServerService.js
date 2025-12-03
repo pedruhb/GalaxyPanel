@@ -164,7 +164,7 @@ class ServerService {
                 client_email: row.client_email,
                 username: row.username,
                 password: row.password,
-                is_suspended: row.is_suspended,
+                is_suspended: Boolean(row.is_suspended),
                 plan_id: row.plan_id,
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
@@ -442,6 +442,8 @@ class ServerService {
             updateValues.push(id);
             const sql = `UPDATE servidores SET ${updateFields.join(', ')} WHERE id = ?`;
             await this.db.query(sql, updateValues);
+            // Clear cache after update
+            this.cache.clear();
             return await this.findById(id);
         }
         catch (error) {
@@ -549,6 +551,8 @@ class ServerService {
             const sql = 'DELETE FROM servidores WHERE id = ?';
             await transaction.execute(sql, [id]);
             await transaction.commit();
+            // Clear cache after delete
+            this.cache.clear();
             logger_1.Logger.info(`Servidor removido: ${server.usuario}`);
             return true;
         }
@@ -747,10 +751,41 @@ class ServerService {
     async findByStatus(suspended) {
         try {
             const servers = await this.findAll();
-            return servers.filter(server => server.bloqueado === suspended);
+            return servers.filter(server => server.is_suspended === suspended);
         }
         catch (error) {
             logger_1.Logger.error('Erro ao buscar servidores por status:', error);
+            return [];
+        }
+    }
+    /**
+     * Busca servidores ativos (não suspensos)
+     */
+    async getActiveServers() {
+        return this.findByStatus(false);
+    }
+    /**
+     * Busca servidores suspensos
+     */
+    async getSuspendedServers() {
+        return this.findByStatus(true);
+    }
+    /**
+     * Busca emblemas de um servidor específico
+     */
+    async getServerBadges(serverId) {
+        try {
+            const [rows] = await database_1.default.execute(`
+        SELECT b.*
+        FROM badges b
+        INNER JOIN servers s ON b.server_id = s.id
+        WHERE s.id = ?
+        ORDER BY b.created_at DESC
+      `, [serverId]);
+            return rows;
+        }
+        catch (error) {
+            logger_1.Logger.error(`Erro ao buscar emblemas do servidor ${serverId}:`, error);
             return [];
         }
     }

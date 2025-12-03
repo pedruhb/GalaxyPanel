@@ -67,13 +67,13 @@ export declare class LogService {
      */
     exportLogsToCSV(filters?: LogFilters): Promise<string>;
     /**
-     * Registrar ação do usuário
-     */
-    logUserAction(userId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void>;
-    /**
      * Registrar ação do admin
      */
     logAdminAction(adminId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void>;
+    /**
+     * Registrar ação do revendedor
+     */
+    logResellerAction(resellerId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void>;
     /**
      * Registrar ação do sistema
      */

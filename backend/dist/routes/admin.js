@@ -5,6 +5,9 @@ const ServerController_1 = require("@/controllers/ServerController");
 const AuthController_1 = require("@/controllers/AuthController");
 const EmulatorController_1 = require("@/controllers/EmulatorController");
 const BackupController_1 = require("@/controllers/BackupController");
+const AdminStatsController_1 = require("@/controllers/AdminStatsController");
+const AdminApiKeyController_1 = require("@/controllers/AdminApiKeyController");
+const ResellerController_1 = require("@/controllers/ResellerController");
 const auth_1 = require("@/middleware/auth");
 const router = (0, express_1.Router)();
 // Helper function to convert Request to AuthRequest
@@ -15,6 +18,9 @@ const serverController = new ServerController_1.ServerController();
 const authController = new AuthController_1.AuthController();
 const emulatorController = new EmulatorController_1.EmulatorController();
 const backupController = new BackupController_1.BackupController();
+const adminStatsController = new AdminStatsController_1.AdminStatsController();
+const adminApiKeyController = new AdminApiKeyController_1.AdminApiKeyController();
+const resellerController = new ResellerController_1.ResellerController();
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController));
 // Todas as outras rotas requerem autenticação
@@ -41,5 +47,23 @@ router.post('/backups/:id/restore', backupController.restore.bind(backupControll
 router.delete('/backups/:id', backupController.destroy.bind(backupController));
 router.get('/backups/settings', backupController.getSettings.bind(backupController));
 router.put('/backups/settings', backupController.updateSettings.bind(backupController));
+// ===== ESTATÍSTICAS E DASHBOARD =====
+router.get('/stats', adminStatsController.stats.bind(adminStatsController));
+router.get('/recent-hotels', adminStatsController.recentHotels.bind(adminStatsController));
+router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsController));
+// ===== GERENCIAMENTO DE API KEYS =====
+router.get('/api-keys', adminApiKeyController.index.bind(adminApiKeyController));
+router.post('/api-keys', adminApiKeyController.store.bind(adminApiKeyController));
+router.post('/api-keys/regenerate', adminApiKeyController.regenerate.bind(adminApiKeyController));
+// ===== GERENCIAMENTO DE PLANOS DE REVENDEDORES =====
+router.get('/resellers/plans', resellerController.getAllPlans.bind(resellerController));
+router.post('/resellers/plans', resellerController.createPlan.bind(resellerController));
+router.put('/resellers/plans/:id', resellerController.updatePlan.bind(resellerController));
+router.delete('/resellers/plans/:id', resellerController.deletePlan.bind(resellerController));
+// ===== GERENCIAMENTO DE CONTAS DE REVENDEDORES =====
+router.get('/resellers/accounts', resellerController.getAccounts.bind(resellerController));
+router.post('/resellers/accounts', resellerController.createAccount.bind(resellerController));
+router.put('/resellers/accounts/:id', resellerController.updateAccount.bind(resellerController));
+router.delete('/resellers/accounts/:id', resellerController.deleteAccount.bind(resellerController));
 exports.default = router;
 //# sourceMappingURL=admin.js.map

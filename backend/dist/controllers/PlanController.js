@@ -53,41 +53,38 @@ class PlanController {
     async create(req, res) {
         try {
             const { nome, codigo_hestiacp, espaco, memoria_ram_emulador, status = 'ativo', description, price } = req.body;
-            // Validar campos obrigatórios
-            if (!nome || !codigo_hestiacp || !espaco || !memoria_ram_emulador) {
+            // Validar e sanitizar campos obrigatórios
+            const sanitizedNome = String(nome || '').trim();
+            const sanitizedCodigo = String(codigo_hestiacp || '').trim();
+            const sanitizedEspaco = Number(espaco);
+            const sanitizedMemoria = Number(memoria_ram_emulador);
+            if (!sanitizedNome || !sanitizedCodigo || isNaN(sanitizedEspaco) || sanitizedEspaco <= 0 || isNaN(sanitizedMemoria) || sanitizedMemoria <= 0) {
                 res.status(400).json({
                     success: false,
-                    message: 'Campos obrigatórios: nome, codigo_hestiacp, espaco, memoria_ram_emulador',
+                    message: 'Campos obrigatórios inválidos: nome, codigo_hestiacp, espaco (deve ser > 0), memoria_ram_emulador (deve ser > 0)',
                     timestamp: new Date().toISOString()
                 });
                 return;
             }
-            // Verificar se código já existe
-            const existingPlan = await this.db.query('SELECT id FROM plans WHERE codigo_hestiacp = ?', [codigo_hestiacp]);
-            if (existingPlan.length > 0) {
-                res.status(409).json({
-                    success: false,
-                    message: 'Já existe um plano com este código HestiaCP',
-                    timestamp: new Date().toISOString()
-                });
-                return;
-            }
+            // Nota: Permite códigos HestiaCP duplicados, pois diferentes planos
+            // podem usar o mesmo package com configurações diferentes (ex: RAM diferente)
             const sql = `
         INSERT INTO plans (
           nome, codigo_hestiacp, espaco, memoria_ram_emulador, status,
-          description, price, hestia_name, disk_space, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          description, price, name, hestia_name, disk_space, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
             const values = [
-                nome,
-                codigo_hestiacp,
-                espaco,
-                memoria_ram_emulador,
+                sanitizedNome,
+                sanitizedCodigo,
+                sanitizedEspaco,
+                sanitizedMemoria,
                 status,
                 description || null,
                 price || 0,
-                codigo_hestiacp, // hestia_name = codigo_hestiacp
-                espaco, // disk_space = espaco
+                sanitizedNome, // name = nome
+                sanitizedCodigo, // hestia_name = codigo_hestiacp
+                sanitizedEspaco, // disk_space = espaco
                 status === 'ativo' ? 1 : 0 // is_active
             ];
             const result = await this.db.query(sql, values);
@@ -184,25 +181,52 @@ class PlanController {
                     return;
                 }
             }
-            const sql = `
-        UPDATE plans SET
-          nome = COALESCE(?, nome),
-          codigo_hestiacp = COALESCE(?, codigo_hestiacp),
-          espaco = COALESCE(?, espaco),
-          memoria_ram_emulador = COALESCE(?, memoria_ram_emulador),
-          status = COALESCE(?, status),
-          description = COALESCE(?, description),
-          price = COALESCE(?, price),
-          hestia_name = COALESCE(?, hestia_name),
-          disk_space = COALESCE(?, disk_space),
-          is_active = CASE WHEN ? IS NOT NULL THEN ? = 'ativo' ELSE is_active END,
-          updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `;
-            const values = [
-                nome, codigo_hestiacp, espaco, memoria_ram_emulador, status,
-                description, price, codigo_hestiacp, espaco, status, status === 'ativo' ? 1 : 0, id
-            ];
+            // Construir query dinâmica apenas com campos fornecidos
+            const updates = [];
+            const values = [];
+            if (nome !== undefined) {
+                updates.push('nome = ?');
+                updates.push('name = ?');
+                values.push(nome, nome);
+            }
+            if (codigo_hestiacp !== undefined) {
+                updates.push('codigo_hestiacp = ?');
+                updates.push('hestia_name = ?');
+                values.push(codigo_hestiacp, codigo_hestiacp);
+            }
+            if (espaco !== undefined) {
+                updates.push('espaco = ?');
+                updates.push('disk_space = ?');
+                values.push(espaco, espaco);
+            }
+            if (memoria_ram_emulador !== undefined) {
+                updates.push('memoria_ram_emulador = ?');
+                values.push(memoria_ram_emulador);
+            }
+            if (status !== undefined) {
+                updates.push('status = ?');
+                updates.push('is_active = ?');
+                values.push(status, status === 'ativo' ? 1 : 0);
+            }
+            if (description !== undefined) {
+                updates.push('description = ?');
+                values.push(description);
+            }
+            if (price !== undefined) {
+                updates.push('price = ?');
+                values.push(price);
+            }
+            if (updates.length === 0) {
+                res.status(400).json({
+                    success: false,
+                    message: 'Nenhum campo para atualizar',
+                    timestamp: new Date().toISOString()
+                });
+                return;
+            }
+            updates.push('updated_at = CURRENT_TIMESTAMP');
+            values.push(id);
+            const sql = `UPDATE plans SET ${updates.join(', ')} WHERE id = ?`;
             await this.db.query(sql, values);
             // Buscar plano atualizado
             const updatedPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [id]);

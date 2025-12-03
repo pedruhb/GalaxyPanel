@@ -24,10 +24,11 @@ class MessageService {
                 params.push(target);
             }
             // Contar total
-            const [countResult] = await this.db.query(`SELECT COUNT(*) as total FROM admin_messages ${whereClause}`, params);
-            const total = countResult[0].total;
+            const countResult = await this.db.query(`SELECT COUNT(*) as total FROM admin_messages ${whereClause}`, params);
+            const total = countResult[0]?.total || 0;
             // Buscar mensagens
-            const [messages] = await this.db.query(`SELECT * FROM admin_messages ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, limit, offset]);
+            const messages = await this.db.query(`SELECT * FROM admin_messages ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, limit, offset]);
+            console.log('DEBUG: Messages found:', messages.length);
             const totalPages = Math.ceil(total / limit);
             return {
                 messages: messages.map(msg => ({
@@ -70,11 +71,11 @@ class MessageService {
      */
     async createMessage(data) {
         try {
-            const [result] = await this.db.query(`INSERT INTO admin_messages (title, content, target, active, created_by, created_at, updated_at)
+            const result = await this.db.query(`INSERT INTO admin_messages (title, content, target, active, created_by, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, NOW(), NOW())`, [data.title, data.content, data.target, data.active, data.created_by]);
             const insertId = result.insertId;
             // Buscar a mensagem criada
-            const [messages] = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [insertId]);
+            const messages = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [insertId]);
             const message = messages[0];
             logger_1.Logger.info(`Mensagem criada: ${message.title} (ID: ${message.id})`);
             return {
@@ -123,7 +124,7 @@ class MessageService {
             values.push(id);
             await this.db.query(`UPDATE admin_messages SET ${updates.join(', ')} WHERE id = ?`, values);
             // Buscar mensagem atualizada
-            const [messages] = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
+            const messages = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
             if (messages.length === 0) {
                 return null;
             }
@@ -150,7 +151,7 @@ class MessageService {
      */
     async deleteMessage(id) {
         try {
-            const [result] = await this.db.query('DELETE FROM admin_messages WHERE id = ?', [id]);
+            const result = await this.db.query('DELETE FROM admin_messages WHERE id = ?', [id]);
             const affectedRows = result.affectedRows;
             if (affectedRows > 0) {
                 logger_1.Logger.info(`Mensagem excluída (ID: ${id})`);
@@ -169,7 +170,7 @@ class MessageService {
     async toggleMessageActive(id) {
         try {
             // Primeiro buscar o status atual
-            const [messages] = await this.db.query('SELECT active FROM admin_messages WHERE id = ?', [id]);
+            const messages = await this.db.query('SELECT active FROM admin_messages WHERE id = ?', [id]);
             if (messages.length === 0) {
                 return null;
             }
@@ -178,7 +179,7 @@ class MessageService {
             // Atualizar status
             await this.db.query('UPDATE admin_messages SET active = ?, updated_at = NOW() WHERE id = ?', [newActive, id]);
             // Buscar mensagem atualizada
-            const [updatedMessages] = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
+            const updatedMessages = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
             const message = updatedMessages[0];
             logger_1.Logger.info(`Mensagem ${newActive ? 'ativada' : 'desativada'}: ${message.title} (ID: ${message.id})`);
             return {

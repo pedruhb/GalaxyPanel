@@ -216,6 +216,8 @@ class CMSService {
             // Define a CMS selecionada como padrão
             const sql = 'UPDATE cms SET is_default = TRUE, updated_at = NOW() WHERE id = ?';
             await this.db.query(sql, [id]);
+            // Clear cache after changing default CMS
+            this.cache.clear();
             logger_1.default.info(`CMS ${id} definida como padrão`, { service: 'CMSService', method: 'setAsDefault', cmsId: id });
             return true;
         }
@@ -562,6 +564,10 @@ class CMSService {
                 updateFields.push('ativo = ?');
                 updateValues.push(data.ativo ? 1 : 0);
             }
+            if (data.status !== undefined) {
+                updateFields.push('status = ?');
+                updateValues.push(data.status);
+            }
             if (updateFields.length === 0) {
                 return await this.findById(id);
             }
@@ -573,6 +579,8 @@ class CMSService {
         WHERE id = ?
       `;
             await this.db.query(sql, updateValues);
+            // Clear cache after update
+            this.cache.clear();
             return await this.findById(id);
         }
         catch (error) {
@@ -585,8 +593,10 @@ class CMSService {
      */
     async delete(id) {
         try {
-            const sql = 'UPDATE cms SET ativo = 0, updated_at = NOW() WHERE id = ?';
+            const sql = 'UPDATE cms SET is_active = FALSE, updated_at = NOW() WHERE id = ?';
             const result = await this.db.query(sql, [id]);
+            // Clear cache after delete
+            this.cache.clear();
             return result.affectedRows > 0;
         }
         catch (error) {

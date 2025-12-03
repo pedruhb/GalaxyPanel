@@ -128,6 +128,10 @@ export declare class HotelDashboardService {
      */
     updateHotelUser(serverId: number, userId: number, updates: UpdateHotelUserRequest): Promise<boolean>;
     /**
+     * Buscar hotéis criados recentemente (últimos N hotéis)
+     */
+    getRecentHotels(limit?: number): Promise<any[]>;
+    /**
      * Obtém informações do servidor do usuário
      */
     getServerInfo(serverId: number): Promise<{

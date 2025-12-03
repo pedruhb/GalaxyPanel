@@ -176,6 +176,180 @@ class ResellerService {
     async deletePlan(id) {
         throw new Error('Revendedores não podem deletar planos. Apenas administradores podem fazer isso.');
     }
+    // ===== MÉTODOS ADMIN PARA PLANOS =====
+    /**
+     * Listar todos os planos de revendedor (admin)
+     */
+    async getAllPlans() {
+        try {
+            const sql = `
+        SELECT
+          id,
+          COALESCE(nome, name) as name,
+          description,
+          max_hotels,
+          max_disk_space,
+          price,
+          is_active,
+          created_at,
+          updated_at
+        FROM reseller_plans
+        ORDER BY created_at DESC
+      `;
+            const rows = await this.db.query(sql);
+            return rows.map(row => ({
+                id: row.id,
+                name: row.name,
+                description: row.description,
+                max_hotels: row.max_hotels,
+                max_disk_space: row.max_disk_space,
+                price: row.price,
+                is_active: Boolean(row.is_active),
+                created_at: new Date(row.created_at),
+                updated_at: new Date(row.updated_at)
+            }));
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao listar planos:', error);
+            throw error;
+        }
+    }
+    /**
+     * Criar plano de revendedor (admin)
+     */
+    async createPlanAdmin(request) {
+        try {
+            // Verificar se já existe um plano com o mesmo nome
+            const existingPlan = await this.db.query('SELECT id FROM reseller_plans WHERE name = ?', [request.name]);
+            if (existingPlan.length > 0) {
+                throw new Error('Já existe um plano com este nome');
+            }
+            const sql = `
+        INSERT INTO reseller_plans (
+          name, description, max_hotels, max_disk_space, price, is_active, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, 1, NOW(), NOW())
+      `;
+            const result = await this.db.query(sql, [
+                request.name,
+                request.description,
+                request.max_hotels,
+                request.max_disk_space,
+                request.price
+            ]);
+            const planId = result.insertId;
+            // Registrar log
+            await this.logService.logAdminAction(0, // admin_id será definido pelo contexto
+            'RESELLER_PLAN_CREATED', `Plano de revendedor criado: ${request.name} (ID: ${planId})`);
+            // Retornar o plano criado
+            const newPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [planId]);
+            return {
+                id: newPlan[0].id,
+                name: newPlan[0].name,
+                description: newPlan[0].description,
+                max_hotels: newPlan[0].max_hotels,
+                max_disk_space: newPlan[0].max_disk_space,
+                price: newPlan[0].price,
+                is_active: Boolean(newPlan[0].is_active),
+                created_at: new Date(newPlan[0].created_at),
+                updated_at: new Date(newPlan[0].updated_at)
+            };
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao criar plano:', error);
+            throw error;
+        }
+    }
+    /**
+     * Atualizar plano de revendedor (admin)
+     */
+    async updatePlanAdmin(id, updates) {
+        try {
+            // Verificar se o plano existe
+            const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
+            if (existingPlan.length === 0) {
+                return null;
+            }
+            // Construir query de update dinamicamente
+            const updateFields = [];
+            const updateValues = [];
+            if (updates.name !== undefined) {
+                updateFields.push('name = ?');
+                updateValues.push(updates.name);
+            }
+            if (updates.description !== undefined) {
+                updateFields.push('description = ?');
+                updateValues.push(updates.description);
+            }
+            if (updates.max_hotels !== undefined) {
+                updateFields.push('max_hotels = ?');
+                updateValues.push(updates.max_hotels);
+            }
+            if (updates.max_disk_space !== undefined) {
+                updateFields.push('max_disk_space = ?');
+                updateValues.push(updates.max_disk_space);
+            }
+            if (updates.price !== undefined) {
+                updateFields.push('price = ?');
+                updateValues.push(updates.price);
+            }
+            if (updates.is_active !== undefined) {
+                updateFields.push('is_active = ?');
+                updateValues.push(updates.is_active ? 1 : 0);
+            }
+            if (updateFields.length === 0) {
+                throw new Error('Nenhum campo para atualizar');
+            }
+            updateFields.push('updated_at = NOW()');
+            updateValues.push(id);
+            const sql = `UPDATE reseller_plans SET ${updateFields.join(', ')} WHERE id = ?`;
+            await this.db.query(sql, updateValues);
+            // Registrar log
+            await this.logService.logAdminAction(0, 'RESELLER_PLAN_UPDATED', `Plano de revendedor atualizado: ${existingPlan[0].name} (ID: ${id})`);
+            // Retornar o plano atualizado
+            const updatedPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
+            return {
+                id: updatedPlan[0].id,
+                name: updatedPlan[0].name,
+                description: updatedPlan[0].description,
+                max_hotels: updatedPlan[0].max_hotels,
+                max_disk_space: updatedPlan[0].max_disk_space,
+                price: updatedPlan[0].price,
+                is_active: Boolean(updatedPlan[0].is_active),
+                created_at: new Date(updatedPlan[0].created_at),
+                updated_at: new Date(updatedPlan[0].updated_at)
+            };
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao atualizar plano:', error);
+            throw error;
+        }
+    }
+    /**
+     * Deletar plano de revendedor (admin)
+     */
+    async deletePlanAdmin(id) {
+        try {
+            // Verificar se o plano existe
+            const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
+            if (existingPlan.length === 0) {
+                return false;
+            }
+            // Verificar se há contas usando este plano
+            const accountsUsingPlan = await this.db.query('SELECT COUNT(*) as count FROM reseller_accounts WHERE plan_id = ?', [id]);
+            if (accountsUsingPlan[0].count > 0) {
+                throw new Error('Não é possível deletar um plano que está sendo usado por contas de revendedor');
+            }
+            // Deletar o plano
+            await this.db.query('DELETE FROM reseller_plans WHERE id = ?', [id]);
+            // Registrar log
+            await this.logService.logAdminAction(0, 'RESELLER_PLAN_DELETED', `Plano de revendedor deletado: ${existingPlan[0].name} (ID: ${id})`);
+            return true;
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao deletar plano:', error);
+            throw error;
+        }
+    }
     /**
      * Listar contas de revendedor
      */
@@ -297,6 +471,54 @@ class ResellerService {
         }
     }
     /**
+     * Buscar revendas ativas
+     */
+    async getActiveResellers() {
+        try {
+            const sql = `
+        SELECT
+          ra.id, ra.username, ra.email, ra.plan_id, ra.used_hotels, ra.used_disk_space,
+          ra.is_active, ra.created_by, ra.created_at, ra.updated_at,
+          rp.name as plan_name, rp.description as plan_description, rp.max_hotels,
+          rp.max_disk_space, rp.price, rp.is_active as plan_active
+        FROM reseller_accounts ra
+        LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
+        WHERE ra.is_active = 1
+        ORDER BY ra.created_at DESC
+      `;
+            const rows = await this.db.query(sql);
+            return rows.map(row => ({
+                id: row.id,
+                username: row.username,
+                email: row.email,
+                plan_id: row.plan_id,
+                used_hotels: row.used_hotels,
+                used_disk_space: row.used_disk_space,
+                used_memory: row.used_memory || 0,
+                is_active: row.is_active === 1,
+                created_by: row.created_by,
+                created_at: new Date(row.created_at),
+                updated_at: new Date(row.updated_at),
+                plan: {
+                    id: row.plan_id,
+                    nome: row.plan_name,
+                    description: row.plan_description,
+                    max_hotels: row.max_hotels,
+                    max_disk_space: row.max_disk_space,
+                    price: row.price,
+                    status: row.plan_active === 1 ? 'ativo' : 'inativo',
+                    is_active: row.plan_active === 1,
+                    created_at: row.created_at,
+                    updated_at: row.updated_at
+                }
+            }));
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar revendas ativas:', error);
+            return [];
+        }
+    }
+    /**
      * Buscar conta de revendedor por username
      */
     async getAccountByUsername(username) {
@@ -380,26 +602,20 @@ class ResellerService {
             // Hash da senha
             const hashedPassword = await bcrypt_1.default.hash(request.password, 12);
             const sql = `
-        INSERT INTO reseller_accounts (username, email, plan_id, used_hotels, used_disk_space, used_memory, is_active, created_by, created_at, updated_at)
-        VALUES (?, ?, ?, 0, 0, 0, TRUE, ?, NOW(), NOW())
+        INSERT INTO reseller_accounts (username, email, password, plan_id, used_hotels, used_disk_space, used_memory, is_active, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 0, 0, 0, TRUE, ?, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [
                 request.username.trim(),
                 request.email.trim(),
+                hashedPassword,
                 request.plan_id,
                 createdBy
             ]);
             const accountId = result.insertId;
-            // Criar entrada na tabela de usuários do painel (se não existir)
-            const userSql = `
-        INSERT INTO users (username, senha, role, created_at, updated_at)
-        VALUES (?, ?, 'reseller', NOW(), NOW())
-        ON DUPLICATE KEY UPDATE role = 'reseller'
-      `;
-            await this.db.query(userSql, [request.username.trim(), hashedPassword]);
             logger_1.Logger.info(`Conta de revendedor criada: ${request.username} (ID: ${accountId})`);
             // Registrar log
-            await this.logService.logAdminAction(createdBy, 'RESELLER_ACCOUNT_CREATED', `Conta de revendedor criada: ${request.username} (Plano: ${plan.name})`, undefined);
+            await this.logService.logResellerAction(accountId, 'ACCOUNT_CREATED', `Conta de revendedor criada: ${request.username} (Plano: ${plan.name})`, undefined);
             const account = await this.getAccountById(accountId);
             if (!account) {
                 throw new Error('Erro ao recuperar conta criada');
@@ -454,7 +670,7 @@ class ResellerService {
             if (account) {
                 logger_1.Logger.info(`Conta de revendedor atualizada: ${account.username} (ID: ${id})`);
                 // Registrar log
-                await this.logService.logAdminAction(0, 'RESELLER_ACCOUNT_UPDATED', `Conta de revendedor atualizada: ${account.username}`, undefined);
+                await this.logService.logResellerAction(account.id, 'ACCOUNT_UPDATED', `Conta de revendedor atualizada: ${account.username}`, undefined);
             }
             return account;
         }
@@ -482,7 +698,7 @@ class ResellerService {
             await this.db.query('DELETE FROM reseller_accounts WHERE id = ?', [id]);
             logger_1.Logger.info(`Conta de revendedor removida: ${account.username} (ID: ${id})`);
             // Registrar log
-            await this.logService.logAdminAction(0, 'RESELLER_ACCOUNT_DELETED', `Conta de revendedor removida: ${account.username}`, undefined);
+            await this.logService.logResellerAction(account.id, 'ACCOUNT_DELETED', `Conta de revendedor removida: ${account.username}`, undefined);
             return true;
         }
         catch (error) {

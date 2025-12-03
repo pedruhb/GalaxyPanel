@@ -157,11 +157,11 @@ export class AuditService {
       // Adicionar colunas de timestamp se não estiverem na lista
       if (!insertColumns.includes('created_at')) {
         insertColumns.push('created_at')
-        values.push(new Date())
+        values.push(new Date().toISOString())
       }
       if (!insertColumns.includes('updated_at')) {
         insertColumns.push('updated_at')
-        values.push(new Date())
+        values.push(new Date().toISOString())
       }
 
       const sql = `
@@ -224,7 +224,7 @@ export class AuditService {
       if (hasUserTypeColumn) {
         sql += `,
           al.user_type,
-          COALESCE(r.username, a.username, 'Sistema') as display_user_name
+          COALESCE(al.user_name, r.username, a.username, 'Sistema') as display_user_name
         FROM audit_logs al
         LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
         LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'`
@@ -329,8 +329,10 @@ export class AuditService {
       let countSql = `
         SELECT COUNT(*) as total
         FROM audit_logs al
+        ${hasUserTypeColumn ? `
         LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
-        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'` : `
+        LEFT JOIN administrators a ON al.user_id = a.id`}
         WHERE 1=1
       `
 
@@ -520,12 +522,14 @@ export class AuditService {
     try {
       const logs = await this.db.query(`
         SELECT
-          id,
-          COALESCE(user_name, 'Sistema') as usuario,
-          description as log,
-          created_at as data
-        FROM audit_logs
-        ORDER BY created_at DESC
+          al.id,
+          COALESCE(al.user_name, a.username, r.username, 'Sistema') as usuario,
+          al.description as log,
+          al.created_at as data
+        FROM audit_logs al
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
+        LEFT JOIN reseller_accounts r ON al.user_id = r.id AND al.user_type = 'reseller'
+        ORDER BY al.created_at DESC
         LIMIT ?
       `, [limit]) as any[]
 

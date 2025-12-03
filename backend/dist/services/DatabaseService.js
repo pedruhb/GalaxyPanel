@@ -389,6 +389,8 @@ class DatabaseService {
             logger_1.Logger.info(`Release de banco criado e definido como ativo: ${request.nome} (${request.versao}) (ID: ${releaseId})`);
             // Registrar log
             await this.logService.logAdminAction(createdBy, 'DATABASE_RELEASE_CREATED', `Release de banco ${request.nome} (${request.versao}) criado e definido como ativo`, undefined);
+            // Clear cache after create
+            this.cache.clear();
             return await this.findById(releaseId);
         }
         catch (error) {
@@ -431,6 +433,8 @@ class DatabaseService {
             updateValues.push(id);
             const sql = `UPDATE database_releases SET ${updateFields.join(', ')} WHERE id = ?`;
             await this.db.query(sql, updateValues);
+            // Clear cache after update
+            this.cache.clear();
             const release = await this.findById(id);
             if (release) {
                 logger_1.Logger.info(`Release de banco atualizado: ${release.nome} (${release.versao}) (ID: ${id})`);
@@ -465,6 +469,8 @@ class DatabaseService {
             const sql = 'DELETE FROM database_releases WHERE id = ?';
             const result = await this.db.query(sql, [id]);
             if (result.affectedRows > 0) {
+                // Clear cache after delete
+                this.cache.clear();
                 logger_1.Logger.info(`Release de banco removido: ${release.nome} (${release.versao}) (ID: ${id})`);
                 // Registrar log
                 await this.logService.logAdminAction(0, 'DATABASE_RELEASE_DELETED', `Release de banco ${release.nome} removido`, undefined);

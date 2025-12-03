@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -377,16 +410,59 @@ class LogService {
      */
     async logAdminAction(adminId, action, details, serverId, ipAddress) {
         try {
-            await this.createAdminLog({
-                admin_id: adminId,
-                server_id: serverId,
-                action,
-                details,
-                ip_address: ipAddress
-            });
+            // Importação dinâmica para evitar dependência circular
+            const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
+            const auditService = new AuditService();
+            await auditService.logAdminAction(adminId, action, details || '', serverId?.toString(), 'medium');
         }
         catch (error) {
             logger_1.Logger.error('Erro ao registrar ação do admin:', error);
+        }
+    }
+    /**
+     * Registrar ação do revendedor
+     */
+    async logResellerAction(resellerId, action, details, serverId, ipAddress) {
+        try {
+            // Importação dinâmica para evitar dependência circular
+            const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
+            const auditService = new AuditService();
+            await auditService.logAuditEntry({
+                user_id: resellerId,
+                user_type: 'reseller',
+                action: `RESELLER_${action.toUpperCase()}`,
+                resource_type: 'reseller',
+                resource_id: serverId?.toString(),
+                description: details || '',
+                ip_address: ipAddress,
+                severity: 'medium'
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao registrar ação do revendedor:', error);
+        }
+    }
+    /**
+     * Registrar ação do usuário
+     */
+    async logUserAction(userId, action, details, serverId, ipAddress) {
+        try {
+            // Importação dinâmica para evitar dependência circular
+            const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
+            const auditService = new AuditService();
+            await auditService.logAuditEntry({
+                user_id: userId,
+                user_type: 'user',
+                action: `USER_${action.toUpperCase()}`,
+                resource_type: 'user',
+                resource_id: serverId?.toString(),
+                description: details || '',
+                ip_address: ipAddress,
+                severity: 'low'
+            });
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao registrar ação do usuário:', error);
         }
     }
     /**

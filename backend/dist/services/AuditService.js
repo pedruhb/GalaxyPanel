@@ -17,34 +17,87 @@ class AuditService {
      */
     async logAuditEntry(entry) {
         try {
+            // Verificar quais colunas existem na tabela
+            const columns = await this.db.query(`
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_NAME = 'audit_logs'
+        AND TABLE_SCHEMA = DATABASE()
+      `);
+            const availableColumns = columns.map(col => col.COLUMN_NAME);
+            // Construir query dinamicamente baseada nas colunas disponíveis
+            const insertColumns = ['user_id', 'action', 'resource_type', 'description', 'created_at', 'updated_at'];
+            const values = [entry.user_id || null, entry.action, entry.resource_type, entry.description];
+            // Adicionar colunas opcionais se existirem
+            if (availableColumns.includes('user_type')) {
+                insertColumns.push('user_type');
+                values.push(entry.user_type);
+            }
+            if (availableColumns.includes('user_name')) {
+                insertColumns.push('user_name');
+                values.push(entry.user_name || null);
+            }
+            if (availableColumns.includes('resource_id')) {
+                insertColumns.push('resource_id');
+                values.push(entry.resource_id || null);
+            }
+            if (availableColumns.includes('resource_name')) {
+                insertColumns.push('resource_name');
+                values.push(entry.resource_name || null);
+            }
+            if (availableColumns.includes('old_values')) {
+                insertColumns.push('old_values');
+                values.push(entry.old_values ? JSON.stringify(entry.old_values) : null);
+            }
+            if (availableColumns.includes('new_values')) {
+                insertColumns.push('new_values');
+                values.push(entry.new_values ? JSON.stringify(entry.new_values) : null);
+            }
+            if (availableColumns.includes('ip_address')) {
+                insertColumns.push('ip_address');
+                values.push(entry.ip_address || null);
+            }
+            if (availableColumns.includes('user_agent')) {
+                insertColumns.push('user_agent');
+                values.push(entry.user_agent || null);
+            }
+            if (availableColumns.includes('session_id')) {
+                insertColumns.push('session_id');
+                values.push(entry.session_id || null);
+            }
+            if (availableColumns.includes('reseller_id')) {
+                insertColumns.push('reseller_id');
+                values.push(entry.reseller_id || null);
+            }
+            if (availableColumns.includes('reseller_name')) {
+                insertColumns.push('reseller_name');
+                values.push(entry.reseller_name || null);
+            }
+            if (availableColumns.includes('severity')) {
+                insertColumns.push('severity');
+                values.push(entry.severity);
+            }
+            if (availableColumns.includes('status')) {
+                insertColumns.push('status');
+                values.push(entry.status);
+            }
+            if (availableColumns.includes('metadata')) {
+                insertColumns.push('metadata');
+                values.push(entry.metadata ? JSON.stringify(entry.metadata) : null);
+            }
+            // Adicionar colunas de timestamp se não estiverem na lista
+            if (!insertColumns.includes('created_at')) {
+                insertColumns.push('created_at');
+                values.push(new Date());
+            }
+            if (!insertColumns.includes('updated_at')) {
+                insertColumns.push('updated_at');
+                values.push(new Date());
+            }
             const sql = `
-        INSERT INTO audit_logs (
-          user_id, user_type, user_name, action, resource_type, resource_id,
-          resource_name, description, old_values, new_values, ip_address,
-          user_agent, session_id, reseller_id, reseller_name, severity,
-          status, metadata, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+        INSERT INTO audit_logs (${insertColumns.join(', ')})
+        VALUES (${insertColumns.map(() => '?').join(', ')})
       `;
-            const values = [
-                entry.user_id || null,
-                entry.user_type,
-                entry.user_name || null,
-                entry.action,
-                entry.resource_type,
-                entry.resource_id || null,
-                entry.resource_name || null,
-                entry.description,
-                entry.old_values ? JSON.stringify(entry.old_values) : null,
-                entry.new_values ? JSON.stringify(entry.new_values) : null,
-                entry.ip_address || null,
-                entry.user_agent || null,
-                entry.session_id || null,
-                entry.reseller_id || null,
-                entry.reseller_name || null,
-                entry.severity,
-                entry.status,
-                entry.metadata ? JSON.stringify(entry.metadata) : null
-            ];
             const result = await this.db.query(sql, values);
             const auditId = result.insertId;
             // Log estruturado para casos críticos
@@ -69,14 +122,41 @@ class AuditService {
      */
     async getAuditEntries(query = {}) {
         try {
+            // Verificar se a tabela tem a coluna user_type
+            let hasUserTypeColumn = false;
+            try {
+                const checkColumn = await this.db.query(`
+          SELECT COLUMN_NAME
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_NAME = 'audit_logs'
+          AND COLUMN_NAME = 'user_type'
+          AND TABLE_SCHEMA = DATABASE()
+        `);
+                hasUserTypeColumn = checkColumn.length > 0;
+            }
+            catch (error) {
+                console.log('Erro ao verificar coluna user_type:', error);
+            }
             let sql = `
         SELECT
-          al.*,
-          COALESCE(r.name, a.username, u.username) as display_user_name
+          al.*
+      `;
+            if (hasUserTypeColumn) {
+                sql += `,
+          al.user_type,
+          COALESCE(al.user_name, r.username, a.username, 'Sistema') as display_user_name
         FROM audit_logs al
-        LEFT JOIN resellers r ON al.user_id = r.user_id AND al.user_type = 'reseller'
-        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
-        LEFT JOIN users u ON al.user_id = u.id AND al.user_type = 'user'
+        LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'`;
+            }
+            else {
+                sql += `,
+          'admin' as user_type,
+          COALESCE(a.username, 'Sistema') as display_user_name
+        FROM audit_logs al
+        LEFT JOIN administrators a ON al.user_id = a.id`;
+            }
+            sql += `
         WHERE 1=1
       `;
             const params = [];
@@ -86,7 +166,7 @@ class AuditService {
                 conditions.push('al.user_id = ?');
                 params.push(query.user_id);
             }
-            if (query.user_type) {
+            if (query.user_type && hasUserTypeColumn) {
                 conditions.push('al.user_type = ?');
                 params.push(query.user_type);
             }
@@ -150,9 +230,10 @@ class AuditService {
             let countSql = `
         SELECT COUNT(*) as total
         FROM audit_logs al
-        LEFT JOIN resellers r ON al.user_id = r.user_id AND al.user_type = 'reseller'
-        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
-        LEFT JOIN users u ON al.user_id = u.id AND al.user_type = 'user'
+        ${hasUserTypeColumn ? `
+        LEFT JOIN reseller_accounts r ON al.reseller_id = r.id AND al.user_type = 'reseller'
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'` : `
+        LEFT JOIN administrators a ON al.user_id = a.id`}
         WHERE 1=1
       `;
             if (conditions.length > 0) {
@@ -319,6 +400,35 @@ class AuditService {
                 recent_activity: [],
                 suspicious_activity: []
             };
+        }
+    }
+    /**
+     * Buscar logs de auditoria recentes (formato simplificado para dashboard)
+     */
+    async getRecentLogs(limit = 10) {
+        try {
+            const logs = await this.db.query(`
+        SELECT
+          al.id,
+          COALESCE(al.user_name, a.username, r.username, 'Sistema') as usuario,
+          al.description as log,
+          al.created_at as data
+        FROM audit_logs al
+        LEFT JOIN administrators a ON al.user_id = a.id AND al.user_type = 'admin'
+        LEFT JOIN reseller_accounts r ON al.user_id = r.id AND al.user_type = 'reseller'
+        ORDER BY al.created_at DESC
+        LIMIT ?
+      `, [limit]);
+            return logs.map(log => ({
+                id: log.id,
+                usuario: log.usuario || 'Sistema',
+                log: log.log,
+                data: Math.floor(new Date(log.data).getTime() / 1000) // timestamp em segundos
+            }));
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar logs recentes:', error);
+            return [];
         }
     }
     /**
@@ -585,10 +695,10 @@ class AuditService {
             const sql = `
         SELECT COUNT(*) as count
         FROM servers s
-        JOIN resellers r ON s.reseller_id = r.id
+        JOIN reseller_accounts r ON s.reseller_id = r.id
         WHERE s.client_email IN (
           SELECT email FROM users WHERE id = ?
-        ) AND r.user_id = ?
+        ) AND r.id = ?
       `;
             const result = await this.db.query(sql, [userId, resellerId]);
             return result[0]?.count > 0;

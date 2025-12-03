@@ -11,9 +11,11 @@ async function up() {
     const db = database_1.default.getInstance();
     try {
         logger_1.Logger.info('Executando migração: Sistema de Auditoria');
+        // Dropar tabela existente para recriar com estrutura correta
+        await db.query('DROP TABLE IF EXISTS audit_logs');
         // Tabela principal de auditoria
         await db.query(`
-      CREATE TABLE IF NOT EXISTS audit_logs (
+      CREATE TABLE audit_logs (
         id INT PRIMARY KEY AUTO_INCREMENT,
         user_id INT NULL,
         user_type ENUM('admin', 'reseller', 'user') NOT NULL,
