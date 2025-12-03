@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
+import { LogService } from '@/services/LogService'
 
 Logger.info('🔑 AdminApiKeyController loaded')
 
@@ -16,6 +17,7 @@ interface AdminApiKey {
 }
 
 export class AdminApiKeyController {
+  private logService = new LogService()
   /**
    * Lista todas as chaves API do admin
    */
@@ -104,6 +106,15 @@ export class AdminApiKeyController {
         updated_at: rows[0].updated_at
       }
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        (req as any).user?.id || 1,
+        'API_KEY_CREATED',
+        `Chave API "${name}" criada com permissões: ${permissions?.join(', ') || 'nenhuma'}`,
+        createdApiKey.id.toString(),
+        'high'
+      )
+
       res.status(201).json({
         success: true,
         data: { apiKey: createdApiKey }
@@ -157,6 +168,15 @@ export class AdminApiKeyController {
         created_at: updatedRows[0].created_at,
         updated_at: updatedRows[0].updated_at
       }
+
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        (req as any).user?.id || 1,
+        'API_KEY_REGENERATED',
+        `Chave API principal foi regenerada`,
+        apiKeyId.toString(),
+        'critical'
+      )
 
       res.json({
         success: true,

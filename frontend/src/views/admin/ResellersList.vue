@@ -632,7 +632,7 @@ const toggleStatus = async (resellerId: number) => {
 
 const loadResellers = async () => {
   try {
-    const response = await axios.get('/resellers/accounts')
+    const response = await axios.get('/admin/resellers/accounts')
 
     if (response.data.success) {
       resellers.value = response.data.data.accounts.map((account: any) => ({

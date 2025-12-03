@@ -126,6 +126,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { useToast } from '@/composables/useToast'
 
 interface Log {
   id: number
@@ -138,11 +139,28 @@ interface Log {
 const logs = ref<Log[]>([])
 const currentPage = ref(1)
 const itemsPerPage = ref(25)
+const { error } = useToast()
 
 const filters = ref({
   search: '',
   date: ''
 })
+
+// Verificar permissões do usuário
+const getCurrentUser = () => {
+  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
+  if (!userStr) return null
+  try {
+    return JSON.parse(userStr)
+  } catch {
+    return null
+  }
+}
+
+const hasAuditPermission = () => {
+  const user = getCurrentUser()
+  return user && (user.role === 'admin' || (user.permissions && user.permissions.includes('audit.view')))
+}
 
 const filteredLogs = computed(() => {
   let result = [...logs.value]
@@ -192,6 +210,13 @@ const clearFilters = () => {
 }
 
 const loadLogs = async () => {
+  // Verificar permissões antes de fazer a requisição
+  if (!hasAuditPermission()) {
+    error('Você não tem permissão para visualizar logs de auditoria')
+    logs.value = []
+    return
+  }
+
   try {
     const params = new URLSearchParams({
       user_type: 'reseller',

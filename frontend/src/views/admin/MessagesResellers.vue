@@ -218,6 +218,22 @@ const messages = ref<Message[]>([])
 // Toast notifications
 const { success, error } = useToast()
 const showMessageModal = ref(false)
+
+// Verificar se usuário é admin
+const getCurrentUser = () => {
+  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
+  if (!userStr) return null
+  try {
+    return JSON.parse(userStr)
+  } catch {
+    return null
+  }
+}
+
+const isAdmin = () => {
+  const user = getCurrentUser()
+  return user && user.role === 'admin'
+}
 const sending = ref(false)
 const validationErrors = ref<string[]>([])
 const editingMessageId = ref<number | null>(null)
@@ -272,6 +288,13 @@ const formatDate = (dateString: string) => {
 }
 
 const loadMessages = async () => {
+  // Verificar se usuário é admin
+  if (!isAdmin()) {
+    error('Acesso negado. Apenas administradores podem gerenciar mensagens.')
+    messages.value = []
+    return
+  }
+
   try {
     const params = new URLSearchParams({
       page: currentPage.value.toString(),

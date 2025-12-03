@@ -3,6 +3,7 @@ import { ServerService } from '@/services/ServerService'
 import { ResellerService } from '@/services/ResellerService'
 import { UserService } from '@/services/UserService'
 import { AuditService } from '@/services/AuditService'
+import { LogService } from '@/services/LogService'
 import { HestiaCPService } from '@/services/HestiaCPService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse, CreateServerRequest, UpdateServerRequest, AuthRequest } from '@/types'
@@ -12,6 +13,7 @@ export class ServerController {
   private resellerService: ResellerService
   private userService: UserService
   private auditService: AuditService
+  private logService: LogService
   private hestiaCPService: HestiaCPService
 
   constructor() {
@@ -19,6 +21,7 @@ export class ServerController {
     this.resellerService = new ResellerService()
     this.userService = new UserService()
     this.auditService = new AuditService()
+    this.logService = new LogService()
     this.hestiaCPService = new HestiaCPService()
   }
 
@@ -280,6 +283,15 @@ export class ServerController {
         }
       }
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        currentUser.id,
+        'SERVER_CREATED',
+        `Servidor "${data.hotel_name}" criado para usuário "${data.usuario}"`,
+        server.id.toString(),
+        'high'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Servidor criado com sucesso',
@@ -344,6 +356,15 @@ export class ServerController {
         return
       }
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        req.user!.id,
+        'SERVER_DOMAIN_CHANGED',
+        `Domínio do servidor "${server.hotel_nome}" alterado para "${cleanDomain}"`,
+        server.id.toString(),
+        'high'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Domínio alterado com sucesso',
@@ -389,6 +410,15 @@ export class ServerController {
         return
       }
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        (req as any).user.id,
+        'SERVER_UPDATED',
+        `Servidor "${server.hotel_nome}" foi atualizado`,
+        server.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Servidor atualizado com sucesso',
@@ -421,6 +451,9 @@ export class ServerController {
         return
       }
 
+      // Buscar servidor antes de deletar para log
+      const serverToDelete = await this.serverService.findById(serverId)
+
       const deleted = await this.serverService.delete(serverId)
 
       if (!deleted) {
@@ -429,6 +462,17 @@ export class ServerController {
           message: 'Servidor não encontrado'
         })
         return
+      }
+
+      // Registrar log de auditoria
+      if (serverToDelete) {
+        await this.logService.logAdminAction(
+          (req as any).user.id,
+          'SERVER_DELETED',
+          `Servidor "${serverToDelete.hotel_nome}" foi removido`,
+          serverId.toString(),
+          'critical'
+        )
       }
 
       const response: ApiResponse = {
@@ -462,6 +506,9 @@ export class ServerController {
         return
       }
 
+      // Buscar servidor antes de suspender para log
+      const serverToSuspend = await this.serverService.findById(serverId)
+
       const success = await this.serverService.suspend(serverId)
 
       if (!success) {
@@ -470,6 +517,17 @@ export class ServerController {
           message: 'Falha ao suspender servidor'
         })
         return
+      }
+
+      // Registrar log de auditoria
+      if (serverToSuspend) {
+        await this.logService.logAdminAction(
+          (req as any).user.id,
+          'SERVER_SUSPENDED',
+          `Servidor "${serverToSuspend.hotel_nome}" foi suspenso`,
+          serverId.toString(),
+          'high'
+        )
       }
 
       const response: ApiResponse = {
@@ -503,6 +561,9 @@ export class ServerController {
         return
       }
 
+      // Buscar servidor antes de reativar para log
+      const serverToUnsuspend = await this.serverService.findById(serverId)
+
       const success = await this.serverService.unsuspend(serverId)
 
       if (!success) {
@@ -511,6 +572,17 @@ export class ServerController {
           message: 'Falha ao reativar servidor'
         })
         return
+      }
+
+      // Registrar log de auditoria
+      if (serverToUnsuspend) {
+        await this.logService.logAdminAction(
+          (req as any).user.id,
+          'SERVER_UNSUSPENDED',
+          `Servidor "${serverToUnsuspend.hotel_nome}" foi reativado`,
+          serverId.toString(),
+          'high'
+        )
       }
 
       const response: ApiResponse = {
@@ -544,6 +616,9 @@ export class ServerController {
         return
       }
 
+      // Buscar servidor antes de reiniciar para log
+      const serverToRestart = await this.serverService.findById(serverId)
+
       const success = await this.serverService.restart(serverId)
 
       if (!success) {
@@ -552,6 +627,17 @@ export class ServerController {
           message: 'Falha ao reiniciar servidor'
         })
         return
+      }
+
+      // Registrar log de auditoria
+      if (serverToRestart) {
+        await this.logService.logAdminAction(
+          (req as any).user.id,
+          'SERVER_RESTARTED',
+          `Servidor "${serverToRestart.hotel_nome}" foi reiniciado`,
+          serverId.toString(),
+          'medium'
+        )
       }
 
       const response: ApiResponse = {

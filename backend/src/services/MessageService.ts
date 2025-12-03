@@ -1,5 +1,6 @@
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
+import { LogService } from './LogService'
 
 export interface Message {
   id: number
@@ -29,6 +30,7 @@ export interface UpdateMessageData {
 
 export class MessageService {
   private db = Database.getInstance()
+  private logService = new LogService()
 
   /**
    * Buscar mensagens com paginação
@@ -275,6 +277,15 @@ export class MessageService {
 
       Logger.info(`Mensagem ${newActive ? 'ativada' : 'desativada'}: ${message.title} (ID: ${message.id})`)
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        message.created_by, // admin que criou a mensagem
+        newActive ? 'MESSAGE_ACTIVATED' : 'MESSAGE_DEACTIVATED',
+        `Mensagem "${message.title}" foi ${newActive ? 'ativada' : 'desativada'}`,
+        message.id.toString(),
+        'medium'
+      )
+
       return {
         id: message.id,
         title: message.title,
@@ -288,6 +299,37 @@ export class MessageService {
     } catch (error) {
       Logger.error('Erro ao alterar status da mensagem:', error)
       throw error
+    }
+  }
+
+  /**
+   * Buscar mensagem por ID
+   */
+  async getMessageById(id: number): Promise<Message | null> {
+    try {
+      const messages = await this.db.query(
+        'SELECT * FROM admin_messages WHERE id = ?',
+        [id]
+      ) as any[]
+
+      if (messages.length === 0) {
+        return null
+      }
+
+      const message = messages[0]
+      return {
+        id: message.id,
+        title: message.title,
+        content: message.content,
+        target: message.target,
+        active: Boolean(message.active),
+        created_by: message.created_by,
+        created_at: new Date(message.created_at),
+        updated_at: new Date(message.updated_at)
+      }
+    } catch (error) {
+      Logger.error('Erro ao buscar mensagem por ID:', error)
+      return null
     }
   }
 }

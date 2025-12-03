@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { CMSService } from '@/services/CMSService'
+import { LogService } from '@/services/LogService'
 import { Logger } from '@/utils/logger'
 import multer from 'multer'
 import path from 'path'
@@ -7,9 +8,11 @@ import fs from 'fs/promises'
 
 export class CMSController {
   private cmsService: CMSService
+  private logService: LogService
 
   constructor() {
     this.cmsService = new CMSService()
+    this.logService = new LogService()
   }
 
   // Configuração do multer para upload de arquivos CMS
@@ -168,6 +171,16 @@ export class CMSController {
 
       Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cms.id})`)
 
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_CREATED',
+        `CMS "${cms.nome}" (${cms.tipo}) criada com sucesso`,
+        cms.id.toString(),
+        'medium'
+      )
+
       res.status(201).json({
         success: true,
         message: 'CMS criada com sucesso',
@@ -243,6 +256,17 @@ export class CMSController {
       }
 
       Logger.info(`CMS update successful: ${cmsId}`)
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_UPDATED',
+        `CMS "${cms.nome}" (${cms.tipo}) foi atualizada`,
+        cms.id.toString(),
+        'medium'
+      )
+
       res.json({
         success: true,
         message: 'CMS atualizada com sucesso',
@@ -294,6 +318,16 @@ export class CMSController {
         return
       }
 
+      // Registrar log de auditoria (usar dados da CMS que foi buscada antes)
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_DELETED',
+        `CMS "${cms?.nome || 'Desconhecida'}" (${cms?.tipo || 'N/A'}) foi removida`,
+        cmsId.toString(),
+        'high'
+      )
+
       res.json({
         success: true,
         message: 'CMS removida com sucesso'
@@ -335,6 +369,16 @@ export class CMSController {
 
       // Definir como padrão
       await this.cmsService.setAsDefault(cmsId)
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_SET_DEFAULT',
+        `CMS "${cms.nome}" (${cms.tipo}) definida como padrão`,
+        cms.id.toString(),
+        'medium'
+      )
 
       res.json({
         success: true,

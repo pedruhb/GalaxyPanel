@@ -1,13 +1,16 @@
 import { Request, Response } from 'express'
 import { MessageService } from '@/services/MessageService'
+import { LogService } from '@/services/LogService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
 
 export class MessageController {
   private messageService: MessageService
+  private logService: LogService
 
   constructor() {
     this.messageService = new MessageService()
+    this.logService = new LogService()
   }
 
   /**
@@ -64,6 +67,15 @@ export class MessageController {
         created_by: adminId
       })
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        adminId,
+        'MESSAGE_CREATED',
+        `Criada nova mensagem: "${title.trim()}" para ${target}`,
+        message.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Mensagem criada com sucesso',
@@ -111,6 +123,15 @@ export class MessageController {
         return
       }
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        req.user!.id,
+        'MESSAGE_UPDATED',
+        `Mensagem "${message.title}" foi atualizada`,
+        message.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Mensagem atualizada com sucesso',
@@ -142,6 +163,9 @@ export class MessageController {
         return
       }
 
+      // Buscar mensagem antes de deletar para log
+      const messageToDelete = await this.messageService.getMessageById(messageId)
+
       const deleted = await this.messageService.deleteMessage(messageId)
 
       if (!deleted) {
@@ -150,6 +174,17 @@ export class MessageController {
           message: 'Mensagem não encontrada'
         })
         return
+      }
+
+      // Registrar log de auditoria
+      if (messageToDelete) {
+        await this.logService.logAdminAction(
+          (req as any).user!.id,
+          'MESSAGE_DELETED',
+          `Mensagem "${messageToDelete.title}" foi excluída`,
+          messageId.toString(),
+          'high'
+        )
       }
 
       const response: ApiResponse = {

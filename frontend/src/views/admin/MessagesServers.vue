@@ -238,6 +238,22 @@ const sending = ref(false)
 const validationErrors = ref<string[]>([])
 const editingMessageId = ref<number | null>(null)
 
+// Verificar se usuário é admin
+const getCurrentUser = () => {
+  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
+  if (!userStr) return null
+  try {
+    return JSON.parse(userStr)
+  } catch {
+    return null
+  }
+}
+
+const isAdmin = () => {
+  const user = getCurrentUser()
+  return user && user.role === 'admin'
+}
+
 // Pagination
 const currentPage = ref(1)
 const itemsPerPage = ref(10)
@@ -290,6 +306,13 @@ const formatDate = (dateString: string) => {
 }
 
 const loadMessages = async () => {
+  // Verificar se usuário é admin
+  if (!isAdmin()) {
+    errorMessage.value = 'Acesso negado. Apenas administradores podem gerenciar mensagens.'
+    messages.value = []
+    return
+  }
+
   try {
     const params = new URLSearchParams({
       page: currentPage.value.toString(),

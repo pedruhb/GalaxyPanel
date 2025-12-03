@@ -9,10 +9,10 @@ const messageController = new MessageController()
 router.use(authenticateToken)
 
 // Listar mensagens (apenas admin)
-router.get('/', messageController.index.bind(messageController))
+router.get('/', requireAdmin, messageController.index.bind(messageController))
 
 // Criar mensagem (apenas admin)
-router.post('/', messageController.create.bind(messageController))
+router.post('/', requireAdmin, messageController.create.bind(messageController))
 
 // Atualizar mensagem (apenas admin)
 router.put('/:id', requireAdmin, messageController.update.bind(messageController))

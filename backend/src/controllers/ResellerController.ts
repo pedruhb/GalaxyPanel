@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { ResellerService } from '@/services/ResellerService'
+import { LogService } from '@/services/LogService'
 import {
   CreateResellerPlanRequest,
   UpdateResellerPlanRequest,
@@ -11,9 +12,11 @@ import { ApiResponse } from '@/types'
 
 export class ResellerController {
   private resellerService: ResellerService
+  private logService: LogService
 
   constructor() {
     this.resellerService = new ResellerService()
+    this.logService = new LogService()
   }
 
   // ===== PLANOS =====
@@ -277,6 +280,15 @@ export class ResellerController {
 
       const account = await this.resellerService.createAccount(request, currentUser.id)
 
+      // Registrar log de auditoria
+      await this.logService.logAdminAction(
+        currentUser.id,
+        'RESELLER_ACCOUNT_CREATED',
+        `Conta de revendedor "${account.username}" (${account.email}) criada com sucesso`,
+        account.id.toString(),
+        'high'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Conta de revendedor criada com sucesso',
@@ -342,6 +354,16 @@ export class ResellerController {
         return
       }
 
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'RESELLER_ACCOUNT_UPDATED',
+        `Conta de revendedor "${account.username}" (${account.email}) foi atualizada`,
+        account.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         message: 'Conta atualizada com sucesso',
@@ -396,6 +418,16 @@ export class ResellerController {
         })
         return
       }
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'RESELLER_ACCOUNT_DELETED',
+        `Conta de revendedor ID ${id} foi removida`,
+        id,
+        'high'
+      )
 
       const response: ApiResponse = {
         success: true,
@@ -649,6 +681,16 @@ export class ResellerController {
 
       const plan = await this.resellerService.createPlanAdmin(planData)
 
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'RESELLER_PLAN_CREATED',
+        `Plano de revendedor "${plan.name}" criado com sucesso`,
+        plan.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         data: plan,
@@ -703,6 +745,16 @@ export class ResellerController {
         return
       }
 
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'RESELLER_PLAN_UPDATED',
+        `Plano de revendedor "${plan.name}" foi atualizado`,
+        plan.id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         data: plan,
@@ -747,6 +799,16 @@ export class ResellerController {
         })
         return
       }
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'RESELLER_PLAN_DELETED',
+        `Plano de revendedor ID ${planId} foi deletado`,
+        planId.toString(),
+        'high'
+      )
 
       const response: ApiResponse = {
         success: true,

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
+import { LogService } from '@/services/LogService'
 import { ApiResponse } from '@/types'
 
 interface Plan {
@@ -18,6 +19,7 @@ interface Plan {
 
 export class PlanController {
   private db = Database.getInstance()
+  private logService = new LogService()
 
   /**
    * Listar todos os planos de servidor
@@ -110,6 +112,16 @@ export class PlanController {
       const newPlan = await this.db.query(
         'SELECT * FROM plans WHERE id = ?',
         [result.insertId]
+      )
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'PLAN_CREATED',
+        `Plano "${sanitizedNome}" (${sanitizedCodigo}) criado com sucesso`,
+        newPlan[0].id.toString(),
+        'medium'
       )
 
       const response: ApiResponse = {
@@ -275,6 +287,16 @@ export class PlanController {
         [id]
       )
 
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'PLAN_UPDATED',
+        `Plano "${updatedPlan[0].nome}" (${updatedPlan[0].codigo_hestiacp}) foi atualizado`,
+        updatedPlan[0].id.toString(),
+        'medium'
+      )
+
       const response: ApiResponse = {
         success: true,
         data: updatedPlan[0],
@@ -323,6 +345,16 @@ export class PlanController {
       }
 
       await this.db.query('DELETE FROM plans WHERE id = ?', [id])
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'PLAN_DELETED',
+        `Plano ID ${id} foi excluído`,
+        id.toString(),
+        'high'
+      )
 
       const response: ApiResponse = {
         success: true,
