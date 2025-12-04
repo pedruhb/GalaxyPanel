@@ -7,6 +7,9 @@ const mysql = require('mysql2/promise');
 
 async function checkDatabase() {
   console.log('🔍 Verificando conexão com banco de dados...\n');
+  console.log('📖 Sistema atualizado: Agora usa uma única conexão root com acesso global.');
+  console.log('   - Usuário root acessa o banco do painel e bancos dos clientes dinamicamente.');
+  console.log('   - Variáveis: DB_ROOT_USER, DB_ROOT_PASSWORD, DB_PANEL_DATABASE\n');
 
   // Carregar configurações do .env
   require('dotenv').config({ path: './.env' });
@@ -14,17 +17,17 @@ async function checkDatabase() {
   const config = {
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'galaxypanel',
+    user: process.env.DB_ROOT_USER || 'root',
+    password: process.env.DB_ROOT_PASSWORD || '',
+    database: process.env.DB_PANEL_DATABASE || 'galaxy_panel',
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT) || 10
   };
 
-  console.log('📋 Configurações do banco:');
+  console.log('📋 Configurações do banco (conexão root):');
   console.log(`   Host: ${config.host}:${config.port}`);
-  console.log(`   Usuário: ${config.user}`);
-  console.log(`   Banco: ${config.database}`);
-  console.log(`   Senha: ${config.password ? '***definida***' : '***vazia***'}\n`);
+  console.log(`   Usuário Root: ${config.user}`);
+  console.log(`   Banco do Painel: ${config.database}`);
+  console.log(`   Senha Root: ${config.password ? '***definida***' : '***vazia***'}\n`);
 
   try {
     // Tentar conectar sem especificar banco
@@ -34,6 +37,25 @@ async function checkDatabase() {
     console.log('🔌 Testando conexão com MariaDB/MySQL...');
     const connection = await mysql.createConnection(testConfig);
     console.log('✅ Conexão com MariaDB/MySQL estabelecida!');
+
+    // Verificar permissões do usuário root
+    console.log('🔍 Verificando permissões do usuário root...');
+    try {
+      const [grants] = await connection.execute('SHOW GRANTS FOR CURRENT_USER');
+      const hasGlobalPrivileges = grants.some(function(grant) {
+        return grant[`Grants for ${config.user}@localhost`] && grant[`Grants for ${config.user}@localhost`].includes('*.*');
+      });
+
+      if (hasGlobalPrivileges) {
+        console.log('✅ Usuário root tem permissões globais (acesso a todos os bancos).');
+      } else {
+        console.log('⚠️  Usuário root não tem permissões globais completas.');
+        console.log('💡 Execute: GRANT ALL PRIVILEGES ON *.* TO \'galaxy_root\'@\'localhost\' WITH GRANT OPTION;');
+        console.log('💡 Execute: FLUSH PRIVILEGES;');
+      }
+    } catch (error) {
+      console.log('⚠️  Não foi possível verificar permissões do usuário root (continuando...).');
+    }
 
     // Verificar se o banco existe
     const [rows] = await connection.execute(`SHOW DATABASES LIKE '${config.database}'`);
@@ -63,6 +85,10 @@ async function checkDatabase() {
 
     console.log('\n🎉 Banco de dados está pronto para as migrações!');
     console.log('\n💡 Execute: npm run migrate');
+    console.log('\n🔗 Sistema de conexão:');
+    console.log('   - Uma conexão root para acesso global a todos os bancos');
+    console.log('   - Banco do painel: galaxy_panel');
+    console.log('   - Bancos dos clientes: acessados dinamicamente via USE database_name');
 
   } catch (error) {
     console.log('\n❌ Erro na conexão com banco de dados:');
@@ -76,10 +102,11 @@ async function checkDatabase() {
       console.log('   4. Configure as credenciais corretas no arquivo backend/.env');
     } else if (error.code === 'ER_ACCESS_DENIED_ERROR') {
       console.log('\n🔧 Soluções possíveis:');
-      console.log('   1. Verifique usuário e senha no arquivo backend/.env');
-      console.log('   2. Crie o usuário MySQL com permissões adequadas');
-      console.log('   3. Execute: CREATE USER \'galaxy\'@\'localhost\' IDENTIFIED BY \'sua_senha\';');
-      console.log('   4. Execute: GRANT ALL PRIVILEGES ON galaxypanel.* TO \'galaxy\'@\'localhost\';');
+      console.log('   1. Verifique usuário e senha root no arquivo backend/.env');
+      console.log('   2. Crie o usuário root MySQL com permissões globais adequadas');
+      console.log('   3. Execute: CREATE USER \'galaxy_root\'@\'localhost\' IDENTIFIED BY \'sua_senha_root\';');
+      console.log('   4. Execute: GRANT ALL PRIVILEGES ON *.* TO \'galaxy_root\'@\'localhost\' WITH GRANT OPTION;');
+      console.log('   5. Execute: FLUSH PRIVILEGES;');
     }
 
     console.log('\n📖 Para instalar MariaDB/MySQL no Windows:');
