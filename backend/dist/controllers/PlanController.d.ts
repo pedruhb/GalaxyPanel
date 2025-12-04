@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 export declare class PlanController {
     private db;
+    private logService;
     /**
      * Listar todos os planos de servidor
      */

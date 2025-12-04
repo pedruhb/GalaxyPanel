@@ -64,15 +64,32 @@ class Database {
     return this.pool;
   }
 
-  public async query(sql: string, params?: any[]): Promise<any> {
+  public async query(sql: string, params?: any[], database?: string): Promise<any> {
     const pool = this.getPool();
+    let connection: mysql.PoolConnection | null = null;
+
     try {
-      const [rows] = await pool.execute(sql, params);
+      connection = await pool.getConnection();
+
+      // Se especificar um banco de dados, use-o
+      if (database) {
+        await connection.query(`USE \`${database}\``);
+      }
+
+      const [rows] = await connection.execute(sql, params);
       return rows;
     } catch (error) {
       console.error('Database query error:', error);
       throw error;
+    } finally {
+      if (connection) {
+        connection.release();
+      }
     }
+  }
+
+  public async queryOnDatabase(database: string, sql: string, params?: any[]): Promise<any> {
+    return this.query(sql, params, database);
   }
 
   public async transaction(callback: (connection: mysql.PoolConnection) => Promise<void>): Promise<void> {

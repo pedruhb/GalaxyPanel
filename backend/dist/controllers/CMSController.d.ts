@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 export declare class CMSController {
     private cmsService;
+    private logService;
     constructor();
     private upload;
     /**

@@ -6,6 +6,7 @@ export declare class ServerService {
     private cms;
     private tools;
     private resellerService;
+    private logService;
     private cache;
     private metrics;
     private circuitBreaker;
@@ -63,7 +64,7 @@ export declare class ServerService {
     /**
      * Instala CMS no servidor
      */
-    private installCMS;
+    installCMS(serverId: number, cmsId: number): Promise<void>;
     /**
      * Prepara emulador para o servidor
      */
@@ -164,5 +165,26 @@ export declare class ServerService {
      * Test server service connectivity
      */
     testConnection(): Promise<any>;
+    /**
+     * Reinicializa o banco de dados do usuário
+     * Método otimizado que usa comandos MySQL diretos para performance
+     */
+    reinstallUserDatabase(username: string, sqlFile?: string): Promise<void>;
+    /**
+     * Remove todas as tabelas do banco de dados
+     */
+    private dropAllTablesInDatabase;
+    /**
+     * Importa arquivo SQL usando comando mysql diretamente
+     */
+    private importSqlFile;
+    /**
+     * Método alternativo de importação SQL (mais lento, mas funciona)
+     */
+    private importSqlFileAlternative;
+    /**
+     * Divide conteúdo SQL em statements individuais de forma inteligente
+     */
+    private splitSqlStatements;
 }
 //# sourceMappingURL=ServerService.d.ts.map

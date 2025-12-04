@@ -6,8 +6,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminApiKeyController = void 0;
 const database_1 = __importDefault(require("@/config/database"));
 const logger_1 = require("@/utils/logger");
+const LogService_1 = require("@/services/LogService");
 logger_1.Logger.info('🔑 AdminApiKeyController loaded');
 class AdminApiKeyController {
+    constructor() {
+        this.logService = new LogService_1.LogService();
+    }
     /**
      * Lista todas as chaves API do admin
      */
@@ -70,7 +74,7 @@ class AdminApiKeyController {
                 JSON.stringify(permissions || [])
             ]);
             // Buscar a chave criada
-            const [rows] = await database_1.default.query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId]);
+            const rows = await database_1.default.getInstance().query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId]);
             if (rows.length === 0) {
                 throw new Error('Erro ao criar chave API');
             }
@@ -84,6 +88,8 @@ class AdminApiKeyController {
                 created_at: rows[0].created_at,
                 updated_at: rows[0].updated_at
             };
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(req.user?.id || 1, 'API_KEY_CREATED', `Chave API "${name}" criada com permissões: ${permissions?.join(', ') || 'nenhuma'}`, createdApiKey.id);
             res.status(201).json({
                 success: true,
                 data: { apiKey: createdApiKey }
@@ -126,6 +132,8 @@ class AdminApiKeyController {
                 created_at: updatedRows[0].created_at,
                 updated_at: updatedRows[0].updated_at
             };
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(req.user?.id || 1, 'API_KEY_REGENERATED', `Chave API principal foi regenerada`, parseInt(apiKeyId));
             res.json({
                 success: true,
                 data: { apiKey: updatedApiKey }

@@ -8,9 +8,9 @@ const messageController = new MessageController_1.MessageController();
 // Todas as rotas requerem autenticação
 router.use(auth_1.authenticateToken);
 // Listar mensagens (apenas admin)
-router.get('/', messageController.index.bind(messageController));
+router.get('/', auth_1.requireAdmin, messageController.index.bind(messageController));
 // Criar mensagem (apenas admin)
-router.post('/', messageController.create.bind(messageController));
+router.post('/', auth_1.requireAdmin, messageController.create.bind(messageController));
 // Atualizar mensagem (apenas admin)
 router.put('/:id', auth_1.requireAdmin, messageController.update.bind(messageController));
 // Ativar/desativar mensagem (apenas admin)

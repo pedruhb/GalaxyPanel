@@ -89,7 +89,7 @@ export class AdminApiKeyController {
       ]) as any[]
 
       // Buscar a chave criada
-      const [rows] = await Database.query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId]) as any[]
+      const rows = await Database.getInstance().query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId])
 
       if (rows.length === 0) {
         throw new Error('Erro ao criar chave API')
@@ -111,8 +111,7 @@ export class AdminApiKeyController {
         (req as any).user?.id || 1,
         'API_KEY_CREATED',
         `Chave API "${name}" criada com permissões: ${permissions?.join(', ') || 'nenhuma'}`,
-        createdApiKey.id.toString(),
-        'high'
+        createdApiKey.id
       )
 
       res.status(201).json({
@@ -174,8 +173,7 @@ export class AdminApiKeyController {
         (req as any).user?.id || 1,
         'API_KEY_REGENERATED',
         `Chave API principal foi regenerada`,
-        apiKeyId.toString(),
-        'critical'
+        parseInt(apiKeyId)
       )
 
       res.json({

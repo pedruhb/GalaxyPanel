@@ -88,11 +88,11 @@ class AuditService {
             // Adicionar colunas de timestamp se não estiverem na lista
             if (!insertColumns.includes('created_at')) {
                 insertColumns.push('created_at');
-                values.push(new Date());
+                values.push(new Date().toISOString());
             }
             if (!insertColumns.includes('updated_at')) {
                 insertColumns.push('updated_at');
-                values.push(new Date());
+                values.push(new Date().toISOString());
             }
             const sql = `
         INSERT INTO audit_logs (${insertColumns.join(', ')})

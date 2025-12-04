@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 export declare class MessageController {
     private messageService;
+    private logService;
     constructor();
     /**
      * Listar mensagens para administradores

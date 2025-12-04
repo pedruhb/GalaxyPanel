@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CMSController = void 0;
 const CMSService_1 = require("@/services/CMSService");
+const LogService_1 = require("@/services/LogService");
 const logger_1 = require("@/utils/logger");
 const multer_1 = __importDefault(require("multer"));
 const path_1 = __importDefault(require("path"));
@@ -43,6 +44,7 @@ class CMSController {
             }
         });
         this.cmsService = new CMSService_1.CMSService();
+        this.logService = new LogService_1.LogService();
     }
     /**
      * Lista todas as CMS
@@ -146,6 +148,9 @@ class CMSController {
             };
             const cms = await this.cmsService.create(cmsData);
             logger_1.Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cms.id})`);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'CMS_CREATED', `CMS "${cms.nome}" (${cms.tipo}) criada com sucesso`, cms.id.toString(), 'medium');
             res.status(201).json({
                 success: true,
                 message: 'CMS criada com sucesso',
@@ -211,6 +216,9 @@ class CMSController {
                 return;
             }
             logger_1.Logger.info(`CMS update successful: ${cmsId}`);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'CMS_UPDATED', `CMS "${cms.nome}" (${cms.tipo}) foi atualizada`, cms.id.toString(), 'medium');
             res.json({
                 success: true,
                 message: 'CMS atualizada com sucesso',
@@ -258,6 +266,9 @@ class CMSController {
                 });
                 return;
             }
+            // Registrar log de auditoria (usar dados da CMS que foi buscada antes)
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'CMS_DELETED', `CMS "${cms?.nome || 'Desconhecida'}" (${cms?.tipo || 'N/A'}) foi removida`, cmsId.toString(), 'high');
             res.json({
                 success: true,
                 message: 'CMS removida com sucesso'
@@ -296,6 +307,9 @@ class CMSController {
             }
             // Definir como padrão
             await this.cmsService.setAsDefault(cmsId);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'CMS_SET_DEFAULT', `CMS "${cms.nome}" (${cms.tipo}) definida como padrão`, cms.id.toString(), 'medium');
             res.json({
                 success: true,
                 message: `CMS "${cms.nome}" definida como padrão com sucesso`

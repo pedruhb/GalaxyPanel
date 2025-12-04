@@ -5,6 +5,7 @@ const ServerService_1 = require("@/services/ServerService");
 const ResellerService_1 = require("@/services/ResellerService");
 const UserService_1 = require("@/services/UserService");
 const AuditService_1 = require("@/services/AuditService");
+const LogService_1 = require("@/services/LogService");
 const HestiaCPService_1 = require("@/services/HestiaCPService");
 const logger_1 = require("@/utils/logger");
 class ServerController {
@@ -13,6 +14,7 @@ class ServerController {
         this.resellerService = new ResellerService_1.ResellerService();
         this.userService = new UserService_1.UserService();
         this.auditService = new AuditService_1.AuditService();
+        this.logService = new LogService_1.LogService();
         this.hestiaCPService = new HestiaCPService_1.HestiaCPService();
     }
     /**
@@ -238,6 +240,8 @@ class ServerController {
                     // Não falhar a criação por causa disso
                 }
             }
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(currentUser.id, 'SERVER_CREATED', `Servidor "${data.hotel_name}" criado para usuário "${data.usuario}"`, server.id);
             const response = {
                 success: true,
                 message: 'Servidor criado com sucesso',
@@ -293,6 +297,8 @@ class ServerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(req.user.id, 'SERVER_DOMAIN_CHANGED', `Domínio do servidor "${server.hotel_name || server.hotel_nome}" alterado para "${cleanDomain}"`, server.id);
             const response = {
                 success: true,
                 message: 'Domínio alterado com sucesso',
@@ -332,6 +338,8 @@ class ServerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(req.user.id, 'SERVER_UPDATED', `Servidor "${server.hotel_name || server.hotel_nome}" foi atualizado`, server.id);
             const response = {
                 success: true,
                 message: 'Servidor atualizado com sucesso',
@@ -361,6 +369,8 @@ class ServerController {
                 });
                 return;
             }
+            // Buscar servidor antes de deletar para log
+            const serverToDelete = await this.serverService.findById(serverId);
             const deleted = await this.serverService.delete(serverId);
             if (!deleted) {
                 res.status(404).json({
@@ -368,6 +378,10 @@ class ServerController {
                     message: 'Servidor não encontrado'
                 });
                 return;
+            }
+            // Registrar log de auditoria
+            if (serverToDelete) {
+                await this.logService.logAdminAction(req.user.id, 'SERVER_DELETED', `Servidor "${serverToDelete.hotel_name || serverToDelete.hotel_nome}" foi removido`, serverId);
             }
             const response = {
                 success: true,
@@ -397,6 +411,8 @@ class ServerController {
                 });
                 return;
             }
+            // Buscar servidor antes de suspender para log
+            const serverToSuspend = await this.serverService.findById(serverId);
             const success = await this.serverService.suspend(serverId);
             if (!success) {
                 res.status(500).json({
@@ -404,6 +420,10 @@ class ServerController {
                     message: 'Falha ao suspender servidor'
                 });
                 return;
+            }
+            // Registrar log de auditoria
+            if (serverToSuspend) {
+                await this.logService.logAdminAction(req.user.id, 'SERVER_SUSPENDED', `Servidor "${serverToSuspend.hotel_name || serverToSuspend.hotel_nome}" foi suspenso`, serverId);
             }
             const response = {
                 success: true,
@@ -433,6 +453,8 @@ class ServerController {
                 });
                 return;
             }
+            // Buscar servidor antes de reativar para log
+            const serverToUnsuspend = await this.serverService.findById(serverId);
             const success = await this.serverService.unsuspend(serverId);
             if (!success) {
                 res.status(500).json({
@@ -440,6 +462,10 @@ class ServerController {
                     message: 'Falha ao reativar servidor'
                 });
                 return;
+            }
+            // Registrar log de auditoria
+            if (serverToUnsuspend) {
+                await this.logService.logAdminAction(req.user.id, 'SERVER_UNSUSPENDED', `Servidor "${serverToUnsuspend.hotel_name || serverToUnsuspend.hotel_nome}" foi reativado`, serverId);
             }
             const response = {
                 success: true,
@@ -469,6 +495,8 @@ class ServerController {
                 });
                 return;
             }
+            // Buscar servidor antes de reiniciar para log
+            const serverToRestart = await this.serverService.findById(serverId);
             const success = await this.serverService.restart(serverId);
             if (!success) {
                 res.status(500).json({
@@ -476,6 +504,10 @@ class ServerController {
                     message: 'Falha ao reiniciar servidor'
                 });
                 return;
+            }
+            // Registrar log de auditoria
+            if (serverToRestart) {
+                await this.logService.logAdminAction(req.user.id, 'SERVER_RESTARTED', `Servidor "${serverToRestart.hotel_name || serverToRestart.hotel_nome}" foi reiniciado`, serverId);
             }
             const response = {
                 success: true,

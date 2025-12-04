@@ -23,6 +23,7 @@ export interface UpdateMessageData {
 }
 export declare class MessageService {
     private db;
+    private logService;
     /**
      * Buscar mensagens com paginação
      */
@@ -53,5 +54,9 @@ export declare class MessageService {
      * Ativar/desativar mensagem
      */
     toggleMessageActive(id: number): Promise<Message | null>;
+    /**
+     * Buscar mensagem por ID
+     */
+    getMessageById(id: number): Promise<Message | null>;
 }
 //# sourceMappingURL=MessageService.d.ts.map

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 export declare class AdminApiKeyController {
+    private logService;
     /**
      * Lista todas as chaves API do admin
      */

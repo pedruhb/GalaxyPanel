@@ -15,7 +15,8 @@ declare class Database {
     connect(config: DatabaseConfig): Promise<void>;
     disconnect(): Promise<void>;
     getPool(): mysql.Pool;
-    query(sql: string, params?: any[]): Promise<any>;
+    query(sql: string, params?: any[], database?: string): Promise<any>;
+    queryOnDatabase(database: string, sql: string, params?: any[]): Promise<any>;
     transaction(callback: (connection: mysql.PoolConnection) => Promise<void>): Promise<void>;
 }
 export default Database;

@@ -6,6 +6,7 @@ import { EmulatorService } from './EmulatorService'
 import { CMSService } from './CMSService'
 import { PHBToolsService } from './PHBToolsService'
 import { ResellerService } from './ResellerService'
+import { LogService } from './LogService'
 
 interface ServerCacheEntry {
   data: any
@@ -58,6 +59,7 @@ export class ServerService {
   private cms = new CMSService()
   private tools = new PHBToolsService()
   private resellerService = new ResellerService()
+  private logService = new LogService()
   private cache: Map<string, ServerCacheEntry>
   private metrics: ServerMetrics
   private circuitBreaker: ServerCircuitBreaker
@@ -555,7 +557,7 @@ export class ServerService {
 
       Logger.info(`Iniciando troca de domínio: ${oldDomain} -> ${cleanNewDomain} para servidor ${id}`)
 
-      // 3. Verificar se o novo domínio não está sendo usado por outro servidor
+      // 3. Verificar se o novo domínio já está sendo usado (no banco de dados)
       const existingServer = await transaction.execute(
         'SELECT id, usuario FROM servidores WHERE hotel_url LIKE ? AND id != ?',
         [`%${cleanNewDomain}%`, id]
@@ -565,27 +567,60 @@ export class ServerService {
         throw new Error(`O domínio ${cleanNewDomain} já está sendo usado por outro servidor`)
       }
 
-      // 4. Adicionar o novo domínio no HestiaCP
+      // 4. Tentar adicionar o domínio no HestiaCP (ele já verifica se existe internamente)
+      Logger.info(`Adicionando domínio ${cleanNewDomain} à conta do usuário ${server.usuario}`)
       const addDomainSuccess = await this.hestiaCP.addDomain(server.usuario, cleanNewDomain)
       if (!addDomainSuccess) {
-        throw new Error('Falha ao adicionar o novo domínio no HestiaCP')
+        throw new Error(`Falha ao adicionar o domínio ${cleanNewDomain} à conta do usuário`)
       }
+      Logger.info(`Domínio ${cleanNewDomain} adicionado com sucesso à conta ${server.usuario}`)
 
-      // 5. Mover arquivos para a nova pasta do domínio
+      // 5. Após confirmar que o domínio foi adicionado com sucesso, mover arquivos
+      // Obter caminhos das pastas public_html
+      const oldPublicHtmlPath = `/home/${server.usuario}/web/${oldDomain}/public_html`
+      const newPublicHtmlPath = `/home/${server.usuario}/web/${cleanNewDomain}/public_html`
+
+      Logger.info(`Movendo arquivos de ${oldPublicHtmlPath} para ${newPublicHtmlPath}`)
+
       try {
-        // O HestiaCP normalmente cria a estrutura de pastas automaticamente quando adiciona um domínio
-        // Mas podemos precisar mover arquivos específicos se necessário
-        Logger.info(`Estrutura de arquivos para domínio ${cleanNewDomain} criada no HestiaCP`)
+        // Verificar se a pasta antiga existe
+        const fs = require('fs').promises
+        const { exec } = require('child_process')
+        const util = require('util')
+        const execAsync = util.promisify(exec)
+
+        try {
+          await fs.access(oldPublicHtmlPath)
+        } catch (error) {
+          Logger.warn(`Pasta public_html antiga não encontrada: ${oldPublicHtmlPath}`)
+          throw new Error('Pasta public_html do domínio antigo não encontrada')
+        }
+
+        // Criar pasta do novo domínio se não existir
+        await execAsync(`mkdir -p "${newPublicHtmlPath}"`)
+
+        // Mover todo o conteúdo da pasta antiga para a nova
+        await execAsync(`mv "${oldPublicHtmlPath}"/* "${newPublicHtmlPath}/" 2>/dev/null || true`)
+        await execAsync(`mv "${oldPublicHtmlPath}"/.* "${newPublicHtmlPath}/" 2>/dev/null || true`)
+
+        Logger.info(`Arquivos movidos com sucesso de ${oldDomain} para ${cleanNewDomain}`)
+
       } catch (fileError) {
-        Logger.warn('Aviso ao mover arquivos:', fileError)
-        // Não falhar a operação por causa de arquivos
+        Logger.error('Erro ao mover arquivos:', fileError)
+        throw new Error('Falha ao mover arquivos da public_html')
       }
 
-      // 6. Remover o domínio antigo do HestiaCP
+      // 6. Após mover os arquivos com sucesso, remover o domínio antigo
+      Logger.info(`Removendo domínio antigo ${oldDomain} da conta ${server.usuario}`)
       const removeDomainSuccess = await this.hestiaCP.removeDomain(server.usuario, oldDomain)
       if (!removeDomainSuccess) {
-        Logger.warn(`Aviso: Não foi possível remover o domínio antigo ${oldDomain} do HestiaCP`)
-        // Não falhar a operação, mas registrar o aviso
+        Logger.error(`Falha ao remover domínio antigo ${oldDomain} do HestiaCP`)
+        // Isso é crítico - se não conseguimos remover o domínio antigo,
+        // pode causar conflitos. Vamos registrar mas não falhar a operação
+        // pois os arquivos já foram movidos
+        Logger.warn('AVISO: Domínio antigo não foi removido. Pode causar conflitos.')
+      } else {
+        Logger.info(`Domínio antigo ${oldDomain} removido com sucesso`)
       }
 
       // 7. Atualizar o banco de dados com o novo domínio
@@ -595,15 +630,22 @@ export class ServerService {
         [newHotelUrl, id]
       )
 
-      // 8. Registrar log de auditoria
-      await transaction.execute(
-        'INSERT INTO audit_logs (user_id, action, details, created_at) VALUES (?, ?, ?, NOW())',
-        [userId, 'DOMAIN_CHANGE', `Domínio alterado: ${oldDomain} -> ${cleanNewDomain} (Servidor ID: ${id})`]
-      )
+      // 8. Registrar log de auditoria usando o novo sistema
+      try {
+        await this.logService.logAdminAction(
+          userId,
+          'SERVER_DOMAIN_CHANGED',
+          `Domínio do servidor "${server.hotel_name}" alterado para "${cleanNewDomain}"`,
+          id.toString(),
+          'high'
+        )
+      } catch (logError) {
+        Logger.warn('Erro ao registrar log de auditoria:', logError)
+      }
 
       await transaction.commit()
 
-      Logger.info(`Troca de domínio concluída: ${oldDomain} -> ${cleanNewDomain} para servidor ${id}`)
+      Logger.info(`Troca de domínio concluída com sucesso: ${oldDomain} -> ${cleanNewDomain} para servidor ${id}`)
 
       // Retornar servidor atualizado
       return await this.findById(id)
@@ -753,7 +795,7 @@ export class ServerService {
   /**
    * Instala CMS no servidor
    */
-  private async installCMS(serverId: number, cmsId: number): Promise<void> {
+  async installCMS(serverId: number, cmsId: number): Promise<void> {
     try {
       const server = await this.findById(serverId)
       const cmsData = await this.cms.findById(cmsId)
@@ -931,10 +973,10 @@ export class ServerService {
    */
   async getServerBadges(serverId: number): Promise<any[]> {
     try {
-      const [rows] = await Database.execute(`
+      const rows = await this.db.query(`
         SELECT b.*
         FROM badges b
-        INNER JOIN servers s ON b.server_id = s.id
+        INNER JOIN servidores s ON b.server_id = s.id
         WHERE s.id = ?
         ORDER BY b.created_at DESC
       `, [serverId])
@@ -1447,5 +1489,263 @@ export class ServerService {
         }
       }
     }
+  }
+
+  /**
+   * Reinicializa o banco de dados do usuário
+   * Método otimizado que usa comandos MySQL diretos para performance
+   */
+  async reinstallUserDatabase(username: string, sqlFile?: string): Promise<void> {
+    try {
+      const databaseName = `${username}_h`
+      Logger.info(`Iniciando reinstalação do banco ${databaseName} para usuário ${username}`)
+
+      // 1. Dropar todas as tabelas existentes
+      await this.dropAllTablesInDatabase(databaseName)
+
+      // 2. Se fornecido arquivo SQL, importar usando mysql command line
+      if (sqlFile) {
+        await this.importSqlFile(databaseName, sqlFile)
+      } else {
+        Logger.info(`Nenhum arquivo SQL fornecido. Banco ${databaseName} limpo mas vazio.`)
+      }
+
+      Logger.info(`Banco de dados ${databaseName} reinstalado com sucesso`)
+    } catch (error) {
+      Logger.error(`Erro ao reinstalar banco de dados para ${username}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Remove todas as tabelas do banco de dados
+   */
+  private async dropAllTablesInDatabase(databaseName: string): Promise<void> {
+    try {
+      Logger.info(`Removendo todas as tabelas do banco ${databaseName}`)
+
+      // Obter lista de todas as tabelas
+      const tablesResult = await this.db.query(
+        'SELECT table_name FROM information_schema.tables WHERE table_schema = ?',
+        [databaseName],
+        databaseName
+      )
+
+      if (tablesResult.length === 0) {
+        Logger.info(`Banco ${databaseName} já está vazio`)
+        return
+      }
+
+      // Desabilitar foreign keys temporariamente para evitar erros
+      await this.db.query('SET FOREIGN_KEY_CHECKS = 0', [], databaseName)
+
+      // Dropar todas as tabelas
+      for (const row of tablesResult) {
+        const tableName = row.table_name
+        try {
+          await this.db.query(`DROP TABLE IF EXISTS \`${tableName}\``, [], databaseName)
+          Logger.debug(`Tabela ${tableName} removida`)
+        } catch (error) {
+          Logger.warn(`Erro ao remover tabela ${tableName}:`, error)
+        }
+      }
+
+      // Reabilitar foreign keys
+      await this.db.query('SET FOREIGN_KEY_CHECKS = 1', [], databaseName)
+
+      Logger.info(`${tablesResult.length} tabelas removidas do banco ${databaseName}`)
+    } catch (error) {
+      Logger.error(`Erro ao remover tabelas do banco ${databaseName}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Importa arquivo SQL usando comando mysql diretamente
+   */
+  private async importSqlFile(databaseName: string, sqlFile: string): Promise<void> {
+    const fs = require('fs').promises
+    const { exec } = require('child_process')
+    const util = require('util')
+    const execAsync = util.promisify(exec)
+
+    try {
+      Logger.info(`Importando arquivo SQL ${sqlFile} para banco ${databaseName}`)
+
+      // Verificar se o arquivo existe
+      await fs.access(sqlFile)
+
+      // Configurações de conexão
+      const dbConfig = {
+        host: process.env.DB_HOST || 'localhost',
+        port: process.env.DB_PORT || '3306',
+        user: process.env.DB_ROOT_USER || 'root',
+        password: process.env.DB_ROOT_PASSWORD || ''
+      }
+
+      // Comando mysql para importar
+      const mysqlCommand = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} ${databaseName} < "${sqlFile}"`
+
+      Logger.debug(`Executando comando: mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p[REDACTED] ${databaseName} < "${sqlFile}"`)
+
+      // Executar importação
+      const { stdout, stderr } = await execAsync(mysqlCommand, {
+        maxBuffer: 1024 * 1024 * 50 // 50MB buffer para arquivos grandes
+      })
+
+      if (stdout) {
+        Logger.debug(`Saída do mysql: ${stdout}`)
+      }
+
+      if (stderr && !stderr.includes('Warning:')) {
+        Logger.warn(`Avisos do mysql: ${stderr}`)
+      }
+
+      Logger.info(`Arquivo SQL importado com sucesso para ${databaseName}`)
+
+      // Verificar se a importação foi bem-sucedida contando tabelas
+      const tablesResult = await this.db.query(
+        'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
+        [databaseName],
+        databaseName
+      )
+
+      const tableCount = tablesResult[0]?.count || 0
+      Logger.info(`Banco ${databaseName} agora contém ${tableCount} tabelas`)
+
+    } catch (error: any) {
+      Logger.error(`Erro ao importar arquivo SQL para ${databaseName}:`, error.message)
+
+      // Tentar método alternativo se mysql command falhar
+      Logger.warn(`Tentando método alternativo de importação...`)
+      await this.importSqlFileAlternative(databaseName, sqlFile)
+    }
+  }
+
+  /**
+   * Método alternativo de importação SQL (mais lento, mas funciona)
+   */
+  private async importSqlFileAlternative(databaseName: string, sqlFile: string): Promise<void> {
+    const fs = require('fs').promises
+
+    try {
+      Logger.info(`Usando método alternativo para importar ${sqlFile} em ${databaseName}`)
+
+      const sqlContent = await fs.readFile(sqlFile, 'utf8')
+
+      // Dividir em statements individuais (mais inteligente)
+      const statements = this.splitSqlStatements(sqlContent)
+
+      Logger.info(`Executando ${statements.length} statements SQL...`)
+
+      let executed = 0
+      for (const statement of statements) {
+        if (statement.trim()) {
+          try {
+            await this.db.query(statement.trim(), [], databaseName)
+            executed++
+          } catch (error) {
+            Logger.warn(`Erro ao executar statement ${executed + 1}:`, error)
+            // Continuar com próximos statements
+          }
+        }
+
+        // Log de progresso a cada 100 statements
+        if (executed % 100 === 0) {
+          Logger.info(`Progresso: ${executed}/${statements.length} statements executados`)
+        }
+      }
+
+      Logger.info(`Importação alternativa concluída: ${executed} statements executados`)
+
+    } catch (error) {
+      Logger.error(`Falha no método alternativo de importação:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Divide conteúdo SQL em statements individuais de forma inteligente
+   */
+  private splitSqlStatements(sqlContent: string): string[] {
+    const statements: string[] = []
+    let currentStatement = ''
+    let inString = false
+    let stringChar = ''
+    let inComment = false
+    let commentType = ''
+
+    for (let i = 0; i < sqlContent.length; i++) {
+      const char = sqlContent[i]
+      const nextChar = sqlContent[i + 1] || ''
+
+      // Handle comments
+      if (!inString && !inComment) {
+        if (char === '-' && nextChar === '-') {
+          inComment = true
+          commentType = '--'
+          continue
+        }
+        if (char === '/' && nextChar === '*') {
+          inComment = true
+          commentType = '/*'
+          continue
+        }
+      }
+
+      // End of comment
+      if (inComment) {
+        if (commentType === '--' && char === '\n') {
+          inComment = false
+          commentType = ''
+        } else if (commentType === '/*' && char === '*' && nextChar === '/') {
+          inComment = false
+          commentType = ''
+          i++ // Skip next char
+        }
+        continue
+      }
+
+      // Handle strings
+      if (!inComment) {
+        if (!inString && (char === '"' || char === "'")) {
+          inString = true
+          stringChar = char
+        } else if (inString && char === stringChar) {
+          // Check for escaped quotes
+          let escapeCount = 0
+          let j = i - 1
+          while (j >= 0 && sqlContent[j] === '\\') {
+            escapeCount++
+            j--
+          }
+          if (escapeCount % 2 === 0) {
+            inString = false
+            stringChar = ''
+          }
+        }
+      }
+
+      // Add character to current statement
+      if (!inComment) {
+        currentStatement += char
+      }
+
+      // Check for statement end
+      if (!inString && !inComment && char === ';') {
+        const trimmed = currentStatement.trim()
+        if (trimmed && !trimmed.startsWith('--') && !trimmed.startsWith('/*')) {
+          statements.push(currentStatement.trim())
+        }
+        currentStatement = ''
+      }
+    }
+
+    // Add remaining statement if any
+    if (currentStatement.trim()) {
+      statements.push(currentStatement.trim())
+    }
+
+    return statements
   }
 }

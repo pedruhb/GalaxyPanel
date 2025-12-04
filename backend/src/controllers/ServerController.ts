@@ -288,8 +288,7 @@ export class ServerController {
         currentUser.id,
         'SERVER_CREATED',
         `Servidor "${data.hotel_name}" criado para usuário "${data.usuario}"`,
-        server.id.toString(),
-        'high'
+        server.id
       )
 
       const response: ApiResponse = {
@@ -360,9 +359,8 @@ export class ServerController {
       await this.logService.logAdminAction(
         req.user!.id,
         'SERVER_DOMAIN_CHANGED',
-        `Domínio do servidor "${server.hotel_nome}" alterado para "${cleanDomain}"`,
-        server.id.toString(),
-        'high'
+        `Domínio do servidor "${server.hotel_name || server.hotel_nome}" alterado para "${cleanDomain}"`,
+        server.id
       )
 
       const response: ApiResponse = {
@@ -414,9 +412,8 @@ export class ServerController {
       await this.logService.logAdminAction(
         (req as any).user.id,
         'SERVER_UPDATED',
-        `Servidor "${server.hotel_nome}" foi atualizado`,
-        server.id.toString(),
-        'medium'
+        `Servidor "${server.hotel_name || server.hotel_nome}" foi atualizado`,
+        server.id
       )
 
       const response: ApiResponse = {
@@ -469,9 +466,8 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_DELETED',
-          `Servidor "${serverToDelete.hotel_nome}" foi removido`,
-          serverId.toString(),
-          'critical'
+          `Servidor "${serverToDelete.hotel_name || serverToDelete.hotel_nome}" foi removido`,
+          serverId
         )
       }
 
@@ -524,9 +520,8 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_SUSPENDED',
-          `Servidor "${serverToSuspend.hotel_nome}" foi suspenso`,
-          serverId.toString(),
-          'high'
+          `Servidor "${serverToSuspend.hotel_name || serverToSuspend.hotel_nome}" foi suspenso`,
+          serverId
         )
       }
 
@@ -579,9 +574,8 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_UNSUSPENDED',
-          `Servidor "${serverToUnsuspend.hotel_nome}" foi reativado`,
-          serverId.toString(),
-          'high'
+          `Servidor "${serverToUnsuspend.hotel_name || serverToUnsuspend.hotel_nome}" foi reativado`,
+          serverId
         )
       }
 
@@ -634,9 +628,8 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_RESTARTED',
-          `Servidor "${serverToRestart.hotel_nome}" foi reiniciado`,
-          serverId.toString(),
-          'medium'
+          `Servidor "${serverToRestart.hotel_name || serverToRestart.hotel_nome}" foi reiniciado`,
+          serverId
         )
       }
 

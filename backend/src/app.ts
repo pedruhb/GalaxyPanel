@@ -2,7 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
-import { config, databaseConfig } from './config'
+import { config, rootDatabaseConfig } from './config'
 import Database from './config/database'
 import routes from './routes'
 import { Logger } from './utils/logger'
@@ -272,7 +272,7 @@ class App {
   public async listen(port: number): Promise<void> {
     try {
       // Conectar ao banco
-      await Database.getInstance().connect(databaseConfig)
+      await Database.getInstance().connect(rootDatabaseConfig)
 
       // Iniciar servidor
       this.app.listen(port, () => {

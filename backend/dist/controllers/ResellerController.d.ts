@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 export declare class ResellerController {
     private resellerService;
+    private logService;
     constructor();
     /**
      * Listar planos de revendedor

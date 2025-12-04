@@ -6,9 +6,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessageService = void 0;
 const database_1 = __importDefault(require("@/config/database"));
 const logger_1 = require("@/utils/logger");
+const LogService_1 = require("./LogService");
 class MessageService {
     constructor() {
         this.db = database_1.default.getInstance();
+        this.logService = new LogService_1.LogService();
     }
     /**
      * Buscar mensagens com paginação
@@ -182,6 +184,9 @@ class MessageService {
             const updatedMessages = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
             const message = updatedMessages[0];
             logger_1.Logger.info(`Mensagem ${newActive ? 'ativada' : 'desativada'}: ${message.title} (ID: ${message.id})`);
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(message.created_by, // admin que criou a mensagem
+            newActive ? 'MESSAGE_ACTIVATED' : 'MESSAGE_DEACTIVATED', `Mensagem "${message.title}" foi ${newActive ? 'ativada' : 'desativada'}`, message.id.toString(), 'medium');
             return {
                 id: message.id,
                 title: message.title,
@@ -196,6 +201,32 @@ class MessageService {
         catch (error) {
             logger_1.Logger.error('Erro ao alterar status da mensagem:', error);
             throw error;
+        }
+    }
+    /**
+     * Buscar mensagem por ID
+     */
+    async getMessageById(id) {
+        try {
+            const messages = await this.db.query('SELECT * FROM admin_messages WHERE id = ?', [id]);
+            if (messages.length === 0) {
+                return null;
+            }
+            const message = messages[0];
+            return {
+                id: message.id,
+                title: message.title,
+                content: message.content,
+                target: message.target,
+                active: Boolean(message.active),
+                created_by: message.created_by,
+                created_at: new Date(message.created_at),
+                updated_at: new Date(message.updated_at)
+            };
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar mensagem por ID:', error);
+            return null;
         }
     }
 }

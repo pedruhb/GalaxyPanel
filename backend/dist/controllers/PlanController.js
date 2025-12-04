@@ -6,9 +6,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PlanController = void 0;
 const database_1 = __importDefault(require("@/config/database"));
 const logger_1 = require("@/utils/logger");
+const LogService_1 = require("@/services/LogService");
 class PlanController {
     constructor() {
         this.db = database_1.default.getInstance();
+        this.logService = new LogService_1.LogService();
     }
     /**
      * Listar todos os planos de servidor
@@ -89,6 +91,9 @@ class PlanController {
             ];
             const result = await this.db.query(sql, values);
             const newPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [result.insertId]);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'PLAN_CREATED', `Plano "${sanitizedNome}" (${sanitizedCodigo}) criado com sucesso`, newPlan[0].id.toString(), 'medium');
             const response = {
                 success: true,
                 data: newPlan[0],
@@ -230,6 +235,9 @@ class PlanController {
             await this.db.query(sql, values);
             // Buscar plano atualizado
             const updatedPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [id]);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'PLAN_UPDATED', `Plano "${updatedPlan[0].nome}" (${updatedPlan[0].codigo_hestiacp}) foi atualizado`, updatedPlan[0].id.toString(), 'medium');
             const response = {
                 success: true,
                 data: updatedPlan[0],
@@ -274,6 +282,9 @@ class PlanController {
                 return;
             }
             await this.db.query('DELETE FROM plans WHERE id = ?', [id]);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'PLAN_DELETED', `Plano ID ${id} foi excluído`, id.toString(), 'high');
             const response = {
                 success: true,
                 message: 'Plano excluído com sucesso',

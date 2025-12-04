@@ -2,10 +2,12 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MessageController = void 0;
 const MessageService_1 = require("@/services/MessageService");
+const LogService_1 = require("@/services/LogService");
 const logger_1 = require("@/utils/logger");
 class MessageController {
     constructor() {
         this.messageService = new MessageService_1.MessageService();
+        this.logService = new LogService_1.LogService();
     }
     /**
      * Listar mensagens para administradores
@@ -55,6 +57,8 @@ class MessageController {
                 active: active !== false,
                 created_by: adminId
             });
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(adminId, 'MESSAGE_CREATED', `Criada nova mensagem: "${title.trim()}" para ${target}`, message.id.toString(), 'medium');
             const response = {
                 success: true,
                 message: 'Mensagem criada com sucesso',
@@ -97,6 +101,8 @@ class MessageController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(req.user.id, 'MESSAGE_UPDATED', `Mensagem "${message.title}" foi atualizada`, message.id.toString(), 'medium');
             const response = {
                 success: true,
                 message: 'Mensagem atualizada com sucesso',
@@ -125,6 +131,8 @@ class MessageController {
                 });
                 return;
             }
+            // Buscar mensagem antes de deletar para log
+            const messageToDelete = await this.messageService.getMessageById(messageId);
             const deleted = await this.messageService.deleteMessage(messageId);
             if (!deleted) {
                 res.status(404).json({
@@ -132,6 +140,10 @@ class MessageController {
                     message: 'Mensagem não encontrada'
                 });
                 return;
+            }
+            // Registrar log de auditoria
+            if (messageToDelete) {
+                await this.logService.logAdminAction(req.user.id, 'MESSAGE_DELETED', `Mensagem "${messageToDelete.title}" foi excluída`, messageId.toString(), 'high');
             }
             const response = {
                 success: true,

@@ -136,5 +136,15 @@ export const databaseConfig: DatabaseConfig = {
   connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
 };
 
+// Configuração para conexão root (acesso a todos os bancos)
+export const rootDatabaseConfig: DatabaseConfig = {
+  host: process.env.DB_HOST || 'localhost',
+  port: parseInt(process.env.DB_PORT || '3306'),
+  user: process.env.DB_ROOT_USER || 'root',
+  password: process.env.DB_ROOT_PASSWORD || '',
+  database: undefined, // Sem banco padrão - usaremos USE dinamicamente
+  connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
+};
+
 export { config };
 export default config;

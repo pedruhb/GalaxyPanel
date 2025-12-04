@@ -413,7 +413,9 @@ class LogService {
             // Importação dinâmica para evitar dependência circular
             const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
             const auditService = new AuditService();
-            await auditService.logAdminAction(adminId, action, details || '', serverId?.toString(), 'medium');
+            const description = details || action;
+            const resourceId = serverId?.toString();
+            await auditService.logAdminAction(adminId, action, description, resourceId, 'medium');
         }
         catch (error) {
             logger_1.Logger.error('Erro ao registrar ação do admin:', error);

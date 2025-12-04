@@ -2,10 +2,12 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ResellerController = void 0;
 const ResellerService_1 = require("@/services/ResellerService");
+const LogService_1 = require("@/services/LogService");
 const logger_1 = require("@/utils/logger");
 class ResellerController {
     constructor() {
         this.resellerService = new ResellerService_1.ResellerService();
+        this.logService = new LogService_1.LogService();
     }
     // ===== PLANOS =====
     /**
@@ -238,6 +240,8 @@ class ResellerController {
             console.log('CREATE ACCOUNT - Prepared request:', request);
             console.log('CREATE ACCOUNT - Current user:', currentUser);
             const account = await this.resellerService.createAccount(request, currentUser.id);
+            // Registrar log de auditoria
+            await this.logService.logAdminAction(currentUser.id, 'RESELLER_ACCOUNT_CREATED', `Conta de revendedor "${account.username}" (${account.email}) criada com sucesso`, account.id.toString(), 'high');
             const response = {
                 success: true,
                 message: 'Conta de revendedor criada com sucesso',
@@ -297,6 +301,9 @@ class ResellerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'RESELLER_ACCOUNT_UPDATED', `Conta de revendedor "${account.username}" (${account.email}) foi atualizada`, account.id.toString(), 'medium');
             const response = {
                 success: true,
                 message: 'Conta atualizada com sucesso',
@@ -345,6 +352,9 @@ class ResellerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'RESELLER_ACCOUNT_DELETED', `Conta de revendedor ID ${id} foi removida`, id, 'high');
             const response = {
                 success: true,
                 message: 'Conta removida com sucesso',
@@ -568,6 +578,9 @@ class ResellerController {
                 price: Number(price)
             };
             const plan = await this.resellerService.createPlanAdmin(planData);
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'RESELLER_PLAN_CREATED', `Plano de revendedor "${plan.name}" criado com sucesso`, plan.id.toString(), 'medium');
             const response = {
                 success: true,
                 data: plan,
@@ -622,6 +635,9 @@ class ResellerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'RESELLER_PLAN_UPDATED', `Plano de revendedor "${plan.name}" foi atualizado`, plan.id.toString(), 'medium');
             const response = {
                 success: true,
                 data: plan,
@@ -662,6 +678,9 @@ class ResellerController {
                 });
                 return;
             }
+            // Registrar log de auditoria
+            const adminId = req.user?.id || 1;
+            await this.logService.logAdminAction(adminId, 'RESELLER_PLAN_DELETED', `Plano de revendedor ID ${planId} foi deletado`, planId.toString(), 'high');
             const response = {
                 success: true,
                 message: 'Plano deletado com sucesso',

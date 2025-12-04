@@ -43,13 +43,10 @@ export class ReinstallController {
         return
       }
 
-      // Aqui seria implementada a lógica de reinicialização da CMS
-      // Por enquanto, apenas simulamos o processo
-
       Logger.info(`Iniciando reinicialização da CMS ${cmsId} para servidor ${server.id}`)
 
-      // Simulação do processo de reinicialização
-      await new Promise(resolve => setTimeout(resolve, 5000))
+      // Instalar CMS usando o método otimizado (sem SSH)
+      await this.serverService.installCMS(server.id, cmsId)
 
       Logger.info(`CMS ${cmsId} reinstalada com sucesso no servidor ${server.id}`)
 
@@ -78,6 +75,7 @@ export class ReinstallController {
    */
   async reinstallDatabase(req: AuthRequest, res: Response): Promise<void> {
     try {
+      const { sqlFile } = req.body
       const userId = req.user!.id
 
       // Buscar servidor do usuário
@@ -95,8 +93,31 @@ export class ReinstallController {
       // Parar emulador antes da reinicialização
       await this.emulatorService.stopEmulator(server.id)
 
-      // Simulação do processo de reinicialização do banco
-      await new Promise(resolve => setTimeout(resolve, 8000))
+      // Caminho do arquivo SQL (se fornecido)
+      let sqlFilePath: string | undefined
+      if (sqlFile) {
+        // Verificar se é um caminho relativo ou absoluto
+        if (sqlFile.startsWith('/')) {
+          sqlFilePath = sqlFile
+        } else {
+          sqlFilePath = `./uploads/database-releases/${sqlFile}`
+        }
+
+        // Verificar se o arquivo existe
+        const fs = require('fs').promises
+        try {
+          await fs.access(sqlFilePath)
+        } catch (error) {
+          res.status(400).json({
+            success: false,
+            message: `Arquivo SQL não encontrado: ${sqlFilePath}`
+          })
+          return
+        }
+      }
+
+      // Reinicializar banco de dados usando método otimizado
+      await this.serverService.reinstallUserDatabase(server.usuario, sqlFilePath)
 
       // Reiniciar emulador após a reinicialização
       await this.emulatorService.startEmulator(server.id)
@@ -108,6 +129,8 @@ export class ReinstallController {
         message: 'Banco de dados reinstalado com sucesso',
         data: {
           server_id: server.id,
+          database_name: `${server.usuario}_h`,
+          sql_file: sqlFile || null,
           status: 'completed'
         }
       }

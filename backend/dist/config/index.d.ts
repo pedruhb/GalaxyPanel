@@ -78,6 +78,7 @@ export interface AppConfig {
 }
 declare const config: AppConfig;
 export declare const databaseConfig: DatabaseConfig;
+export declare const rootDatabaseConfig: DatabaseConfig;
 export { config };
 export default config;
 //# sourceMappingURL=index.d.ts.map

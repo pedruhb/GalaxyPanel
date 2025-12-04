@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.config = exports.databaseConfig = void 0;
+exports.config = exports.rootDatabaseConfig = exports.databaseConfig = void 0;
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const config = {
@@ -58,6 +58,15 @@ exports.databaseConfig = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'galaxypanel',
+    connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
+};
+// Configuração para conexão root (acesso a todos os bancos)
+exports.rootDatabaseConfig = {
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT || '3306'),
+    user: process.env.DB_ROOT_USER || 'root',
+    password: process.env.DB_ROOT_PASSWORD || '',
+    database: undefined, // Sem banco padrão - usaremos USE dinamicamente
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
 };
 exports.default = config;

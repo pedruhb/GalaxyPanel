@@ -52,16 +52,30 @@ class Database {
         }
         return this.pool;
     }
-    async query(sql, params) {
+    async query(sql, params, database) {
         const pool = this.getPool();
+        let connection = null;
         try {
-            const [rows] = await pool.execute(sql, params);
+            connection = await pool.getConnection();
+            // Se especificar um banco de dados, use-o
+            if (database) {
+                await connection.query(`USE \`${database}\``);
+            }
+            const [rows] = await connection.execute(sql, params);
             return rows;
         }
         catch (error) {
             console.error('Database query error:', error);
             throw error;
         }
+        finally {
+            if (connection) {
+                connection.release();
+            }
+        }
+    }
+    async queryOnDatabase(database, sql, params) {
+        return this.query(sql, params, database);
     }
     async transaction(callback) {
         const pool = this.getPool();

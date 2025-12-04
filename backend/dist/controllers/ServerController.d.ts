@@ -5,6 +5,7 @@ export declare class ServerController {
     private resellerService;
     private userService;
     private auditService;
+    private logService;
     private hestiaCPService;
     constructor();
     /**
