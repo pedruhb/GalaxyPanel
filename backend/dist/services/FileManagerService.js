@@ -306,7 +306,7 @@ class FileManagerService {
             // Por enquanto, retornamos conteúdo simulado
             const content = `<?php
 // Arquivo: ${filePath}
-// Servidor: ${server.hotel_nome}
+// Servidor: ${server.hotel_name}
 // Este é um arquivo de exemplo
 echo "Hello World!";
 ?>`;

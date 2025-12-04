@@ -1,3 +1,4 @@
+import { UserBadge } from '@/types';
 export interface Badge {
     id: number;
     user_id?: number;
@@ -9,16 +10,6 @@ export interface Badge {
     created_by?: number;
     created_at: Date;
     updated_at?: Date;
-}
-export interface UserBadge {
-    id: number;
-    user_id: number;
-    badge_code: string;
-    badge_image?: string;
-    assigned_by: number;
-    assigned_at: Date;
-    expires_at?: Date;
-    is_permanent: boolean;
 }
 export interface CreateBadgeRequest {
     code?: string;

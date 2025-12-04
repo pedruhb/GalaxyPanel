@@ -7,7 +7,7 @@ exports.badgeUpload = exports.UserApiController = void 0;
 const ApiKeyService_1 = require("../services/ApiKeyService");
 const EmulatorService_1 = require("../services/EmulatorService");
 const BadgeService_1 = require("../services/BadgeService");
-const ServerService_1 = require("../services/ServerService");
+const ServerService_1 = require("@/services/ServerService");
 const ResellerService_1 = require("../services/ResellerService");
 const BackupService_1 = require("../services/BackupService");
 const HotelLogsService_1 = require("../services/HotelLogsService");
@@ -148,6 +148,7 @@ class UserApiController {
                     success: false,
                     message: 'Nome da API key é obrigatório'
                 });
+                return;
             }
             const apiKey = await this.apiKeyService.createApiKey(userId, request);
             const response = {
@@ -381,7 +382,8 @@ class UserApiController {
                     message: 'Servidor não encontrado'
                 });
             }
-            const status = await this.emulatorService.getStatus(server.id);
+            const emulatorInstance = await this.emulatorService.findByServerId(server.id);
+            const status = emulatorInstance ? await this.emulatorService.getStatus(emulatorInstance) : 'not_found';
             const response = {
                 success: true,
                 data: {
@@ -542,10 +544,11 @@ class UserApiController {
                 servers = await this.serverService.getServersByReseller(currentUser.id, page, limit, status);
             }
             else {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
+                return;
             }
             const response = {
                 success: true,
@@ -577,7 +580,7 @@ class UserApiController {
             const { id } = req.params;
             const serverId = parseInt(id);
             if (isNaN(serverId)) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'ID do servidor inválido'
                 });
@@ -592,7 +595,7 @@ class UserApiController {
             }
             // Verificar permissões
             if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -643,14 +646,14 @@ class UserApiController {
             else if (currentUser.role === 'admin') {
                 finalDonoTipo = dono_tipo || 'admin';
                 if (finalDonoTipo === 'reseller' && !finalResellerId) {
-                    return res.status(400).json({
+                    res.status(400).json({
                         success: false,
                         message: 'ID do revendedor obrigatório para servidores de revendedor'
                     });
                 }
             }
             else {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -666,7 +669,7 @@ class UserApiController {
                         reasons.push('limite de espaço em disco');
                     if (limits.remaining_memory <= 0)
                         reasons.push('limite de RAM');
-                    return res.status(409).json({
+                    res.status(409).json({
                         success: false,
                         message: `Limite${reasons.length > 1 ? 's' : ''} atingido${reasons.length > 1 ? 's' : ''}: ${reasons.join(', ')}`,
                         limits: {
@@ -698,7 +701,7 @@ class UserApiController {
         catch (error) {
             logger_1.Logger.error('Erro ao criar servidor:', error);
             if (error.message?.includes('já existe')) {
-                return res.status(409).json({
+                res.status(409).json({
                     success: false,
                     message: error.message
                 });
@@ -717,7 +720,7 @@ class UserApiController {
             const { id } = req.params;
             const serverId = parseInt(id);
             if (isNaN(serverId)) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'ID do servidor inválido'
                 });
@@ -732,7 +735,7 @@ class UserApiController {
                 });
             }
             if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -761,7 +764,7 @@ class UserApiController {
             const { id } = req.params;
             const serverId = parseInt(id);
             if (isNaN(serverId)) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'ID do servidor inválido'
                 });
@@ -776,7 +779,7 @@ class UserApiController {
                 });
             }
             if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -805,7 +808,7 @@ class UserApiController {
             const { id } = req.params;
             const serverId = parseInt(id);
             if (isNaN(serverId)) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'ID do servidor inválido'
                 });
@@ -820,7 +823,7 @@ class UserApiController {
                 });
             }
             if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -849,7 +852,7 @@ class UserApiController {
             const currentUser = req.user;
             // Apenas admins podem listar revendedores
             if (currentUser.role !== 'admin') {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -914,14 +917,14 @@ class UserApiController {
             const currentUser = req.user;
             // Validações
             if (!title || !content || !type || !target) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'Dados obrigatórios não fornecidos'
                 });
             }
             // Apenas admins podem enviar mensagens
             if (currentUser.role !== 'admin') {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -957,7 +960,7 @@ class UserApiController {
             const currentUser = req.user;
             // Apenas admins podem ver estatísticas completas
             if (currentUser.role !== 'admin') {
-                return res.status(403).json({
+                res.status(403).json({
                     success: false,
                     message: 'Acesso negado'
                 });
@@ -1040,7 +1043,7 @@ class UserApiController {
                     message: 'Servidor não encontrado'
                 });
             }
-            const success = await this.badgeService.delete(server.id, code);
+            const success = await this.badgeService.deleteBadge(server.id, code);
             if (!success) {
                 res.status(404).json({
                     success: false,

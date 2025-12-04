@@ -72,8 +72,8 @@ export class MessageController {
         adminId,
         'MESSAGE_CREATED',
         `Criada nova mensagem: "${title.trim()}" para ${target}`,
-        message.id.toString(),
-        'medium'
+        message.id,
+        undefined
       )
 
       const response: ApiResponse = {
@@ -128,8 +128,8 @@ export class MessageController {
         req.user!.id,
         'MESSAGE_UPDATED',
         `Mensagem "${message.title}" foi atualizada`,
-        message.id.toString(),
-        'medium'
+        message.id,
+        undefined
       )
 
       const response: ApiResponse = {
@@ -182,8 +182,8 @@ export class MessageController {
           (req as any).user!.id,
           'MESSAGE_DELETED',
           `Mensagem "${messageToDelete.title}" foi excluída`,
-          messageId.toString(),
-          'high'
+          messageId,
+          undefined
         )
       }
 

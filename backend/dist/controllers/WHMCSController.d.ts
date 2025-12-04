@@ -4,7 +4,7 @@ export declare class WHMCSController {
     private resellerService;
     private serverService;
     constructor();
-    authenticateAPI(req: Request, res: Response, next: Function): Promise<Response<any, Record<string, any>>>;
+    authenticateAPI(req: Request, res: Response, next: Function): Promise<void>;
     createAccount(req: Request, res: Response): Promise<void>;
     suspendAccount(req: Request, res: Response): Promise<void>;
     unsuspendAccount(req: Request, res: Response): Promise<void>;

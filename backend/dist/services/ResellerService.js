@@ -244,12 +244,13 @@ class ResellerService {
             const newPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [planId]);
             return {
                 id: newPlan[0].id,
-                name: newPlan[0].name,
+                nome: newPlan[0].name,
+                espaco: newPlan[0].max_disk_space,
+                memoria_ram: 0, // Campo não usado nos planos de revendedor
+                max_servidores: newPlan[0].max_hotels,
+                status: Boolean(newPlan[0].is_active) ? 'ativo' : 'inativo',
                 description: newPlan[0].description,
-                max_hotels: newPlan[0].max_hotels,
-                max_disk_space: newPlan[0].max_disk_space,
                 price: newPlan[0].price,
-                is_active: Boolean(newPlan[0].is_active),
                 created_at: new Date(newPlan[0].created_at),
                 updated_at: new Date(newPlan[0].updated_at)
             };
@@ -309,12 +310,13 @@ class ResellerService {
             const updatedPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
             return {
                 id: updatedPlan[0].id,
-                name: updatedPlan[0].name,
+                nome: updatedPlan[0].name,
+                espaco: updatedPlan[0].max_disk_space,
+                memoria_ram: 0, // Campo não usado nos planos de revendedor
+                max_servidores: updatedPlan[0].max_hotels,
+                status: Boolean(updatedPlan[0].is_active) ? 'ativo' : 'inativo',
                 description: updatedPlan[0].description,
-                max_hotels: updatedPlan[0].max_hotels,
-                max_disk_space: updatedPlan[0].max_disk_space,
                 price: updatedPlan[0].price,
-                is_active: Boolean(updatedPlan[0].is_active),
                 created_at: new Date(updatedPlan[0].created_at),
                 updated_at: new Date(updatedPlan[0].updated_at)
             };
@@ -378,6 +380,7 @@ class ResellerService {
                 username: row.username,
                 email: row.email,
                 plan_id: row.plan_id,
+                user_id: row.user_id || row.created_by || 1,
                 plan: {
                     id: row.plan_id,
                     nome: row.plan_name,
@@ -439,6 +442,7 @@ class ResellerService {
                 username: row.username,
                 email: row.email,
                 plan_id: row.plan_id,
+                user_id: row.user_id || row.created_by || 1,
                 plan: {
                     id: row.plan_id,
                     nome: row.plan_name,
@@ -492,6 +496,7 @@ class ResellerService {
                 username: row.username,
                 email: row.email,
                 plan_id: row.plan_id,
+                user_id: row.user_id || row.created_by || 1,
                 used_hotels: row.used_hotels,
                 used_disk_space: row.used_disk_space,
                 used_memory: row.used_memory || 0,
@@ -543,6 +548,7 @@ class ResellerService {
                 username: row.username,
                 email: row.email,
                 plan_id: row.plan_id,
+                user_id: row.user_id || row.created_by || 1,
                 plan: {
                     id: row.plan_id,
                     nome: row.plan_name,
@@ -921,6 +927,7 @@ class ResellerService {
                 username: account.username,
                 email: account.email,
                 plan_id: account.plan_id,
+                user_id: account.user_id || account.created_by || 1,
                 plan: {
                     id: account.plan_id,
                     nome: account.plan_name,

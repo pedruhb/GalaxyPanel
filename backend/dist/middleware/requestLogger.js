@@ -222,7 +222,7 @@ const attackDetection = (req, res, next) => {
                 userAgent: req.get('User-Agent'),
                 pattern: pattern.toString()
             });
-            return res.status(403).json({
+            res.status(403).json({
                 success: false,
                 message: 'Request blocked for security reasons',
                 error: 'SUSPICIOUS_REQUEST'

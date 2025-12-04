@@ -56,10 +56,11 @@ class AdminApiKeyController {
         try {
             const { name, permissions } = req.body;
             if (!name) {
-                return res.status(400).json({
+                res.status(400).json({
                     success: false,
                     message: 'Nome é obrigatório'
                 });
+                return;
             }
             // Gerar chave API única
             const apiKey = this.generateApiKey();

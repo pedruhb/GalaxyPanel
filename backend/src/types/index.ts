@@ -17,36 +17,32 @@ export interface AuthRequest extends Request {
 
 export interface Server {
   id: number
-  client_email: string
-  username: string
-  password: string
-  is_suspended: boolean
-  plan_id: number
+  cliente_email: string
+  usuario: string
+  senha: string
+  bloqueado: boolean
+  plano: number
   hotel_name: string
   hotel_url: string
-  cms_type: 'cosmic' | 'brain'
-  tcp_port: number
-  mus_port: number
-  nitro_port: number
-  porta_tcp?: number
-  porta_mus?: number
-  porta_nitro?: number
+  cms: string
+  porta_tcp: number
+  porta_mus: number
+  porta_nitro: number
   dono_tipo?: 'admin' | 'reseller'
   reseller_id?: number
   status?: 'active' | 'suspended' | 'pending' | 'terminated'
   created_at: Date
   updated_at: Date
   data_criacao?: Date
-  cms?: any
-  domain?: string
-  // campos de compatibilidade
-  usuario?: string
-  cliente_email?: string
-  senha?: string
-  plano?: any
-  hotel_nome?: string
-  bloqueado?: boolean
-  memoria_ram_emulador?: number
+  cms_type?: 'cosmic' | 'brain'
+  tcp_port?: number
+  mus_port?: number
+  nitro_port?: number
+  plan_id?: number
+  client_email?: string
+  username?: string
+  password?: string
+  is_suspended?: boolean
 }
 
 export interface Plan {
@@ -83,29 +79,7 @@ export interface User {
   updated_at?: Date
 }
 
-export interface CMS {
-  id: number
-  tipo: 'cosmic' | 'brain'
-  nome: string
-  name?: string
-  nome_arquivo: string
-  versao?: string
-  tamanho: string
-  data_upload: Date
-  status: 'ativo' | 'inativo'
-  is_default?: boolean
-  print1?: string
-  print2?: string
-  print3?: string
-  plano_minimo: number
-  arquivo_path: string
-  config_path: string
-  config_content: string
-  is_active: boolean
-  run_composer_install?: boolean
-  created_at: Date
-  updated_at: Date
-}
+// CMS interface movida para models/CMS.ts para evitar duplicação
 
 export interface EmulatorConfig {
   database: {

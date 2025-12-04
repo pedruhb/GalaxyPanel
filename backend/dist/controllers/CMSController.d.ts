@@ -29,6 +29,10 @@ export declare class CMSController {
      */
     setDefault(req: Request, res: Response): Promise<void>;
     /**
+     * Download de arquivo CMS
+     */
+    download(req: Request, res: Response): Promise<void>;
+    /**
      * Upload de arquivo CMS (middleware)
      */
     uploadFile(): import("express").RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>;

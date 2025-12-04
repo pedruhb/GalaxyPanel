@@ -299,6 +299,10 @@ export declare class HestiaCPService {
         domain: string;
         message?: string;
     }>;
+    /**
+     * Deletar conta de usuário no HestiaCP
+     */
+    deleteAccount(username: string): Promise<boolean>;
 }
 export {};
 //# sourceMappingURL=HestiaCPService.d.ts.map

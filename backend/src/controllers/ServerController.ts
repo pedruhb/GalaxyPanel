@@ -359,7 +359,7 @@ export class ServerController {
       await this.logService.logAdminAction(
         req.user!.id,
         'SERVER_DOMAIN_CHANGED',
-        `Domínio do servidor "${server.hotel_name || server.hotel_nome}" alterado para "${cleanDomain}"`,
+        `Domínio do servidor "${server.hotel_name}" alterado para "${cleanDomain}"`,
         server.id
       )
 
@@ -412,7 +412,7 @@ export class ServerController {
       await this.logService.logAdminAction(
         (req as any).user.id,
         'SERVER_UPDATED',
-        `Servidor "${server.hotel_name || server.hotel_nome}" foi atualizado`,
+        `Servidor "${server.hotel_name}" foi atualizado`,
         server.id
       )
 
@@ -466,7 +466,7 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_DELETED',
-          `Servidor "${serverToDelete.hotel_name || serverToDelete.hotel_nome}" foi removido`,
+          `Servidor "${serverToDelete.hotel_name}" foi removido`,
           serverId
         )
       }
@@ -520,7 +520,7 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_SUSPENDED',
-          `Servidor "${serverToSuspend.hotel_name || serverToSuspend.hotel_nome}" foi suspenso`,
+          `Servidor "${serverToSuspend.hotel_name}" foi suspenso`,
           serverId
         )
       }
@@ -574,7 +574,7 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_UNSUSPENDED',
-          `Servidor "${serverToUnsuspend.hotel_name || serverToUnsuspend.hotel_nome}" foi reativado`,
+          `Servidor "${serverToUnsuspend.hotel_name}" foi reativado`,
           serverId
         )
       }
@@ -628,7 +628,7 @@ export class ServerController {
         await this.logService.logAdminAction(
           (req as any).user.id,
           'SERVER_RESTARTED',
-          `Servidor "${serverToRestart.hotel_name || serverToRestart.hotel_nome}" foi reiniciado`,
+          `Servidor "${serverToRestart.hotel_name}" foi reiniciado`,
           serverId
         )
       }

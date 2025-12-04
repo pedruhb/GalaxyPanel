@@ -8,7 +8,7 @@ export declare class AdminApiKeyController {
     /**
      * Cria uma nova chave API para admin
      */
-    store(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    store(req: Request, res: Response): Promise<void>;
     /**
      * Regenera a chave API principal do admin
      */

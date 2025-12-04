@@ -352,8 +352,8 @@ export class PlanController {
         adminId,
         'PLAN_DELETED',
         `Plano ID ${id} foi excluído`,
-        id.toString(),
-        'high'
+        parseInt(id),
+        undefined
       )
 
       const response: ApiResponse = {

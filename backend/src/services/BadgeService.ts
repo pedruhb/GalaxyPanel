@@ -1,5 +1,6 @@
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
+import { UserBadge } from '@/types'
 import { LogService } from './LogService'
 import { ServerService } from './ServerService'
 import mysql from 'mysql2/promise'
@@ -20,16 +21,7 @@ export interface Badge {
   updated_at?: Date
 }
 
-export interface UserBadge {
-  id: number
-  user_id: number
-  badge_code: string
-  badge_image?: string
-  assigned_by: number
-  assigned_at: Date
-  expires_at?: Date
-  is_permanent: boolean
-}
+// Using UserBadge from types/index.ts
 
 export interface CreateBadgeRequest {
   code?: string
@@ -699,7 +691,7 @@ export class BadgeService {
         id: row.id,
         user_id: row.user_id,
         badge_code: row.badge_code,
-        badge_name: row.badge_name,
+        badge_name: row.badge_name || row.name,
         badge_description: row.badge_description,
         badge_image: row.badge_image,
         assigned_by: row.assigned_by,
@@ -736,7 +728,7 @@ export class BadgeService {
         id: row.id,
         user_id: row.user_id,
         badge_code: row.badge_code,
-        badge_name: row.badge_name,
+        badge_name: row.badge_name || row.name,
         badge_description: row.badge_description,
         badge_image: row.badge_image,
         assigned_by: row.assigned_by,
@@ -773,7 +765,7 @@ export class BadgeService {
         id: row.id,
         user_id: row.user_id,
         badge_code: row.badge_code,
-        badge_name: row.badge_name,
+        badge_name: row.badge_name || row.name,
         badge_description: row.badge_description,
         badge_image: row.badge_image,
         assigned_by: row.assigned_by,

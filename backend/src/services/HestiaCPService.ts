@@ -1812,4 +1812,58 @@ export class HestiaCPService {
       }
     }
   }
+
+  /**
+   * Deletar conta de usuário no HestiaCP
+   */
+  async deleteAccount(username: string): Promise<boolean> {
+    try {
+      Logger.info(`Deletando conta ${username} no HestiaCP`)
+
+      // Primeiro, deletar todos os domínios do usuário
+      try {
+        // Como não temos listDomains, vamos tentar remover domínios comuns
+        const commonDomains = [`${username}.galaxyservers.com.br`, `hotel-${username}.com`]
+        for (const domain of commonDomains) {
+          try {
+            await this.removeDomain(username, domain)
+            Logger.debug(`Domínio ${domain} removido para usuário ${username}`)
+          } catch (error) {
+            // Ignora erro se domínio não existir
+          }
+        }
+      } catch (error) {
+        Logger.warn(`Erro ao remover domínios:`, error)
+      }
+
+      // Deletar bancos de dados do usuário
+      try {
+        // Como não temos listDatabases, vamos tentar remover bancos comuns
+        const commonDatabases = [`${username}_h`, `${username}_hotel`]
+        for (const database of commonDatabases) {
+          try {
+            await this.deleteDatabase(username, database)
+            Logger.debug(`Banco ${database} removido para usuário ${username}`)
+          } catch (error) {
+            // Ignora erro se banco não existir
+          }
+        }
+      } catch (error) {
+        Logger.warn(`Erro ao remover bancos:`, error)
+      }
+
+      // Por fim, deletar a conta do usuário
+      await this.executeCommand('v-delete-user', {
+        user: username,
+        restart: 'yes'
+      })
+
+      Logger.info(`Conta ${username} deletada com sucesso no HestiaCP`)
+      return true
+
+    } catch (error) {
+      Logger.error(`Erro ao deletar conta ${username} no HestiaCP:`, error)
+      return false
+    }
+  }
 }

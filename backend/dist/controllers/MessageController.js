@@ -58,7 +58,7 @@ class MessageController {
                 created_by: adminId
             });
             // Registrar log de auditoria
-            await this.logService.logAdminAction(adminId, 'MESSAGE_CREATED', `Criada nova mensagem: "${title.trim()}" para ${target}`, message.id.toString(), 'medium');
+            await this.logService.logAdminAction(adminId, 'MESSAGE_CREATED', `Criada nova mensagem: "${title.trim()}" para ${target}`, message.id, undefined);
             const response = {
                 success: true,
                 message: 'Mensagem criada com sucesso',
@@ -102,7 +102,7 @@ class MessageController {
                 return;
             }
             // Registrar log de auditoria
-            await this.logService.logAdminAction(req.user.id, 'MESSAGE_UPDATED', `Mensagem "${message.title}" foi atualizada`, message.id.toString(), 'medium');
+            await this.logService.logAdminAction(req.user.id, 'MESSAGE_UPDATED', `Mensagem "${message.title}" foi atualizada`, message.id, undefined);
             const response = {
                 success: true,
                 message: 'Mensagem atualizada com sucesso',
@@ -143,7 +143,7 @@ class MessageController {
             }
             // Registrar log de auditoria
             if (messageToDelete) {
-                await this.logService.logAdminAction(req.user.id, 'MESSAGE_DELETED', `Mensagem "${messageToDelete.title}" foi excluída`, messageId.toString(), 'high');
+                await this.logService.logAdminAction(req.user.id, 'MESSAGE_DELETED', `Mensagem "${messageToDelete.title}" foi excluída`, messageId, undefined);
             }
             const response = {
                 success: true,

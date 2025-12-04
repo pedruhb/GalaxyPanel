@@ -48,22 +48,22 @@ router.delete('/backups/:id', backupController.destroy.bind(backupController));
 router.get('/backups/settings', backupController.getSettings.bind(backupController));
 router.put('/backups/settings', backupController.updateSettings.bind(backupController));
 // ===== ESTATÍSTICAS E DASHBOARD =====
-router.get('/stats', adminStatsController.stats.bind(adminStatsController));
-router.get('/recent-hotels', adminStatsController.recentHotels.bind(adminStatsController));
-router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsController));
+router.get('/stats', auth_1.requireAdmin, adminStatsController.stats.bind(adminStatsController));
+router.get('/recent-hotels', auth_1.requireAdmin, adminStatsController.recentHotels.bind(adminStatsController));
+router.get('/recent-logs', auth_1.requireAdmin, adminStatsController.recentLogs.bind(adminStatsController));
 // ===== GERENCIAMENTO DE API KEYS =====
-router.get('/api-keys', adminApiKeyController.index.bind(adminApiKeyController));
-router.post('/api-keys', adminApiKeyController.store.bind(adminApiKeyController));
-router.post('/api-keys/regenerate', adminApiKeyController.regenerate.bind(adminApiKeyController));
+router.get('/api-keys', auth_1.requireAdmin, adminApiKeyController.index.bind(adminApiKeyController));
+router.post('/api-keys', auth_1.requireAdmin, adminApiKeyController.store.bind(adminApiKeyController));
+router.post('/api-keys/regenerate', auth_1.requireAdmin, adminApiKeyController.regenerate.bind(adminApiKeyController));
 // ===== GERENCIAMENTO DE PLANOS DE REVENDEDORES =====
-router.get('/resellers/plans', resellerController.getAllPlans.bind(resellerController));
-router.post('/resellers/plans', resellerController.createPlan.bind(resellerController));
-router.put('/resellers/plans/:id', resellerController.updatePlan.bind(resellerController));
-router.delete('/resellers/plans/:id', resellerController.deletePlan.bind(resellerController));
+router.get('/resellers/plans', auth_1.requireAdmin, resellerController.getAllPlans.bind(resellerController));
+router.post('/resellers/plans', auth_1.requireAdmin, resellerController.createPlan.bind(resellerController));
+router.put('/resellers/plans/:id', auth_1.requireAdmin, resellerController.updatePlan.bind(resellerController));
+router.delete('/resellers/plans/:id', auth_1.requireAdmin, resellerController.deletePlan.bind(resellerController));
 // ===== GERENCIAMENTO DE CONTAS DE REVENDEDORES =====
-router.get('/resellers/accounts', resellerController.getAccounts.bind(resellerController));
-router.post('/resellers/accounts', resellerController.createAccount.bind(resellerController));
-router.put('/resellers/accounts/:id', resellerController.updateAccount.bind(resellerController));
-router.delete('/resellers/accounts/:id', resellerController.deleteAccount.bind(resellerController));
+router.get('/resellers/accounts', auth_1.requireAdmin, resellerController.getAccounts.bind(resellerController));
+router.post('/resellers/accounts', auth_1.requireAdmin, resellerController.createAccount.bind(resellerController));
+router.put('/resellers/accounts/:id', auth_1.requireAdmin, resellerController.updateAccount.bind(resellerController));
+router.delete('/resellers/accounts/:id', auth_1.requireAdmin, resellerController.deleteAccount.bind(resellerController));
 exports.default = router;
 //# sourceMappingURL=admin.js.map

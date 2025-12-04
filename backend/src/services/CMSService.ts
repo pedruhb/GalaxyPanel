@@ -102,9 +102,7 @@ export class CMSService {
       throw new CMSError('Invalid version format (expected: x.y.z)', CMSErrorType.VALIDATION)
     }
 
-    if (data.tipo && !['php', 'node', 'static'].includes(data.tipo.toLowerCase())) {
-      throw new CMSError('Invalid CMS type (must be: php, node, static)', CMSErrorType.VALIDATION)
-    }
+    // Tipo removido - CMS não tem mais campo tipo
 
     if (data.tamanho && !/^\d+\s*(MB|GB|KB)$/i.test(data.tamanho)) {
       throw new CMSError('Invalid size format (expected: 123 MB)', CMSErrorType.VALIDATION)
@@ -326,14 +324,12 @@ export class CMSService {
       const row = rows[0]
       return {
         id: row.id,
-        tipo: row.tipo,
         nome: row.nome,
         nome_arquivo: row.nome_arquivo,
         versao: row.versao || '1.0',
         tamanho: row.tamanho || '0 MB',
-        data_upload: row.data_upload || row.created_at,
         status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_default: Boolean(row.is_default),
+        is_active: Boolean(row.ativo),
         print1: row.print1,
         print2: row.print2,
         print3: row.print3,
@@ -342,7 +338,6 @@ export class CMSService {
         config_path: row.config_path,
         config_content: row.config_content,
         runComposerInstall: Boolean(row.run_composer_install),
-        ativo: Boolean(row.ativo),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }
@@ -405,14 +400,12 @@ export class CMSService {
 
       const cmsList = rows.map(row => ({
         id: row.id,
-        tipo: row.tipo,
         nome: row.nome,
         nome_arquivo: row.nome_arquivo,
         versao: row.versao || '1.0',
         tamanho: row.tamanho || '0 MB',
-        data_upload: row.data_upload || row.created_at,
         status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_default: Boolean(row.is_default),
+        is_active: Boolean(row.ativo),
         print1: row.print1,
         print2: row.print2,
         print3: row.print3,
@@ -421,7 +414,6 @@ export class CMSService {
         config_path: row.config_path,
         config_content: row.config_content,
         runComposerInstall: Boolean(row.run_composer_install),
-        ativo: Boolean(row.ativo),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }))
@@ -490,14 +482,12 @@ export class CMSService {
       const row = rows[0]
       return {
         id: row.id,
-        tipo: row.tipo,
         nome: row.nome,
         nome_arquivo: row.nome_arquivo,
         versao: row.versao || '1.0',
         tamanho: row.tamanho || '0 MB',
-        data_upload: row.data_upload || row.created_at,
         status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_default: Boolean(row.is_default),
+        is_active: Boolean(row.ativo),
         print1: row.print1,
         print2: row.print2,
         print3: row.print3,
@@ -506,7 +496,6 @@ export class CMSService {
         config_path: row.config_path,
         config_content: row.config_content,
         runComposerInstall: Boolean(row.run_composer_install),
-        ativo: Boolean(row.ativo),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }
@@ -556,7 +545,6 @@ export class CMSService {
       `
 
       const result = await this.db.query(sql, [
-        data.tipo,
         data.nome,
         data.nome_arquivo,
         data.versao || '1.0',
@@ -613,10 +601,7 @@ export class CMSService {
       const updateFields: string[] = []
       const updateValues: any[] = []
 
-      if (data.tipo !== undefined) {
-        updateFields.push('tipo = ?')
-        updateValues.push(data.tipo)
-      }
+      // Campo tipo removido
       if (data.nome !== undefined) {
         updateFields.push('nome = ?')
         updateValues.push(data.nome)
@@ -653,9 +638,9 @@ export class CMSService {
         updateFields.push('config_content = ?')
         updateValues.push(data.config_content)
       }
-      if (data.ativo !== undefined) {
-        updateFields.push('ativo = ?')
-        updateValues.push(data.ativo ? 1 : 0)
+      if (data.is_active !== undefined) {
+        updateFields.push('is_active = ?')
+        updateValues.push(data.is_active ? 1 : 0)
       }
       if (data.status !== undefined) {
         updateFields.push('status = ?')
@@ -768,11 +753,12 @@ export class CMSService {
 
       const cmsList = rows.map(row => ({
         id: row.id,
-        tipo: row.tipo,
         nome: row.nome,
         nome_arquivo: row.nome_arquivo,
         versao: row.versao || '1.0',
         tamanho: row.tamanho || '0 MB',
+        status: row.status || (row.ativo ? 'ativo' : 'inativo'),
+        is_active: Boolean(row.ativo),
         print1: row.print1,
         print2: row.print2,
         print3: row.print3,
@@ -781,7 +767,6 @@ export class CMSService {
         config_path: row.config_path,
         config_content: row.config_content,
         runComposerInstall: Boolean(row.run_composer_install),
-        ativo: Boolean(row.ativo),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }))

@@ -44,7 +44,6 @@ const util_1 = require("util");
 const database_1 = __importDefault(require("@/config/database"));
 const logger_1 = require("@/utils/logger");
 const LogService_1 = require("./LogService");
-const config_1 = require("@/config");
 const execAsync = (0, util_1.promisify)(child_process_1.exec);
 class AutoBackupService {
     constructor() {
@@ -74,10 +73,10 @@ class AutoBackupService {
             },
             destinations: {
                 local: true,
-                remote: config_1.config.backup?.remote || undefined
+                remote: undefined // Configurar via .env se necessário
             },
             compression: true,
-            encryption: config_1.config.backup?.encryption || { enabled: false }
+            encryption: { enabled: false }
         };
     }
     /**

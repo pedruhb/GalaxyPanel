@@ -500,19 +500,7 @@ class HotelDashboardService {
     async getRecentHotels(limit = 5) {
         try {
             // Buscar servidores criados recentemente na base administrativa
-            const rows = await this.serverService.db.query(`
-        SELECT
-          s.id,
-          s.usuario,
-          s.hotel_nome,
-          s.hotel_url,
-          s.cliente_email,
-          s.created_at as data_criacao
-        FROM servers s
-        WHERE s.hotel_nome IS NOT NULL AND s.hotel_url IS NOT NULL
-        ORDER BY s.created_at DESC
-        LIMIT ?
-      `, [limit]);
+            const rows = await this.serverService.getRecentServers(limit);
             return rows.map(row => ({
                 id: row.id,
                 usuario: row.usuario,

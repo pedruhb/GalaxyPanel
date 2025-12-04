@@ -55,20 +55,22 @@ class WHMCSController {
             const timestamp = req.headers['x-api-timestamp'];
             const signature = req.headers['x-api-signature'];
             if (!apiKey || !timestamp || !signature) {
-                return res.status(401).json({
+                res.status(401).json({
                     success: false,
                     message: 'Missing API authentication headers'
                 });
+                return;
             }
             // Verificar se a timestamp não é muito antiga (5 minutos de tolerância)
             const requestTime = parseInt(timestamp);
             const currentTime = Math.floor(Date.now() / 1000);
             const timeDiff = Math.abs(currentTime - requestTime);
             if (timeDiff > 300) { // 5 minutos
-                return res.status(401).json({
+                res.status(401).json({
                     success: false,
                     message: 'Request timestamp is too old'
                 });
+                return;
             }
             // Verificar assinatura HMAC
             const crypto = await Promise.resolve().then(() => __importStar(require('crypto')));
@@ -77,17 +79,19 @@ class WHMCSController {
                 .update(timestamp + req.method + req.path)
                 .digest('hex');
             if (signature !== expectedSignature) {
-                return res.status(401).json({
+                res.status(401).json({
                     success: false,
                     message: 'Invalid API signature'
                 });
+                return;
             }
             // Verificar API key
             if (apiKey !== (process.env.WHMCS_API_KEY || '')) {
-                return res.status(401).json({
+                res.status(401).json({
                     success: false,
                     message: 'Invalid API key'
                 });
+                return;
             }
             next();
         }
@@ -126,16 +130,7 @@ class WHMCSController {
                 username: accountData.username,
                 email: accountData.email,
                 password: password,
-                plan_id: plan.id,
-                created_by: 1, // Admin WHMCS
-                metadata: {
-                    whmcs_service_id: accountData.service_id,
-                    domain: accountData.domain,
-                    firstname: accountData.firstname,
-                    lastname: accountData.lastname,
-                    companyname: accountData.companyname,
-                    max_users: accountData.max_users
-                }
+                plan_id: plan.id
             }, 1);
             // Criar servidor automaticamente
             const server = await this.serverService.create({

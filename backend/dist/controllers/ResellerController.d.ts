@@ -51,5 +51,17 @@ export declare class ResellerController {
      * Listar todos os planos de revendedor (para admin)
      */
     getAllPlans(req: Request, res: Response): Promise<void>;
+    /**
+     * Criar novo plano de revendedor
+     */
+    createPlan(req: Request, res: Response): Promise<void>;
+    /**
+     * Atualizar plano de revendedor
+     */
+    updatePlan(req: Request, res: Response): Promise<void>;
+    /**
+     * Deletar plano de revendedor
+     */
+    deletePlan(req: Request, res: Response): Promise<void>;
 }
 //# sourceMappingURL=ResellerController.d.ts.map

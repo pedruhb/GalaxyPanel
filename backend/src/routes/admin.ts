@@ -6,14 +6,14 @@ import { BackupController } from '@/controllers/BackupController'
 import { AdminStatsController } from '@/controllers/AdminStatsController'
 import { AdminApiKeyController } from '@/controllers/AdminApiKeyController'
 import { ResellerController } from '@/controllers/ResellerController'
-import { authenticateToken, requirePermission } from '@/middleware/auth'
+import { authenticateToken, requirePermission, requireAdmin } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
 const router = Router()
 
 // Helper function to convert Request to AuthRequest
 function asAuthRequest(req: Request): AuthRequest {
-  return req as AuthRequest
+  return req as unknown as AuthRequest
 }
 const serverController = new ServerController()
 const authController = new AuthController()
@@ -58,25 +58,25 @@ router.get('/backups/settings', backupController.getSettings.bind(backupControll
 router.put('/backups/settings', backupController.updateSettings.bind(backupController))
 
 // ===== ESTATÍSTICAS E DASHBOARD =====
-router.get('/stats', adminStatsController.stats.bind(adminStatsController))
-router.get('/recent-hotels', adminStatsController.recentHotels.bind(adminStatsController))
-router.get('/recent-logs', adminStatsController.recentLogs.bind(adminStatsController))
+router.get('/stats', requireAdmin, adminStatsController.stats.bind(adminStatsController))
+router.get('/recent-hotels', requireAdmin, adminStatsController.recentHotels.bind(adminStatsController))
+router.get('/recent-logs', requireAdmin, adminStatsController.recentLogs.bind(adminStatsController))
 
 // ===== GERENCIAMENTO DE API KEYS =====
-router.get('/api-keys', adminApiKeyController.index.bind(adminApiKeyController))
-router.post('/api-keys', adminApiKeyController.store.bind(adminApiKeyController))
-router.post('/api-keys/regenerate', adminApiKeyController.regenerate.bind(adminApiKeyController))
+router.get('/api-keys', requireAdmin, adminApiKeyController.index.bind(adminApiKeyController))
+router.post('/api-keys', requireAdmin, adminApiKeyController.store.bind(adminApiKeyController))
+router.post('/api-keys/regenerate', requireAdmin, adminApiKeyController.regenerate.bind(adminApiKeyController))
 
 // ===== GERENCIAMENTO DE PLANOS DE REVENDEDORES =====
-router.get('/resellers/plans', resellerController.getAllPlans.bind(resellerController))
-router.post('/resellers/plans', resellerController.createPlan.bind(resellerController))
-router.put('/resellers/plans/:id', resellerController.updatePlan.bind(resellerController))
-router.delete('/resellers/plans/:id', resellerController.deletePlan.bind(resellerController))
+router.get('/resellers/plans', requireAdmin, resellerController.getAllPlans.bind(resellerController))
+router.post('/resellers/plans', requireAdmin, resellerController.createPlan.bind(resellerController))
+router.put('/resellers/plans/:id', requireAdmin, resellerController.updatePlan.bind(resellerController))
+router.delete('/resellers/plans/:id', requireAdmin, resellerController.deletePlan.bind(resellerController))
 
 // ===== GERENCIAMENTO DE CONTAS DE REVENDEDORES =====
-router.get('/resellers/accounts', resellerController.getAccounts.bind(resellerController))
-router.post('/resellers/accounts', resellerController.createAccount.bind(resellerController))
-router.put('/resellers/accounts/:id', resellerController.updateAccount.bind(resellerController))
-router.delete('/resellers/accounts/:id', resellerController.deleteAccount.bind(resellerController))
+router.get('/resellers/accounts', requireAdmin, resellerController.getAccounts.bind(resellerController))
+router.post('/resellers/accounts', requireAdmin, resellerController.createAccount.bind(resellerController))
+router.put('/resellers/accounts/:id', requireAdmin, resellerController.updateAccount.bind(resellerController))
+router.delete('/resellers/accounts/:id', requireAdmin, resellerController.deleteAccount.bind(resellerController))
 
 export default router

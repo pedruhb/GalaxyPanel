@@ -17,6 +17,9 @@ router.get('/search', cmsController.findByTypeAndPlan.bind(cmsController))
 // Busca CMS por ID
 router.get('/:id', cmsController.show.bind(cmsController))
 
+// Download de arquivo CMS
+router.get('/:id/download', cmsController.download.bind(cmsController))
+
 // Cria nova CMS
 router.post('/', cmsController.uploadFile(), cmsController.store.bind(cmsController))
 

@@ -98,7 +98,8 @@ export class FileService implements IFileService {
 
   async fileExists(filePath: string): Promise<boolean> {
     try {
-      await access(filePath)
+      const fs = await import('fs/promises')
+      await fs.access(filePath)
       return true
     } catch {
       return false
@@ -115,7 +116,8 @@ export class FileService implements IFileService {
       // Garante que o diretório de destino existe
       await mkdir(path.dirname(destination), { recursive: true })
 
-      await copyFile(source, destination)
+      const fs = await import('fs/promises')
+      await fs.copyFile(source, destination)
       Logger.info(`Arquivo copiado de ${source} para ${destination}`)
       return true
     } catch (error) {
@@ -129,7 +131,8 @@ export class FileService implements IFileService {
    */
   async exists(filePath: string): Promise<boolean> {
     try {
-      await access(filePath, constants.F_OK)
+      const fs = await import('fs/promises')
+      await fs.access(filePath)
       return true
     } catch {
       return false

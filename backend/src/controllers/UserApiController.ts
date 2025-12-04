@@ -2,7 +2,7 @@ import { Request, Response } from 'express'
 import { ApiKeyService, CreateApiKeyRequest, UpdateApiKeyRequest } from '../services/ApiKeyService'
 import { EmulatorService } from '../services/EmulatorService'
 import { BadgeService } from '../services/BadgeService'
-import { ServerService } from '../services/ServerService'
+import { ServerService } from '@/services/ServerService'
 import { ResellerService } from '../services/ResellerService'
 import { BackupService } from '../services/BackupService'
 import { HotelLogsService, HotelLogFilters } from '../services/HotelLogsService'
@@ -171,6 +171,7 @@ export class UserApiController {
           success: false,
           message: 'Nome da API key é obrigatório'
         })
+        return
       }
 
       const apiKey = await this.apiKeyService.createApiKey(userId, request)
@@ -433,7 +434,8 @@ export class UserApiController {
         })
       }
 
-      const status = await this.emulatorService.getStatus(server.id)
+      const emulatorInstance = await this.emulatorService.findByServerId(server.id)
+      const status = emulatorInstance ? await this.emulatorService.getStatus(emulatorInstance) : 'not_found'
 
       const response: ApiResponse = {
         success: true,
@@ -618,10 +620,11 @@ export class UserApiController {
         // Se for revendedor, só pode ver seus próprios servidores
         servers = await this.serverService.getServersByReseller(currentUser.id, page, limit, status)
       } else {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
+        return
       }
 
       const response: ApiResponse = {
@@ -656,7 +659,7 @@ export class UserApiController {
       const serverId = parseInt(id)
 
       if (isNaN(serverId)) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           message: 'ID do servidor inválido'
         })
@@ -674,7 +677,7 @@ export class UserApiController {
 
       // Verificar permissões
       if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -729,13 +732,13 @@ export class UserApiController {
       } else if (currentUser.role === 'admin') {
         finalDonoTipo = dono_tipo || 'admin'
         if (finalDonoTipo === 'reseller' && !finalResellerId) {
-          return res.status(400).json({
+          res.status(400).json({
             success: false,
             message: 'ID do revendedor obrigatório para servidores de revendedor'
           })
         }
       } else {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -750,7 +753,7 @@ export class UserApiController {
           if (limits.remaining_disk_space <= 0) reasons.push('limite de espaço em disco')
           if (limits.remaining_memory <= 0) reasons.push('limite de RAM')
 
-          return res.status(409).json({
+          res.status(409).json({
             success: false,
             message: `Limite${reasons.length > 1 ? 's' : ''} atingido${reasons.length > 1 ? 's' : ''}: ${reasons.join(', ')}`,
             limits: {
@@ -786,7 +789,7 @@ export class UserApiController {
       Logger.error('Erro ao criar servidor:', error)
 
       if (error.message?.includes('já existe')) {
-        return res.status(409).json({
+        res.status(409).json({
           success: false,
           message: error.message
         })
@@ -808,7 +811,7 @@ export class UserApiController {
       const serverId = parseInt(id)
 
       if (isNaN(serverId)) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           message: 'ID do servidor inválido'
         })
@@ -826,7 +829,7 @@ export class UserApiController {
       }
 
       if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -859,7 +862,7 @@ export class UserApiController {
       const serverId = parseInt(id)
 
       if (isNaN(serverId)) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           message: 'ID do servidor inválido'
         })
@@ -877,7 +880,7 @@ export class UserApiController {
       }
 
       if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -910,7 +913,7 @@ export class UserApiController {
       const serverId = parseInt(id)
 
       if (isNaN(serverId)) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           message: 'ID do servidor inválido'
         })
@@ -928,7 +931,7 @@ export class UserApiController {
       }
 
       if (currentUser.role === 'reseller' && server.reseller_id !== currentUser.id) {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -962,7 +965,7 @@ export class UserApiController {
 
       // Apenas admins podem listar revendedores
       if (currentUser.role !== 'admin') {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -1036,7 +1039,7 @@ export class UserApiController {
 
       // Validações
       if (!title || !content || !type || !target) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           message: 'Dados obrigatórios não fornecidos'
         })
@@ -1044,7 +1047,7 @@ export class UserApiController {
 
       // Apenas admins podem enviar mensagens
       if (currentUser.role !== 'admin') {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -1085,7 +1088,7 @@ export class UserApiController {
 
       // Apenas admins podem ver estatísticas completas
       if (currentUser.role !== 'admin') {
-        return res.status(403).json({
+        res.status(403).json({
           success: false,
           message: 'Acesso negado'
         })
@@ -1184,7 +1187,7 @@ export class UserApiController {
         })
       }
 
-      const success = await this.badgeService.delete(server.id, code)
+      const success = await this.badgeService.deleteBadge(server.id, code)
 
       if (!success) {
         res.status(404).json({

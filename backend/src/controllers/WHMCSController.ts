@@ -36,10 +36,11 @@ export class WHMCSController {
       const signature = req.headers['x-api-signature'] as string
 
       if (!apiKey || !timestamp || !signature) {
-        return res.status(401).json({
+        res.status(401).json({
           success: false,
           message: 'Missing API authentication headers'
         })
+        return
       }
 
       // Verificar se a timestamp não é muito antiga (5 minutos de tolerância)
@@ -48,10 +49,11 @@ export class WHMCSController {
       const timeDiff = Math.abs(currentTime - requestTime)
 
       if (timeDiff > 300) { // 5 minutos
-        return res.status(401).json({
+        res.status(401).json({
           success: false,
           message: 'Request timestamp is too old'
         })
+        return
       }
 
       // Verificar assinatura HMAC
@@ -62,18 +64,20 @@ export class WHMCSController {
         .digest('hex')
 
       if (signature !== expectedSignature) {
-        return res.status(401).json({
+        res.status(401).json({
           success: false,
           message: 'Invalid API signature'
         })
+        return
       }
 
       // Verificar API key
       if (apiKey !== (process.env.WHMCS_API_KEY || '')) {
-        return res.status(401).json({
+        res.status(401).json({
           success: false,
           message: 'Invalid API key'
         })
+        return
       }
 
       next()
@@ -117,16 +121,7 @@ export class WHMCSController {
         username: accountData.username,
         email: accountData.email,
         password: password,
-        plan_id: plan.id,
-        created_by: 1, // Admin WHMCS
-        metadata: {
-          whmcs_service_id: accountData.service_id,
-          domain: accountData.domain,
-          firstname: accountData.firstname,
-          lastname: accountData.lastname,
-          companyname: accountData.companyname,
-          max_users: accountData.max_users
-        }
+        plan_id: plan.id
       }, 1)
 
       // Criar servidor automaticamente

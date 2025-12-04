@@ -126,7 +126,8 @@ class FileService {
     }
     async fileExists(filePath) {
         try {
-            await (0, fs_1.access)(filePath);
+            const fs = await Promise.resolve().then(() => __importStar(require('fs/promises')));
+            await fs.access(filePath);
             return true;
         }
         catch {
@@ -141,7 +142,8 @@ class FileService {
         try {
             // Garante que o diretório de destino existe
             await (0, promises_1.mkdir)(path_1.default.dirname(destination), { recursive: true });
-            await (0, fs_1.copyFile)(source, destination);
+            const fs = await Promise.resolve().then(() => __importStar(require('fs/promises')));
+            await fs.copyFile(source, destination);
             logger_1.Logger.info(`Arquivo copiado de ${source} para ${destination}`);
             return true;
         }
@@ -155,7 +157,8 @@ class FileService {
      */
     async exists(filePath) {
         try {
-            await (0, fs_1.access)(filePath, fs_1.constants.F_OK);
+            const fs = await Promise.resolve().then(() => __importStar(require('fs/promises')));
+            await fs.access(filePath);
             return true;
         }
         catch {

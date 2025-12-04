@@ -190,7 +190,7 @@ class BackupService {
             // Test file system access
             await this.fileService.ensureDirectory(this.backupDir);
             // Test log service
-            await this.logService.logAction(1, 'health_check', 'BackupService health check', 'system');
+            await this.logService.logAdminAction(1, 'health_check', 'BackupService health check');
             this.metrics.isHealthy = true;
             this.metrics.lastHealthCheck = new Date();
             logger_1.Logger.debug('Backup service health check passed');
@@ -637,7 +637,7 @@ class BackupService {
         try {
             await this.db.query('SELECT 1');
             await this.fileService.ensureDirectory(this.backupDir);
-            await this.logService.logAction(1, 'test', 'BackupService connection test', 'system');
+            await this.logService.logAdminAction(1, 'test', 'BackupService connection test');
             return {
                 success: true,
                 message: 'Backup service is healthy',

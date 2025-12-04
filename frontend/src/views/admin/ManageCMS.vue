@@ -708,14 +708,13 @@ const handleUploadCMS = async () => {
       console.log('📝 CMS: Fazendo edição', { id: cmsForm.id })
 
       const updateData = {
-        tipo: cmsForm.tipo,
         nome: cmsForm.nome,
         versao: cmsForm.versao,
         descricao: cmsForm.descricao,
         plano_minimo: cmsForm.plano_minimo,
         config_path: cmsForm.config_path,
         config_content: cmsForm.config_content,
-        run_composer_install: cmsForm.runComposerInstall
+        runComposerInstall: cmsForm.runComposerInstall
       }
 
       console.log('📤 CMS: Enviando dados para API', updateData)
@@ -743,13 +742,12 @@ const handleUploadCMS = async () => {
 
       const formData = new FormData()
       formData.append('file', cmsForm.arquivo!)
-      formData.append('tipo', cmsForm.tipo)
       formData.append('versao', cmsForm.versao)
       formData.append('nome', cmsForm.nome)
       formData.append('plano_minimo', cmsForm.plano_minimo.toString())
       formData.append('config_path', cmsForm.config_path)
       formData.append('config_content', cmsForm.config_content)
-      formData.append('runComposerInstall', cmsForm.runComposerInstall.toString())
+      formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
 
       if (cmsForm.descricao) {
         formData.append('descricao', cmsForm.descricao)

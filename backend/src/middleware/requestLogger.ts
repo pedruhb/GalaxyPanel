@@ -245,7 +245,7 @@ export const attackDetection = (req: Request, res: Response, next: NextFunction)
         pattern: pattern.toString()
       })
 
-      return res.status(403).json({
+      res.status(403).json({
         success: false,
         message: 'Request blocked for security reasons',
         error: 'SUSPICIOUS_REQUEST'

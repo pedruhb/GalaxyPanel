@@ -489,33 +489,11 @@ export class LogService {
         resource_id: serverId?.toString(),
         description: details || '',
         ip_address: ipAddress,
-        severity: 'medium'
+        severity: 'medium',
+        status: 'success'
       })
     } catch (error) {
       Logger.error('Erro ao registrar ação do revendedor:', error)
-    }
-  }
-
-  /**
-   * Registrar ação do usuário
-   */
-  async logUserAction(userId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void> {
-    try {
-      // Importação dinâmica para evitar dependência circular
-      const { AuditService } = await import('./AuditService')
-      const auditService = new AuditService()
-      await auditService.logAuditEntry({
-        user_id: userId,
-        user_type: 'user',
-        action: `USER_${action.toUpperCase()}`,
-        resource_type: 'user',
-        resource_id: serverId?.toString(),
-        description: details || '',
-        ip_address: ipAddress,
-        severity: 'low'
-      })
-    } catch (error) {
-      Logger.error('Erro ao registrar ação do usuário:', error)
     }
   }
 

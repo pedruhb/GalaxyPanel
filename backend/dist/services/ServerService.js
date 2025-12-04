@@ -66,7 +66,7 @@ class ServerService {
     }
     // Métodos de suporte padronizados
     validateServerInput(data) {
-        if (data.hotel_nome && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_nome)) {
+        if (data.hotel_name && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_name)) {
             throw new ServerError('Invalid hotel name format', ServerErrorType.VALIDATION);
         }
         if (data.usuario && !/^[a-zA-Z0-9_-]{1,32}$/.test(data.usuario)) {
@@ -206,12 +206,15 @@ class ServerService {
                 senha: row.senha,
                 bloqueado: row.bloqueado === 'sim',
                 plano: row.plano,
-                hotel_nome: row.hotel_nome,
+                hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms: row.cms || 'cosmic',
                 porta_tcp: row.porta_tcp,
                 porta_mus: row.porta_mus,
                 porta_nitro: row.porta_nitro,
+                tcp_port: row.porta_tcp,
+                mus_port: row.porta_mus,
+                nitro_port: row.porta_nitro,
                 data_criacao: new Date(row.data_criacao * 1000),
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -256,12 +259,15 @@ class ServerService {
                 senha: row.senha,
                 bloqueado: row.bloqueado === 'sim',
                 plano: row.plano,
-                hotel_nome: row.hotel_nome,
+                hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms: row.cms || 'cosmic',
                 porta_tcp: row.porta_tcp,
                 porta_mus: row.porta_mus,
                 porta_nitro: row.porta_nitro,
+                tcp_port: row.porta_tcp,
+                mus_port: row.porta_mus,
+                nitro_port: row.porta_nitro,
                 data_criacao: new Date(row.data_criacao * 1000),
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -295,12 +301,15 @@ class ServerService {
                 senha: row.senha,
                 bloqueado: row.bloqueado === 'sim',
                 plano: row.plano,
-                hotel_nome: row.hotel_nome,
+                hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms: row.cms || 'cosmic',
                 porta_tcp: row.porta_tcp,
                 porta_mus: row.porta_mus,
                 porta_nitro: row.porta_nitro,
+                tcp_port: row.porta_tcp,
+                mus_port: row.porta_mus,
+                nitro_port: row.porta_nitro,
                 data_criacao: new Date(row.data_criacao * 1000),
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -325,13 +334,19 @@ class ServerService {
             const portaNitro = await this.tools.getNextNitroPort();
             // 2. Buscar plano
             const planoSql = 'SELECT vesta_nome FROM planos WHERE id = ?';
-            const planoRows = await transaction.execute(planoSql, [data.plano]);
+            const planoRows = await transaction.execute(planoSql, data.plano);
             if (planoRows.length === 0) {
                 throw new Error('Plano não encontrado');
             }
             const planoVestaNome = planoRows[0].vesta_nome;
             // 3. Criar conta no HestiaCP
-            const hestiaSuccess = await this.hestiaCP.createAccount(data.usuario, data.senha, data.cliente_email, planoVestaNome);
+            const hestiaSuccess = await this.hestiaCP.createAccount({
+                username: data.usuario,
+                password: data.senha,
+                email: data.cliente_email,
+                domain: data.hotel_url,
+                package: planoVestaNome
+            });
             if (!hestiaSuccess) {
                 throw new Error('Falha ao criar conta no HestiaCP');
             }
@@ -343,14 +358,18 @@ class ServerService {
                 throw new Error('Falha ao adicionar domínio');
             }
             // 5. Criar banco de dados
-            const dbSuccess = await this.hestiaCP.createDatabase(data.usuario, 'h');
+            const dbSuccess = await this.hestiaCP.createDatabase({
+                name: `${data.usuario}_h`,
+                user: data.usuario,
+                password: data.senha
+            });
             if (!dbSuccess) {
                 throw new Error('Falha ao criar banco de dados');
             }
             // 6. Inserir servidor no banco
             const serverSql = `
         INSERT INTO servidores (
-          cliente_email, usuario, senha, plano, hotel_url, hotel_nome,
+          cliente_email, usuario, senha, plano, hotel_url, hotel_name,
           porta_tcp, porta_mus, porta_nitro, data_criacao, bloqueado, cms
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nao', ?)
       `;
@@ -360,7 +379,7 @@ class ServerService {
                 data.senha,
                 data.plano,
                 data.hotel_url,
-                data.hotel_nome,
+                data.hotel_name,
                 portaTcp,
                 portaMus,
                 portaNitro,
@@ -417,9 +436,9 @@ class ServerService {
         try {
             const updateFields = [];
             const updateValues = [];
-            if (data.hotel_nome !== undefined) {
-                updateFields.push('hotel_nome = ?');
-                updateValues.push(data.hotel_nome);
+            if (data.hotel_name !== undefined) {
+                updateFields.push('hotel_name = ?');
+                updateValues.push(data.hotel_name);
             }
             if (data.cliente_email !== undefined) {
                 updateFields.push('cliente_email = ?');
@@ -528,7 +547,7 @@ class ServerService {
             await transaction.execute('UPDATE servidores SET hotel_url = ?, updated_at = NOW() WHERE id = ?', [newHotelUrl, id]);
             // 8. Registrar log de auditoria usando o novo sistema
             try {
-                await this.logService.logAdminAction(userId, 'SERVER_DOMAIN_CHANGED', `Domínio do servidor "${server.hotel_name}" alterado para "${cleanNewDomain}"`, id.toString(), 'high');
+                await this.logService.logAdminAction(userId, 'SERVER_DOMAIN_CHANGED', `Domínio do servidor "${server.hotel_name}" alterado para "${cleanNewDomain}"`, id, 'high');
             }
             catch (logError) {
                 logger_1.Logger.warn('Erro ao registrar log de auditoria:', logError);
@@ -564,7 +583,7 @@ class ServerService {
                 try {
                     // Obter RAM do plano do servidor
                     const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
-                    const planResult = await transaction.execute(planSql, [server.plan_id]);
+                    const planResult = await this.db.query(planSql, [server.plan_id]);
                     const planMemory = planResult[0]?.memoria_ram_emulador || 256; // Padrão 256MB
                     // Decrementar RAM usada pelo revendedor
                     await transaction.execute('UPDATE reseller_accounts SET used_memory = GREATEST(0, used_memory - ?), updated_at = NOW() WHERE id = ?', [planMemory, server.reseller_id]);
@@ -762,14 +781,14 @@ class ServerService {
                 cliente_email: row.cliente_email,
                 usuario: row.usuario,
                 senha: row.senha,
-                bloqueado: row.bloqueado === 'sim',
-                plano: row.plano,
-                hotel_nome: row.hotel_nome,
+                is_suspended: row.bloqueado === 'sim',
+                plan_id: row.plano,
+                hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
-                cms: row.cms || 'cosmic',
-                porta_tcp: row.porta_tcp,
-                porta_mus: row.porta_mus,
-                porta_nitro: row.porta_nitro,
+                cms_type: row.cms || 'cosmic',
+                tcp_port: row.porta_tcp,
+                mus_port: row.porta_mus,
+                nitro_port: row.porta_nitro,
                 data_criacao: new Date(row.data_criacao * 1000),
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -1003,12 +1022,12 @@ class ServerService {
             const rows = await this.db.query(sql, [...params, limit, offset]);
             const servers = rows.map(row => ({
                 id: row.id,
-                client_email: row.cliente_email,
-                username: row.usuario,
+                cliente_email: row.cliente_email,
+                usuario: row.usuario,
                 password: row.senha,
                 is_suspended: row.bloqueado === 'yes',
                 plan_id: row.plan_id,
-                hotel_name: row.hotel_nome,
+                hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_type: row.cms_type,
                 tcp_port: row.porta_tcp,
@@ -1072,7 +1091,7 @@ class ServerService {
             const values = [];
             // Construir query dinamicamente
             if (updates.hotel_name !== undefined) {
-                updateFields.push('hotel_nome = ?');
+                updateFields.push('hotel_name = ?');
                 values.push(updates.hotel_name);
             }
             if (updates.client_email !== undefined) {
@@ -1463,6 +1482,37 @@ class ServerService {
             statements.push(currentStatement.trim());
         }
         return statements;
+    }
+    /**
+     * Buscar servidores recentes (método público para HotelDashboardService)
+     */
+    async getRecentServers(limit = 5) {
+        try {
+            const servers = await this.db.query(`
+        SELECT
+          s.id,
+          s.usuario,
+          s.hotel_name,
+          s.hotel_url,
+          s.created_at,
+          s.is_suspended
+        FROM servidores s
+        ORDER BY s.created_at DESC
+        LIMIT ?
+      `, [limit]);
+            return servers.map((server) => ({
+                id: server.id,
+                usuario: server.usuario,
+                hotel_name: server.hotel_name || server.hotel_nome,
+                hotel_url: server.hotel_url,
+                created_at: server.created_at,
+                is_suspended: Boolean(server.is_suspended)
+            }));
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao buscar servidores recentes:', error);
+            return [];
+        }
     }
 }
 exports.ServerService = ServerService;

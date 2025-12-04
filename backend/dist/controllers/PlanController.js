@@ -284,7 +284,7 @@ class PlanController {
             await this.db.query('DELETE FROM plans WHERE id = ?', [id]);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'PLAN_DELETED', `Plano ID ${id} foi excluído`, id.toString(), 'high');
+            await this.logService.logAdminAction(adminId, 'PLAN_DELETED', `Plano ID ${id} foi excluído`, parseInt(id), undefined);
             const response = {
                 success: true,
                 message: 'Plano excluído com sucesso',

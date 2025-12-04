@@ -103,21 +103,13 @@ log "Configurando banco de dados..."
 read -p "Digite a senha do usuário root do MySQL: " -s MYSQL_ROOT_PASSWORD
 echo
 
-read -p "Digite a senha para o usuário 'galaxy' do banco: " -s GALAXY_DB_PASSWORD
+read -p "Digite a senha para o usuário 'galaxy_root' (root do sistema): " -s GALAXY_ROOT_PASSWORD
 echo
 
-read -p "Digite a senha para o usuário 'galaxy_root': " -s GALAXY_ROOT_PASSWORD
-echo
-
-# Criar banco e usuários MySQL
+# Criar banco e usuário MySQL
 MYSQL_SCRIPT=$(cat << EOF
 -- Criar banco do painel
 CREATE DATABASE IF NOT EXISTS galaxy_panel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- Criar usuário do painel
-CREATE USER IF NOT EXISTS 'galaxy'@'localhost' IDENTIFIED BY '$GALAXY_DB_PASSWORD';
-GRANT ALL PRIVILEGES ON galaxy_panel.* TO 'galaxy'@'localhost';
-FLUSH PRIVILEGES;
 
 -- Criar usuário root para acesso a todos os bancos
 CREATE USER IF NOT EXISTS 'galaxy_root'@'localhost' IDENTIFIED BY '$GALAXY_ROOT_PASSWORD';
@@ -125,7 +117,7 @@ GRANT ALL PRIVILEGES ON *.* TO 'galaxy_root'@'localhost' WITH GRANT OPTION;
 FLUSH PRIVILEGES;
 
 -- Verificar se foi criado
-SELECT User, Host FROM mysql.user WHERE User IN ('galaxy', 'galaxy_root');
+SELECT User, Host FROM mysql.user WHERE User = 'galaxy_root';
 EOF
 )
 
@@ -165,16 +157,13 @@ NODE_ENV=production
 PORT=3000
 HOST=0.0.0.0
 
-# Database Configuration
+# Database Configuration - Única conexão root
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=galaxy
-DB_PASSWORD=$GALAXY_DB_PASSWORD
-DB_NAME=galaxy_panel
-DB_CONNECTION_LIMIT=20
-
 DB_ROOT_USER=galaxy_root
 DB_ROOT_PASSWORD=$GALAXY_ROOT_PASSWORD
+DB_PANEL_DATABASE=galaxy_panel
+DB_CONNECTION_LIMIT=20
 
 # JWT Configuration
 JWT_SECRET=$JWT_SECRET
@@ -305,6 +294,7 @@ echo
 echo "⚠️  IMPORTANTE: Guarde suas senhas em local seguro!"
 echo "   JWT_SECRET: $JWT_SECRET"
 echo "   DB_ROOT_PASSWORD: $GALAXY_ROOT_PASSWORD"
+echo "   MYSQL_ROOT_PASSWORD: $MYSQL_ROOT_PASSWORD"
 echo
 echo "=================================================="
 

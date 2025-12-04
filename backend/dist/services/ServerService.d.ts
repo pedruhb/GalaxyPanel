@@ -186,5 +186,9 @@ export declare class ServerService {
      * Divide conteúdo SQL em statements individuais de forma inteligente
      */
     private splitSqlStatements;
+    /**
+     * Buscar servidores recentes (método público para HotelDashboardService)
+     */
+    getRecentServers(limit?: number): Promise<any[]>;
 }
 //# sourceMappingURL=ServerService.d.ts.map

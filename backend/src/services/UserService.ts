@@ -118,7 +118,7 @@ export class UserService {
   /**
    * Validate user input data
    */
-  private validateUserInput(data: Partial<CreateUserRequest | UpdateUserRequest | LoginRequest>): void {
+  private validateUserInput(data: any): void {
     if (data.username && !/^[a-zA-Z0-9_-]{3,32}$/.test(data.username)) {
       throw new UserError('Invalid username format (3-32 chars, alphanumeric, underscore, dash)', UserErrorType.VALIDATION)
     }
@@ -1014,8 +1014,8 @@ export class UserService {
       }
 
       // Test JWT functionality
-      const testToken = jwt.sign({ test: 'data' }, config.jwt.secret, { expiresIn: '1h' })
-      const decoded = jwt.verify(testToken, config.jwt.secret)
+      const testToken = jwt.sign({ test: 'data' }, config.jwtSecret, { expiresIn: '1h' })
+      const decoded = jwt.verify(testToken, config.jwtSecret)
       if (!decoded) {
         throw new Error('JWT functionality test failed')
       }

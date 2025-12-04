@@ -229,7 +229,7 @@ class App {
     async listen(port) {
         try {
             // Conectar ao banco
-            await database_1.default.getInstance().connect(config_1.rootDatabaseConfig);
+            await database_1.default.getInstance().connect(config_1.databaseConfig);
             // Iniciar servidor
             this.app.listen(port, () => {
                 logger_1.Logger.info(`🚀 GalaxyPanel v2.0 rodando na porta ${port}`);

@@ -818,8 +818,8 @@ class UserService {
                 throw new Error('Bcrypt functionality test failed');
             }
             // Test JWT functionality
-            const testToken = jsonwebtoken_1.default.sign({ test: 'data' }, config_1.config.jwt.secret, { expiresIn: '1h' });
-            const decoded = jsonwebtoken_1.default.verify(testToken, config_1.config.jwt.secret);
+            const testToken = jsonwebtoken_1.default.sign({ test: 'data' }, config_1.config.jwtSecret, { expiresIn: '1h' });
+            const decoded = jsonwebtoken_1.default.verify(testToken, config_1.config.jwtSecret);
             if (!decoded) {
                 throw new Error('JWT functionality test failed');
             }

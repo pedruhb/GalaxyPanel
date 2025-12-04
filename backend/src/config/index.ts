@@ -127,22 +127,13 @@ const config: AppConfig = {
   }
 };
 
+// Configuração única de banco - Root (acesso a todos os bancos)
 export const databaseConfig: DatabaseConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'galaxypanel',
-  connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
-};
-
-// Configuração para conexão root (acesso a todos os bancos)
-export const rootDatabaseConfig: DatabaseConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '3306'),
   user: process.env.DB_ROOT_USER || 'root',
   password: process.env.DB_ROOT_PASSWORD || '',
-  database: undefined, // Sem banco padrão - usaremos USE dinamicamente
+  database: process.env.DB_PANEL_DATABASE || 'galaxy_panel', // Banco padrão do painel
   connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10')
 };
 
