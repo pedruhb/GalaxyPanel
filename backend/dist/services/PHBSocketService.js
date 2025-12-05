@@ -54,7 +54,7 @@ class PHBSocketService {
                 let address;
                 if (serverId) {
                     // Para servidor específico
-                    const sql = 'SELECT porta_mus FROM servidores WHERE id = ?';
+                    const sql = 'SELECT mus_port FROM servers WHERE id = ?';
                     const rows = await this.db.query(sql, [serverId]);
                     if (rows.length === 0) {
                         resolve(false);

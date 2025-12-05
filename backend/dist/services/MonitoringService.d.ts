@@ -82,6 +82,10 @@ export declare class MonitoringService {
      */
     private getDatabaseStats;
     /**
+     * Obtém número de conexões ativas (estimativa baseada em sessões ativas)
+     */
+    private getActiveConnections;
+    /**
      * Obtém estatísticas de usuários
      */
     private getUserStats;

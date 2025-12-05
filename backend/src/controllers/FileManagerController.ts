@@ -32,7 +32,49 @@ export class FileManagerController {
   }
 
   /**
-   * Criar sessão de gerenciador de arquivos
+   * Processar comandos elFinder (compatível com elFinder client)
+   */
+  async processElfinder(req: Request, res: Response): Promise<void> {
+    try {
+      const { server_id, cmd, ...params } = req.body
+      const currentUser = (req as any).user
+
+      if (!server_id) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do servidor é obrigatório'
+        })
+        return
+      }
+
+      // Verificar se usuário tem acesso ao servidor
+      const server = await this.fileManagerService.getServerInfo(server_id)
+      if (!server || server.client_email !== currentUser.email) {
+        res.status(403).json({
+          success: false,
+          message: 'Acesso negado ao servidor'
+        })
+        return
+      }
+
+      // Processar comando elFinder
+      const result = await this.fileManagerService.processElfinderRequest(server_id, cmd, {
+        ...params,
+        userId: currentUser.id
+      })
+
+      res.json(result)
+    } catch (error) {
+      Logger.error('Erro no elFinder:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
+   * Criar sessão de gerenciador de arquivos (legado)
    */
   async createSession(req: Request, res: Response): Promise<void> {
     try {

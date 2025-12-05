@@ -101,7 +101,7 @@ class ReinstallController {
                 }
             }
             // Reinicializar banco de dados usando método otimizado
-            await this.serverService.reinstallUserDatabase(server.usuario, sqlFilePath);
+            await this.serverService.reinstallUserDatabase(server.username, sqlFilePath);
             // Reiniciar emulador após a reinicialização
             await this.emulatorService.startEmulator(server.id);
             logger_1.Logger.info(`Banco de dados reinstalado com sucesso no servidor ${server.id}`);
@@ -110,7 +110,7 @@ class ReinstallController {
                 message: 'Banco de dados reinstalado com sucesso',
                 data: {
                     server_id: server.id,
-                    database_name: `${server.usuario}_h`,
+                    database_name: `${server.username}_h`,
                     sql_file: sqlFile || null,
                     status: 'completed'
                 }

@@ -8,7 +8,10 @@ const fileManagerController = new FileManagerController()
 // Todas as rotas requerem autenticação
 router.use(authenticateToken)
 
-// Criar sessão de gerenciador de arquivos
+// elFinder connector (compatível com elFinder client)
+router.post('/connector', fileManagerController.processElfinder.bind(fileManagerController))
+
+// Criar sessão de gerenciador de arquivos (legado)
 router.post('/session', fileManagerController.createSession.bind(fileManagerController))
 
 // Listar arquivos/diretórios

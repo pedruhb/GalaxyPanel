@@ -4,7 +4,7 @@ import { Logger } from '@/utils/logger'
 import { HestiaCPService } from './HestiaCPService'
 import { EmulatorService } from './EmulatorService'
 import { CMSService } from './CMSService'
-import { PHBToolsService } from './PHBToolsService'
+import { PortService } from './PortService'
 import { ResellerService } from './ResellerService'
 import { LogService } from './LogService'
 
@@ -57,7 +57,7 @@ export class ServerService {
   private hestiaCP = new HestiaCPService()
   private emulator = new EmulatorService()
   private cms = new CMSService()
-  private tools = new PHBToolsService()
+  private tools = new PortService()
   private resellerService = new ResellerService()
   private logService = new LogService()
   private cache: Map<string, ServerCacheEntry>
@@ -173,7 +173,7 @@ export class ServerService {
 
   private async performHealthCheck(): Promise<void> {
     try {
-      await this.db.query('SELECT 1 FROM servidores LIMIT 1')
+      await this.db.query('SELECT 1 FROM servers LIMIT 1')
       await this.hestiaCP.testConnection()
       this.metrics.isHealthy = true
       this.metrics.lastHealthCheck = new Date()
@@ -228,7 +228,7 @@ export class ServerService {
     try {
       const sql = `
         SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
-        FROM servidores s
+        FROM servers s
         LEFT JOIN planos p ON p.id = s.plano
         WHERE s.id = ?
       `
@@ -242,17 +242,14 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        cliente_email: row.cliente_email,
-        usuario: row.usuario,
-        senha: row.senha,
-        bloqueado: row.bloqueado === 'sim',
-        plano: row.plano,
+        client_email: row.cliente_email,
+        username: row.usuario,
+        password: row.senha,
+        is_suspended: row.bloqueado === 'sim',
+        plan_id: row.plano,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms: row.cms || 'cosmic',
-        porta_tcp: row.porta_tcp,
-        porta_mus: row.porta_mus,
-        porta_nitro: row.porta_nitro,
+        cms_type: row.cms || 'cosmic',
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
@@ -284,7 +281,7 @@ export class ServerService {
       // Agora buscar o servidor pelo email do cliente
       const serverSql = `
         SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
-        FROM servidores s
+        FROM servers s
         LEFT JOIN planos p ON p.id = s.plano
         WHERE s.cliente_email = ?
         AND s.bloqueado = 'nao'
@@ -300,17 +297,14 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        cliente_email: row.cliente_email,
-        usuario: row.usuario,
-        senha: row.senha,
-        bloqueado: row.bloqueado === 'sim',
-        plano: row.plano,
+        client_email: row.cliente_email,
+        username: row.usuario,
+        password: row.senha,
+        is_suspended: row.bloqueado === 'sim',
+        plan_id: row.plano,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms: row.cms || 'cosmic',
-        porta_tcp: row.porta_tcp,
-        porta_mus: row.porta_mus,
-        porta_nitro: row.porta_nitro,
+        cms_type: row.cms || 'cosmic',
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
@@ -331,7 +325,7 @@ export class ServerService {
     try {
       const sql = `
         SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
-        FROM servidores s
+        FROM servers s
         LEFT JOIN planos p ON p.id = s.plano
         WHERE s.usuario = ?
       `
@@ -345,17 +339,14 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        cliente_email: row.cliente_email,
-        usuario: row.usuario,
-        senha: row.senha,
-        bloqueado: row.bloqueado === 'sim',
-        plano: row.plano,
+        client_email: row.cliente_email,
+        username: row.usuario,
+        password: row.senha,
+        is_suspended: row.bloqueado === 'sim',
+        plan_id: row.plano,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms: row.cms || 'cosmic',
-        porta_tcp: row.porta_tcp,
-        porta_mus: row.porta_mus,
-        porta_nitro: row.porta_nitro,
+        cms_type: row.cms || 'cosmic',
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
@@ -426,7 +417,7 @@ export class ServerService {
 
       // 6. Inserir servidor no banco
       const serverSql = `
-        INSERT INTO servidores (
+        INSERT INTO servers (
           cliente_email, usuario, senha, plano, hotel_url, hotel_name,
           porta_tcp, porta_mus, porta_nitro, data_criacao, bloqueado, cms
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nao', ?)
@@ -536,7 +527,7 @@ export class ServerService {
       updateFields.push('updated_at = NOW()')
       updateValues.push(id)
 
-      const sql = `UPDATE servidores SET ${updateFields.join(', ')} WHERE id = ?`
+      const sql = `UPDATE servers SET ${updateFields.join(', ')} WHERE id = ?`
 
       await this.db.query(sql, updateValues)
 
@@ -573,7 +564,7 @@ export class ServerService {
 
       // 3. Verificar se o novo domínio já está sendo usado (no banco de dados)
       const existingServer = await transaction.execute(
-        'SELECT id, usuario FROM servidores WHERE hotel_url LIKE ? AND id != ?',
+        'SELECT id, username FROM servers WHERE hotel_url LIKE ? AND id != ?',
         [`%${cleanNewDomain}%`, id]
       )
 
@@ -582,17 +573,17 @@ export class ServerService {
       }
 
       // 4. Tentar adicionar o domínio no HestiaCP (ele já verifica se existe internamente)
-      Logger.info(`Adicionando domínio ${cleanNewDomain} à conta do usuário ${server.usuario}`)
-      const addDomainSuccess = await this.hestiaCP.addDomain(server.usuario, cleanNewDomain)
+      Logger.info(`Adicionando domínio ${cleanNewDomain} à conta do usuário ${server.username}`)
+      const addDomainSuccess = await this.hestiaCP.addDomain(server.username, cleanNewDomain)
       if (!addDomainSuccess) {
         throw new Error(`Falha ao adicionar o domínio ${cleanNewDomain} à conta do usuário`)
       }
-      Logger.info(`Domínio ${cleanNewDomain} adicionado com sucesso à conta ${server.usuario}`)
+      Logger.info(`Domínio ${cleanNewDomain} adicionado com sucesso à conta ${server.username}`)
 
       // 5. Após confirmar que o domínio foi adicionado com sucesso, mover arquivos
       // Obter caminhos das pastas public_html
-      const oldPublicHtmlPath = `/home/${server.usuario}/web/${oldDomain}/public_html`
-      const newPublicHtmlPath = `/home/${server.usuario}/web/${cleanNewDomain}/public_html`
+      const oldPublicHtmlPath = `/home/${server.username}/web/${oldDomain}/public_html`
+      const newPublicHtmlPath = `/home/${server.username}/web/${cleanNewDomain}/public_html`
 
       Logger.info(`Movendo arquivos de ${oldPublicHtmlPath} para ${newPublicHtmlPath}`)
 
@@ -625,8 +616,8 @@ export class ServerService {
       }
 
       // 6. Após mover os arquivos com sucesso, remover o domínio antigo
-      Logger.info(`Removendo domínio antigo ${oldDomain} da conta ${server.usuario}`)
-      const removeDomainSuccess = await this.hestiaCP.removeDomain(server.usuario, oldDomain)
+      Logger.info(`Removendo domínio antigo ${oldDomain} da conta ${server.username}`)
+      const removeDomainSuccess = await this.hestiaCP.removeDomain(server.username, oldDomain)
       if (!removeDomainSuccess) {
         Logger.error(`Falha ao remover domínio antigo ${oldDomain} do HestiaCP`)
         // Isso é crítico - se não conseguimos remover o domínio antigo,
@@ -640,7 +631,7 @@ export class ServerService {
       // 7. Atualizar o banco de dados com o novo domínio
       const newHotelUrl = `http://${cleanNewDomain}`
       await transaction.execute(
-        'UPDATE servidores SET hotel_url = ?, updated_at = NOW() WHERE id = ?',
+        'UPDATE servers SET hotel_url = ?, updated_at = NOW() WHERE id = ?',
         [newHotelUrl, id]
       )
 
@@ -687,7 +678,7 @@ export class ServerService {
         return false
       }
 
-      Logger.info(`Removendo servidor: ${server.usuario}`)
+      Logger.info(`Removendo servidor: ${server.username}`)
 
       // 0. Decrementar RAM usada pelo revendedor (se aplicável)
       if (server.reseller_id) {
@@ -717,10 +708,10 @@ export class ServerService {
       }
 
       // 2. Remover conta do HestiaCP
-      await this.hestiaCP.deleteAccount(server.usuario)
+      await this.hestiaCP.deleteAccount(server.username)
 
       // 3. Remover do banco
-      const sql = 'DELETE FROM servidores WHERE id = ?'
+      const sql = 'DELETE FROM servers WHERE id = ?'
       await transaction.execute(sql, [id])
 
       await transaction.commit()
@@ -728,7 +719,7 @@ export class ServerService {
       // Clear cache after delete
       this.cache.clear()
 
-      Logger.info(`Servidor removido: ${server.usuario}`)
+      Logger.info(`Servidor removido: ${server.username}`)
       return true
 
     } catch (error) {
@@ -750,10 +741,10 @@ export class ServerService {
         return false
       }
 
-      Logger.info(`Suspendendo servidor: ${server.usuario}`)
+      Logger.info(`Suspendendo servidor: ${server.username}`)
 
       // Suspender no HestiaCP
-      const hestiaSuccess = await this.hestiaCP.suspendAccount(server.usuario)
+      const hestiaSuccess = await this.hestiaCP.suspendAccount(server.username)
 
       if (hestiaSuccess) {
         // Atualizar status no banco
@@ -765,7 +756,7 @@ export class ServerService {
           await this.emulator.stopEmulator(emulator)
         }
 
-        Logger.info(`Servidor suspenso: ${server.usuario}`)
+        Logger.info(`Servidor suspenso: ${server.username}`)
         return true
       }
 
@@ -786,16 +777,16 @@ export class ServerService {
         return false
       }
 
-      Logger.info(`Reativando servidor: ${server.usuario}`)
+      Logger.info(`Reativando servidor: ${server.username}`)
 
       // Reativar no HestiaCP
-      const hestiaSuccess = await this.hestiaCP.unsuspendAccount(server.usuario)
+      const hestiaSuccess = await this.hestiaCP.unsuspendAccount(server.username)
 
       if (hestiaSuccess) {
         // Atualizar status no banco
         await this.update(id, { bloqueado: false })
 
-        Logger.info(`Servidor reativado: ${server.usuario}`)
+        Logger.info(`Servidor reativado: ${server.username}`)
         return true
       }
 
@@ -818,7 +809,7 @@ export class ServerService {
         throw new Error('Servidor ou CMS não encontrados')
       }
 
-      Logger.info(`Instalando CMS ${cmsData.nome} no servidor ${server.usuario}`)
+      Logger.info(`Instalando CMS ${cmsData.name} no servidor ${server.username}`)
 
       // Implementar instalação da CMS via SSH
       // Esta é uma versão simplificada - em produção seria mais complexa
@@ -839,10 +830,10 @@ export class ServerService {
         return
       }
 
-      Logger.info(`Preparando emulador para ${server.usuario}`)
+      Logger.info(`Preparando emulador para ${server.username}`)
 
       // Criar instância do emulador
-      await this.emulator.createInstance(serverId, server.usuario)
+      await this.emulator.createInstance(serverId, server.username)
 
       // Copiar arquivos base (se existir um diretório base)
       // await this.emulator.copyEmulatorFiles(instance, basePath)
@@ -866,7 +857,7 @@ export class ServerService {
         return false
       }
 
-      Logger.info(`Reiniciando servidor: ${server.usuario}`)
+      Logger.info(`Reiniciando servidor: ${server.username}`)
 
       // Reiniciar emulador se existir
       const emulator = await this.emulator.findByServerId(id)
@@ -878,7 +869,7 @@ export class ServerService {
       // await this.hestiaCP.restartService('nginx')
       // await this.hestiaCP.restartService('php-fpm')
 
-      Logger.info(`Servidor reiniciado: ${server.usuario}`)
+      Logger.info(`Servidor reiniciado: ${server.username}`)
       return true
 
     } catch (error) {
@@ -901,13 +892,13 @@ export class ServerService {
 
       const stats = {
         total: servers.length,
-        active: servers.filter(s => !s.bloqueado).length,
-        suspended: servers.filter(s => s.bloqueado).length,
+        active: servers.filter(s => !s.is_suspended).length,
+        suspended: servers.filter(s => s.is_suspended).length,
         byPlan: {} as Record<number, number>
       }
 
       servers.forEach(server => {
-        stats.byPlan[server.plano] = (stats.byPlan[server.plano] || 0) + 1
+        stats.byPlan[server.plan_id] = (stats.byPlan[server.plan_id] || 0) + 1
       })
 
       return stats
@@ -924,7 +915,7 @@ export class ServerService {
     try {
       const sql = `
         SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
-        FROM servidores s
+        FROM servers s
         LEFT JOIN planos p ON p.id = s.plano
         WHERE s.plano = ?
         ORDER BY s.data_criacao DESC
@@ -934,9 +925,9 @@ export class ServerService {
 
       return rows.map(row => ({
         id: row.id,
-        cliente_email: row.cliente_email,
-        usuario: row.usuario,
-        senha: row.senha,
+        client_email: row.cliente_email,
+        username: row.usuario,
+        password: row.senha,
         is_suspended: row.bloqueado === 'sim',
         plan_id: row.plano,
         hotel_name: row.hotel_name,
@@ -990,7 +981,7 @@ export class ServerService {
       const rows = await this.db.query(`
         SELECT b.*
         FROM badges b
-        INNER JOIN servidores s ON b.server_id = s.id
+        INNER JOIN servers s ON b.server_id = s.id
         WHERE s.id = ?
         ORDER BY b.created_at DESC
       `, [serverId])
@@ -1059,12 +1050,12 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        usuario: row.usuario,
-        cliente_email: row.cliente_email,
+        username: row.usuario,
+        client_email: row.cliente_email,
         hotel_url: row.hotel_url,
-        porta_tcp: row.porta_tcp,
-        porta_mus: row.porta_mus,
-        porta_nitro: row.porta_nitro,
+        tcp_port: row.porta_tcp,
+        mus_port: row.porta_mus,
+        nitro_port: row.porta_nitro,
         bloqueado: row.blocked === 'yes',
         dono_tipo: row.dono_tipo,
         reseller_id: row.reseller_id,
@@ -1137,12 +1128,12 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        usuario: row.usuario,
-        cliente_email: row.cliente_email,
+        username: row.usuario,
+        client_email: row.cliente_email,
         hotel_url: row.hotel_url,
-        porta_tcp: row.porta_tcp,
-        porta_mus: row.porta_mus,
-        porta_nitro: row.porta_nitro,
+        tcp_port: row.porta_tcp,
+        mus_port: row.porta_mus,
+        nitro_port: row.porta_nitro,
         bloqueado: row.blocked === 'yes',
         dono_tipo: row.dono_tipo,
         reseller_id: row.reseller_id,
@@ -1215,8 +1206,8 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        cliente_email: row.cliente_email,
-        usuario: row.usuario,
+        client_email: row.cliente_email,
+        username: row.usuario,
         password: row.senha,
         is_suspended: row.bloqueado === 'yes',
         plan_id: row.plan_id,
@@ -1776,14 +1767,14 @@ export class ServerService {
           s.hotel_url,
           s.created_at,
           s.is_suspended
-        FROM servidores s
+        FROM servers s
         ORDER BY s.created_at DESC
         LIMIT ?
       `, [limit])
 
       return servers.map((server: any) => ({
         id: server.id,
-        usuario: server.usuario,
+        usuario: server.username,
         hotel_name: server.hotel_name || server.hotel_nome,
         hotel_url: server.hotel_url,
         created_at: server.created_at,

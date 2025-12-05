@@ -152,30 +152,30 @@ class DatabaseController {
      */
     async create(req, res) {
         try {
-            const { nome, versao, descricao } = req.body;
+            const { name, version, description } = req.body;
             const currentUser = req.user;
             // Validações
-            if (!nome?.trim()) {
+            if (!name?.trim()) {
                 res.status(400).json({
                     success: false,
                     message: 'Nome é obrigatório',
-                    errors: { nome: 'Nome é obrigatório' }
+                    errors: { name: 'Nome é obrigatório' }
                 });
                 return;
             }
-            if (!versao?.trim()) {
+            if (!version?.trim()) {
                 res.status(400).json({
                     success: false,
                     message: 'Versão é obrigatória',
-                    errors: { versao: 'Versão é obrigatória' }
+                    errors: { version: 'Versão é obrigatória' }
                 });
                 return;
             }
-            if (!descricao?.trim()) {
+            if (!description?.trim()) {
                 res.status(400).json({
                     success: false,
                     message: 'Descrição é obrigatória',
-                    errors: { descricao: 'Descrição é obrigatória' }
+                    errors: { description: 'Descrição é obrigatória' }
                 });
                 return;
             }
@@ -188,10 +188,10 @@ class DatabaseController {
                 return;
             }
             const request = {
-                nome: nome.trim(),
-                versao: versao.trim(),
-                descricao: descricao.trim(),
-                arquivo: req.file
+                name: name.trim(),
+                version: version.trim(),
+                description: description.trim(),
+                file: req.file
             };
             const release = await this.databaseService.create(request, currentUser?.id || 0);
             const response = {
@@ -230,14 +230,14 @@ class DatabaseController {
                 });
                 return;
             }
-            const { nome, versao, descricao, status } = req.body;
+            const { name, version, description, status } = req.body;
             const updateRequest = {};
-            if (nome !== undefined)
-                updateRequest.nome = nome?.trim();
-            if (versao !== undefined)
-                updateRequest.versao = versao?.trim();
-            if (descricao !== undefined)
-                updateRequest.descricao = descricao?.trim();
+            if (name !== undefined)
+                updateRequest.name = name?.trim();
+            if (version !== undefined)
+                updateRequest.version = version?.trim();
+            if (description !== undefined)
+                updateRequest.description = description?.trim();
             if (status !== undefined)
                 updateRequest.status = status;
             const release = await this.databaseService.update(releaseId, updateRequest);
@@ -314,7 +314,7 @@ class DatabaseController {
                 return;
             }
             const release = await this.databaseService.findById(releaseId);
-            if (!release || !release.arquivo_path) {
+            if (!release || !release.file_path) {
                 res.status(404).json({
                     success: false,
                     message: 'Arquivo não encontrado'
@@ -323,7 +323,7 @@ class DatabaseController {
             }
             // Verificar se arquivo existe
             const fs = require('fs');
-            if (!fs.existsSync(release.arquivo_path)) {
+            if (!fs.existsSync(release.file_path)) {
                 res.status(404).json({
                     success: false,
                     message: 'Arquivo não encontrado no sistema'
@@ -331,8 +331,8 @@ class DatabaseController {
                 return;
             }
             // Enviar arquivo
-            const fileName = `${release.nome}_${release.versao}.sql`;
-            res.download(release.arquivo_path, fileName, (error) => {
+            const fileName = `${release.name}_${release.version}.sql`;
+            res.download(release.file_path, fileName, (error) => {
                 if (error) {
                     logger_1.Logger.error('Erro ao fazer download do arquivo:', error);
                 }

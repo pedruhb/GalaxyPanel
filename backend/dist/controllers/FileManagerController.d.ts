@@ -4,7 +4,11 @@ export declare class FileManagerController {
     private upload;
     constructor();
     /**
-     * Criar sessão de gerenciador de arquivos
+     * Processar comandos elFinder (compatível com elFinder client)
+     */
+    processElfinder(req: Request, res: Response): Promise<void>;
+    /**
+     * Criar sessão de gerenciador de arquivos (legado)
      */
     createSession(req: Request, res: Response): Promise<void>;
     /**

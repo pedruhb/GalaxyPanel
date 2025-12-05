@@ -105,7 +105,7 @@ class CMSController {
      */
     async store(req, res) {
         try {
-            const { nome, nome_arquivo, print1, print2, print3, plano_minimo, config_path, config_content, runComposerInstall } = req.body;
+            const { type, nome, nome_arquivo, print1, print2, print3, plano_minimo, config_path, config_content, runComposerInstall } = req.body;
             logger_1.Logger.info('CMS create request', {
                 nome,
                 nome_arquivo,
@@ -128,22 +128,23 @@ class CMSController {
                 });
             }
             const cmsData = {
-                nome,
-                nome_arquivo,
-                print1: print1 || undefined,
-                print2: print2 || undefined,
-                print3: print3 || undefined,
-                plano_minimo,
-                arquivo_path: req.file.filename,
+                type: type,
+                name: nome,
+                filename: nome_arquivo,
+                screenshot1: print1 || undefined,
+                screenshot2: print2 || undefined,
+                screenshot3: print3 || undefined,
+                min_plan_id: parseInt(plano_minimo),
+                file_path: req.file.filename,
                 config_path,
                 config_content,
-                runComposerInstall: runComposerInstall === 'true' || runComposerInstall === true
+                run_composer_install: runComposerInstall === 'true' || runComposerInstall === true
             };
             const cms = await this.cmsService.create(cmsData);
-            logger_1.Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cms.id})`);
+            logger_1.Logger.info(`CMS created successfully: ${cms.name} (ID: ${cms.id})`);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'CMS_CREATED', `CMS "${cms.nome}" criada com sucesso`, cms.id, undefined);
+            await this.logService.logAdminAction(adminId, 'CMS_CREATED', `CMS "${cms.name}" criada com sucesso`, cms.id, undefined);
             res.status(201).json({
                 success: true,
                 message: 'CMS criada com sucesso',
@@ -174,24 +175,37 @@ class CMSController {
                 return;
             }
             const updateData = {};
-            const allowedFields = [
-                'nome', 'nome_arquivo', 'versao', 'tamanho', 'status',
-                'print1', 'print2', 'print3', 'plano_minimo', 'config_path',
-                'config_content', 'is_active', 'runComposerInstall'
-            ];
+            // Mapear campos do frontend (português) para backend (inglês)
+            const fieldMapping = {
+                'nome': 'name',
+                'nome_arquivo': 'filename',
+                'versao': 'version',
+                'tamanho': 'size',
+                'status': 'is_active',
+                'print1': 'screenshot1',
+                'print2': 'screenshot2',
+                'print3': 'screenshot3',
+                'plano_minimo': 'min_plan_id',
+                'config_path': 'config_path',
+                'config_content': 'config_content',
+                'is_active': 'is_active',
+                'runComposerInstall': 'run_composer_install'
+            };
+            const allowedFields = Object.keys(fieldMapping);
             allowedFields.forEach(field => {
                 if (req.body[field] !== undefined) {
-                    updateData[field] = req.body[field];
+                    const backendField = fieldMapping[field];
+                    updateData[backendField] = req.body[field];
                 }
             });
-            // Se um novo arquivo foi enviado, atualizar o arquivo_path
+            // Se um novo arquivo foi enviado, atualizar o file_path
             if (req.file) {
-                updateData.arquivo_path = req.file.filename;
+                updateData.file_path = req.file.filename;
                 // Remover arquivo antigo se existir
                 const oldCms = await this.cmsService.findById(cmsId);
-                if (oldCms && oldCms.arquivo_path) {
+                if (oldCms && oldCms.file_path) {
                     try {
-                        const oldFilePath = path_1.default.join(process.cwd(), 'uploads', 'cms', oldCms.arquivo_path);
+                        const oldFilePath = path_1.default.join(process.cwd(), 'uploads', 'cms', oldCms.file_path);
                         await promises_1.default.unlink(oldFilePath);
                     }
                     catch (error) {
@@ -211,7 +225,7 @@ class CMSController {
             logger_1.Logger.info(`CMS update successful: ${cmsId}`);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'CMS_UPDATED', `CMS "${cms.nome}" foi atualizada`, cms.id, undefined);
+            await this.logService.logAdminAction(adminId, 'CMS_UPDATED', `CMS "${cms.name}" foi atualizada`, cms.id, undefined);
             res.json({
                 success: true,
                 message: 'CMS atualizada com sucesso',
@@ -242,9 +256,9 @@ class CMSController {
             }
             // Buscar CMS antes de deletar para remover arquivo
             const cms = await this.cmsService.findById(cmsId);
-            if (cms && cms.arquivo_path) {
+            if (cms && cms.file_path) {
                 try {
-                    const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.arquivo_path);
+                    const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.file_path);
                     await promises_1.default.unlink(filePath);
                 }
                 catch (error) {
@@ -261,7 +275,7 @@ class CMSController {
             }
             // Registrar log de auditoria (usar dados da CMS que foi buscada antes)
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'CMS_DELETED', `CMS "${cms?.nome || 'Desconhecida'}" foi removida`, cmsId, undefined);
+            await this.logService.logAdminAction(adminId, 'CMS_DELETED', `CMS "${cms?.name || 'Desconhecida'}" foi removida`, cmsId, undefined);
             res.json({
                 success: true,
                 message: 'CMS removida com sucesso'
@@ -302,10 +316,10 @@ class CMSController {
             await this.cmsService.setAsDefault(cmsId);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'CMS_SET_DEFAULT', `CMS "${cms.nome}" definida como padrão`, cms.id, undefined);
+            await this.logService.logAdminAction(adminId, 'CMS_SET_DEFAULT', `CMS "${cms.name}" definida como padrão`, cms.id, undefined);
             res.json({
                 success: true,
-                message: `CMS "${cms.nome}" definida como padrão com sucesso`
+                message: `CMS "${cms.name}" definida como padrão com sucesso`
             });
         }
         catch (error) {
@@ -340,7 +354,7 @@ class CMSController {
                 return;
             }
             // Verificar se o arquivo existe
-            const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.nome_arquivo);
+            const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.filename);
             try {
                 await promises_1.default.access(filePath);
             }
@@ -352,9 +366,9 @@ class CMSController {
                 return;
             }
             // Registrar log de auditoria
-            await this.logService.logAdminAction(req.user?.id || 1, 'CMS_DOWNLOADED', `CMS "${cms.nome}" foi baixada`, cmsId, 'low');
+            await this.logService.logAdminAction(req.user?.id || 1, 'CMS_DOWNLOADED', `CMS "${cms.name}" foi baixada`, cmsId, 'low');
             // Enviar arquivo para download
-            res.download(filePath, cms.nome_arquivo, (err) => {
+            res.download(filePath, cms.filename, (err) => {
                 if (err) {
                     logger_1.Logger.error('Erro ao fazer download do arquivo CMS:', err);
                     // Não enviar resposta aqui pois headers já foram enviados
@@ -387,7 +401,7 @@ class CMSController {
                     message: 'Tipo e plano mínimo são obrigatórios'
                 });
             }
-            const cms = await this.cmsService.findByTypeAndPlan(tipo, planoMinimo);
+            const cms = await this.cmsService.findByTypeAndPlan(tipo, parseInt(planoMinimo));
             res.json({
                 success: true,
                 data: cms

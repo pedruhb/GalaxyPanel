@@ -4,6 +4,32 @@
 
 Galaxy Panel é uma solução completa para gerenciamento de servidores Habbo, oferecendo interface web moderna, API robusta e integração com HestiaCP.
 
+## ⚡ Instalação Automática (Recomendado)
+
+```bash
+# Clone o repositório
+git clone <url-do-repositorio>
+cd galaxy-panel-v2
+
+# Execute a configuração automática (CRIA TUDO AUTOMATICAMENTE!)
+npm run auto-setup
+```
+
+### O que o Auto-Setup faz:
+✅ **Banco de dados** criado automaticamente
+✅ **Usuário MySQL** configurado com permissões
+✅ **Todas as tabelas** criadas via migrations
+✅ **Dados iniciais** inseridos (admin, planos)
+✅ **Arquivo .env** criado automaticamente
+✅ **Dependências** instaladas
+✅ **Frontend** construído
+
+**Após executar:** `npm run start:dev`
+
+**Credenciais:** admin / admin123
+
+---
+
 ## 📋 Índice
 
 ### 🚀 Início Rápido

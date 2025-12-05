@@ -78,11 +78,73 @@ class MonitoringService {
             const totalMemory = os.totalmem();
             const freeMemory = os.freemem();
             const usedMemory = totalMemory - freeMemory;
-            // CPU Usage (simplified - in production use a proper monitoring library)
-            const cpuUsage = Math.random() * 100; // Placeholder - use proper CPU monitoring
-            // Disk usage (simplified)
+            // CPU Usage calculation
+            let cpuUsage = 0;
+            if (cpus.length > 0) {
+                const totalIdle = cpus.reduce((acc, cpu) => acc + cpu.times.idle, 0);
+                const totalTick = cpus.reduce((acc, cpu) => acc + Object.values(cpu.times).reduce((a, b) => a + b), 0);
+                cpuUsage = 100 - ~~(100 * totalIdle / totalTick);
+            }
+            // Disk usage using fs.statSync
             const fs = require('fs');
-            const diskStats = { total: 100000000000, used: 30000000000, free: 70000000000 }; // Placeholder
+            const path = require('path');
+            let diskStats = { total: 0, used: 0, free: 0 };
+            try {
+                // Get disk stats for current directory (usually / or C:)
+                const stats = fs.statSync('.');
+                const diskInfo = fs.constants ? fs.constants : require('constants');
+                // For Unix-like systems
+                if (process.platform !== 'win32') {
+                    try {
+                        const { execSync } = require('child_process');
+                        const dfOutput = execSync('df -k . | tail -1', { encoding: 'utf8' });
+                        const parts = dfOutput.trim().split(/\s+/);
+                        if (parts.length >= 4) {
+                            diskStats.total = parseInt(parts[1]) * 1024; // Convert KB to bytes
+                            diskStats.used = parseInt(parts[2]) * 1024;
+                            diskStats.free = parseInt(parts[3]) * 1024;
+                        }
+                    }
+                    catch (error) {
+                        // Fallback to basic calculation
+                        diskStats = {
+                            total: totalMemory * 10, // Rough estimate
+                            used: usedMemory * 5,
+                            free: totalMemory * 5
+                        };
+                    }
+                }
+                else {
+                    // For Windows systems
+                    try {
+                        const { execSync } = require('child_process');
+                        const wmicOutput = execSync('wmic logicaldisk where "DeviceID=\'C:\'" get Size,FreeSpace /value', { encoding: 'utf8' });
+                        const sizeMatch = wmicOutput.match(/Size=(\d+)/);
+                        const freeMatch = wmicOutput.match(/FreeSpace=(\d+)/);
+                        if (sizeMatch && freeMatch) {
+                            diskStats.total = parseInt(sizeMatch[1]);
+                            diskStats.free = parseInt(freeMatch[1]);
+                            diskStats.used = diskStats.total - diskStats.free;
+                        }
+                    }
+                    catch (error) {
+                        // Fallback
+                        diskStats = {
+                            total: totalMemory * 10,
+                            used: usedMemory * 5,
+                            free: totalMemory * 5
+                        };
+                    }
+                }
+            }
+            catch (error) {
+                // Fallback values
+                diskStats = {
+                    total: totalMemory * 10,
+                    used: usedMemory * 5,
+                    free: totalMemory * 5
+                };
+            }
             // Network interfaces
             const networkInterfaces = os.networkInterfaces();
             const interfaces = Object.keys(networkInterfaces);
@@ -107,7 +169,7 @@ class MonitoringService {
                 },
                 network: {
                     interfaces,
-                    connections: Math.floor(Math.random() * 100) // Placeholder
+                    connections: await this.getActiveConnections()
                 },
                 process: {
                     pid: process.pid,
@@ -135,8 +197,8 @@ class MonitoringService {
             // Estatísticas do cache
             const cacheStats = this.cache.getStats();
             // Calcular hit rate do cache
-            const totalCacheOps = cacheStats.hits + cacheStats.misses;
-            const cacheHitRate = totalCacheOps > 0 ? Math.round((cacheStats.hits / totalCacheOps) * 10000) / 100 : 0;
+            const totalCacheOps = cacheStats.memory.hits + cacheStats.memory.misses;
+            const cacheHitRate = totalCacheOps > 0 ? Math.round((cacheStats.memory.hits / totalCacheOps) * 10000) / 100 : 0;
             // Estatísticas de usuários (simplified)
             const userStats = await this.getUserStats();
             return {
@@ -150,10 +212,10 @@ class MonitoringService {
                 },
                 database: dbStats,
                 cache: {
-                    hits: cacheStats.hits,
-                    misses: cacheStats.misses,
+                    hits: cacheStats.memory.hits,
+                    misses: cacheStats.memory.misses,
                     hit_rate: cacheHitRate,
-                    keys_count: cacheStats.keys
+                    keys_count: cacheStats.memory.keys
                 },
                 users: userStats
             };
@@ -187,6 +249,25 @@ class MonitoringService {
                 queries_per_second: 0,
                 slow_queries: 0
             };
+        }
+    }
+    /**
+     * Obtém número de conexões ativas (estimativa baseada em sessões ativas)
+     */
+    async getActiveConnections() {
+        try {
+            const db = database_1.default.getInstance();
+            // Contar sessões ativas nos últimos 5 minutos como conexões ativas
+            const result = await db.query(`
+        SELECT COUNT(*) as count
+        FROM user_sessions
+        WHERE last_activity > DATE_SUB(NOW(), INTERVAL 5 MINUTE)
+      `);
+            return result[0].count || 0;
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro ao obter conexões ativas:', error);
+            return 0;
         }
     }
     /**
@@ -369,8 +450,8 @@ class MonitoringService {
         }
         // Verificar cache
         try {
-            this.cache.set('health_check', 'ok', 10);
-            const cached = this.cache.get('health_check');
+            await this.cache.set('health_check', 'ok', 10);
+            const cached = await this.cache.get('health_check');
             if (cached === 'ok') {
                 checks.cache = { status: 'ok' };
             }

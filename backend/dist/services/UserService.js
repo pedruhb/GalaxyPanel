@@ -227,6 +227,19 @@ class UserService {
         ORDER BY created_at DESC
       `;
             const rows = await this.db.query(sql);
+            // Buscar usuários online (com sessão ativa nos últimos 30 minutos)
+            const onlineUserIds = new Set();
+            try {
+                const onlineRows = await this.db.query(`
+          SELECT DISTINCT user_id
+          FROM user_sessions
+          WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+        `);
+                onlineRows.forEach(row => onlineUserIds.add(row.user_id));
+            }
+            catch (error) {
+                // Ignorar erro se tabela não existir ainda
+            }
             const users = rows.map(row => ({
                 id: row.id,
                 username: row.username,
@@ -234,7 +247,7 @@ class UserService {
                 email: row.email,
                 role: row.role,
                 is_active: row.is_active,
-                online: false, // TODO: Implementar lógica de online/offline
+                online: onlineUserIds.has(row.id),
                 last_login: row.last_login ? new Date(row.last_login) : undefined,
                 created_at: new Date(row.created_at),
                 updated_at: new Date(row.updated_at)
@@ -589,20 +602,57 @@ class UserService {
             const sql = 'SELECT role FROM administrators WHERE id = ?';
             const rows = await this.db.query(sql, [userId]);
             if (rows.length === 0) {
-                return {};
+                return this.getBasicPermissions(); // Usuário não encontrado, permissões básicas
             }
             const userRole = rows[0].role;
             // Se for admin, tem todas as permissões
             if (userRole === 'admin') {
                 return this.getAllPermissions(true);
             }
-            // Para outros roles, buscar permissões específicas
-            // Por enquanto, retornar permissões básicas
-            return this.getBasicPermissions();
+            // Para outros roles, verificar se existe uma tabela de permissões específicas
+            try {
+                const permissionSql = 'SELECT permission, granted FROM administrator_permissions WHERE admin_id = ?';
+                const permissionRows = await this.db.query(permissionSql, [userId]);
+                if (permissionRows.length > 0) {
+                    // Usuário tem permissões específicas definidas
+                    const permissions = this.getBasicPermissions(); // Começar com permissões básicas
+                    permissionRows.forEach(row => {
+                        permissions[row.permission] = row.granted === 1 || row.granted === true;
+                    });
+                    return permissions;
+                }
+            }
+            catch (error) {
+                // Tabela de permissões específicas pode não existir ainda
+            }
+            // Fallback: permissões baseadas no role
+            switch (userRole) {
+                case 'moderator':
+                    return {
+                        ...this.getBasicPermissions(),
+                        'users_edit': true,
+                        'users_badges': true,
+                        'users_rooms': true,
+                        'bans_management': true,
+                        'logs_conversations': true,
+                        'logs_console': true
+                    };
+                case 'manager':
+                    return {
+                        ...this.getAllPermissions(true),
+                        // Managers têm quase todas as permissões, exceto algumas críticas
+                        'permissions_management': false,
+                        'permissions_edit': false,
+                        'panel_permissions_management': false,
+                        'panel_permissions_edit': false
+                    };
+                default:
+                    return this.getBasicPermissions();
+            }
         }
         catch (error) {
             logger_1.default.error('Erro ao obter permissões do usuário:', error);
-            return {};
+            return this.getBasicPermissions(); // Em caso de erro, retornar permissões básicas
         }
     }
     /**

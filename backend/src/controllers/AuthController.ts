@@ -3,6 +3,7 @@ import { UserService, LoginRequest } from '@/services/UserService'
 import { EmailService } from '@/services/EmailService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
+import jwt from 'jsonwebtoken'
 
 export class AuthController {
   private userService: UserService
@@ -291,12 +292,38 @@ export class AuthController {
         return
       }
 
-      // TODO: Verificar token de reset (por enquanto aceitar qualquer token)
-      // const decoded = jwt.verify(token, process.env.JWT_RESET_SECRET) as any
-      // const user = await this.userService.findById(decoded.id)
+      // Verificar token de reset
+      try {
+        const resetSecret = process.env.JWT_RESET_SECRET || process.env.JWT_SECRET || 'fallback-reset-secret'
+        const decoded = jwt.verify(token, resetSecret) as any
 
-      // Por enquanto, apenas logar que a senha foi alterada
-      Logger.info(`Senha redefinida com token: ${token}`)
+        if (!decoded.id || !decoded.type || decoded.type !== 'password_reset') {
+          res.status(400).json({
+            success: false,
+            message: 'Token de reset inválido'
+          })
+          return
+        }
+
+        // Verificar se o usuário existe
+        const user = await this.userService.findById(decoded.id)
+        if (!user) {
+          res.status(404).json({
+            success: false,
+            message: 'Usuário não encontrado'
+          })
+          return
+        }
+
+        Logger.info(`Senha redefinida para usuário: ${user.username}`)
+      } catch (error) {
+        Logger.error('Erro ao verificar token de reset:', error)
+        res.status(400).json({
+          success: false,
+          message: 'Token de reset expirado ou inválido'
+        })
+        return
+      }
 
       res.json({
         success: true,

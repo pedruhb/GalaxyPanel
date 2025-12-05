@@ -94,24 +94,24 @@ export class CMSService {
    * Validate CMS input data
    */
   private validateCMSInput(data: Partial<CMSCreateInput | CMSUpdateInput>): void {
-    if (data.nome && !/^[a-zA-Z0-9\s\-_.]{1,100}$/.test(data.nome)) {
+    if (data.name && !/^[a-zA-Z0-9\s\-_.]{1,100}$/.test(data.name)) {
       throw new CMSError('Invalid CMS name format', CMSErrorType.VALIDATION)
     }
 
-    if (data.versao && !/^\d+\.\d+(\.\d+)?$/.test(data.versao)) {
+    if (data.version && !/^\d+\.\d+(\.\d+)?$/.test(data.version)) {
       throw new CMSError('Invalid version format (expected: x.y.z)', CMSErrorType.VALIDATION)
     }
 
     // Tipo removido - CMS não tem mais campo tipo
 
-    if (data.tamanho && !/^\d+\s*(MB|GB|KB)$/i.test(data.tamanho)) {
+    if (data.size && typeof data.size === 'number' && data.size <= 0) {
       throw new CMSError('Invalid size format (expected: 123 MB)', CMSErrorType.VALIDATION)
     }
 
-    if (data.arquivo_path) {
+    if (data.file_path) {
       const allowedExtensions = ['.zip', '.tar.gz', '.tar.bz2']
       const hasValidExtension = allowedExtensions.some(ext =>
-        data.arquivo_path!.toLowerCase().endsWith(ext)
+        data.file_path!.toLowerCase().endsWith(ext)
       )
       if (!hasValidExtension) {
         throw new CMSError('Invalid file extension (must be: .zip, .tar.gz, .tar.bz2)', CMSErrorType.VALIDATION)
@@ -292,22 +292,21 @@ export class CMSService {
       const sql = `
         SELECT
           id,
-          type as tipo,
-          name as nome,
-          filename as nome_arquivo,
-          versao,
-          tamanho,
-          data_upload,
-          status,
+          type,
+          name,
+          filename,
+          version,
+          size,
           is_default,
-          screenshot1 as print1,
-          screenshot2 as print2,
-          screenshot3 as print3,
-          min_plan_id as plano_minimo,
-          file_path as arquivo_path,
+          screenshot1,
+          screenshot2,
+          screenshot3,
+          min_plan_id,
+          file_path,
           config_path,
           config_content,
-          is_active as ativo,
+          run_composer_install,
+          is_active,
           created_at,
           updated_at
         FROM cms
@@ -324,20 +323,21 @@ export class CMSService {
       const row = rows[0]
       return {
         id: row.id,
-        nome: row.nome,
-        nome_arquivo: row.nome_arquivo,
-        versao: row.versao || '1.0',
-        tamanho: row.tamanho || '0 MB',
-        status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_active: Boolean(row.ativo),
-        print1: row.print1,
-        print2: row.print2,
-        print3: row.print3,
-        plano_minimo: row.plano_minimo,
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        filename: row.filename,
+        type: row.type,
+        version: row.version || '1.0',
+        size: row.size || 0,
+        is_active: Boolean(row.is_active),
+        screenshot1: row.screenshot1,
+        screenshot2: row.screenshot2,
+        screenshot3: row.screenshot3,
+        min_plan_id: row.min_plan_id,
+        file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
-        runComposerInstall: Boolean(row.run_composer_install),
+        is_default: Boolean(row.is_default),
+        run_composer_install: Boolean(row.run_composer_install),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }
@@ -372,23 +372,21 @@ export class CMSService {
       const sql = `
         SELECT
           id,
-          type as tipo,
-          name as nome,
-          filename as nome_arquivo,
-          versao,
-          tamanho,
-          data_upload,
-          status,
+          type,
+          name,
+          filename,
+          version,
+          size,
           is_default,
-          screenshot1 as print1,
-          screenshot2 as print2,
-          screenshot3 as print3,
-          min_plan_id as plano_minimo,
-          file_path as arquivo_path,
+          screenshot1,
+          screenshot2,
+          screenshot3,
+          min_plan_id,
+          file_path,
           config_path,
           config_content,
           run_composer_install,
-          is_active as ativo,
+          is_active,
           created_at,
           updated_at
         FROM cms
@@ -398,24 +396,33 @@ export class CMSService {
 
       const rows = await this.db.query(sql) as any[]
 
-      const cmsList = rows.map(row => ({
-        id: row.id,
-        nome: row.nome,
-        nome_arquivo: row.nome_arquivo,
-        versao: row.versao || '1.0',
-        tamanho: row.tamanho || '0 MB',
-        status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_active: Boolean(row.ativo),
-        print1: row.print1,
-        print2: row.print2,
-        print3: row.print3,
-        plano_minimo: row.plano_minimo,
-        arquivo_path: row.arquivo_path,
-        config_path: row.config_path,
-        config_content: row.config_content,
-        runComposerInstall: Boolean(row.run_composer_install),
-        created_at: new Date(row.created_at),
-        updated_at: new Date(row.updated_at)
+      const cmsList = await Promise.all(rows.map(async (row) => {
+        const cms = {
+          id: row.id,
+          name: row.name,
+          filename: row.filename,
+          type: row.type,
+          version: row.version || '1.0',
+          size: row.size || 0,
+          is_active: Boolean(row.is_active),
+          is_default: Boolean(row.is_default),
+          screenshot1: row.screenshot1,
+          screenshot2: row.screenshot2,
+          screenshot3: row.screenshot3,
+          min_plan_id: row.min_plan_id,
+          file_path: row.file_path,
+          config_path: row.config_path,
+          config_content: row.config_content,
+          run_composer_install: Boolean(row.run_composer_install),
+          created_at: new Date(row.created_at),
+          updated_at: new Date(row.updated_at)
+        }
+
+        // Verificar se o arquivo existe
+        const fileExists = await this.checkCMSFile(cms)
+        ;(cms as any).file_exists = fileExists
+
+        return cms
       }))
 
       // Cache result
@@ -451,22 +458,22 @@ export class CMSService {
       const sql = `
         SELECT
           id,
-          type as tipo,
+          type,
           name as nome,
-          filename as nome_arquivo,
-          versao,
-          tamanho,
+          filename,
+          version,
+          size,
           data_upload,
           status,
           is_default,
-          screenshot1 as print1,
-          screenshot2 as print2,
-          screenshot3 as print3,
-          min_plan_id as plano_minimo,
-          file_path as arquivo_path,
+          screenshot1,
+          screenshot2,
+          screenshot3,
+          min_plan_id,
+          file_path,
           config_path,
           config_content,
-          is_active as ativo,
+          is_active,
           created_at,
           updated_at
         FROM cms
@@ -482,20 +489,20 @@ export class CMSService {
       const row = rows[0]
       return {
         id: row.id,
-        nome: row.nome,
-        nome_arquivo: row.nome_arquivo,
-        versao: row.versao || '1.0',
-        tamanho: row.tamanho || '0 MB',
-        status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_active: Boolean(row.ativo),
-        print1: row.print1,
-        print2: row.print2,
-        print3: row.print3,
-        plano_minimo: row.plano_minimo,
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        filename: row.filename,
+        type: row.type,
+        version: row.version || '1.0',
+        size: row.size || 0,
+        is_active: Boolean(row.is_active),
+        screenshot1: row.screenshot1,
+        screenshot2: row.screenshot2,
+        screenshot3: row.screenshot3,
+        min_plan_id: row.min_plan_id,
+        file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
-        runComposerInstall: Boolean(row.run_composer_install),
+        run_composer_install: Boolean(row.run_composer_install),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }
@@ -522,15 +529,15 @@ export class CMSService {
       this.validateCMSInput(data)
 
       // Check if CMS with same name already exists
-      const existing = await this.db.query('SELECT id FROM cms WHERE name = ? AND is_active = 1', [data.nome])
+      const existing = await this.db.query('SELECT id FROM cms WHERE name = ? AND is_active = 1', [data.name])
       if (existing.length > 0) {
         throw new CMSError('CMS with this name already exists', CMSErrorType.VALIDATION)
       }
 
       // Validate file exists if path provided
-      if (data.arquivo_path) {
+      if (data.file_path) {
         const cmsDir = path.join(process.cwd(), 'uploads', 'cms')
-        const filePath = path.join(cmsDir, data.arquivo_path)
+        const filePath = path.join(cmsDir, data.file_path)
         try {
           await fs.access(filePath)
         } catch (error) {
@@ -539,25 +546,26 @@ export class CMSService {
       }
 
       const sql = `
-        INSERT INTO cms (type, name, filename, versao, tamanho, status, screenshot1, screenshot2, screenshot3,
-                        min_plan_id, file_path, config_path, config_content, run_composer_install, is_active, is_default, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, NOW(), NOW())
+        INSERT INTO cms (type, name, filename, version, size, is_active, screenshot1, screenshot2, screenshot3,
+                        min_plan_id, file_path, config_path, config_content, run_composer_install, is_default, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `
 
       const result = await this.db.query(sql, [
-        data.nome,
-        data.nome_arquivo,
-        data.versao || '1.0',
-        data.tamanho || '0 MB',
-        data.status || 'ativo',
-        data.print1 || null,
-        data.print2 || null,
-        data.print3 || null,
-        data.plano_minimo,
-        data.arquivo_path,
+        data.type,
+        data.name,
+        data.filename,
+        data.version || '1.0',
+        data.size || 0,
+        data.is_active ? 1 : 0,
+        data.screenshot1 || null,
+        data.screenshot2 || null,
+        data.screenshot3 || null,
+        data.min_plan_id,
+        data.file_path,
         data.config_path,
         data.config_content,
-        data.runComposerInstall || false,
+        data.run_composer_install || false,
         data.is_default || false
       ]) as any
 
@@ -573,7 +581,7 @@ export class CMSService {
       this.cache.clear()
 
       success = true
-      Logger.info(`CMS created successfully: ${cms.nome} (ID: ${cmsId})`)
+      Logger.info(`CMS created successfully: ${cms.name} (ID: ${cmsId})`)
       return cms
     } catch (error: any) {
       Logger.error('Erro ao criar CMS:', error)
@@ -601,34 +609,46 @@ export class CMSService {
       const updateFields: string[] = []
       const updateValues: any[] = []
 
-      // Campo tipo removido
-      if (data.nome !== undefined) {
-        updateFields.push('nome = ?')
-        updateValues.push(data.nome)
+      // Campo tipo
+      if (data.type !== undefined) {
+        updateFields.push('type = ?')
+        updateValues.push(data.type)
       }
-      if (data.nome_arquivo !== undefined) {
-        updateFields.push('nome_arquivo = ?')
-        updateValues.push(data.nome_arquivo)
+      if (data.name !== undefined) {
+        updateFields.push('name = ?')
+        updateValues.push(data.name)
       }
-      if (data.print1 !== undefined) {
-        updateFields.push('print1 = ?')
-        updateValues.push(data.print1)
+      if (data.filename !== undefined) {
+        updateFields.push('filename = ?')
+        updateValues.push(data.filename)
       }
-      if (data.print2 !== undefined) {
-        updateFields.push('print2 = ?')
-        updateValues.push(data.print2)
+      if (data.version !== undefined) {
+        updateFields.push('version = ?')
+        updateValues.push(data.version)
       }
-      if (data.print3 !== undefined) {
-        updateFields.push('print3 = ?')
-        updateValues.push(data.print3)
+      if (data.size !== undefined) {
+        updateFields.push('size = ?')
+        updateValues.push(data.size)
       }
-      if (data.plano_minimo !== undefined) {
-        updateFields.push('plano_minimo = ?')
-        updateValues.push(data.plano_minimo)
+      if (data.screenshot1 !== undefined) {
+        updateFields.push('screenshot1 = ?')
+        updateValues.push(data.screenshot1)
       }
-      if (data.arquivo_path !== undefined) {
-        updateFields.push('arquivo_path = ?')
-        updateValues.push(data.arquivo_path)
+      if (data.screenshot2 !== undefined) {
+        updateFields.push('screenshot2 = ?')
+        updateValues.push(data.screenshot2)
+      }
+      if (data.screenshot3 !== undefined) {
+        updateFields.push('screenshot3 = ?')
+        updateValues.push(data.screenshot3)
+      }
+      if (data.min_plan_id !== undefined) {
+        updateFields.push('min_plan_id = ?')
+        updateValues.push(data.min_plan_id)
+      }
+      if (data.file_path !== undefined) {
+        updateFields.push('file_path = ?')
+        updateValues.push(data.file_path)
       }
       if (data.config_path !== undefined) {
         updateFields.push('config_path = ?')
@@ -638,13 +658,17 @@ export class CMSService {
         updateFields.push('config_content = ?')
         updateValues.push(data.config_content)
       }
+      if (data.run_composer_install !== undefined) {
+        updateFields.push('run_composer_install = ?')
+        updateValues.push(data.run_composer_install ? 1 : 0)
+      }
       if (data.is_active !== undefined) {
         updateFields.push('is_active = ?')
         updateValues.push(data.is_active ? 1 : 0)
       }
-      if (data.status !== undefined) {
-        updateFields.push('status = ?')
-        updateValues.push(data.status)
+      if (data.is_default !== undefined) {
+        updateFields.push('is_default = ?')
+        updateValues.push(data.is_default ? 1 : 0)
       }
 
       if (updateFields.length === 0) {
@@ -711,7 +735,7 @@ export class CMSService {
   async checkCMSFile(cms: CMS): Promise<boolean> {
     try {
       const cmsDir = path.join(process.cwd(), 'uploads', 'cms')
-      const filePath = path.join(cmsDir, cms.arquivo_path)
+      const filePath = path.join(cmsDir, cms.file_path)
       await fs.access(filePath)
       return true
     } catch (error) {
@@ -722,9 +746,9 @@ export class CMSService {
   /**
    * Busca CMS por tipo e plano mínimo com cache
    */
-  async findByTypeAndPlan(tipo: string, planoMinimo: string): Promise<CMS[]> {
+  async findByTypeAndPlan(type: string, minPlanId: number): Promise<CMS[]> {
     const startTime = Date.now()
-    const cacheKey = `cms:type:${tipo}:plan:${planoMinimo}`
+    const cacheKey = `cms:type:${type}:plan:${minPlanId}`
     let success = false
 
     try {
@@ -736,37 +760,37 @@ export class CMSService {
       // Check cache
       const cached = this.getCache(cacheKey)
       if (cached) {
-        Logger.debug(`CMS cache hit for type:${tipo} plan:${planoMinimo}`)
+        Logger.debug(`CMS cache hit for type:${type} plan:${minPlanId}`)
         this.updateMetrics(startTime, true)
         return cached
       }
 
       const sql = `
-        SELECT id, tipo, nome, nome_arquivo, versao, tamanho, print1, print2, print3, plano_minimo,
-               arquivo_path, config_path, config_content, run_composer_install, ativo, created_at, updated_at
+        SELECT id, type, name, filename, version, size, screenshot1, screenshot2, screenshot3, min_plan_id,
+               file_path, config_path, config_content, run_composer_install, is_active, created_at, updated_at
         FROM cms
-        WHERE tipo = ? AND plano_minimo <= ? AND ativo = 1
+        WHERE type = ? AND min_plan_id <= ? AND is_active = 1
         ORDER BY nome ASC
       `
 
-      const rows = await this.db.query(sql, [tipo, planoMinimo]) as any[]
+      const rows = await this.db.query(sql, [type, minPlanId]) as any[]
 
       const cmsList = rows.map(row => ({
         id: row.id,
-        nome: row.nome,
-        nome_arquivo: row.nome_arquivo,
-        versao: row.versao || '1.0',
-        tamanho: row.tamanho || '0 MB',
-        status: row.status || (row.ativo ? 'ativo' : 'inativo'),
-        is_active: Boolean(row.ativo),
-        print1: row.print1,
-        print2: row.print2,
-        print3: row.print3,
-        plano_minimo: row.plano_minimo,
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        filename: row.filename,
+        type: row.type,
+        version: row.version || '1.0',
+        size: row.size || 0,
+        is_active: Boolean(row.is_active),
+        screenshot1: row.screenshot1,
+        screenshot2: row.screenshot2,
+        screenshot3: row.screenshot3,
+        min_plan_id: row.min_plan_id,
+        file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
-        runComposerInstall: Boolean(row.run_composer_install),
+        run_composer_install: Boolean(row.run_composer_install),
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }))
@@ -775,7 +799,7 @@ export class CMSService {
       this.setCache(cacheKey, cmsList)
       success = true
 
-      Logger.info(`CMS findByTypeAndPlan completed: ${cmsList.length} items for ${tipo}/${planoMinimo}`)
+      Logger.info(`CMS findByTypeAndPlan completed: ${cmsList.length} items for ${type}/${minPlanId}`)
       return cmsList
     } catch (error: any) {
       Logger.error('Erro ao buscar CMS por tipo e plano:', error)

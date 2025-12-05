@@ -1,45 +1,79 @@
 import NodeCache from 'node-cache';
 export declare class CacheService {
-    private cache;
+    private memoryCache;
+    private redisClient;
+    private redisEnabled;
     private static instance;
     constructor(ttlSeconds?: number);
+    /**
+     * Inicializar conexão Redis (opcional)
+     */
+    private initializeRedis;
     static getInstance(): CacheService;
     /**
-     * Obter valor do cache
+     * Obter valor do cache (Redis primeiro, depois memória)
      */
-    get<T>(key: string): T | undefined;
+    get<T>(key: string): Promise<T | undefined>;
     /**
-     * Definir valor no cache
+     * Definir valor no cache (Redis e memória)
      */
-    set<T>(key: string, value: T, ttl?: number): boolean;
+    set<T>(key: string, value: T, ttl?: number): Promise<boolean>;
     /**
      * Verificar se chave existe no cache
      */
-    has(key: string): boolean;
+    has(key: string): Promise<boolean>;
+    /**
+     * Verificar se chave existe no cache (síncrono - apenas memória)
+     */
+    hasSync(key: string): boolean;
     /**
      * Remover chave do cache
      */
-    del(key: string | string[]): number;
+    del(key: string | string[]): Promise<number>;
     /**
      * Limpar todo o cache
      */
-    flushAll(): void;
+    flushAll(): Promise<void>;
     /**
      * Obter múltiplas chaves
      */
-    mget<T>(keys: string[]): {
+    mget<T>(keys: string[]): Promise<{
         [key: string]: T;
-    };
+    }>;
     /**
      * Definir múltiplas chaves
      */
     mset<T>(keyValueSet: {
         [key: string]: T;
+    }, ttl?: number): Promise<boolean>;
+    /**
+     * Definir múltiplas chaves (síncrono - apenas memória)
+     */
+    msetSync<T>(keyValueSet: {
+        [key: string]: T;
     }): boolean;
     /**
      * Obter estatísticas do cache
      */
-    getStats(): NodeCache.Stats;
+    getStats(): {
+        memory: NodeCache.Stats;
+        redis?: {
+            enabled: boolean;
+            connected: boolean;
+        };
+    };
+    /**
+     * Verificar se Redis está habilitado
+     */
+    isRedisEnabled(): boolean;
+    /**
+     * Verificar se Redis está conectado
+     */
+    isRedisConnected(): boolean;
+    /**
+     * Fechar conexão Redis (para limpeza)
+     */
+    close(): Promise<void>;
     /**
      * Obter todas as chaves
      */
@@ -51,7 +85,7 @@ export declare class CacheService {
     /**
      * Cache condicional - só armazena se condição for verdadeira
      */
-    setIf<T>(key: string, value: T, condition: (value: T) => boolean, ttl?: number): boolean;
+    setIf<T>(key: string, value: T, condition: (value: T) => boolean, ttl?: number): Promise<boolean>;
     /**
      * Incrementar valor numérico
      */
@@ -63,7 +97,7 @@ export declare class CacheService {
     /**
      * Cache com TTL personalizado por tipo de dado
      */
-    setWithTTLStrategy<T>(key: string, value: T, strategy?: 'short' | 'medium' | 'long'): boolean;
+    setWithTTLStrategy<T>(key: string, value: T, strategy?: 'short' | 'medium' | 'long'): Promise<boolean>;
     /**
      * Cache inteligente para estatísticas
      */

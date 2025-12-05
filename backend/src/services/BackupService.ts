@@ -265,10 +265,10 @@ export class BackupService {
         throw new Error('Servidor não encontrado')
       }
 
-      Logger.info(`Iniciando backup via HestiaCP para servidor ${request.server_id} (usuário: ${server.usuario})`)
+      Logger.info(`Iniciando backup via HestiaCP para servidor ${request.server_id} (usuário: ${server.username})`)
 
       // Criar backup usando API do HestiaCP
-      const backupSuccess = await this.hestiaService.backupAccount(server.usuario)
+      const backupSuccess = await this.hestiaService.backupAccount(server.username)
       if (!backupSuccess) {
         throw new Error('Falha ao criar backup via HestiaCP')
       }
@@ -277,7 +277,7 @@ export class BackupService {
       await new Promise(resolve => setTimeout(resolve, 2000))
 
       // Obter lista atualizada de backups do HestiaCP
-      const hestiaBackups = await this.hestiaService.listBackups(server.usuario)
+      const hestiaBackups = await this.hestiaService.listBackups(server.username)
 
       // Encontrar o backup mais recente (deve ser o que acabamos de criar)
       let latestBackupName = null
@@ -364,7 +364,7 @@ export class BackupService {
       }
 
       // Obter lista de backups disponíveis do HestiaCP
-      const backups = await this.hestiaService.listBackups(server.usuario)
+      const backups = await this.hestiaService.listBackups(server.username)
       
       // O backupName deve ser passado no request ou extraído do filename
       // Por enquanto, vamos usar o nome do arquivo sem extensão
@@ -384,7 +384,7 @@ export class BackupService {
       )
 
       // Restaurar backup via API do HestiaCP
-      const result = await this.hestiaService.restoreAccount(server.usuario, backupName)
+      const result = await this.hestiaService.restoreAccount(server.username, backupName)
       if (!result.success) {
         throw new Error('Falha ao restaurar backup via HestiaCP')
       }
@@ -422,7 +422,7 @@ export class BackupService {
       if (serverId) {
         const server = await this.serverService.findById(serverId)
         if (server) {
-          const hestiaBackups = await this.hestiaService.listBackups(server.usuario)
+          const hestiaBackups = await this.hestiaService.listBackups(server.username)
           
           // Converter backups do HestiaCP para formato BackupInfo
           const backups: BackupInfo[] = []

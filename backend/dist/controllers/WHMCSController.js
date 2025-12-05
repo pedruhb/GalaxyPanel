@@ -130,8 +130,9 @@ class WHMCSController {
                 username: accountData.username,
                 email: accountData.email,
                 password: password,
-                plan_id: plan.id
-            }, 1);
+                plan_id: plan.id,
+                created_by: 1
+            });
             // Criar servidor automaticamente
             const server = await this.serverService.create({
                 hotel_name: `${accountData.firstname}'s Hotel`,

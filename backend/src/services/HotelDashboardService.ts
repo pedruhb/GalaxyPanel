@@ -106,10 +106,10 @@ export class HotelDashboardService {
 
     try {
       const connection = await mysql.createConnection(connectionConfig)
-      Logger.info(`Conectado à DB do hotel: ${server.usuario}`)
+      Logger.info(`Conectado à DB do hotel: ${server.username}`)
       return connection
     } catch (error) {
-      Logger.error(`Erro ao conectar à DB do hotel ${server.usuario}:`, error)
+      Logger.error(`Erro ao conectar à DB do hotel ${server.username}:`, error)
       throw new Error('Não foi possível conectar à base de dados do servidor')
     }
   }

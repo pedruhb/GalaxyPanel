@@ -1,9 +1,13 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
 const UserService_1 = require("@/services/UserService");
 const EmailService_1 = require("@/services/EmailService");
 const logger_1 = require("@/utils/logger");
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 class AuthController {
     constructor() {
         this.userService = new UserService_1.UserService();
@@ -255,11 +259,36 @@ class AuthController {
                 });
                 return;
             }
-            // TODO: Verificar token de reset (por enquanto aceitar qualquer token)
-            // const decoded = jwt.verify(token, process.env.JWT_RESET_SECRET) as any
-            // const user = await this.userService.findById(decoded.id)
-            // Por enquanto, apenas logar que a senha foi alterada
-            logger_1.Logger.info(`Senha redefinida com token: ${token}`);
+            // Verificar token de reset
+            try {
+                const resetSecret = process.env.JWT_RESET_SECRET || process.env.JWT_SECRET || 'fallback-reset-secret';
+                const decoded = jsonwebtoken_1.default.verify(token, resetSecret);
+                if (!decoded.id || !decoded.type || decoded.type !== 'password_reset') {
+                    res.status(400).json({
+                        success: false,
+                        message: 'Token de reset inválido'
+                    });
+                    return;
+                }
+                // Verificar se o usuário existe
+                const user = await this.userService.findById(decoded.id);
+                if (!user) {
+                    res.status(404).json({
+                        success: false,
+                        message: 'Usuário não encontrado'
+                    });
+                    return;
+                }
+                logger_1.Logger.info(`Senha redefinida para usuário: ${user.username}`);
+            }
+            catch (error) {
+                logger_1.Logger.error('Erro ao verificar token de reset:', error);
+                res.status(400).json({
+                    success: false,
+                    message: 'Token de reset expirado ou inválido'
+                });
+                return;
+            }
             res.json({
                 success: true,
                 message: 'Senha redefinida com sucesso'

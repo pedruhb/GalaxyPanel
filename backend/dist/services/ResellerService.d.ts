@@ -7,36 +7,13 @@ export declare class ResellerService {
      */
     getPlans(activeOnly?: boolean): Promise<ResellerPlan[]>;
     /**
-     * Buscar plano por ID (da tabela plans)
+     * Buscar plano por ID
      */
-    getPlanById(id: number): Promise<ResellerPlan | null>;
+    findById(id: number): Promise<ResellerPlan | null>;
     /**
-     * Buscar plano por nome
+     * Criar novo plano de revendedor (admin)
      */
-    getPlanByName(name: string): Promise<ResellerPlan | null>;
-    /**
-     * Criar plano de revendedor - DESABILITADO
-     * Revendedores não podem criar planos customizados, usam os planos de admin
-     */
-    createPlan(request: CreateResellerPlanRequest): Promise<ResellerPlan>;
-    /**
-     * Atualizar plano de revendedor - DESABILITADO
-     * Revendedores não podem modificar planos, apenas admins
-     */
-    updatePlan(id: number, updates: UpdateResellerPlanRequest): Promise<ResellerPlan | null>;
-    /**
-     * Deletar plano de revendedor - DESABILITADO
-     * Revendedores não podem deletar planos, apenas admins
-     */
-    deletePlan(id: number): Promise<boolean>;
-    /**
-     * Listar todos os planos de revendedor (admin)
-     */
-    getAllPlans(): Promise<ResellerPlan[]>;
-    /**
-     * Criar plano de revendedor (admin)
-     */
-    createPlanAdmin(request: CreateResellerPlanRequest): Promise<ResellerPlan>;
+    createPlanAdmin(planData: CreateResellerPlanRequest): Promise<ResellerPlan>;
     /**
      * Atualizar plano de revendedor (admin)
      */
@@ -45,31 +22,33 @@ export declare class ResellerService {
      * Deletar plano de revendedor (admin)
      */
     deletePlanAdmin(id: number): Promise<boolean>;
+    createPlan(planData: CreateResellerPlanRequest, createdBy?: number): Promise<ResellerPlan>;
+    updatePlan(id: number, updates: UpdateResellerPlanRequest): Promise<ResellerPlan | null>;
+    deletePlan(id: number): Promise<boolean>;
+    getPlanById(id: number): Promise<ResellerPlan | null>;
+    getAllPlans(): Promise<ResellerPlan[]>;
+    getPlanByName(name: string): Promise<ResellerPlan | null>;
     /**
-     * Listar contas de revendedor
+     * Listar contas de revendedor com paginação
      */
-    getAccounts(page?: number, limit?: number): Promise<{
+    getAccounts(limit?: number, offset?: number): Promise<{
         accounts: ResellerAccount[];
-        total: number;
         page: number;
+        total: number;
         pages: number;
     }>;
     /**
-     * Buscar conta de revendedor por ID
+     * Buscar conta por ID
      */
     getAccountById(id: number): Promise<ResellerAccount | null>;
     /**
-     * Buscar revendas ativas
-     */
-    getActiveResellers(): Promise<ResellerAccount[]>;
-    /**
-     * Buscar conta de revendedor por username
+     * Buscar conta por username
      */
     getAccountByUsername(username: string): Promise<ResellerAccount | null>;
     /**
-     * Criar conta de revendedor
+     * Criar nova conta de revendedor
      */
-    createAccount(request: CreateResellerAccountRequest, createdBy: number): Promise<ResellerAccount>;
+    createAccount(accountData: CreateResellerAccountRequest): Promise<ResellerAccount>;
     /**
      * Atualizar conta de revendedor
      */
@@ -79,50 +58,45 @@ export declare class ResellerService {
      */
     deleteAccount(id: number): Promise<boolean>;
     /**
-     * Verificar limites do revendedor (usando planos de admin)
+     * Verificar limites de uso do revendedor
      */
-    checkLimits(resellerId: number): Promise<{
+    checkLimits(accountId: number, resource: string, amount?: number): Promise<{
         can_create_hotel: boolean;
         remaining_hotels: number;
         remaining_disk_space: number;
         remaining_memory: number;
-        plan: ResellerPlan;
     }>;
     /**
-     * Atualizar uso do revendedor
+     * Atualizar uso de recursos
      */
-    updateUsage(resellerId: number, diskSpaceUsed: number): Promise<void>;
+    updateUsage(accountId: number, resource: string, amount: number, operation?: string): Promise<void>;
     /**
-     * Obter estatísticas dos revendedores
+     * Obter estatísticas do revendedor
      */
-    getResellerStats(): Promise<{
-        total_plans: number;
-        active_plans: number;
-        total_resellers: number;
-        active_resellers: number;
-        total_hotels_created: number;
-        total_disk_used: number;
-        plans_usage: Record<string, number>;
-    }>;
-    /**
-     * Suspender conta de revendedor
-     */
-    suspendAccount(resellerId: number): Promise<boolean>;
-    /**
-     * Reativar conta de revendedor
-     */
-    unsuspendAccount(resellerId: number): Promise<boolean>;
-    /**
-     * Encerrar conta de revendedor
-     */
-    terminateAccount(resellerId: number): Promise<boolean>;
-    /**
-     * Alterar plano de revendedor
-     */
-    changePlan(resellerId: number, newPlanId: number): Promise<boolean>;
+    getResellerStats(accountId: number): Promise<any>;
     /**
      * Autenticar revendedor
      */
     authenticateReseller(username: string, password: string): Promise<ResellerAccount | null>;
+    /**
+     * Listar revendedores ativos
+     */
+    getActiveResellers(): Promise<ResellerAccount[]>;
+    /**
+     * Suspender conta de revendedor
+     */
+    suspendAccount(accountId: number): Promise<boolean>;
+    /**
+     * Reativar conta de revendedor
+     */
+    unsuspendAccount(accountId: number): Promise<boolean>;
+    /**
+     * Terminar conta de revendedor (deletar permanentemente)
+     */
+    terminateAccount(accountId: number): Promise<boolean>;
+    /**
+     * Alterar plano do revendedor
+     */
+    changePlan(accountId: number, planId: number): Promise<boolean>;
 }
 //# sourceMappingURL=ResellerService.d.ts.map

@@ -202,11 +202,12 @@ class ResellerController {
                 username: username.trim(),
                 email: email.trim(),
                 password,
-                plan_id: parseInt(plan_id)
+                plan_id: parseInt(plan_id),
+                created_by: currentUser.id
             };
             console.log('CREATE ACCOUNT - Prepared request:', request);
             console.log('CREATE ACCOUNT - Current user:', currentUser);
-            const account = await this.resellerService.createAccount(request, currentUser.id);
+            const account = await this.resellerService.createAccount(request);
             // Registrar log de auditoria
             await this.logService.logAdminAction(currentUser.id, 'RESELLER_ACCOUNT_CREATED', `Conta de revendedor "${account.username}" (${account.email}) criada com sucesso`, account.id, undefined);
             const response = {
@@ -370,7 +371,7 @@ class ResellerController {
                 });
                 return;
             }
-            const limits = await this.resellerService.checkLimits(account.id);
+            const limits = await this.resellerService.checkLimits(account.id, 'hotel');
             const response = {
                 success: true,
                 data: {
@@ -378,13 +379,13 @@ class ResellerController {
                     limits,
                     usage_percentage: {
                         hotels: account.plan.max_hotels ? (account.used_hotels / account.plan.max_hotels) * 100 : 0,
-                        disk_space: account.plan.max_disk_space ? (account.used_disk_space / account.plan.max_disk_space) * 100 : 0,
-                        memory: account.plan.memoria_ram ? ((account.used_memory || 0) / account.plan.memoria_ram) * 100 : 0
+                        disk_space: account.plan.disk_space ? (account.used_disk_space / account.plan.disk_space) * 100 : 0,
+                        memory: account.plan.ram_memory ? ((account.used_memory || 0) / account.plan.ram_memory) * 100 : 0
                     },
                     memory: {
-                        total: account.plan.memoria_ram || 0,
+                        total: account.plan.ram_memory || 0,
                         used: account.used_memory || 0,
-                        available: (account.plan.memoria_ram || 0) - (account.used_memory || 0)
+                        available: (account.plan.ram_memory || 0) - (account.used_memory || 0)
                     }
                 },
                 timestamp: new Date().toISOString()
@@ -414,7 +415,7 @@ class ResellerController {
                 });
                 return;
             }
-            const limits = await this.resellerService.checkLimits(parseInt(reseller_id));
+            const limits = await this.resellerService.checkLimits(parseInt(reseller_id), 'hotel');
             const response = {
                 success: true,
                 data: limits,
@@ -437,7 +438,7 @@ class ResellerController {
      */
     async getStats(req, res) {
         try {
-            const stats = await this.resellerService.getResellerStats();
+            const stats = await this.resellerService.getResellerStats(0); // Estatísticas gerais
             const response = {
                 success: true,
                 data: stats,
@@ -528,11 +529,11 @@ class ResellerController {
      */
     async createPlan(req, res) {
         try {
-            const { name, description, max_hotels, max_disk_space, price } = req.body;
-            if (!name || !description || max_hotels === undefined || max_disk_space === undefined || price === undefined) {
+            const { name, description, max_hotels, disk_space, price } = req.body;
+            if (!name || !description || max_hotels === undefined || disk_space === undefined || price === undefined) {
                 res.status(400).json({
                     success: false,
-                    message: 'Campos obrigatórios: name, description, max_hotels, max_disk_space, price',
+                    message: 'Campos obrigatórios: name, description, max_hotels, disk_space, price',
                     timestamp: new Date().toISOString()
                 });
                 return;
@@ -541,7 +542,7 @@ class ResellerController {
                 name: name.trim(),
                 description: description.trim(),
                 max_hotels: Number(max_hotels),
-                max_disk_space: Number(max_disk_space),
+                disk_space: Number(disk_space),
                 price: Number(price)
             };
             const plan = await this.resellerService.createPlanAdmin(planData);
@@ -571,7 +572,7 @@ class ResellerController {
     async updatePlan(req, res) {
         try {
             const planId = parseInt(req.params.id);
-            const { name, description, max_hotels, max_disk_space, price, is_active } = req.body;
+            const { name, description, max_hotels, disk_space, price, status } = req.body;
             if (isNaN(planId)) {
                 res.status(400).json({
                     success: false,
@@ -587,12 +588,12 @@ class ResellerController {
                 updateData.description = description.trim();
             if (max_hotels !== undefined)
                 updateData.max_hotels = Number(max_hotels);
-            if (max_disk_space !== undefined)
-                updateData.max_disk_space = Number(max_disk_space);
+            if (disk_space !== undefined)
+                updateData.disk_space = Number(disk_space);
             if (price !== undefined)
                 updateData.price = Number(price);
-            if (is_active !== undefined)
-                updateData.is_active = Boolean(is_active);
+            if (status !== undefined)
+                updateData.status = status;
             const plan = await this.resellerService.updatePlanAdmin(planId, updateData);
             if (!plan) {
                 res.status(404).json({

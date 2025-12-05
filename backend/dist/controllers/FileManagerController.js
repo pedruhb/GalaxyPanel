@@ -28,7 +28,45 @@ class FileManagerController {
         });
     }
     /**
-     * Criar sessão de gerenciador de arquivos
+     * Processar comandos elFinder (compatível com elFinder client)
+     */
+    async processElfinder(req, res) {
+        try {
+            const { server_id, cmd, ...params } = req.body;
+            const currentUser = req.user;
+            if (!server_id) {
+                res.status(400).json({
+                    success: false,
+                    message: 'ID do servidor é obrigatório'
+                });
+                return;
+            }
+            // Verificar se usuário tem acesso ao servidor
+            const server = await this.fileManagerService.getServerInfo(server_id);
+            if (!server || server.client_email !== currentUser.email) {
+                res.status(403).json({
+                    success: false,
+                    message: 'Acesso negado ao servidor'
+                });
+                return;
+            }
+            // Processar comando elFinder
+            const result = await this.fileManagerService.processElfinderRequest(server_id, cmd, {
+                ...params,
+                userId: currentUser.id
+            });
+            res.json(result);
+        }
+        catch (error) {
+            logger_1.Logger.error('Erro no elFinder:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Erro interno do servidor'
+            });
+        }
+    }
+    /**
+     * Criar sessão de gerenciador de arquivos (legado)
      */
     async createSession(req, res) {
         try {

@@ -54,16 +54,16 @@ class PlanController {
      */
     async create(req, res) {
         try {
-            const { nome, codigo_hestiacp, espaco, memoria_ram_emulador, status = 'ativo', description, price } = req.body;
+            const { name, hestia_code, disk_space, emulator_ram, status = 'active', description, price } = req.body;
             // Validar e sanitizar campos obrigatórios
-            const sanitizedNome = String(nome || '').trim();
-            const sanitizedCodigo = String(codigo_hestiacp || '').trim();
-            const sanitizedEspaco = Number(espaco);
-            const sanitizedMemoria = Number(memoria_ram_emulador);
-            if (!sanitizedNome || !sanitizedCodigo || isNaN(sanitizedEspaco) || sanitizedEspaco <= 0 || isNaN(sanitizedMemoria) || sanitizedMemoria <= 0) {
+            const sanitizedName = String(name || '').trim();
+            const sanitizedCode = String(hestia_code || '').trim();
+            const sanitizedSpace = Number(disk_space);
+            const sanitizedRam = Number(emulator_ram);
+            if (!sanitizedName || !sanitizedCode || isNaN(sanitizedSpace) || sanitizedSpace <= 0 || isNaN(sanitizedRam) || sanitizedRam <= 0) {
                 res.status(400).json({
                     success: false,
-                    message: 'Campos obrigatórios inválidos: nome, codigo_hestiacp, espaco (deve ser > 0), memoria_ram_emulador (deve ser > 0)',
+                    message: 'Campos obrigatórios inválidos: name, hestia_code, disk_space (deve ser > 0), emulator_ram (deve ser > 0)',
                     timestamp: new Date().toISOString()
                 });
                 return;
@@ -72,28 +72,24 @@ class PlanController {
             // podem usar o mesmo package com configurações diferentes (ex: RAM diferente)
             const sql = `
         INSERT INTO plans (
-          nome, codigo_hestiacp, espaco, memoria_ram_emulador, status,
-          description, price, name, hestia_name, disk_space, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          name, hestia_code, disk_space, emulator_ram, status,
+          description, price
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
       `;
             const values = [
-                sanitizedNome,
-                sanitizedCodigo,
-                sanitizedEspaco,
-                sanitizedMemoria,
+                sanitizedName,
+                sanitizedCode,
+                sanitizedSpace,
+                sanitizedRam,
                 status,
                 description || null,
-                price || 0,
-                sanitizedNome, // name = nome
-                sanitizedCodigo, // hestia_name = codigo_hestiacp
-                sanitizedEspaco, // disk_space = espaco
-                status === 'ativo' ? 1 : 0 // is_active
+                price || 0
             ];
             const result = await this.db.query(sql, values);
             const newPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [result.insertId]);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'PLAN_CREATED', `Plano "${sanitizedNome}" (${sanitizedCodigo}) criado com sucesso`, newPlan[0].id.toString(), 'medium');
+            await this.logService.logAdminAction(adminId, 'PLAN_CREATED', `Plano "${sanitizedName}" (${sanitizedCode}) criado com sucesso`, newPlan[0].id.toString(), 'medium');
             const response = {
                 success: true,
                 data: newPlan[0],
@@ -120,10 +116,10 @@ class PlanController {
             const sql = `
         SELECT
           id,
-          nome,
-          codigo_hestiacp,
-          espaco,
-          memoria_ram_emulador,
+          name,
+          hestia_code,
+          disk_space,
+          emulator_ram,
           status,
           description,
           price,
@@ -163,7 +159,7 @@ class PlanController {
     async update(req, res) {
         try {
             const { id } = req.params;
-            const { nome, codigo_hestiacp, espaco, memoria_ram_emulador, status, description, price } = req.body;
+            const { name, hestia_code, disk_space, emulator_ram, status, description, price } = req.body;
             // Verificar se plano existe
             const existingPlan = await this.db.query('SELECT id FROM plans WHERE id = ?', [id]);
             if (existingPlan.length === 0) {
@@ -175,8 +171,8 @@ class PlanController {
                 return;
             }
             // Verificar se código já existe em outro plano
-            if (codigo_hestiacp) {
-                const codeCheck = await this.db.query('SELECT id FROM plans WHERE codigo_hestiacp = ? AND id != ?', [codigo_hestiacp, id]);
+            if (hestia_code) {
+                const codeCheck = await this.db.query('SELECT id FROM plans WHERE hestia_code = ? AND id != ?', [hestia_code, id]);
                 if (codeCheck.length > 0) {
                     res.status(409).json({
                         success: false,
@@ -189,29 +185,25 @@ class PlanController {
             // Construir query dinâmica apenas com campos fornecidos
             const updates = [];
             const values = [];
-            if (nome !== undefined) {
-                updates.push('nome = ?');
+            if (name !== undefined) {
                 updates.push('name = ?');
-                values.push(nome, nome);
+                values.push(name);
             }
-            if (codigo_hestiacp !== undefined) {
-                updates.push('codigo_hestiacp = ?');
-                updates.push('hestia_name = ?');
-                values.push(codigo_hestiacp, codigo_hestiacp);
+            if (hestia_code !== undefined) {
+                updates.push('hestia_code = ?');
+                values.push(hestia_code);
             }
-            if (espaco !== undefined) {
-                updates.push('espaco = ?');
+            if (disk_space !== undefined) {
                 updates.push('disk_space = ?');
-                values.push(espaco, espaco);
+                values.push(disk_space);
             }
-            if (memoria_ram_emulador !== undefined) {
-                updates.push('memoria_ram_emulador = ?');
-                values.push(memoria_ram_emulador);
+            if (emulator_ram !== undefined) {
+                updates.push('emulator_ram = ?');
+                values.push(emulator_ram);
             }
             if (status !== undefined) {
                 updates.push('status = ?');
-                updates.push('is_active = ?');
-                values.push(status, status === 'ativo' ? 1 : 0);
+                values.push(status);
             }
             if (description !== undefined) {
                 updates.push('description = ?');
@@ -237,7 +229,7 @@ class PlanController {
             const updatedPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [id]);
             // Registrar log de auditoria
             const adminId = req.user?.id || 1;
-            await this.logService.logAdminAction(adminId, 'PLAN_UPDATED', `Plano "${updatedPlan[0].nome}" (${updatedPlan[0].codigo_hestiacp}) foi atualizado`, updatedPlan[0].id.toString(), 'medium');
+            await this.logService.logAdminAction(adminId, 'PLAN_UPDATED', `Plano "${updatedPlan[0].name}" (${updatedPlan[0].hestia_code}) foi atualizado`, updatedPlan[0].id.toString(), 'medium');
             const response = {
                 success: true,
                 data: updatedPlan[0],

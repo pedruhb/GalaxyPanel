@@ -14,45 +14,33 @@ export interface AuthRequest extends Request {
 }
 export interface Server {
     id: number;
-    cliente_email: string;
-    usuario: string;
-    senha: string;
-    bloqueado: boolean;
-    plano: number;
+    client_email: string;
+    username: string;
+    password: string;
+    is_suspended: boolean;
+    plan_id: number;
     hotel_name: string;
     hotel_url: string;
-    cms: string;
-    porta_tcp: number;
-    porta_mus: number;
-    porta_nitro: number;
+    cms_type: 'cosmic' | 'brain';
+    tcp_port: number;
+    mus_port: number;
+    nitro_port: number;
     dono_tipo?: 'admin' | 'reseller';
     reseller_id?: number;
     status?: 'active' | 'suspended' | 'pending' | 'terminated';
     created_at: Date;
     updated_at: Date;
     data_criacao?: Date;
-    cms_type?: 'cosmic' | 'brain';
-    tcp_port?: number;
-    mus_port?: number;
-    nitro_port?: number;
-    plan_id?: number;
-    client_email?: string;
-    username?: string;
-    password?: string;
-    is_suspended?: boolean;
 }
 export interface Plan {
     id: number;
-    nome: string;
-    codigo_hestiacp: string;
-    espaco: number;
-    memoria_ram_emulador: number;
-    status: 'ativo' | 'inativo';
+    name: string;
+    hestia_code: string;
+    disk_space: number;
+    emulator_ram: number;
+    status: 'active' | 'inactive';
     description?: string;
     price?: number;
-    name?: string;
-    hestia_name?: string;
-    disk_space?: number;
     bandwidth?: number;
     max_databases?: number;
     max_domains?: number;
@@ -345,17 +333,13 @@ export interface FileManagerSession {
 }
 export interface ResellerPlan {
     id: number;
-    nome: string;
-    espaco: number;
-    memoria_ram: number;
-    max_servidores: number;
-    status: 'ativo' | 'inativo';
+    name: string;
+    disk_space: number;
+    ram_memory: number;
+    max_hotels: number;
+    status: 'active' | 'inactive';
     description?: string;
     price?: number;
-    name?: string;
-    max_hotels?: number;
-    max_disk_space?: number;
-    is_active?: boolean;
     created_at?: Date;
     updated_at?: Date;
 }
@@ -364,13 +348,14 @@ export interface ResellerAccount {
     username: string;
     email: string;
     plan_id: number;
-    plan: ResellerPlan;
-    user_id: number;
+    plan?: ResellerPlan;
+    user_id?: number;
     used_hotels: number;
     used_disk_space: number;
     used_memory: number;
     is_active: boolean;
     created_by: number;
+    last_login?: Date | null;
     created_at: Date;
     updated_at: Date;
 }
@@ -378,26 +363,28 @@ export interface CreateResellerPlanRequest {
     name: string;
     description?: string;
     max_hotels: number;
-    max_disk_space: number;
+    disk_space: number;
     price: number;
 }
 export interface UpdateResellerPlanRequest {
     name?: string;
     description?: string;
     max_hotels?: number;
-    max_disk_space?: number;
+    disk_space?: number;
     price?: number;
-    is_active?: boolean;
+    status?: 'active' | 'inactive';
 }
 export interface CreateResellerAccountRequest {
     username: string;
     email: string;
     password: string;
     plan_id: number;
+    created_by?: number;
 }
 export interface UpdateResellerAccountRequest {
     email?: string;
     plan_id?: number;
+    password?: string;
     is_active?: boolean;
 }
 //# sourceMappingURL=index.d.ts.map

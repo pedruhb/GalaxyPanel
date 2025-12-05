@@ -180,9 +180,9 @@ class PHBToolsService {
         return new Promise((resolve) => {
             // Obter dados do servidor do banco
             const sql = `
-        SELECT servidores.*, planos.espaco
-        FROM servidores, planos
-        WHERE planos.id = servidores.plano AND servidores.id = ?
+        SELECT servers.*, plans.disk_space as espaco
+        FROM servers, plans
+        WHERE plans.id = servers.plan_id AND servers.id = ?
       `;
             this.db.query(sql, [serverId]).then((rows) => {
                 if (rows.length === 0) {
@@ -270,9 +270,9 @@ class PHBToolsService {
         return new Promise((resolve) => {
             // Obter dados do servidor
             const sql = `
-        SELECT servidores.*, planos.espaco
-        FROM servidores, planos
-        WHERE planos.id = servidores.plano AND servidores.id = ?
+        SELECT servers.*, plans.disk_space as espaco
+        FROM servers, plans
+        WHERE plans.id = servers.plan_id AND servers.id = ?
       `;
             this.db.query(sql, [serverId]).then((rows) => {
                 if (rows.length === 0) {
@@ -320,9 +320,9 @@ class PHBToolsService {
         return new Promise((resolve) => {
             // Obter dados do servidor
             const sql = `
-        SELECT servidores.*, planos.espaco
-        FROM servidores, planos
-        WHERE planos.id = servidores.plano AND servidores.id = ?
+        SELECT servers.*, plans.disk_space as espaco
+        FROM servers, plans
+        WHERE plans.id = servers.plan_id AND servers.id = ?
       `;
             this.db.query(sql, [serverId]).then((rows) => {
                 if (rows.length === 0) {
@@ -385,9 +385,9 @@ class PHBToolsService {
         return new Promise((resolve) => {
             // Obter dados do servidor
             const sql = `
-        SELECT servidores.*, planos.espaco
-        FROM servidores, planos
-        WHERE planos.id = servidores.plano AND servidores.id = ?
+        SELECT servers.*, plans.disk_space as espaco
+        FROM servers, plans
+        WHERE plans.id = servers.plan_id AND servers.id = ?
       `;
             this.db.query(sql, [serverId]).then((rows) => {
                 if (rows.length === 0) {
@@ -428,7 +428,7 @@ class PHBToolsService {
      */
     async getNextTcpPort() {
         try {
-            const sql = 'SELECT porta_tcp FROM servidores ORDER BY id DESC LIMIT 1';
+            const sql = 'SELECT tcp_port FROM servers ORDER BY id DESC LIMIT 1';
             const rows = await this.db.query(sql);
             const lastPort = rows.length > 0 ? rows[0].porta_tcp : 3499;
             return lastPort + 3;
@@ -443,7 +443,7 @@ class PHBToolsService {
      */
     async getNextMusPort() {
         try {
-            const sql = 'SELECT porta_mus FROM servidores ORDER BY id DESC LIMIT 1';
+            const sql = 'SELECT mus_port FROM servers ORDER BY id DESC LIMIT 1';
             const rows = await this.db.query(sql);
             const lastPort = rows.length > 0 ? rows[0].porta_mus : 3500;
             return lastPort + 3;
@@ -458,7 +458,7 @@ class PHBToolsService {
      */
     async getNextNitroPort() {
         try {
-            const sql = 'SELECT porta_nitro FROM servidores ORDER BY id DESC LIMIT 1';
+            const sql = 'SELECT nitro_port FROM servers ORDER BY id DESC LIMIT 1';
             const rows = await this.db.query(sql);
             const lastPort = rows.length > 0 ? rows[0].porta_nitro : 3501;
             return lastPort + 3;
@@ -473,7 +473,7 @@ class PHBToolsService {
      */
     async getCMS(serverId) {
         try {
-            const sql = 'SELECT cms FROM servidores WHERE id = ?';
+            const sql = 'SELECT cms_type FROM servers WHERE id = ?';
             const rows = await this.db.query(sql, [serverId]);
             if (rows.length === 0) {
                 return this.updateCMS(serverId);
@@ -496,9 +496,9 @@ class PHBToolsService {
         return new Promise((resolve) => {
             // Obter dados do servidor
             const sql = `
-        SELECT servidores.*, planos.espaco
-        FROM servidores, planos
-        WHERE planos.id = servidores.plano AND servidores.id = ?
+        SELECT servers.*, plans.disk_space as espaco
+        FROM servers, plans
+        WHERE plans.id = servers.plan_id AND servers.id = ?
       `;
             this.db.query(sql, [serverId]).then((rows) => {
                 if (rows.length === 0) {
@@ -522,7 +522,7 @@ class PHBToolsService {
                             const cms = output.trim() || 'cosmic';
                             // Atualizar no banco
                             try {
-                                await this.db.query('UPDATE servidores SET cms = ? WHERE id = ?', [cms, serverId]);
+                                await this.db.query('UPDATE servers SET cms_type = ? WHERE id = ?', [cms, serverId]);
                                 resolve(cms);
                             }
                             catch (error) {

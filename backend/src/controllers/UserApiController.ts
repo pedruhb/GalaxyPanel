@@ -1,4 +1,5 @@
 import { Request, Response } from 'express'
+import Database from '@/config/database'
 import { ApiKeyService, CreateApiKeyRequest, UpdateApiKeyRequest } from '../services/ApiKeyService'
 import { EmulatorService } from '../services/EmulatorService'
 import { BadgeService } from '../services/BadgeService'
@@ -25,6 +26,7 @@ export class UserApiController {
   private hotelDashboardService: HotelDashboardService
   private userService: UserService
   private hestiaService: HestiaCPService
+  private db = Database.getInstance()
 
   constructor() {
     this.apiKeyService = new ApiKeyService()
@@ -380,8 +382,8 @@ export class UserApiController {
 
       // 3. Alterar senha no HestiaCP
       try {
-        await this.hestiaService.changeUserPassword(server.usuario, newPassword)
-        Logger.info(`Senha alterada no HestiaCP para usuário ${server.usuario}`)
+        await this.hestiaService.changeUserPassword(server.username, newPassword)
+        Logger.info(`Senha alterada no HestiaCP para usuário ${server.username}`)
       } catch (hestiaError) {
         Logger.error('Erro ao alterar senha no HestiaCP:', hestiaError)
         // Não falhar completamente se HestiaCP falhar, mas logar o erro
@@ -746,7 +748,7 @@ export class UserApiController {
 
       // Verificar limites se for revendedor
       if (finalDonoTipo === 'reseller') {
-        const limits = await this.resellerService.checkLimits(finalResellerId)
+        const limits = await this.resellerService.checkLimits(finalResellerId, 'hotel')
         if (!limits.can_create_hotel) {
           const reasons = []
           if (limits.remaining_hotels <= 0) reasons.push('limite de servidores')
@@ -1012,7 +1014,7 @@ export class UserApiController {
           id: plan.id,
           nome: plan.name,
           vesta_nome: plan.name?.toLowerCase().replace(/\s+/g, '_'),
-          espaco: plan.max_disk_space,
+          espaco: plan.disk_space,
           permissoes_count: 5 // Placeholder
         }))
       }
@@ -1096,7 +1098,10 @@ export class UserApiController {
 
       // Obter estatísticas dos serviços
       const serverStats = await this.serverService.getServerStats()
-      const resellerStats = await this.resellerService.getResellerStats()
+      const resellerStats = await this.resellerService.getResellerStats(0) // Estatísticas gerais
+
+      // Contar emblemas hospedados
+      const badgeCount = await this.db.query('SELECT COUNT(*) as count FROM badges WHERE deleted_at IS NULL')
 
       const response: ApiResponse = {
         success: true,
@@ -1104,7 +1109,7 @@ export class UserApiController {
           servidores_ativos: serverStats.active_servers || 0,
           servidores_suspensos: serverStats.suspended_servers || 0,
           revendas_ativas: resellerStats.active_resellers || 0,
-          emblemas_hospedados: 0 // TODO: implementar estatísticas de emblemas
+          emblemas_hospedados: badgeCount[0].count || 0
         }
       }
 

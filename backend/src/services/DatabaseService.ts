@@ -51,30 +51,30 @@ class DatabaseError extends Error {
 
 export interface DatabaseRelease {
   id: number
-  nome: string
-  versao: string
-  descricao: string
-  tamanho: number
-  data_upload: Date
-  status: 'ativo' | 'inativo'
-  arquivo_path: string
+  name: string
+  version: string
+  description: string
+  size: number
+  upload_date: Date
+  status: 'active' | 'inactive'
+  file_path: string
   created_by: number
   created_at: Date
   updated_at: Date
 }
 
 export interface CreateDatabaseReleaseRequest {
-  nome: string
-  versao: string
-  descricao: string
-  arquivo: Express.Multer.File
+  name: string
+  version: string
+  description: string
+  file: Express.Multer.File
 }
 
 export interface UpdateDatabaseReleaseRequest {
-  nome?: string
-  versao?: string
-  descricao?: string
-  status?: 'ativo' | 'inativo'
+  name?: string
+  version?: string
+  description?: string
+  status?: 'active' | 'inactive'
 }
 
 export class DatabaseService {
@@ -126,30 +126,30 @@ export class DatabaseService {
    * Validate database input data
    */
   private validateDatabaseInput(data: Partial<CreateDatabaseReleaseRequest | UpdateDatabaseReleaseRequest>): void {
-    if (data.nome && !/^[a-zA-Z0-9\s\-_.]{1,100}$/.test(data.nome)) {
+    if (data.name && !/^[a-zA-Z0-9\s\-_.]{1,100}$/.test(data.name)) {
       throw new DatabaseError('Invalid database name format', DatabaseErrorType.VALIDATION)
     }
 
-    if (data.versao && !/^\d+\.\d+(\.\d+)?$/.test(data.versao)) {
+    if (data.version && !/^\d+\.\d+(\.\d+)?$/.test(data.version)) {
       throw new DatabaseError('Invalid version format (expected: x.y.z)', DatabaseErrorType.VALIDATION)
     }
 
     // Só validar status se for UpdateDatabaseReleaseRequest
-    if ('status' in data && data.status && !['ativo', 'inativo'].includes(data.status)) {
-      throw new DatabaseError('Invalid status (must be: ativo, inativo)', DatabaseErrorType.VALIDATION)
+    if ('status' in data && data.status && !['active', 'inactive'].includes(data.status)) {
+      throw new DatabaseError('Invalid status (must be: active, inactive)', DatabaseErrorType.VALIDATION)
     }
 
-    if ('arquivo' in data && data.arquivo) {
+    if ('file' in data && data.file) {
       const allowedExtensions = ['.sql', '.zip', '.tar.gz', '.dump']
       const hasValidExtension = allowedExtensions.some(ext =>
-        data.arquivo!.originalname.toLowerCase().endsWith(ext)
+        data.file!.originalname.toLowerCase().endsWith(ext)
       )
       if (!hasValidExtension) {
         throw new DatabaseError('Invalid file extension (must be: .sql, .zip, .tar.gz, .dump)', DatabaseErrorType.VALIDATION)
       }
 
       // Check file size (max 100MB)
-      if (data.arquivo.size > 100 * 1024 * 1024) {
+      if (data.file.size > 100 * 1024 * 1024) {
         throw new DatabaseError('File too large (max 100MB)', DatabaseErrorType.VALIDATION)
       }
     }
@@ -334,22 +334,22 @@ export class DatabaseService {
       }
 
       const sql = `
-        SELECT id, nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at
+        SELECT id, name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at
         FROM database_releases
-        ORDER BY data_upload DESC
+        ORDER BY upload_date DESC
       `
 
       const rows = await this.db.query(sql)
 
       const releases = rows.map(row => ({
         id: row.id,
-        nome: row.nome,
-        versao: row.versao,
-        descricao: row.descricao,
-        tamanho: row.tamanho,
-        data_upload: new Date(row.data_upload),
-        status: row.status === 1 ? 'ativo' : 'inativo',
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        version: row.version,
+        description: row.description,
+        size: row.size,
+        upload_date: new Date(row.upload_date),
+        status: row.status === 1 ? 'active' : 'inactive',
+        file_path: row.file_path,
         created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
@@ -380,7 +380,7 @@ export class DatabaseService {
   async findById(id: number): Promise<DatabaseRelease | null> {
     try {
       const sql = `
-        SELECT id, nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at
+        SELECT id, name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at
         FROM database_releases
         WHERE id = ?
       `
@@ -394,13 +394,13 @@ export class DatabaseService {
       const row = rows[0]
       return {
         id: row.id,
-        nome: row.nome,
-        versao: row.versao,
-        descricao: row.descricao,
-        tamanho: row.tamanho,
-        data_upload: new Date(row.data_upload),
-        status: row.status === 1 ? 'ativo' : 'inativo',
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        version: row.version,
+        description: row.description,
+        size: row.size,
+        upload_date: new Date(row.upload_date),
+        status: row.status === 1 ? 'active' : 'inactive',
+        file_path: row.file_path,
         created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
@@ -417,10 +417,10 @@ export class DatabaseService {
   async getActiveRelease(): Promise<DatabaseRelease | null> {
     try {
       const sql = `
-        SELECT id, nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at
+        SELECT id, name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at
         FROM database_releases
         WHERE status = 1
-        ORDER BY data_upload DESC
+        ORDER BY upload_date DESC
         LIMIT 1
       `
 
@@ -433,13 +433,13 @@ export class DatabaseService {
       const row = rows[0]
       return {
         id: row.id,
-        nome: row.nome,
-        versao: row.versao,
-        descricao: row.descricao,
-        tamanho: row.tamanho,
-        data_upload: new Date(row.data_upload),
-        status: 'ativo',
-        arquivo_path: row.arquivo_path,
+        name: row.name,
+        version: row.version,
+        description: row.description,
+        size: row.size,
+        upload_date: new Date(row.upload_date),
+        status: 'active',
+        file_path: row.file_path,
         created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
@@ -468,26 +468,26 @@ export class DatabaseService {
       const filePath = `${this.databaseReleasesDir}/${fileName}`
 
       // Mover arquivo para diretório de releases
-      await this.fileService.copyFile(request.arquivo.path, filePath)
+      await this.fileService.copyFile(request.file.path, filePath)
 
       // Remover arquivo temporário
       try {
-        await this.fileService.deleteFile(request.arquivo.path)
+        await this.fileService.deleteFile(request.file.path)
       } catch (error) {
         Logger.warn('Erro ao remover arquivo temporário:', error)
       }
 
       // Inserir no banco
       const sql = `
-        INSERT INTO database_releases (nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at)
+        INSERT INTO database_releases (name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at)
         VALUES (?, ?, ?, ?, NOW(), TRUE, ?, ?, NOW(), NOW())
       `
 
       const result = await this.db.query(sql, [
-        request.nome,
-        request.versao,
-        request.descricao,
-        request.arquivo.size,
+        request.name,
+        request.version,
+        request.description,
+        request.file.size,
         filePath,
         createdBy
       ]) as any
@@ -497,13 +497,13 @@ export class DatabaseService {
       // Desativar todos os outros releases (sistema de "latest active")
       await this.db.query('UPDATE database_releases SET status = 0 WHERE id != ?', [releaseId])
 
-      Logger.info(`Release de banco criado e definido como ativo: ${request.nome} (${request.versao}) (ID: ${releaseId})`)
+      Logger.info(`Release de banco criado e definido como ativo: ${request.name} (${request.version}) (ID: ${releaseId})`)
 
       // Registrar log
       await this.logService.logAdminAction(
         createdBy,
         'DATABASE_RELEASE_CREATED',
-        `Release de banco ${request.nome} (${request.versao}) criado e definido como ativo`,
+        `Release de banco ${request.name} (${request.version}) criado e definido como ativo`,
         undefined
       )
 
@@ -525,23 +525,23 @@ export class DatabaseService {
       const updateFields: string[] = []
       const updateValues: any[] = []
 
-      if (request.nome !== undefined) {
-        updateFields.push('nome = ?')
-        updateValues.push(request.nome)
+      if (request.name !== undefined) {
+        updateFields.push('name = ?')
+        updateValues.push(request.name)
       }
 
-      if (request.versao !== undefined) {
-        updateFields.push('versao = ?')
-        updateValues.push(request.versao)
+      if (request.version !== undefined) {
+        updateFields.push('version = ?')
+        updateValues.push(request.version)
       }
 
-      if (request.descricao !== undefined) {
-        updateFields.push('descricao = ?')
-        updateValues.push(request.descricao)
+      if (request.description !== undefined) {
+        updateFields.push('description = ?')
+        updateValues.push(request.description)
       }
 
       if (request.status !== undefined) {
-        const newStatus = request.status === 'ativo' ? 1 : 0
+        const newStatus = request.status === 'active' ? 1 : 0
 
         // Se está ativando este release, desativar todos os outros
         if (newStatus === 1) {
@@ -569,13 +569,13 @@ export class DatabaseService {
       const release = await this.findById(id)
 
       if (release) {
-        Logger.info(`Release de banco atualizado: ${release.nome} (${release.versao}) (ID: ${id})`)
+        Logger.info(`Release de banco atualizado: ${release.name} (${release.version}) (ID: ${id})`)
 
         // Registrar log
         await this.logService.logAdminAction(
           0,
           'DATABASE_RELEASE_UPDATED',
-          `Release de banco ${release.nome} atualizado`,
+          `Release de banco ${release.name} atualizado`,
           undefined
         )
       }
@@ -598,9 +598,9 @@ export class DatabaseService {
       }
 
       // Remover arquivo se existir
-      if (release.arquivo_path) {
+      if (release.file_path) {
         try {
-          await this.fileService.deleteFile(release.arquivo_path)
+          await this.fileService.deleteFile(release.file_path)
         } catch (error) {
           Logger.warn(`Erro ao remover arquivo do release ${id}:`, error)
         }
@@ -613,13 +613,13 @@ export class DatabaseService {
         // Clear cache after delete
         this.cache.clear()
 
-        Logger.info(`Release de banco removido: ${release.nome} (${release.versao}) (ID: ${id})`)
+        Logger.info(`Release de banco removido: ${release.name} (${release.version}) (ID: ${id})`)
 
         // Registrar log
         await this.logService.logAdminAction(
           0,
           'DATABASE_RELEASE_DELETED',
-          `Release de banco ${release.nome} removido`,
+          `Release de banco ${release.name} removido`,
           undefined
         )
 
@@ -639,11 +639,11 @@ export class DatabaseService {
   async getSqlContent(releaseId: number): Promise<string | null> {
     try {
       const release = await this.findById(releaseId)
-      if (!release || !release.arquivo_path) {
+      if (!release || !release.file_path) {
         return null
       }
 
-      const content = await this.fileService.readFile(release.arquivo_path)
+      const content = await this.fileService.readFile(release.file_path)
       return content.toString()
     } catch (error) {
       Logger.error(`Erro ao ler conteúdo SQL do release ${releaseId}:`, error)
@@ -706,7 +706,7 @@ export class DatabaseService {
   }> {
     try {
       const allReleases = await this.findAll()
-      const activeReleases = allReleases.filter(r => r.status === 'ativo')
+      const activeReleases = allReleases.filter(r => r.status === 'active')
       const latestRelease = await this.getLatestActive()
 
       return {

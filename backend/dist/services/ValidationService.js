@@ -57,55 +57,55 @@ class ValidationService {
     static validateServerCreation(data) {
         const errors = {};
         const sanitizedData = {};
-        // Nome do hotel
-        if (!data.hotel_nome || typeof data.hotel_nome !== 'string') {
-            errors.hotel_nome = ['Nome do hotel é obrigatório'];
+        // Hotel name
+        if (!data.hotel_name || typeof data.hotel_name !== 'string') {
+            errors.hotel_name = ['Nome do hotel é obrigatório'];
         }
         else {
-            const hotelNome = validator_1.default.trim(data.hotel_nome);
-            if (hotelNome.length < 3 || hotelNome.length > 100) {
-                errors.hotel_nome = ['Nome do hotel deve ter entre 3 e 100 caracteres'];
+            const hotelName = validator_1.default.trim(data.hotel_name);
+            if (hotelName.length < 3 || hotelName.length > 100) {
+                errors.hotel_name = ['Nome do hotel deve ter entre 3 e 100 caracteres'];
             }
-            else if (!/^[a-zA-Z0-9\s\-_.&()]+$/.test(hotelNome)) {
-                errors.hotel_nome = ['Nome do hotel contém caracteres inválidos'];
+            else if (!/^[a-zA-Z0-9\s\-_.&()]+$/.test(hotelName)) {
+                errors.hotel_name = ['Nome do hotel contém caracteres inválidos'];
             }
             else {
-                sanitizedData.hotel_nome = hotelNome;
+                sanitizedData.hotel_name = hotelName;
             }
         }
         // Username
-        if (!data.usuario || typeof data.usuario !== 'string') {
-            errors.usuario = ['Usuário é obrigatório'];
+        if (!data.username || typeof data.username !== 'string') {
+            errors.username = ['Usuário é obrigatório'];
         }
         else {
-            const usuario = validator_1.default.trim(data.usuario);
-            if (usuario.length < 3 || usuario.length > 20) {
-                errors.usuario = ['Usuário deve ter entre 3 e 20 caracteres'];
+            const username = validator_1.default.trim(data.username);
+            if (username.length < 3 || username.length > 20) {
+                errors.username = ['Usuário deve ter entre 3 e 20 caracteres'];
             }
-            else if (!/^[a-zA-Z0-9_]+$/.test(usuario)) {
-                errors.usuario = ['Usuário deve conter apenas letras, números e underscore'];
+            else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                errors.username = ['Usuário deve conter apenas letras, números e underscore'];
             }
             else {
-                sanitizedData.usuario = usuario;
+                sanitizedData.username = username;
             }
         }
         // Email
-        if (!data.cliente_email || typeof data.cliente_email !== 'string') {
-            errors.cliente_email = ['Email é obrigatório'];
+        if (!data.client_email || typeof data.client_email !== 'string') {
+            errors.client_email = ['Email é obrigatório'];
         }
         else {
-            const email = validator_1.default.trim(data.cliente_email);
+            const email = validator_1.default.trim(data.client_email);
             if (!validator_1.default.isEmail(email)) {
-                errors.cliente_email = ['Email inválido'];
+                errors.client_email = ['Email inválido'];
             }
             else if (email.length > 255) {
-                errors.cliente_email = ['Email muito longo'];
+                errors.client_email = ['Email muito longo'];
             }
             else {
-                sanitizedData.cliente_email = email;
+                sanitizedData.client_email = email;
             }
         }
-        // URL do hotel
+        // Hotel URL
         if (!data.hotel_url || typeof data.hotel_url !== 'string') {
             errors.hotel_url = ['URL do hotel é obrigatória'];
         }
@@ -127,39 +127,39 @@ class ValidationService {
                 errors.hotel_url = ['URL inválida'];
             }
         }
-        // Senha
-        if (!data.senha || typeof data.senha !== 'string') {
-            errors.senha = ['Senha é obrigatória'];
+        // Password
+        if (!data.password || typeof data.password !== 'string') {
+            errors.password = ['Senha é obrigatória'];
         }
         else {
-            const senha = data.senha;
-            if (senha.length < 6 || senha.length > 100) {
-                errors.senha = ['Senha deve ter entre 6 e 100 caracteres'];
+            const password = data.password;
+            if (password.length < 6 || password.length > 100) {
+                errors.password = ['Senha deve ter entre 6 e 100 caracteres'];
             }
             else {
-                sanitizedData.senha = senha;
+                sanitizedData.password = password;
             }
         }
-        // Plano
-        if (!data.plano || isNaN(parseInt(data.plano))) {
-            errors.plano = ['Plano é obrigatório'];
+        // Plan
+        if (!data.plan_id || isNaN(parseInt(data.plan_id))) {
+            errors.plan_id = ['Plano é obrigatório'];
         }
         else {
-            const plano = parseInt(data.plano);
-            if (plano < 1) {
-                errors.plano = ['Plano inválido'];
+            const planId = parseInt(data.plan_id);
+            if (planId < 1) {
+                errors.plan_id = ['Plano inválido'];
             }
             else {
-                sanitizedData.plano = plano;
+                sanitizedData.plan_id = planId;
             }
         }
-        // CMS (opcional)
-        if (data.cms !== undefined && data.cms !== null) {
-            if (isNaN(parseInt(data.cms))) {
-                errors.cms = ['CMS deve ser um número'];
+        // CMS (optional)
+        if (data.cms_type !== undefined && data.cms_type !== null) {
+            if (isNaN(parseInt(data.cms_type))) {
+                errors.cms_type = ['CMS deve ser um número'];
             }
             else {
-                sanitizedData.cms = parseInt(data.cms);
+                sanitizedData.cms_type = parseInt(data.cms_type);
             }
         }
         return {
@@ -235,7 +235,7 @@ class ValidationService {
     static validateResellerPlan(data) {
         const errors = {};
         const sanitizedData = {};
-        // Nome
+        // Name
         if (!data.name || typeof data.name !== 'string') {
             errors.name = ['Nome do plano é obrigatório'];
         }
@@ -248,7 +248,7 @@ class ValidationService {
                 sanitizedData.name = name;
             }
         }
-        // Máximo de hotéis
+        // Maximum hotels
         if (data.max_hotels === undefined || isNaN(parseInt(data.max_hotels))) {
             errors.max_hotels = ['Máximo de hotéis é obrigatório'];
         }
@@ -261,7 +261,7 @@ class ValidationService {
                 sanitizedData.max_hotels = maxHotels;
             }
         }
-        // Espaço em disco
+        // Disk space
         if (data.max_disk_space === undefined || isNaN(parseInt(data.max_disk_space))) {
             errors.max_disk_space = ['Espaço em disco é obrigatório'];
         }
@@ -274,7 +274,7 @@ class ValidationService {
                 sanitizedData.max_disk_space = maxDiskSpace;
             }
         }
-        // Preço
+        // Price
         if (data.price === undefined || isNaN(parseFloat(data.price))) {
             errors.price = ['Preço é obrigatório'];
         }

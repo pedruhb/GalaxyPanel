@@ -7,7 +7,9 @@ const router = (0, express_1.Router)();
 const fileManagerController = new FileManagerController_1.FileManagerController();
 // Todas as rotas requerem autenticação
 router.use(auth_1.authenticateToken);
-// Criar sessão de gerenciador de arquivos
+// elFinder connector (compatível com elFinder client)
+router.post('/connector', fileManagerController.processElfinder.bind(fileManagerController));
+// Criar sessão de gerenciador de arquivos (legado)
 router.post('/session', fileManagerController.createSession.bind(fileManagerController));
 // Listar arquivos/diretórios
 router.get('/files/:sessionId', fileManagerController.listFiles.bind(fileManagerController));

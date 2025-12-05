@@ -1,27 +1,27 @@
 export interface DatabaseRelease {
     id: number;
-    nome: string;
-    versao: string;
-    descricao: string;
-    tamanho: number;
-    data_upload: Date;
-    status: 'ativo' | 'inativo';
-    arquivo_path: string;
+    name: string;
+    version: string;
+    description: string;
+    size: number;
+    upload_date: Date;
+    status: 'active' | 'inactive';
+    file_path: string;
     created_by: number;
     created_at: Date;
     updated_at: Date;
 }
 export interface CreateDatabaseReleaseRequest {
-    nome: string;
-    versao: string;
-    descricao: string;
-    arquivo: Express.Multer.File;
+    name: string;
+    version: string;
+    description: string;
+    file: Express.Multer.File;
 }
 export interface UpdateDatabaseReleaseRequest {
-    nome?: string;
-    versao?: string;
-    descricao?: string;
-    status?: 'ativo' | 'inativo';
+    name?: string;
+    version?: string;
+    description?: string;
+    status?: 'active' | 'inactive';
 }
 export declare class DatabaseService {
     private db;

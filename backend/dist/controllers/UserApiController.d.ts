@@ -12,6 +12,7 @@ export declare class UserApiController {
     private hotelDashboardService;
     private userService;
     private hestiaService;
+    private db;
     constructor();
     /**
      * Obter API key principal do usuário

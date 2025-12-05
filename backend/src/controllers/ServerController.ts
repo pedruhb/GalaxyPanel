@@ -201,7 +201,7 @@ export class ServerController {
         }
 
         // Verificar limites
-        const limits = await this.resellerService.checkLimits(resellerAccount.id)
+        const limits = await this.resellerService.checkLimits(resellerAccount.id, 'hotel')
 
         if (!limits.can_create_hotel) {
           res.status(403).json({
@@ -275,7 +275,7 @@ export class ServerController {
           if (resellerAccount) {
             // Estimar uso de disco (pode ser ajustado baseado no plano do servidor)
             const estimatedDiskUsage = 100 // MB - pode ser calculado baseado no plano
-            await this.resellerService.updateUsage(resellerAccount.id, resellerAccount.used_disk_space + estimatedDiskUsage)
+            await this.resellerService.updateUsage(resellerAccount.id, 'disk_space', estimatedDiskUsage)
           }
         } catch (error) {
           Logger.warn('Erro ao atualizar uso do revendedor:', error)
@@ -913,7 +913,7 @@ export class ServerController {
         return
       }
 
-      const limits = await this.resellerService.checkLimits(currentUser.id)
+      const limits = await this.resellerService.checkLimits(currentUser.id, 'hotel')
 
       res.json({
         success: true,

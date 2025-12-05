@@ -1,55 +1,56 @@
 export interface CMS {
   id: number
-  nome: string
-  nome_arquivo: string
-  versao?: string
-  tamanho?: string
-  print1?: string
-  print2?: string
-  print3?: string
-  plano_minimo: string
-  arquivo_path: string
+  type: 'cosmic' | 'brain'
+  name: string
+  filename: string
+  version?: string
+  size?: number
+  screenshot1?: string
+  screenshot2?: string
+  screenshot3?: string
+  min_plan_id: number
+  file_path: string
   config_path: string
   config_content: string
-  runComposerInstall: boolean
-  status: 'ativo' | 'inativo'
-  is_default?: boolean
+  run_composer_install: boolean
   is_active: boolean
+  is_default?: boolean
   created_at: Date
   updated_at: Date
 }
 
 export interface CMSCreateInput {
-  nome: string
-  nome_arquivo: string
-  versao?: string
-  tamanho?: string
-  status?: 'ativo' | 'inativo'
+  type: 'cosmic' | 'brain'
+  name: string
+  filename: string
+  version?: string
+  size?: number
+  is_active?: boolean
   is_default?: boolean
-  print1?: string
-  print2?: string
-  print3?: string
-  plano_minimo: string
-  arquivo_path: string
+  screenshot1?: string
+  screenshot2?: string
+  screenshot3?: string
+  min_plan_id: number
+  file_path: string
   config_path: string
   config_content: string
-  runComposerInstall?: boolean
+  run_composer_install?: boolean
 }
 
 export interface CMSUpdateInput {
-  nome?: string
-  nome_arquivo?: string
-  versao?: string
-  tamanho?: string
-  status?: 'ativo' | 'inativo'
+  type?: 'cosmic' | 'brain'
+  name?: string
+  filename?: string
+  version?: string
+  size?: number
+  is_active?: boolean
   is_default?: boolean
-  print1?: string
-  print2?: string
-  print3?: string
-  plano_minimo?: string
-  arquivo_path?: string
+  screenshot1?: string
+  screenshot2?: string
+  screenshot3?: string
+  min_plan_id?: number
+  file_path?: string
   config_path?: string
   config_content?: string
-  runComposerInstall?: boolean
-  is_active?: boolean
+  run_composer_install?: boolean
 }

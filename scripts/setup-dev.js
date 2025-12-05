@@ -73,14 +73,16 @@ if (!fs.existsSync(backendEnvPath)) {
   console.log('📝 Criando .env do backend...')
   const backendEnvExample = fs.readFileSync('backend/env.example', 'utf8')
 
-  // Substituir valores padrão se possível
+  // Substituir valores padrão para desenvolvimento
   let backendEnv = backendEnvExample
-    .replace('DB_HOST=localhost', 'DB_HOST=localhost')
-    .replace('DB_USER=root', 'DB_USER=root')
-    .replace('DB_PASSWORD=', 'DB_PASSWORD=password')
-    .replace('DB_NAME=galaxypanel', 'DB_NAME=galaxypanel_dev')
-    .replace('JWT_SECRET=your-secret-key', `JWT_SECRET=${generateSecret()}`)
-    .replace('NODE_ENV=production', 'NODE_ENV=development')
+    .replace('DB_ROOT_USER=galaxy_root', 'DB_ROOT_USER=root')
+    .replace('DB_ROOT_PASSWORD=your_secure_root_password', 'DB_ROOT_PASSWORD=')
+    .replace('DB_PANEL_DATABASE=galaxy_panel', 'DB_PANEL_DATABASE=galaxypanel')
+    .replace('JWT_SECRET=your-super-secret-jwt-key-change-this-in-production', `JWT_SECRET=${generateSecret()}`)
+    .replace('JWT_RESET_SECRET=your-reset-secret-key-change-this-in-production', `JWT_RESET_SECRET=${generateSecret()}`)
+    .replace('NODE_ENV=development', 'NODE_ENV=development')
+    .replace('PORT=3000', 'PORT=3000')
+    .replace('HOST=localhost', 'HOST=localhost')
 
   fs.writeFileSync(backendEnvPath, backendEnv)
   console.log('✅ Arquivo .env do backend criado')
