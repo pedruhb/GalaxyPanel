@@ -53,21 +53,35 @@ export async function up(): Promise<void> {
     // Para servidores com cms_type = 'brain', buscar o primeiro CMS com name LIKE '%brain%'
 
     // Primeiro, buscar CMS disponíveis
-    const [cmsList] = await db.query('SELECT id, name FROM cms WHERE is_active = TRUE ORDER BY id ASC')
+    const cmsList = await db.query('SELECT id, name FROM cms WHERE is_active = TRUE ORDER BY id ASC')
 
-    // Para cada tipo de CMS, definir o cms_id
-    for (const cms of cmsList) {
-      if (cms.name.toLowerCase().includes('cosmic')) {
-        await db.query('UPDATE servers SET cms_id = ? WHERE cms_type = "cosmic" AND cms_id IS NULL', [cms.id])
-      } else if (cms.name.toLowerCase().includes('brain')) {
-        await db.query('UPDATE servers SET cms_id = ? WHERE cms_type = "brain" AND cms_id IS NULL', [cms.id])
+    // Verificar se cmsList é um array válido
+    if (Array.isArray(cmsList) && cmsList.length > 0) {
+      Logger.info(`Encontrados ${cmsList.length} CMS ativos para migração`)
+
+      // Para cada tipo de CMS, definir o cms_id
+      for (const cms of cmsList) {
+        if (cms.name && typeof cms.name === 'string') {
+          if (cms.name.toLowerCase().includes('cosmic')) {
+            await db.query('UPDATE servers SET cms_id = ? WHERE cms_type = "cosmic" AND cms_id IS NULL', [cms.id])
+            Logger.info(`Migrado cms_id para servidores cosmic: ${cms.id}`)
+          } else if (cms.name.toLowerCase().includes('brain')) {
+            await db.query('UPDATE servers SET cms_id = ? WHERE cms_type = "brain" AND cms_id IS NULL', [cms.id])
+            Logger.info(`Migrado cms_id para servidores brain: ${cms.id}`)
+          }
+        }
       }
+    } else {
+      Logger.warn('Nenhum CMS ativo encontrado para migração de dados')
     }
 
     // Para servidores sem cms_type definido, definir como cosmic (primeiro CMS cosmic encontrado)
-    const [cosmicCms] = await db.query('SELECT id FROM cms WHERE name LIKE "%cosmic%" AND is_active = TRUE ORDER BY id ASC LIMIT 1')
-    if (cosmicCms.length > 0) {
+    const cosmicCms = await db.query('SELECT id FROM cms WHERE name LIKE "%cosmic%" AND is_active = TRUE ORDER BY id ASC LIMIT 1')
+    if (Array.isArray(cosmicCms) && cosmicCms.length > 0) {
       await db.query('UPDATE servers SET cms_id = ? WHERE (cms_type IS NULL OR cms_type = "") AND cms_id IS NULL', [cosmicCms[0].id])
+      Logger.info(`Definido cms_id padrão para servidores sem tipo: ${cosmicCms[0].id}`)
+    } else {
+      Logger.warn('Nenhum CMS cosmic encontrado para definir como padrão')
     }
 
     Logger.info('Migração 015 concluída com sucesso')
