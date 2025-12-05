@@ -4,6 +4,7 @@ export interface AuthRequest extends Request {
         id: number;
         username: string;
         role: string;
+        sessionType: 'client' | 'admin' | 'reseller';
         permissions?: Record<string, boolean>;
     };
 }
@@ -15,6 +16,22 @@ export declare const authenticateToken: (req: AuthRequest, res: Response, next: 
  * Middleware para carregar permissões do usuário
  */
 export declare const loadPermissions: (req: AuthRequest, res: Response, next: NextFunction) => Promise<void>;
+/**
+ * Middleware para verificar tipo de sessão específica
+ */
+export declare const requireSessionType: (sessionType: "client" | "admin" | "reseller") => (req: AuthRequest, res: Response, next: NextFunction) => void;
+/**
+ * Middleware para sessões de cliente final
+ */
+export declare const requireClientSession: (req: AuthRequest, res: Response, next: NextFunction) => void;
+/**
+ * Middleware para sessões de administrador
+ */
+export declare const requireAdminSession: (req: AuthRequest, res: Response, next: NextFunction) => void;
+/**
+ * Middleware para sessões de revendedor
+ */
+export declare const requireResellerSession: (req: AuthRequest, res: Response, next: NextFunction) => void;
 /**
  * Middleware para verificar permissões específicas
  */

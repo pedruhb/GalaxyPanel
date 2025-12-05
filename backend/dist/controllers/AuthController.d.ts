@@ -4,9 +4,21 @@ export declare class AuthController {
     private emailService;
     constructor();
     /**
-     * Login de usuário
+     * Login de cliente final
      */
     login(req: Request, res: Response): Promise<void>;
+    /**
+     * Login de administrador
+     */
+    adminLogin(req: Request, res: Response): Promise<void>;
+    /**
+     * Login de revendedor
+     */
+    resellerLogin(req: Request, res: Response): Promise<void>;
+    /**
+     * Método genérico de login com tipo de sessão
+     */
+    private performLogin;
     /**
      * Verifica token JWT
      */

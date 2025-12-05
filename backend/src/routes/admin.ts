@@ -6,7 +6,18 @@ import { BackupController } from '@/controllers/BackupController'
 import { AdminStatsController } from '@/controllers/AdminStatsController'
 import { AdminApiKeyController } from '@/controllers/AdminApiKeyController'
 import { ResellerController } from '@/controllers/ResellerController'
-import { authenticateToken, requirePermission, requireAdmin } from '@/middleware/auth'
+import { CMSController } from '@/controllers/CMSController'
+import { PlanController } from '@/controllers/PlanController'
+import { DatabaseController } from '@/controllers/DatabaseController'
+import { auditController } from '@/controllers/AuditController'
+import { PluginController } from '@/controllers/PluginController'
+import { BadgeController } from '@/controllers/BadgeController'
+import { TextController } from '@/controllers/TextController'
+import { EmulatorConfigController } from '@/controllers/EmulatorConfigController'
+import { MessageController } from '@/controllers/MessageController'
+import { UserApiController } from '@/controllers/UserApiController'
+import { LogController } from '@/controllers/LogController'
+import { authenticateToken, loadPermissions, requirePermission, requireAdmin, requireAdminSession } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
 const router = Router()
@@ -22,14 +33,37 @@ const backupController = new BackupController()
 const adminStatsController = new AdminStatsController()
 const adminApiKeyController = new AdminApiKeyController()
 const resellerController = new ResellerController()
+const cmsController = new CMSController()
+const planController = new PlanController()
+const databaseController = new DatabaseController()
+const pluginController = new PluginController()
+const badgeController = new BadgeController()
+const textController = new TextController()
+const configController = new EmulatorConfigController()
+const messageController = new MessageController()
+const userApiController = new UserApiController()
+const logController = new LogController()
 
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController))
 
-// Todas as outras rotas requerem autenticação
+// Todas as outras rotas requerem autenticação e sessão de admin
 router.use(authenticateToken)
+router.use(loadPermissions)
+router.use(requireAdminSession)
 
 // ===== GERENCIAMENTO DE SERVIDORES =====
+router.get('/servers', requirePermission('admin.servers.view'), userApiController.getServer.bind(userApiController))
+router.post('/servers', requirePermission('admin.servers.create'), userApiController.createServer.bind(userApiController))
+router.get('/servers/:id', requirePermission('admin.servers.view'), userApiController.getServer.bind(userApiController))
+router.put('/servers/:id', requirePermission('admin.servers.edit'), serverController.update.bind(serverController))
+router.delete('/servers/:id', requirePermission('admin.servers.delete'), userApiController.deleteServer.bind(userApiController))
+router.post('/servers/:id/start', requirePermission('admin.servers.control'), serverController.updateStatus.bind(serverController))
+router.post('/servers/:id/stop', requirePermission('admin.servers.control'), serverController.updateStatus.bind(serverController))
+router.post('/servers/:id/restart', requirePermission('admin.servers.control'), serverController.updateStatus.bind(serverController))
+router.get('/servers/:id/status', requirePermission('admin.servers.view'), userApiController.getEmulatorStatus.bind(userApiController))
+router.get('/servers/:id/logs', requirePermission('admin.servers.view'), logController.getServerLogs.bind(logController))
+
 router.post('/servers/:server_id/impersonate',
   requirePermission('admin.impersonate'),
   serverController.impersonateUser.bind(serverController)
@@ -78,5 +112,93 @@ router.get('/resellers/accounts', requireAdmin, resellerController.getAccounts.b
 router.post('/resellers/accounts', requireAdmin, resellerController.createAccount.bind(resellerController))
 router.put('/resellers/accounts/:id', requireAdmin, resellerController.updateAccount.bind(resellerController))
 router.delete('/resellers/accounts/:id', requireAdmin, resellerController.deleteAccount.bind(resellerController))
+
+// ===== GERENCIAMENTO DE CMS =====
+router.get('/cms', requirePermission('admin.cms.view'), cmsController.index.bind(cmsController))
+router.get('/cms/search', requirePermission('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController))
+router.get('/cms/:id', requirePermission('admin.cms.view'), cmsController.show.bind(cmsController))
+router.get('/cms/:id/download', requirePermission('admin.cms.download'), cmsController.download.bind(cmsController))
+router.post('/cms', requirePermission('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController))
+router.put('/cms/:id', requirePermission('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController))
+router.delete('/cms/:id', requirePermission('admin.cms.delete'), cmsController.destroy.bind(cmsController))
+router.patch('/cms/:id/default', requirePermission('admin.cms.edit'), cmsController.setDefault.bind(cmsController))
+
+// ===== GERENCIAMENTO DE PLANOS =====
+router.get('/plans', requirePermission('admin.plans.manage'), planController.index.bind(planController))
+router.get('/plans/hestia-packages', requirePermission('admin.plans.manage'), async (req: any, res: any) => {
+  try {
+    const { HestiaCPService } = await import('@/services/HestiaCPService')
+    const hestiaService = new HestiaCPService()
+    const rawPackages = await hestiaService.listPackages()
+
+    // Filtrar apenas packages com SHELL = "bash" e extrair informações relevantes
+    const filteredPackages: any[] = []
+
+    if (rawPackages && typeof rawPackages === 'object') {
+      for (const [packageName, packageData] of Object.entries(rawPackages)) {
+        if (packageData && typeof packageData === 'object' && (packageData as any).SHELL === 'bash') {
+          filteredPackages.push({
+            name: packageName,
+            diskQuota: parseInt((packageData as any).DISK_QUOTA) || 0,
+            shell: (packageData as any).SHELL
+          })
+        }
+      }
+    }
+
+    res.json({
+      success: true,
+      data: filteredPackages
+    })
+  } catch (error) {
+    console.error('Erro ao listar packages Hestia:', error)
+    // Fallback para packages padrão quando HestiaCP não estiver disponível
+    res.json({
+      success: true,
+      data: [
+        { name: 'habbo_1', diskQuota: 2048, shell: 'bash' },
+        { name: 'habbo_2', diskQuota: 4096, shell: 'bash' },
+        { name: 'habbo_3', diskQuota: 6144, shell: 'bash' },
+        { name: 'habbo_4', diskQuota: 10240, shell: 'bash' },
+        { name: 'habbo_5', diskQuota: 20480, shell: 'bash' }
+      ]
+    })
+  }
+})
+router.post('/plans', requirePermission('admin.plans.manage'), planController.create.bind(planController))
+router.get('/plans/:id', requirePermission('admin.plans.manage'), planController.show.bind(planController))
+router.put('/plans/:id', requirePermission('admin.plans.manage'), planController.update.bind(planController))
+router.delete('/plans/:id', requirePermission('admin.plans.manage'), planController.delete.bind(planController))
+
+// ===== GERENCIAMENTO DE RELEASES DE DATABASE =====
+router.get('/database', requirePermission('admin.database.view'), databaseController.index.bind(databaseController))
+router.get('/database/latest-active', requirePermission('admin.database.view'), databaseController.getLatestActive.bind(databaseController))
+router.get('/database/:id', requirePermission('admin.database.view'), databaseController.show.bind(databaseController))
+router.post('/database', requirePermission('admin.database.create'), databaseController.uploadFile(), databaseController.create.bind(databaseController))
+router.put('/database/:id', requirePermission('admin.database.edit'), databaseController.update.bind(databaseController))
+router.delete('/database/:id', requirePermission('admin.database.delete'), databaseController.destroy.bind(databaseController))
+router.get('/database/:id/download', requirePermission('admin.database.download'), databaseController.download.bind(databaseController))
+router.post('/database/execute-active/:serverId', requirePermission('admin.database.execute'), databaseController.executeActiveOnServer.bind(databaseController))
+router.post('/database/:id/execute/:serverId', requirePermission('admin.database.execute'), databaseController.executeOnServer.bind(databaseController))
+router.get('/database/stats/overview', requirePermission('admin.database.view'), databaseController.stats.bind(databaseController))
+
+// ===== AUDITORIA E LOGS =====
+router.get('/audit', requirePermission('audit.view'), auditController.index.bind(auditController))
+router.get('/audit/stats', requirePermission('audit.view'), auditController.stats.bind(auditController))
+router.get('/audit/report', requirePermission('audit.view'), auditController.report.bind(auditController))
+router.get('/audit/export', requirePermission('audit.export'), auditController.export.bind(auditController))
+router.post('/audit/impersonate/start', requirePermission('audit.impersonate'), auditController.startImpersonation.bind(auditController))
+router.post('/audit/impersonate/end', requirePermission('audit.impersonate'), auditController.endImpersonation.bind(auditController))
+router.get('/audit/impersonate/sessions', requirePermission('audit.impersonate'), auditController.getImpersonationSessions.bind(auditController))
+router.post('/audit/cleanup', requirePermission('audit.admin'), auditController.cleanup.bind(auditController))
+
+
+
+// ===== MENSAGENS DO SISTEMA =====
+router.get('/messages', requirePermission('admin.messages.view'), messageController.index.bind(messageController))
+router.post('/messages', requirePermission('admin.messages.create'), messageController.create.bind(messageController))
+router.put('/messages/:id', requirePermission('admin.messages.edit'), messageController.update.bind(messageController))
+router.patch('/messages/:id/toggle', requirePermission('admin.messages.edit'), messageController.toggleActive.bind(messageController))
+router.delete('/messages/:id', requirePermission('admin.messages.delete'), messageController.delete.bind(messageController))
 
 export default router

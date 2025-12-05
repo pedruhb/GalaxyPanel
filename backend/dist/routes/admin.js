@@ -1,4 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const ServerController_1 = require("@/controllers/ServerController");
@@ -8,6 +41,17 @@ const BackupController_1 = require("@/controllers/BackupController");
 const AdminStatsController_1 = require("@/controllers/AdminStatsController");
 const AdminApiKeyController_1 = require("@/controllers/AdminApiKeyController");
 const ResellerController_1 = require("@/controllers/ResellerController");
+const CMSController_1 = require("@/controllers/CMSController");
+const PlanController_1 = require("@/controllers/PlanController");
+const DatabaseController_1 = require("@/controllers/DatabaseController");
+const AuditController_1 = require("@/controllers/AuditController");
+const PluginController_1 = require("@/controllers/PluginController");
+const BadgeController_1 = require("@/controllers/BadgeController");
+const TextController_1 = require("@/controllers/TextController");
+const EmulatorConfigController_1 = require("@/controllers/EmulatorConfigController");
+const MessageController_1 = require("@/controllers/MessageController");
+const UserApiController_1 = require("@/controllers/UserApiController");
+const LogController_1 = require("@/controllers/LogController");
 const auth_1 = require("@/middleware/auth");
 const router = (0, express_1.Router)();
 // Helper function to convert Request to AuthRequest
@@ -21,11 +65,33 @@ const backupController = new BackupController_1.BackupController();
 const adminStatsController = new AdminStatsController_1.AdminStatsController();
 const adminApiKeyController = new AdminApiKeyController_1.AdminApiKeyController();
 const resellerController = new ResellerController_1.ResellerController();
+const cmsController = new CMSController_1.CMSController();
+const planController = new PlanController_1.PlanController();
+const databaseController = new DatabaseController_1.DatabaseController();
+const pluginController = new PluginController_1.PluginController();
+const badgeController = new BadgeController_1.BadgeController();
+const textController = new TextController_1.TextController();
+const configController = new EmulatorConfigController_1.EmulatorConfigController();
+const messageController = new MessageController_1.MessageController();
+const userApiController = new UserApiController_1.UserApiController();
+const logController = new LogController_1.LogController();
 // Login de administrador (não requer autenticação)
 router.post('/login', authController.login.bind(authController));
-// Todas as outras rotas requerem autenticação
+// Todas as outras rotas requerem autenticação e sessão de admin
 router.use(auth_1.authenticateToken);
+router.use(auth_1.loadPermissions);
+router.use(auth_1.requireAdminSession);
 // ===== GERENCIAMENTO DE SERVIDORES =====
+router.get('/servers', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
+router.post('/servers', (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));
+router.get('/servers/:id', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
+router.put('/servers/:id', (0, auth_1.requirePermission)('admin.servers.edit'), serverController.update.bind(serverController));
+router.delete('/servers/:id', (0, auth_1.requirePermission)('admin.servers.delete'), userApiController.deleteServer.bind(userApiController));
+router.post('/servers/:id/start', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.post('/servers/:id/stop', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.post('/servers/:id/restart', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.get('/servers/:id/status', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getEmulatorStatus.bind(userApiController));
+router.get('/servers/:id/logs', (0, auth_1.requirePermission)('admin.servers.view'), logController.getServerLogs.bind(logController));
 router.post('/servers/:server_id/impersonate', (0, auth_1.requirePermission)('admin.impersonate'), serverController.impersonateUser.bind(serverController));
 // ===== GERENCIAMENTO DE EMULADOR =====
 router.get('/emulator', emulatorController.index.bind(emulatorController));
@@ -65,5 +131,84 @@ router.get('/resellers/accounts', auth_1.requireAdmin, resellerController.getAcc
 router.post('/resellers/accounts', auth_1.requireAdmin, resellerController.createAccount.bind(resellerController));
 router.put('/resellers/accounts/:id', auth_1.requireAdmin, resellerController.updateAccount.bind(resellerController));
 router.delete('/resellers/accounts/:id', auth_1.requireAdmin, resellerController.deleteAccount.bind(resellerController));
+// ===== GERENCIAMENTO DE CMS =====
+router.get('/cms', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.index.bind(cmsController));
+router.get('/cms/search', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController));
+router.get('/cms/:id', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.show.bind(cmsController));
+router.get('/cms/:id/download', (0, auth_1.requirePermission)('admin.cms.download'), cmsController.download.bind(cmsController));
+router.post('/cms', (0, auth_1.requirePermission)('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController));
+router.put('/cms/:id', (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController));
+router.delete('/cms/:id', (0, auth_1.requirePermission)('admin.cms.delete'), cmsController.destroy.bind(cmsController));
+router.patch('/cms/:id/default', (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.setDefault.bind(cmsController));
+// ===== GERENCIAMENTO DE PLANOS =====
+router.get('/plans', (0, auth_1.requirePermission)('admin.plans.manage'), planController.index.bind(planController));
+router.get('/plans/hestia-packages', (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {
+    try {
+        const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('@/services/HestiaCPService')));
+        const hestiaService = new HestiaCPService();
+        const rawPackages = await hestiaService.listPackages();
+        // Filtrar apenas packages com SHELL = "bash" e extrair informações relevantes
+        const filteredPackages = [];
+        if (rawPackages && typeof rawPackages === 'object') {
+            for (const [packageName, packageData] of Object.entries(rawPackages)) {
+                if (packageData && typeof packageData === 'object' && packageData.SHELL === 'bash') {
+                    filteredPackages.push({
+                        name: packageName,
+                        diskQuota: parseInt(packageData.DISK_QUOTA) || 0,
+                        shell: packageData.SHELL
+                    });
+                }
+            }
+        }
+        res.json({
+            success: true,
+            data: filteredPackages
+        });
+    }
+    catch (error) {
+        console.error('Erro ao listar packages Hestia:', error);
+        // Fallback para packages padrão quando HestiaCP não estiver disponível
+        res.json({
+            success: true,
+            data: [
+                { name: 'habbo_1', diskQuota: 2048, shell: 'bash' },
+                { name: 'habbo_2', diskQuota: 4096, shell: 'bash' },
+                { name: 'habbo_3', diskQuota: 6144, shell: 'bash' },
+                { name: 'habbo_4', diskQuota: 10240, shell: 'bash' },
+                { name: 'habbo_5', diskQuota: 20480, shell: 'bash' }
+            ]
+        });
+    }
+});
+router.post('/plans', (0, auth_1.requirePermission)('admin.plans.manage'), planController.create.bind(planController));
+router.get('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.show.bind(planController));
+router.put('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.update.bind(planController));
+router.delete('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.delete.bind(planController));
+// ===== GERENCIAMENTO DE RELEASES DE DATABASE =====
+router.get('/database', (0, auth_1.requirePermission)('admin.database.view'), databaseController.index.bind(databaseController));
+router.get('/database/latest-active', (0, auth_1.requirePermission)('admin.database.view'), databaseController.getLatestActive.bind(databaseController));
+router.get('/database/:id', (0, auth_1.requirePermission)('admin.database.view'), databaseController.show.bind(databaseController));
+router.post('/database', (0, auth_1.requirePermission)('admin.database.create'), databaseController.uploadFile(), databaseController.create.bind(databaseController));
+router.put('/database/:id', (0, auth_1.requirePermission)('admin.database.edit'), databaseController.update.bind(databaseController));
+router.delete('/database/:id', (0, auth_1.requirePermission)('admin.database.delete'), databaseController.destroy.bind(databaseController));
+router.get('/database/:id/download', (0, auth_1.requirePermission)('admin.database.download'), databaseController.download.bind(databaseController));
+router.post('/database/execute-active/:serverId', (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeActiveOnServer.bind(databaseController));
+router.post('/database/:id/execute/:serverId', (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeOnServer.bind(databaseController));
+router.get('/database/stats/overview', (0, auth_1.requirePermission)('admin.database.view'), databaseController.stats.bind(databaseController));
+// ===== AUDITORIA E LOGS =====
+router.get('/audit', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.index.bind(AuditController_1.auditController));
+router.get('/audit/stats', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.stats.bind(AuditController_1.auditController));
+router.get('/audit/report', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.report.bind(AuditController_1.auditController));
+router.get('/audit/export', (0, auth_1.requirePermission)('audit.export'), AuditController_1.auditController.export.bind(AuditController_1.auditController));
+router.post('/audit/impersonate/start', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.startImpersonation.bind(AuditController_1.auditController));
+router.post('/audit/impersonate/end', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.endImpersonation.bind(AuditController_1.auditController));
+router.get('/audit/impersonate/sessions', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.getImpersonationSessions.bind(AuditController_1.auditController));
+router.post('/audit/cleanup', (0, auth_1.requirePermission)('audit.admin'), AuditController_1.auditController.cleanup.bind(AuditController_1.auditController));
+// ===== MENSAGENS DO SISTEMA =====
+router.get('/messages', (0, auth_1.requirePermission)('admin.messages.view'), messageController.index.bind(messageController));
+router.post('/messages', (0, auth_1.requirePermission)('admin.messages.create'), messageController.create.bind(messageController));
+router.put('/messages/:id', (0, auth_1.requirePermission)('admin.messages.edit'), messageController.update.bind(messageController));
+router.patch('/messages/:id/toggle', (0, auth_1.requirePermission)('admin.messages.edit'), messageController.toggleActive.bind(messageController));
+router.delete('/messages/:id', (0, auth_1.requirePermission)('admin.messages.delete'), messageController.delete.bind(messageController));
 exports.default = router;
 //# sourceMappingURL=admin.js.map

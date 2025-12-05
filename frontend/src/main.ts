@@ -17,13 +17,35 @@ console.log('🌐 MAIN: Configurando API URL:', apiUrl)
 axios.defaults.baseURL = apiUrl
 axios.defaults.headers.common['Content-Type'] = 'application/json'
 
-// Interceptor para adicionar token automaticamente
+// Interceptor para adicionar token automaticamente e prefixo correto
 axios.interceptors.request.use((config) => {
   console.log('📤 REQUEST:', config.method?.toUpperCase(), config.url, 'to', config.baseURL)
-  const token = localStorage.getItem('auth_token')
+
+  // Adicionar token automaticamente
+  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+
+  // Adicionar prefixo correto baseado na rota atual
+  const currentPath = window.location.pathname
+  let prefix = ''
+
+  if (currentPath.startsWith('/admin')) {
+    prefix = '/admin'
+  } else if (currentPath.startsWith('/reseller')) {
+    prefix = '/resellers' // Backend usa /resellers
+  } else if (currentPath.startsWith('/dashboard') || currentPath === '/' || currentPath.match(/^\/(emulator|reinstall|logs|users|badges|manage)/)) {
+    prefix = '' // Cliente usa rotas na raiz
+  }
+
+  // Adicionar prefixo se não estiver presente e não for uma rota absoluta
+  if (prefix && config.url && !config.url.startsWith('http') && !config.url.startsWith(prefix)) {
+    // Remover barra inicial se existir no prefixo para evitar double slash
+    const cleanPrefix = prefix.startsWith('/') ? prefix : '/' + prefix
+    config.url = cleanPrefix + (config.url.startsWith('/') ? config.url : '/' + config.url)
+  }
+
   return config
 })
 

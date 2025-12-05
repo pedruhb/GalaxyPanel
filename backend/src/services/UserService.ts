@@ -645,11 +645,12 @@ export class UserService {
   /**
    * Gera tokens JWT
    */
-  generateTokens(user: User): AuthTokens {
+  generateTokens(user: User, sessionType: 'client' | 'admin' | 'reseller' = 'client'): AuthTokens {
     const payload = {
       id: user.id,
       username: user.username,
       role: user.role,
+      sessionType,
       type: 'access'
     }
 

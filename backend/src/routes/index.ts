@@ -1,27 +1,9 @@
 import { Router } from 'express'
+import * as packageJson from '../../package.json'
 import authRoutes from './auth'
 import adminRoutes from './admin'
-import serversRoutes from './servers'
-import auditRoutes from './audit'
-import cmsRoutes from './cms'
-import databaseRoutes from './database'
-import emulatorRoutes from './emulator'
-import userRoutes from './users'
-import logRoutes from './logs'
-import backupRoutes from './backups'
-import pluginRoutes from './plugins'
-import badgeRoutes from './badges'
-import fileManagerRoutes from './file-manager'
-import textRoutes from './texts'
-import emulatorConfigRoutes from './emulator-config'
-import userManagementRoutes from './user-management'
-import mobisRoutes from './mobis'
+import clientRoutes from './client'
 import resellerRoutes from './resellers'
-import userApiRoutes from './user-api'
-import whmcsRoutes from './whmcs'
-import plansRoutes from './plans'
-import messagesRoutes from './messages'
-import reinstallRoutes from './reinstall'
 
 const router = Router()
 
@@ -34,7 +16,7 @@ router.get('/', (req, res) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galaxy Panel API</title>
+    <title>GalaxyPanel API</title>
     <style>
         * {
             margin: 0;
@@ -163,12 +145,12 @@ router.get('/', (req, res) => {
 </head>
 <body>
     <div class="container">
-        <div class="logo">🚀 Galaxy Panel API</div>
+        <div class="logo">🚀 GalaxyPanel API</div>
         <div class="subtitle">Sistema de Gerenciamento de Servidores Habbo</div>
-        <div class="api-badge">API v2.0.0</div>
+        <div class="api-badge">API v${packageJson.version}</div>
 
         <div class="description">
-            <p>Esta é a API REST do Galaxy Panel, desenvolvida para gerenciar servidores Habbo de forma eficiente e segura.</p>
+            <p>Esta é a API REST do GalaxyPanel, desenvolvida para gerenciar servidores Habbo de forma eficiente e segura.</p>
             <p>Para usar a API, você precisa de autenticação e deve fazer requisições para os endpoints específicos.</p>
         </div>
 
@@ -193,7 +175,7 @@ router.get('/', (req, res) => {
 
         <div class="contact">
             <p>Para documentação completa e suporte:</p>
-            <p>📧 <a href="mailto:suporte@galaxyservers.com.br">suporte@galaxyservers.com.br</a></p>
+            <p>🌐 <a href="https://panel.galaxyservers.com.br" target="_blank">panel.galaxyservers.com.br</a></p>
             <p>🌐 <a href="https://galaxyservers.com.br" target="_blank">galaxyservers.com.br</a></p>
         </div>
     </div>
@@ -202,36 +184,24 @@ router.get('/', (req, res) => {
   `)
 })
 
-// API versioning
+// === AUTENTICAÇÃO (pública) ===
 router.use('/auth', authRoutes)
-router.use('/admin', adminRoutes)
-router.use('/servers', serversRoutes)
-router.use('/audit', auditRoutes)
-router.use('/cms', cmsRoutes)
-router.use('/database', databaseRoutes)
-router.use('/emulator', emulatorRoutes)
-router.use('/users', userRoutes)
-router.use('/logs', logRoutes)
-router.use('/backups', backupRoutes)
-router.use('/plugins', pluginRoutes)
-router.use('/badges', badgeRoutes)
-router.use('/file-manager', fileManagerRoutes)
-router.use('/texts', textRoutes)
-router.use('/emulator-config', emulatorConfigRoutes)
-router.use('/user-management', userManagementRoutes)
-router.use('/mobis', mobisRoutes)
-router.use('/resellers', resellerRoutes)
-router.use('/user-api', userApiRoutes)
-router.use('/whmcs', whmcsRoutes)
-router.use('/plans', plansRoutes)
-router.use('/messages', messagesRoutes)
-router.use('/reinstall', reinstallRoutes)
+
+// === ROTAS DE USUÁRIO (clientes finais) ===
+router.use('/', clientRoutes)                   // Todas as rotas de cliente final
+
+// === ROTAS DE REVENDEDOR ===
+router.use('/resellers', resellerRoutes)        // Gerenciamento de revendas
+router.use('/reseller', resellerRoutes)         // Alias para compatibilidade
+
+// === ROTAS DE ADMINISTRADOR ===
+router.use('/admin', adminRoutes)               // Todas as rotas admin consolidadas
 
 // Version endpoint
 router.get('/version', (req, res) => {
   res.json({
-    version: '2.0.0',
-    name: 'Galaxy Panel API',
+    version: packageJson.version,
+    name: packageJson.name,
     environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString()
   })
@@ -242,7 +212,7 @@ router.get('/health', (req, res) => {
   res.json({
     status: 'OK',
     timestamp: new Date().toISOString(),
-    version: '2.0.0'
+    version: packageJson.version
   })
 })
 

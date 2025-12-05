@@ -100,7 +100,7 @@ export declare class UserService {
     /**
      * Gera tokens JWT
      */
-    generateTokens(user: User): AuthTokens;
+    generateTokens(user: User, sessionType?: 'client' | 'admin' | 'reseller'): AuthTokens;
     /**
      * Verifica token JWT
      */

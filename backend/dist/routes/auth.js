@@ -5,8 +5,12 @@ const AuthController_1 = require("@/controllers/AuthController");
 const auth_1 = require("@/middleware/auth");
 const router = (0, express_1.Router)();
 const authController = new AuthController_1.AuthController();
-// Login
+// Login geral (cliente)
 router.post('/login', authController.login.bind(authController));
+// Login específico para admin
+router.post('/admin/login', authController.adminLogin.bind(authController));
+// Login específico para revendedor
+router.post('/reseller/login', authController.resellerLogin.bind(authController));
 // Refresh token
 router.post('/refresh', authController.refreshToken.bind(authController));
 // Verificar token (requer autenticação)

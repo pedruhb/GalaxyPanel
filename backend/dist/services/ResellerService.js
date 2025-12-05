@@ -24,9 +24,9 @@ class ResellerService {
           name,
           description,
           disk_space,
-          emulator_ram as ram_memory,
+          1024 as ram_memory,
           price,
-          CASE WHEN status IS NOT NULL THEN status ELSE CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END END as status,
+          CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
         FROM plans
@@ -67,9 +67,9 @@ class ResellerService {
           name,
           description,
           disk_space,
-          emulator_ram as ram_memory,
+          1024 as ram_memory,
           price,
-          CASE WHEN status IS NOT NULL THEN status ELSE CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END END as status,
+          CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
         FROM plans
@@ -104,14 +104,13 @@ class ResellerService {
     async createPlanAdmin(planData) {
         try {
             const sql = `
-        INSERT INTO plans (name, description, disk_space, emulator_ram, status, price, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'active', ?, NOW(), NOW())
+        INSERT INTO plans (name, description, disk_space, price, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, TRUE, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [
                 planData.name,
                 planData.description || '',
                 planData.disk_space,
-                1024, // RAM padrão
                 planData.price
             ]);
             // Registrar log

@@ -208,7 +208,7 @@ export class ServerService {
         plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms_type || 'cosmic',
+        cms_id: row.cms_id,
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
@@ -227,9 +227,9 @@ export class ServerService {
   async findById(id: number): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
+        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
         FROM servers s
-        LEFT JOIN planos p ON p.id = s.plano
+        LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
       `
 
@@ -245,15 +245,15 @@ export class ServerService {
         client_email: row.cliente_email,
         username: row.usuario,
         password: row.senha,
-        is_suspended: row.bloqueado === 'sim',
-        plan_id: row.plano,
+        is_suspended: row.is_suspended,
+        plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms || 'cosmic',
+        cms_id: row.cms_id,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
-        data_criacao: new Date(row.data_criacao * 1000),
+        data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }
@@ -280,12 +280,12 @@ export class ServerService {
 
       // Agora buscar o servidor pelo email do cliente
       const serverSql = `
-        SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
+        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
         FROM servers s
-        LEFT JOIN planos p ON p.id = s.plano
-        WHERE s.cliente_email = ?
-        AND s.bloqueado = 'nao'
-        ORDER BY s.data_criacao DESC
+        LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.client_email = ?
+        AND s.is_suspended = FALSE
+        ORDER BY s.created_at DESC
         LIMIT 1
       `
       const rows = await this.db.query(serverSql, [userEmail]) as any[]
@@ -300,15 +300,15 @@ export class ServerService {
         client_email: row.cliente_email,
         username: row.usuario,
         password: row.senha,
-        is_suspended: row.bloqueado === 'sim',
-        plan_id: row.plano,
+        is_suspended: row.is_suspended,
+        plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms || 'cosmic',
+        cms_id: row.cms_id,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
-        data_criacao: new Date(row.data_criacao * 1000),
+        data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }
@@ -324,10 +324,10 @@ export class ServerService {
   async findByUsername(username: string): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
+        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
         FROM servers s
-        LEFT JOIN planos p ON p.id = s.plano
-        WHERE s.usuario = ?
+        LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.username = ?
       `
 
       const rows = await this.db.query(sql, [username])
@@ -342,15 +342,15 @@ export class ServerService {
         client_email: row.cliente_email,
         username: row.usuario,
         password: row.senha,
-        is_suspended: row.bloqueado === 'sim',
-        plan_id: row.plano,
+        is_suspended: row.is_suspended,
+        plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms || 'cosmic',
+        cms_id: row.cms_id,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
-        data_criacao: new Date(row.data_criacao * 1000),
+        data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }
@@ -377,12 +377,12 @@ export class ServerService {
       const portaNitro = await this.tools.getNextNitroPort()
 
       // 2. Buscar plano
-      const planoSql = 'SELECT vesta_nome FROM planos WHERE id = ?'
-      const planoRows = await transaction.execute(planoSql, data.plano) as any[]
+      const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?'
+      const planoRows = await transaction.execute(planoSql, data.plan_id) as any[]
       if (planoRows.length === 0) {
         throw new Error('Plano não encontrado')
       }
-      const planoVestaNome = planoRows[0].vesta_nome
+      const planoVestaNome = planoRows[0].hestia_code
 
       // 3. Criar conta no HestiaCP
       const hestiaSuccess = await this.hestiaCP.createAccount({
@@ -418,22 +418,21 @@ export class ServerService {
       // 6. Inserir servidor no banco
       const serverSql = `
         INSERT INTO servers (
-          cliente_email, usuario, senha, plano, hotel_url, hotel_name,
-          porta_tcp, porta_mus, porta_nitro, data_criacao, bloqueado, cms
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'nao', ?)
+          client_email, username, password, plan_id, hotel_url, hotel_name,
+          tcp_port, mus_port, nitro_port, created_at, is_suspended, cms_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?)
       `
 
       const result = await transaction.execute(serverSql, [
-        data.cliente_email,
-        data.usuario,
-        data.senha,
-        data.plano,
+        data.client_email,
+        data.username,
+        data.password,
+        data.plan_id,
         data.hotel_url,
         data.hotel_name,
         portaTcp,
         portaMus,
         portaNitro,
-        Math.floor(Date.now() / 1000),
         cmsId ? 'cosmic' : 'cosmic' // Por enquanto, depois implementar seleção de CMS
       ]) as any
 
@@ -511,9 +510,9 @@ export class ServerService {
         updateFields.push('hotel_url = ?')
         updateValues.push(data.hotel_url)
       }
-      if (data.bloqueado !== undefined) {
-        updateFields.push('bloqueado = ?')
-        updateValues.push(data.bloqueado ? 'sim' : 'nao')
+      if (data.is_suspended !== undefined) {
+        updateFields.push('is_suspended = ?')
+        updateValues.push(data.is_suspended)
       }
       if (data.plano !== undefined) {
         updateFields.push('plano = ?')
@@ -811,8 +810,17 @@ export class ServerService {
 
       Logger.info(`Instalando CMS ${cmsData.name} no servidor ${server.username}`)
 
-      // Implementar instalação da CMS via SSH
+      // Atualizar cms_id no servidor
+      await this.db.query('UPDATE servers SET cms_id = ? WHERE id = ?', [cmsId, serverId])
+
+      // TODO: Implementar instalação física da CMS via SSH
       // Esta é uma versão simplificada - em produção seria mais complexa
+      // - Fazer download da CMS
+      // - Extrair arquivos
+      // - Configurar banco de dados
+      // - Ajustar permissões
+
+      Logger.info(`CMS ${cmsData.name} definida como ativa no servidor ${server.username}`)
 
     } catch (error) {
       Logger.error('Erro ao instalar CMS:', error)
@@ -914,11 +922,11 @@ export class ServerService {
   async findByPlan(planId: number): Promise<Server[]> {
     try {
       const sql = `
-        SELECT s.*, p.nome as plano_nome, p.vesta_nome, p.espaco
+        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
         FROM servers s
-        LEFT JOIN planos p ON p.id = s.plano
-        WHERE s.plano = ?
-        ORDER BY s.data_criacao DESC
+        LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.plan_id = ?
+        ORDER BY s.created_at DESC
       `
 
       const rows = await this.db.query(sql, [planId])
@@ -928,15 +936,15 @@ export class ServerService {
         client_email: row.cliente_email,
         username: row.usuario,
         password: row.senha,
-        is_suspended: row.bloqueado === 'sim',
-        plan_id: row.plano,
+        is_suspended: row.is_suspended,
+        plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms || 'cosmic',
+        cms_id: row.cms_id,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
         nitro_port: row.porta_nitro,
-        data_criacao: new Date(row.data_criacao * 1000),
+        data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }))
@@ -1762,7 +1770,7 @@ export class ServerService {
       const servers = await this.db.query(`
         SELECT
           s.id,
-          s.usuario,
+          s.username,
           s.hotel_name,
           s.hotel_url,
           s.created_at,

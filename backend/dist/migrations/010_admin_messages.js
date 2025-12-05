@@ -31,7 +31,7 @@ const up = async (db) => {
     `);
         // Inserir dados de teste para servidores
         await db.query(`
-      INSERT INTO servers (client_email, username, password, is_suspended, plan_id, hotel_name, hotel_url, cms_type, tcp_port, mus_port, nitro_port) VALUES
+      INSERT INTO servers (client_email, username, password, is_suspended, plan_id, hotel_name, hotel_url, cms_id, tcp_port, mus_port, nitro_port) VALUES
       ('cliente1@email.com', 'hotel1', '$2b$10$hash1', false, 1, 'Hotel Galaxy', 'http://hotel1.galaxyservers.com.br', 'cosmic', 30000, 30001, 30002),
       ('cliente2@email.com', 'hotel2', '$2b$10$hash2', false, 2, 'Star Hotel', 'http://hotel2.galaxyservers.com.br', 'brain', 30003, 30004, 30005),
       ('cliente3@email.com', 'hotel3', '$2b$10$hash3', true, 1, 'Cosmic Hotel', 'http://hotel3.galaxyservers.com.br', 'cosmic', 30006, 30007, 30008),

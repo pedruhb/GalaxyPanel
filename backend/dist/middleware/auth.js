@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.requireActiveUser = exports.requireAnyPermission = exports.requireAdmin = exports.requirePermission = exports.loadPermissions = exports.authenticateToken = void 0;
+exports.requireActiveUser = exports.requireAnyPermission = exports.requireAdmin = exports.requirePermission = exports.requireResellerSession = exports.requireAdminSession = exports.requireClientSession = exports.requireSessionType = exports.loadPermissions = exports.authenticateToken = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const config_1 = require("@/config");
 const logger_1 = require("@/utils/logger");
@@ -35,7 +35,8 @@ const authenticateToken = (req, res, next) => {
         req.user = {
             id: decoded.id,
             username: decoded.username,
-            role: decoded.role
+            role: decoded.role,
+            sessionType: decoded.sessionType || 'client'
         };
         next();
     }
@@ -70,6 +71,41 @@ const loadPermissions = async (req, res, next) => {
     }
 };
 exports.loadPermissions = loadPermissions;
+/**
+ * Middleware para verificar tipo de sessão específica
+ */
+const requireSessionType = (sessionType) => {
+    return (req, res, next) => {
+        if (!req.user) {
+            res.status(401).json({
+                success: false,
+                message: 'Usuário não autenticado'
+            });
+            return;
+        }
+        if (req.user.sessionType !== sessionType) {
+            res.status(403).json({
+                success: false,
+                message: `Acesso negado. Esta rota requer sessão do tipo: ${sessionType}`
+            });
+            return;
+        }
+        next();
+    };
+};
+exports.requireSessionType = requireSessionType;
+/**
+ * Middleware para sessões de cliente final
+ */
+exports.requireClientSession = (0, exports.requireSessionType)('client');
+/**
+ * Middleware para sessões de administrador
+ */
+exports.requireAdminSession = (0, exports.requireSessionType)('admin');
+/**
+ * Middleware para sessões de revendedor
+ */
+exports.requireResellerSession = (0, exports.requireSessionType)('reseller');
 /**
  * Middleware para verificar permissões específicas
  */

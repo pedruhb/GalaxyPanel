@@ -4,8 +4,9 @@ const express_1 = require("express");
 const AuditController_1 = require("@/controllers/AuditController");
 const auth_1 = require("@/middleware/auth");
 const router = (0, express_1.Router)();
-// Todas as rotas requerem autenticação
+// Todas as rotas requerem autenticação e carregamento de permissões
 router.use(auth_1.authenticateToken);
+router.use(auth_1.loadPermissions);
 // Listar entradas de auditoria
 router.get('/', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.index.bind(AuditController_1.auditController));
 // Obter estatísticas de auditoria

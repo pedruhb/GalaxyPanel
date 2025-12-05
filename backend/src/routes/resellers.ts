@@ -1,14 +1,17 @@
 import { Router } from 'express'
 import { ResellerController } from '@/controllers/ResellerController'
-import { authenticateToken, requireAdmin } from '@/middleware/auth'
+import { authenticateToken, loadPermissions, requireResellerSession, requireAdmin } from '@/middleware/auth'
 
 const router = Router()
 const resellerController = new ResellerController()
 
-// ===== PLANOS (LISTAGEM PARA REVENDEDORES, CRUD APENAS PARA ADMIN) =====
-router.get('/plans', authenticateToken, resellerController.getPlans.bind(resellerController))
-router.get('/plans/:id', authenticateToken, resellerController.getPlan.bind(resellerController))
-// CRUD de planos desabilitado para revendedores - apenas admins via admin routes
+// Todas as rotas de revendedor requerem autenticação e sessão de revendedor
+router.use(authenticateToken)
+router.use(loadPermissions)
+
+// ===== PLANOS (LISTAGEM PARA REVENDEDORES) =====
+router.get('/plans', requireResellerSession, resellerController.getPlans.bind(resellerController))
+router.get('/plans/:id', requireResellerSession, resellerController.getPlan.bind(resellerController))
 
 // ===== CONTAS (APENAS ADMIN) =====
 router.get('/accounts', requireAdmin, resellerController.getAccounts.bind(resellerController))
@@ -17,16 +20,13 @@ router.post('/accounts', requireAdmin, resellerController.createAccount.bind(res
 router.put('/accounts/:id', requireAdmin, resellerController.updateAccount.bind(resellerController))
 router.delete('/accounts/:id', requireAdmin, resellerController.deleteAccount.bind(resellerController))
 
-// ===== DASHBOARD REVENDEDOR (AUTENTICADO) =====
-router.get('/dashboard', authenticateToken, resellerController.getDashboard.bind(resellerController))
+// ===== DASHBOARD REVENDEDOR =====
+router.get('/dashboard', requireResellerSession, resellerController.getDashboard.bind(resellerController))
 
 // ===== UTILITÁRIOS =====
 router.get('/limits/:reseller_id', requireAdmin, resellerController.checkLimits.bind(resellerController))
 
 // ===== ESTATÍSTICAS =====
 router.get('/stats', requireAdmin, resellerController.getStats.bind(resellerController))
-
-// ===== AUTENTICAÇÃO REVENDEDOR =====
-router.post('/login', resellerController.login.bind(resellerController))
 
 export default router

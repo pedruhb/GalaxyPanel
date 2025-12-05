@@ -22,8 +22,13 @@
     "dev:full": "npm run install:all && npm run start:dev",
     "test": "npm run test:backend",
     "test:backend": "cd backend && npm test",
-    "lint": "npm run lint:backend",
-    "lint:backend": "cd backend && npm run lint",
+    "test:frontend": "cd frontend && npm test",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd backend && npx eslint src --ext .ts,.tsx",
+    "lint:frontend": "cd frontend && npx eslint src --ext .ts,.tsx,.js,.jsx,.vue",
+    "lint:fix": "npm run lint:backend -- --fix && npm run lint:frontend -- --fix",
+    "format": "npx prettier --write \"**/*.{ts,tsx,js,jsx,json,md,vue,yml,yaml}\"",
+    "format:check": "npx prettier --check \"**/*.{ts,tsx,js,jsx,json,md,vue,yml,yaml}\"",
     "check-db": "cd backend && node check-db.js",
     "migrate": "cd backend && npm run migrate",
     "migrate:rollback": "cd backend && npm run migrate:rollback",
@@ -34,10 +39,22 @@
     "setup:dev": "npm run setup",
     "auto-setup": "node auto-setup.js",
     "check-setup": "node check-setup.js",
+    "migrate-cms": "node run-migration-015.js",
+    "fix-cms-table": "node run-migration-016.js",
     "prod:linux": "./start-prod.sh",
     "prod:windows": "start-prod.bat",
     "dev:windows": "start.bat",
-    "health": "node scripts/health-check.js"
+    "health": "node scripts/health-check.js",
+    "prepare": "husky install"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,vue,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "keywords": [
     "habbo",
@@ -52,6 +69,8 @@
   "license": "MIT",
   "devDependencies": {
     "concurrently": "^8.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
     "wait-on": "^7.2.0"
   },
   "engines": {

@@ -9,6 +9,7 @@ export interface AuthRequest extends Request {
     id: number
     username: string
     role: string
+    sessionType: 'client' | 'admin' | 'reseller'
     permissions?: Record<string, boolean>
   }
 }
@@ -45,7 +46,8 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     req.user = {
       id: decoded.id,
       username: decoded.username,
-      role: decoded.role
+      role: decoded.role,
+      sessionType: decoded.sessionType || 'client'
     }
 
     next()
@@ -79,6 +81,46 @@ export const loadPermissions = async (req: AuthRequest, res: Response, next: Nex
     })
   }
 }
+
+/**
+ * Middleware para verificar tipo de sessão específica
+ */
+export const requireSessionType = (sessionType: 'client' | 'admin' | 'reseller') => {
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: 'Usuário não autenticado'
+      })
+      return
+    }
+
+    if (req.user.sessionType !== sessionType) {
+      res.status(403).json({
+        success: false,
+        message: `Acesso negado. Esta rota requer sessão do tipo: ${sessionType}`
+      })
+      return
+    }
+
+    next()
+  }
+}
+
+/**
+ * Middleware para sessões de cliente final
+ */
+export const requireClientSession = requireSessionType('client')
+
+/**
+ * Middleware para sessões de administrador
+ */
+export const requireAdminSession = requireSessionType('admin')
+
+/**
+ * Middleware para sessões de revendedor
+ */
+export const requireResellerSession = requireSessionType('reseller')
 
 /**
  * Middleware para verificar permissões específicas

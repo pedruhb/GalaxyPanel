@@ -40,6 +40,7 @@ const router = (0, express_1.Router)();
 const planController = new PlanController_1.PlanController();
 // Todas as rotas requerem autenticação de admin
 router.use(auth_1.authenticateToken);
+router.use(auth_1.loadPermissions);
 router.use((0, auth_1.requirePermission)('admin.plans.manage'));
 // Rota para listar packages do HestiaCP (deve vir antes de /:id)
 router.get('/hestia-packages', (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {

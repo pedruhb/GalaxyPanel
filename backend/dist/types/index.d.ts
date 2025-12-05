@@ -21,7 +21,7 @@ export interface Server {
     plan_id: number;
     hotel_name: string;
     hotel_url: string;
-    cms_type: 'cosmic' | 'brain';
+    cms_id: number;
     tcp_port: number;
     mus_port: number;
     nitro_port: number;

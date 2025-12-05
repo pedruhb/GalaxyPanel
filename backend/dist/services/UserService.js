@@ -521,11 +521,12 @@ class UserService {
     /**
      * Gera tokens JWT
      */
-    generateTokens(user) {
+    generateTokens(user, sessionType = 'client') {
         const payload = {
             id: user.id,
             username: user.username,
             role: user.role,
+            sessionType,
             type: 'access'
         };
         const accessToken = jsonwebtoken_1.default.sign(payload, config_1.config.jwtSecret, {

@@ -14,11 +14,29 @@ class AuthController {
         this.emailService = new EmailService_1.EmailService();
     }
     /**
-     * Login de usuário
+     * Login de cliente final
      */
     async login(req, res) {
+        await this.performLogin(req, res, 'client');
+    }
+    /**
+     * Login de administrador
+     */
+    async adminLogin(req, res) {
+        await this.performLogin(req, res, 'admin');
+    }
+    /**
+     * Login de revendedor
+     */
+    async resellerLogin(req, res) {
+        await this.performLogin(req, res, 'reseller');
+    }
+    /**
+     * Método genérico de login com tipo de sessão
+     */
+    async performLogin(req, res, sessionType) {
         try {
-            logger_1.Logger.info(`Tentativa de login: ${req.path}`, {
+            logger_1.Logger.info(`Tentativa de login ${sessionType}: ${req.path}`, {
                 username: req.body?.username,
                 ip: req.ip,
                 userAgent: req.get('User-Agent'),
@@ -45,17 +63,33 @@ class AuthController {
                 });
                 return;
             }
-            // Gerar tokens
-            const tokens = this.userService.generateTokens(user);
+            // Verificar se o usuário tem permissão para este tipo de sessão
+            if (sessionType === 'admin' && user.role !== 'admin') {
+                res.status(403).json({
+                    success: false,
+                    message: 'Acesso negado. Apenas administradores podem fazer login na área admin.'
+                });
+                return;
+            }
+            if (sessionType === 'reseller' && !['admin', 'reseller'].includes(user.role)) {
+                res.status(403).json({
+                    success: false,
+                    message: 'Acesso negado. Apenas revendedores podem fazer login na área de revendas.'
+                });
+                return;
+            }
+            // Gerar tokens com tipo de sessão específico
+            const tokens = this.userService.generateTokens(user, sessionType);
             const response = {
                 success: true,
-                message: 'Login realizado com sucesso',
+                message: `Login ${sessionType} realizado com sucesso`,
                 data: {
                     tokens,
                     user: {
                         id: user.id,
                         username: user.username,
                         role: user.role,
+                        sessionType,
                         email: user.email,
                         last_login: user.last_login
                     }
@@ -64,7 +98,7 @@ class AuthController {
             res.json(response);
         }
         catch (error) {
-            logger_1.Logger.error('Erro no login:', error);
+            logger_1.Logger.error(`Erro no login ${sessionType}:`, error);
             res.status(500).json({
                 success: false,
                 message: 'Erro interno do servidor'

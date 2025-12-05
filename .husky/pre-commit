@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 Executando verificações de pre-commit..."
+
+# Run linting
+echo "📏 Verificando formatação..."
+npm run format:check || {
+  echo "❌ Código não está formatado. Execute: npm run format"
+  exit 1
+}
+
+# Run linting (backend only for speed)
+echo "🔍 Verificando linting..."
+cd backend && npm run lint || {
+  echo "❌ Problemas de linting encontrados. Execute: npm run lint:fix"
+  exit 1
+}
+
+# Run type checking
+echo "🔧 Verificando tipos..."
+cd backend && npm run build || {
+  echo "❌ Erros de compilação TypeScript. Corrija antes de commitar."
+  exit 1
+}
+
+echo "✅ Todas as verificações passaram!"

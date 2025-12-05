@@ -143,12 +143,12 @@ export class ValidationService {
       }
     }
 
-    // CMS (optional)
-    if (data.cms_type !== undefined && data.cms_type !== null) {
-      if (isNaN(parseInt(data.cms_type))) {
-        errors.cms_type = ['CMS deve ser um número']
+    // CMS ID (optional)
+    if (data.cms_id !== undefined && data.cms_id !== null) {
+      if (isNaN(parseInt(data.cms_id))) {
+        errors.cms_id = ['ID da CMS deve ser um número']
       } else {
-        sanitizedData.cms_type = parseInt(data.cms_type)
+        sanitizedData.cms_id = parseInt(data.cms_id)
       }
     }
 

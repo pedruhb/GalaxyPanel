@@ -7,6 +7,7 @@ const router = (0, express_1.Router)();
 const cmsController = new CMSController_1.CMSController();
 // Todas as rotas CMS requerem autenticação
 router.use(auth_1.authenticateToken);
+router.use(auth_1.loadPermissions);
 // Lista todas as CMS
 router.get('/', cmsController.index.bind(cmsController));
 // Busca CMS por tipo e plano
