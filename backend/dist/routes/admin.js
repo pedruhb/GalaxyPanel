@@ -76,7 +76,7 @@ const messageController = new MessageController_1.MessageController();
 const userApiController = new UserApiController_1.UserApiController();
 const logController = new LogController_1.LogController();
 // Login de administrador (não requer autenticação)
-router.post('/login', authController.login.bind(authController));
+router.post('/login', authController.adminLogin.bind(authController));
 // Todas as outras rotas requerem autenticação e sessão de admin
 router.use(auth_1.authenticateToken);
 router.use(auth_1.loadPermissions);
