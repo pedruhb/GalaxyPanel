@@ -11,12 +11,45 @@ async function up() {
     const db = database_1.default.getInstance();
     try {
         logger_1.Logger.info('Executando migração 015: Adicionando cms_id aos servidores');
-        // Adicionar coluna cms_id
-        await db.query(`
-      ALTER TABLE servers
-      ADD COLUMN cms_id INT NULL DEFAULT NULL,
-      ADD CONSTRAINT fk_servers_cms_id FOREIGN KEY (cms_id) REFERENCES cms(id) ON DELETE SET NULL
+        // Verificar se a coluna cms_id já existe
+        const [columns] = await db.query(`
+      SELECT COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'servers'
+        AND COLUMN_NAME = 'cms_id'
     `);
+        if (columns.length === 0) {
+            // Adicionar coluna cms_id apenas se não existir
+            logger_1.Logger.info('Adicionando coluna cms_id à tabela servers...');
+            await db.query(`
+        ALTER TABLE servers
+        ADD COLUMN cms_id INT NULL DEFAULT NULL
+      `);
+            // Verificar se a foreign key já existe
+            const [constraints] = await db.query(`
+        SELECT CONSTRAINT_NAME
+        FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'servers'
+          AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+          AND CONSTRAINT_NAME = 'fk_servers_cms_id'
+      `);
+            if (constraints.length === 0) {
+                // Adicionar foreign key apenas se não existir
+                logger_1.Logger.info('Adicionando foreign key fk_servers_cms_id...');
+                await db.query(`
+          ALTER TABLE servers
+          ADD CONSTRAINT fk_servers_cms_id FOREIGN KEY (cms_id) REFERENCES cms(id) ON DELETE SET NULL
+        `);
+            }
+            else {
+                logger_1.Logger.info('Foreign key fk_servers_cms_id já existe, pulando...');
+            }
+        }
+        else {
+            logger_1.Logger.info('Coluna cms_id já existe, pulando criação...');
+        }
         // Migrar dados existentes: definir cms_id baseado no cms_type
         // Para servidores com cms_type = 'cosmic', buscar o primeiro CMS com name LIKE '%cosmic%'
         // Para servidores com cms_type = 'brain', buscar o primeiro CMS com name LIKE '%brain%'
@@ -47,9 +80,37 @@ async function down() {
     const db = database_1.default.getInstance();
     try {
         logger_1.Logger.info('Revertendo migração 015: Removendo cms_id dos servidores');
-        // Remover a foreign key e coluna
-        await db.query('ALTER TABLE servers DROP FOREIGN KEY fk_servers_cms_id');
-        await db.query('ALTER TABLE servers DROP COLUMN cms_id');
+        // Verificar e remover foreign key se existir
+        const [constraints] = await db.query(`
+      SELECT CONSTRAINT_NAME
+      FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'servers'
+        AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+        AND CONSTRAINT_NAME = 'fk_servers_cms_id'
+    `);
+        if (constraints.length > 0) {
+            logger_1.Logger.info('Removendo foreign key fk_servers_cms_id...');
+            await db.query('ALTER TABLE servers DROP FOREIGN KEY fk_servers_cms_id');
+        }
+        else {
+            logger_1.Logger.info('Foreign key fk_servers_cms_id não existe, pulando...');
+        }
+        // Verificar e remover coluna se existir
+        const [columns] = await db.query(`
+      SELECT COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'servers'
+        AND COLUMN_NAME = 'cms_id'
+    `);
+        if (columns.length > 0) {
+            logger_1.Logger.info('Removendo coluna cms_id...');
+            await db.query('ALTER TABLE servers DROP COLUMN cms_id');
+        }
+        else {
+            logger_1.Logger.info('Coluna cms_id não existe, pulando...');
+        }
         logger_1.Logger.info('Migração 015 revertida com sucesso');
     }
     catch (error) {
