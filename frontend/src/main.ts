@@ -27,23 +27,31 @@ axios.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`
   }
 
+  // Não modificar URLs de autenticação ou que já estão completas
+  if (config.url && (
+    config.url.startsWith('http') || // URLs absolutas
+    config.url.startsWith('/auth/') || // Rotas de auth
+    config.url === '/admin/login' || // Login específico
+    config.url === '/reseller/login' ||
+    config.url === '/login'
+  )) {
+    return config // Não modificar
+  }
+
   // Adicionar prefixo correto baseado na rota atual
   const currentPath = window.location.pathname
   let prefix = ''
 
-  if (currentPath.startsWith('/admin')) {
+  if (currentPath.startsWith('/admin') && !config.url?.startsWith('/admin')) {
     prefix = '/admin'
-  } else if (currentPath.startsWith('/reseller')) {
+  } else if (currentPath.startsWith('/reseller') && !config.url?.startsWith('/resellers')) {
     prefix = '/resellers' // Backend usa /resellers
-  } else if (currentPath.startsWith('/dashboard') || currentPath === '/' || currentPath.match(/^\/(emulator|reinstall|logs|users|badges|manage)/)) {
-    prefix = '' // Cliente usa rotas na raiz
   }
+  // Para cliente, não adicionar prefixo (rotas na raiz)
 
-  // Adicionar prefixo se não estiver presente e não for uma rota absoluta
-  if (prefix && config.url && !config.url.startsWith('http') && !config.url.startsWith(prefix)) {
-    // Remover barra inicial se existir no prefixo para evitar double slash
-    const cleanPrefix = prefix.startsWith('/') ? prefix : '/' + prefix
-    config.url = cleanPrefix + (config.url.startsWith('/') ? config.url : '/' + config.url)
+  // Adicionar prefixo se necessário
+  if (prefix && config.url && !config.url.startsWith(prefix)) {
+    config.url = prefix + (config.url.startsWith('/') ? config.url : '/' + config.url)
   }
 
   return config
