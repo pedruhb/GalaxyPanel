@@ -90,7 +90,7 @@ export class ServerService {
       successThreshold: parseInt(process.env.SERVER_CIRCUIT_SUCCESS_THRESHOLD || '3')
     }
 
-    // Limpeza periódica do cache
+    // Periodic cache cleanup
     setInterval(() => this.cleanExpiredCache(), 60000)
 
     // Health check inicial - DISABLED TEMPORARILY
@@ -99,7 +99,7 @@ export class ServerService {
     // })
   }
 
-  // Métodos de suporte padronizados
+  // Standardized support methods
   private validateServerInput(data: Partial<CreateServerRequest>): void {
     if (data.hotel_name && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_name)) {
       throw new ServerError('Invalid hotel name format', ServerErrorType.VALIDATION)
@@ -227,7 +227,7 @@ export class ServerService {
   async findById(id: number): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
@@ -242,7 +242,7 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         username: row.usuario,
         password: row.senha,
         is_suspended: row.is_suspended,
@@ -280,7 +280,7 @@ export class ServerService {
 
       // Agora buscar o servidor pelo email do cliente
       const serverSql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.client_email = ?
@@ -297,7 +297,7 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         username: row.usuario,
         password: row.senha,
         is_suspended: row.is_suspended,
@@ -324,7 +324,7 @@ export class ServerService {
   async findByUsername(username: string): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.username = ?
@@ -339,7 +339,7 @@ export class ServerService {
       const row = rows[0]
       return {
         id: row.id,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         username: row.usuario,
         password: row.senha,
         is_suspended: row.is_suspended,
@@ -371,38 +371,38 @@ export class ServerService {
 
       Logger.info(`Iniciando criação de servidor: ${data.usuario}`)
 
-      // 1. Obter portas disponíveis
+      // 1. Get available ports
       const portaTcp = await this.tools.getNextTcpPort()
       const portaMus = await this.tools.getNextMusPort()
       const portaNitro = await this.tools.getNextNitroPort()
 
       // 2. Buscar plano
-      const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?'
+      const planoSql = 'SELECT codigo_hestiacp FROM plans WHERE id = ?'
       const planoRows = await transaction.execute(planoSql, data.plan_id) as any[]
       if (planoRows.length === 0) {
-        throw new Error('Plano não encontrado')
+        throw new Error('Plan not found')
       }
-      const planoVestaNome = planoRows[0].hestia_code
+      const planHestiaCode = planoRows[0].codigo_hestiacp
 
       // 3. Criar conta no HestiaCP
       const hestiaSuccess = await this.hestiaCP.createAccount({
         username: data.usuario,
         password: data.senha,
-        email: data.cliente_email,
+        email: data.client_email,
         domain: data.hotel_url,
-        package: planoVestaNome
+        package: planHestiaCode
       })
 
       if (!hestiaSuccess) {
         throw new Error('Falha ao criar conta no HestiaCP')
       }
 
-      // 4. Adicionar domínio
+      // 4. Add domain
       const dominioSuccess = await this.hestiaCP.addDomain(data.usuario, data.hotel_url)
       if (!dominioSuccess) {
-        // Tentar reverter criação da conta
+        // Try to revert account creation
         await this.hestiaCP.deleteAccount(data.usuario)
-        throw new Error('Falha ao adicionar domínio')
+        throw new Error('Failed to add domain')
       }
 
       // 5. Criar banco de dados
@@ -433,7 +433,7 @@ export class ServerService {
         portaTcp,
         portaMus,
         portaNitro,
-        cmsId ? 'cosmic' : 'cosmic' // Por enquanto, depois implementar seleção de CMS
+        cmsId ? 'cosmic' : 'cosmic' // For now, implement CMS selection later
       ]) as any
 
       const serverId = result.insertId
@@ -454,7 +454,7 @@ export class ServerService {
           // Obter RAM do plano do servidor
           const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?'
           const planResult = await this.db.query(planSql, [data.plano])
-          const planMemory = planResult[0]?.memoria_ram_emulador || 256 // Padrão 256MB
+          const planMemory = planResult[0]?.emulator_ram || 256 // Default 256MB
 
           // Incrementar RAM usada pelo revendedor
           await this.db.query(
@@ -502,9 +502,9 @@ export class ServerService {
         updateFields.push('hotel_name = ?')
         updateValues.push(data.hotel_name)
       }
-      if (data.cliente_email !== undefined) {
-        updateFields.push('cliente_email = ?')
-        updateValues.push(data.cliente_email)
+      if (data.client_email !== undefined) {
+        updateFields.push('client_email = ?')
+        updateValues.push(data.client_email)
       }
       if (data.hotel_url !== undefined) {
         updateFields.push('hotel_url = ?')
@@ -922,7 +922,7 @@ export class ServerService {
   async findByPlan(planId: number): Promise<Server[]> {
     try {
       const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.plan_id = ?
@@ -933,7 +933,7 @@ export class ServerService {
 
       return rows.map(row => ({
         id: row.id,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         username: row.usuario,
         password: row.senha,
         is_suspended: row.is_suspended,
@@ -1059,7 +1059,7 @@ export class ServerService {
       const servers = rows.map(row => ({
         id: row.id,
         username: row.usuario,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         hotel_url: row.hotel_url,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
@@ -1137,7 +1137,7 @@ export class ServerService {
       const servers = rows.map(row => ({
         id: row.id,
         username: row.usuario,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         hotel_url: row.hotel_url,
         tcp_port: row.porta_tcp,
         mus_port: row.porta_mus,
@@ -1214,7 +1214,7 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        client_email: row.cliente_email,
+        client_email: row.client_email,
         username: row.usuario,
         password: row.senha,
         is_suspended: row.bloqueado === 'yes',
@@ -1302,7 +1302,7 @@ export class ServerService {
         values.push(updates.hotel_name)
       }
       if (updates.client_email !== undefined) {
-        updateFields.push('cliente_email = ?')
+        updateFields.push('client_email = ?')
         values.push(updates.client_email)
       }
       if (updates.hotel_url !== undefined) {

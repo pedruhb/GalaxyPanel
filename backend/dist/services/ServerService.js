@@ -57,14 +57,14 @@ class ServerService {
             recoveryTimeout: parseInt(process.env.SERVER_CIRCUIT_RECOVERY_TIMEOUT || '60000'),
             successThreshold: parseInt(process.env.SERVER_CIRCUIT_SUCCESS_THRESHOLD || '3')
         };
-        // Limpeza periódica do cache
+        // Periodic cache cleanup
         setInterval(() => this.cleanExpiredCache(), 60000);
         // Health check inicial - DISABLED TEMPORARILY
         // this.performHealthCheck().catch(() => {
         //   Logger.warn('Initial server service health check failed')
         // })
     }
-    // Métodos de suporte padronizados
+    // Standardized support methods
     validateServerInput(data) {
         if (data.hotel_name && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_name)) {
             throw new ServerError('Invalid hotel name format', ServerErrorType.VALIDATION);
@@ -189,7 +189,7 @@ class ServerService {
     async findById(id) {
         try {
             const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
@@ -236,7 +236,7 @@ class ServerService {
             const userEmail = userRows[0].email;
             // Agora buscar o servidor pelo email do cliente
             const serverSql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.client_email = ?
@@ -278,7 +278,7 @@ class ServerService {
     async findByUsername(username) {
         try {
             const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.username = ?
@@ -324,19 +324,19 @@ class ServerService {
             const portaMus = await this.tools.getNextMusPort();
             const portaNitro = await this.tools.getNextNitroPort();
             // 2. Buscar plano
-            const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?';
+            const planoSql = 'SELECT codigo_hestiacp FROM plans WHERE id = ?';
             const planoRows = await transaction.execute(planoSql, data.plan_id);
             if (planoRows.length === 0) {
-                throw new Error('Plano não encontrado');
+                throw new Error('Plan not found');
             }
-            const planoVestaNome = planoRows[0].hestia_code;
+            const planHestiaCode = planoRows[0].codigo_hestiacp;
             // 3. Criar conta no HestiaCP
             const hestiaSuccess = await this.hestiaCP.createAccount({
                 username: data.usuario,
                 password: data.senha,
                 email: data.cliente_email,
                 domain: data.hotel_url,
-                package: planoVestaNome
+                package: planHestiaCode
             });
             if (!hestiaSuccess) {
                 throw new Error('Falha ao criar conta no HestiaCP');
@@ -766,7 +766,7 @@ class ServerService {
     async findByPlan(planId) {
         try {
             const sql = `
-        SELECT s.*, p.name as plano_nome, p.hestia_code as vesta_nome, p.disk_space as espaco
+        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.plan_id = ?

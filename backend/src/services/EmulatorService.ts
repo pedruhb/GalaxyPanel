@@ -9,8 +9,8 @@ import * as net from 'net'
 
 interface ServerPlanInfo {
   memoria_ram_emulador: number
-  espaco: number
-  plano_nome: string
+  disk_space: number
+  plan_name: string
 }
 
 interface EmulatorCacheEntry {
@@ -467,7 +467,7 @@ export class EmulatorService {
 
       // Busca dados do servidor
       const serverSql = `
-        SELECT s.*, p.espaco
+        SELECT s.*, p.disk_space
         FROM servers s, plans p
         WHERE p.id = s.plano AND s.id = ?
       `
@@ -835,8 +835,8 @@ export class EmulatorService {
       const sql = `
         SELECT
           COALESCE(p.memoria_ram_emulador, 256) as memoria_ram_emulador,
-          COALESCE(p.espaco, 1024) as espaco,
-          COALESCE(p.nome, p.name) as plano_nome
+          COALESCE(p.disk_space, 1024) as disk_space,
+          COALESCE(p.name, p.name) as plan_name
         FROM servers s
         LEFT JOIN plans p ON s.plan_id = p.id
         WHERE s.id = ?
@@ -851,8 +851,8 @@ export class EmulatorService {
 
       return {
         memoria_ram_emulador: parseInt(rows[0].memoria_ram_emulador) || 256,
-        espaco: parseInt(rows[0].espaco) || 1024,
-        plano_nome: rows[0].plano_nome || 'Plano Padrão'
+        disk_space: parseInt(rows[0].disk_space) || 1024,
+        plan_name: rows[0].plan_name || 'Default Plan'
       }
     } catch (error) {
       Logger.error(`Erro ao obter informações do plano para servidor ${serverId}:`, error)

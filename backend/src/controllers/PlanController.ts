@@ -31,7 +31,7 @@ export class PlanController {
           id,
           nome,
           codigo_hestiacp,
-          espaco,
+          disk_space,
           memoria_ram_emulador,
           status,
           description,

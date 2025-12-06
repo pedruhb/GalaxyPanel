@@ -894,8 +894,8 @@ class UserApiController {
                 data: plans.map(plan => ({
                     id: plan.id,
                     nome: plan.name,
-                    vesta_nome: plan.name?.toLowerCase().replace(/\s+/g, '_'),
-                    espaco: plan.disk_space,
+                    hestia_name: plan.name?.toLowerCase().replace(/\s+/g, '_'),
+                    disk_space: plan.disk_space,
                     permissoes_count: 5 // Placeholder
                 }))
             };
