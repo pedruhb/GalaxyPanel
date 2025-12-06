@@ -16,65 +16,71 @@ class MigrationRunner {
   private migrationsPath = path.join(__dirname, '..', 'migrations')
 
   /**
-   * Verifica se há migrations que precisam ser re-executadas
+   * Obtém migrations críticas que precisam ser executadas sempre
    */
-  private async checkMigrationsNeedReexecution(availableMigrations: Migration[], executedMigrations: string[]): Promise<Migration[]> {
-    const reexecuteMigrations: Migration[] = []
+  private async getCriticalMigrations(availableMigrations: Migration[]): Promise<Migration[]> {
+    const criticalMigrations: Migration[] = []
 
-    // Migrations específicas que podem precisar ser re-executadas
-    const migrationsToCheck = ['013_plan_fields_english', '014_reseller_plan_fields_english', '017_servers_fields_english']
+    // Migrations críticas que sempre devem ser verificadas
+    const criticalMigrationIds = ['019_fix_reseller_plans_columns', '020_fix_plans_columns', '021_fix_servers_columns']
 
-    for (const migrationName of migrationsToCheck) {
-      const migration = availableMigrations.find(m => m.id === migrationName)
-      if (migration && executedMigrations.includes(migration.id)) {
-        // Verificar se a migration realmente fez efeito
-        const needsReexecution = await this.checkMigrationEffect(migration.id)
-        if (needsReexecution) {
-          Logger.info(`Migration ${migration.id} pode precisar ser re-executada`)
-          reexecuteMigrations.push(migration)
+    for (const migrationId of criticalMigrationIds) {
+      const migration = availableMigrations.find(m => m.id === migrationId)
+      if (migration) {
+        // Verificar se ainda há colunas em português
+        const needsExecution = await this.needsCriticalMigration(migrationId)
+        if (needsExecution) {
+          Logger.info(`Migration crítica ${migrationId} necessária - colunas em português ainda existem`)
+          criticalMigrations.push(migration)
+        } else {
+          Logger.info(`Migration crítica ${migrationId} não necessária - colunas já estão em inglês`)
         }
       }
     }
 
-    return reexecuteMigrations
+    return criticalMigrations
   }
 
   /**
-   * Verifica se uma migration teve efeito completo
+   * Verifica se uma migration crítica ainda é necessária
    */
-  private async checkMigrationEffect(migrationId: string): Promise<boolean> {
+  private async needsCriticalMigration(migrationId: string): Promise<boolean> {
     try {
       switch (migrationId) {
-        case '013_plan_fields_english':
-          // Verificar se colunas em português ainda existem
-          const [plansColumns] = await this.db.query('DESCRIBE plans')
-          const hasPortugueseColumns = (plansColumns as any[]).some((col: any) =>
-            ['nome', 'codigo_hestiacp', 'espaco', 'memoria_ram_emulador'].includes(col.Field)
-          )
-          return hasPortugueseColumns
-
-        case '014_reseller_plan_fields_english':
+        case '019_fix_reseller_plans_columns':
           // Verificar se colunas em português ainda existem
           const [resellerColumns] = await this.db.query('DESCRIBE reseller_plans')
-          const hasPortugueseColumnsReseller = (resellerColumns as any[]).some((col: any) =>
+          const hasPortugueseColumns = (resellerColumns as any[]).some((col: any) =>
             ['nome', 'espaco', 'memoria_ram', 'max_servidores'].includes(col.Field)
           )
-          return hasPortugueseColumnsReseller
+          Logger.info(`RESELLER_PLANS - Colunas em português encontradas: ${hasPortugueseColumns}`)
+          return hasPortugueseColumns
 
-        case '017_servers_fields_english':
+        case '020_fix_plans_columns':
+          // Verificar se colunas em português ainda existem
+          const [plansColumns] = await this.db.query('DESCRIBE plans')
+          const hasPortugueseColumnsPlans = (plansColumns as any[]).some((col: any) =>
+            ['nome', 'codigo_hestiacp', 'espaco', 'memoria_ram_emulador'].includes(col.Field)
+          )
+          Logger.info(`PLANS - Colunas em português encontradas: ${hasPortugueseColumnsPlans}`)
+          return hasPortugueseColumnsPlans
+
+        case '021_fix_servers_columns':
           // Verificar se colunas em português ainda existem
           const [serverColumns] = await this.db.query('DESCRIBE servers')
           const hasPortugueseColumnsServer = (serverColumns as any[]).some((col: any) =>
             ['cliente_email', 'porta_tcp', 'porta_mus', 'porta_nitro'].includes(col.Field)
           )
+          Logger.info(`SERVERS - Colunas em português encontradas: ${hasPortugueseColumnsServer}`)
           return hasPortugueseColumnsServer
 
         default:
           return false
       }
     } catch (error) {
-      Logger.error(`Erro ao verificar efeito da migration ${migrationId}:`, error)
-      return false
+      Logger.error(`Erro ao verificar necessidade da migration crítica ${migrationId}:`, error)
+      // Em caso de erro, assumir que precisa executar
+      return true
     }
   }
 
@@ -97,28 +103,28 @@ class MigrationRunner {
       migration => !executedMigrations.includes(migration.id)
     )
 
-    if (pendingMigrations.length === 0) {
-      Logger.info('Nenhuma migration pendente encontrada.')
+    // Executar migrations críticas de correção sempre que necessário
+    Logger.info('Verificando migrations de correção crítica...')
+    const criticalMigrations = await this.getCriticalMigrations(availableMigrations)
 
-      // Verificar se há migrations que precisam ser re-executadas por falha anterior
-      Logger.info('Verificando se há migrations que precisam ser re-executadas...')
-      const reexecuteMigrations = await this.checkMigrationsNeedReexecution(availableMigrations, executedMigrations)
-
-      if (reexecuteMigrations.length > 0) {
-        Logger.info(`Re-executando ${reexecuteMigrations.length} migration(s) que podem ter falhado...`)
-        for (const migration of reexecuteMigrations) {
-          try {
-            Logger.info(`Re-executando migration: ${migration.name}`)
-            await migration.up(this.db)
-            await this.recordMigration(migration.id)
-            Logger.info(`Migration re-executada com sucesso: ${migration.name}`)
-          } catch (error) {
-            Logger.error(`Erro ao re-executar migration ${migration.name}:`, error)
-            throw error
-          }
+    if (criticalMigrations.length > 0) {
+      Logger.info(`Executando ${criticalMigrations.length} migration(s) crítica(s)...`)
+      for (const migration of criticalMigrations) {
+        try {
+          Logger.info(`Executando migration crítica: ${migration.name}`)
+          await migration.up(this.db)
+          await this.recordMigration(migration.id)
+          Logger.info(`Migration crítica executada com sucesso: ${migration.name}`)
+        } catch (error) {
+          Logger.error(`Erro ao executar migration crítica ${migration.name}:`, error)
+          // Não parar execução por erro em migration crítica
+          Logger.warn(`Continuando com outras migrations apesar do erro em ${migration.name}`)
         }
       }
+    }
 
+    if (pendingMigrations.length === 0) {
+      Logger.info('Nenhuma migration pendente encontrada.')
       return
     }
 

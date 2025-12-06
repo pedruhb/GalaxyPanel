@@ -2,13 +2,13 @@ declare class MigrationRunner {
     private db;
     private migrationsPath;
     /**
-     * Verifica se há migrations que precisam ser re-executadas
+     * Obtém migrations críticas que precisam ser executadas sempre
      */
-    private checkMigrationsNeedReexecution;
+    private getCriticalMigrations;
     /**
-     * Verifica se uma migration teve efeito completo
+     * Verifica se uma migration crítica ainda é necessária
      */
-    private checkMigrationEffect;
+    private needsCriticalMigration;
     /**
      * Executa todas as migrations pendentes
      */
