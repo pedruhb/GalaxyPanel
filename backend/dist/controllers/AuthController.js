@@ -36,6 +36,13 @@ class AuthController {
      */
     async performLogin(req, res, sessionType) {
         try {
+            console.log(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`);
+            console.log('   Path:', req.path);
+            console.log('   Headers Authorization:', req.headers.authorization);
+            console.log('   Body:', JSON.stringify(req.body, null, 2));
+            console.log('   IP:', req.ip);
+            console.log('   User-Agent:', req.get('User-Agent'));
+            console.log(`✅ Método performLogin chamado para ${sessionType}`);
             logger_1.Logger.info(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`);
             logger_1.Logger.info('   Path:', req.path);
             logger_1.Logger.info('   Headers Authorization:', req.headers.authorization);

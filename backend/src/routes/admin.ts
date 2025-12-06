@@ -45,7 +45,18 @@ const userApiController = new UserApiController()
 const logController = new LogController()
 
 // Login de administrador (não requer autenticação)
-router.post('/login', authController.adminLogin.bind(authController))
+router.post('/login', (req, res) => {
+  console.log('🎯 ADMIN LOGIN ROUTE HIT:')
+  console.log('   Path:', req.path)
+  console.log('   Method:', req.method)
+  console.log('   Headers keys:', Object.keys(req.headers))
+  console.log('   Authorization header:', req.headers.authorization)
+  console.log('   Body:', JSON.stringify(req.body, null, 2))
+  console.log('   Calling authController.adminLogin...')
+
+  // Chamar o método original
+  authController.adminLogin(req, res)
+})
 
 // Todas as outras rotas requerem autenticação e sessão de admin
 router.use(authenticateToken)
