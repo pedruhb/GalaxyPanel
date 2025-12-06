@@ -20,23 +20,10 @@ const userService = new UserService()
  * Middleware de autenticação JWT
  */
 export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction): void => {
-  Logger.info('🔐 AUTHENTICATE TOKEN MIDDLEWARE:')
-  Logger.info('   Path:', req.path)
-  Logger.info('   Method:', req.method)
-  Logger.info('   Headers keys:', Object.keys(req.headers))
-  Logger.info('   Authorization header exists:', !!req.headers.authorization)
-  Logger.info('   Authorization header value:', req.headers.authorization)
-
   const authHeader = req.headers.authorization
   const token = authHeader && authHeader.split(' ')[1] // Bearer TOKEN
 
-  Logger.info('   Token extracted:', !!token)
-  if (token) {
-    Logger.info('   Token preview:', token.substring(0, 20) + '...')
-  }
-
   if (!token) {
-    Logger.error('❌ AUTH FAILED: Token de autenticação não fornecido')
     res.status(401).json({
       success: false,
       message: 'Token de autenticação não fornecido'

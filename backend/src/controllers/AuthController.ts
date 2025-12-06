@@ -40,23 +40,7 @@ export class AuthController {
    */
   private async performLogin(req: Request, res: Response, sessionType: 'client' | 'admin' | 'reseller'): Promise<void> {
     try {
-      console.log(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`)
-      console.log('   Path:', req.path)
-      console.log('   Headers Authorization:', req.headers.authorization)
-      console.log('   Body:', JSON.stringify(req.body, null, 2))
-      console.log('   IP:', req.ip)
-      console.log('   User-Agent:', req.get('User-Agent'))
-
-      console.log(`✅ Método performLogin chamado para ${sessionType}`)
-
-      Logger.info(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`)
-      Logger.info('   Path:', req.path)
-      Logger.info('   Headers Authorization:', req.headers.authorization)
-      Logger.info('   Body:', JSON.stringify(req.body, null, 2))
-      Logger.info('   IP:', req.ip)
-      Logger.info('   User-Agent:', req.get('User-Agent'))
-
-      Logger.info(`✅ Método performLogin chamado para ${sessionType}`)
+      Logger.info(`Login ${sessionType}: ${req.body?.username} from ${req.ip}`)
 
       const credentials: LoginRequest = req.body
 

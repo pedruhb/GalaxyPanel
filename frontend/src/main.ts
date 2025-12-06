@@ -19,26 +19,40 @@ axios.defaults.headers.common['Content-Type'] = 'application/json'
 
 // Interceptor para adicionar token automaticamente e prefixo correto
 axios.interceptors.request.use((config) => {
-  console.log('📤 REQUEST INTERCEPTOR:')
-  console.log('   Method:', config.method?.toUpperCase())
-  console.log('   Original URL:', config.url)
-  console.log('   Base URL:', config.baseURL)
-  console.log('   Full URL:', config.baseURL + config.url)
-
-  // Verificar tokens disponíveis
-  const localToken = localStorage.getItem('auth_token')
-  const sessionToken = sessionStorage.getItem('auth_token')
-  console.log('   localStorage token exists:', !!localToken)
-  console.log('   sessionStorage token exists:', !!sessionToken)
-
   // Adicionar token automaticamente
-  const token = localToken || sessionToken
+  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
-    console.log('   ✅ Token added to Authorization header')
-  } else {
-    console.log('   ❌ No token available')
   }
+
+  // Não modificar URLs de autenticação
+  if (config.url && (
+    config.url.startsWith('http') ||
+    config.url.startsWith('/auth/') ||
+    config.url === '/admin/login' ||
+    config.url === '/reseller/login' ||
+    config.url === '/login'
+  )) {
+    return config
+  }
+
+  // Adicionar prefixo correto baseado na rota atual
+  const currentPath = window.location.pathname
+  let prefix = ''
+
+  if (currentPath.startsWith('/admin') && !config.url?.startsWith('/admin')) {
+    prefix = '/admin'
+  } else if (currentPath.startsWith('/reseller') && !config.url?.startsWith('/resellers')) {
+    prefix = '/resellers'
+  }
+
+  // Adicionar prefixo se necessário
+  if (prefix && config.url && !config.url.startsWith(prefix)) {
+    config.url = prefix + (config.url.startsWith('/') ? config.url : '/' + config.url)
+  }
+
+  return config
+})
 
   // Não modificar URLs de autenticação ou que já estão completas
   if (config.url && (

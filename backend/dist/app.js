@@ -97,7 +97,7 @@ class App {
         // Rate limiting específico para autenticação
         this.app.use('/auth/login', rateLimiter_1.authRateLimit);
         this.app.use('/resellers/login', rateLimiter_1.authRateLimit);
-        // REMOVIDO: this.app.use('/admin/login', authRateLimit) - causando conflito
+        this.app.use('/admin/login', rateLimiter_1.authRateLimit);
         // Rate limiting para criação de recursos
         this.app.use('/admin/servers', rateLimiter_1.createRateLimit);
         this.app.use('/resellers/accounts', rateLimiter_1.createRateLimit);

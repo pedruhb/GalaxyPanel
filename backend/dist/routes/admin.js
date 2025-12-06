@@ -81,16 +81,7 @@ const logController = new LogController_1.LogController();
 // Autenticação será aplicada individualmente em cada rota que precisar
 // ===== ROTAS =====
 // Login de administrador (pública - sem middlewares)
-router.post('/login', (req, res) => {
-    console.log('🎯🎯🎯 ADMIN LOGIN ROUTE EXECUTING - ORDER FIXED 🎯🎯🎯');
-    console.log('   Full URL:', req.protocol + '://' + req.get('host') + req.originalUrl);
-    console.log('   Path:', req.path);
-    console.log('   Method:', req.method);
-    console.log('   Body:', JSON.stringify(req.body, null, 2));
-    console.log('   ✅ SUCCESS - authController.adminLogin will be called');
-    // Chamar o método original
-    authController.adminLogin(req, res);
-});
+router.post('/login', authController.adminLogin.bind(authController));
 // ===== GERENCIAMENTO DE SERVIDORES =====
 router.get('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
 router.post('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));
