@@ -83,7 +83,7 @@ const logController = new LogController_1.LogController();
 // Login de administrador (pública - sem middlewares)
 router.post('/login', authController.adminLogin.bind(authController));
 // ===== GERENCIAMENTO DE SERVIDORES =====
-router.get('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
+router.get('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.listServers.bind(userApiController));
 router.post('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));
 router.get('/servers/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
 router.put('/servers/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.edit'), serverController.update.bind(serverController));
@@ -133,17 +133,17 @@ router.post('/resellers/accounts', auth_1.authenticateToken, auth_1.loadPermissi
 router.put('/resellers/accounts/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, resellerController.updateAccount.bind(resellerController));
 router.delete('/resellers/accounts/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, resellerController.deleteAccount.bind(resellerController));
 // ===== GERENCIAMENTO DE CMS =====
-router.get('/cms', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.index.bind(cmsController));
-router.get('/cms/search', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController));
-router.get('/cms/:id', (0, auth_1.requirePermission)('admin.cms.view'), cmsController.show.bind(cmsController));
-router.get('/cms/:id/download', (0, auth_1.requirePermission)('admin.cms.download'), cmsController.download.bind(cmsController));
-router.post('/cms', (0, auth_1.requirePermission)('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController));
-router.put('/cms/:id', (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController));
-router.delete('/cms/:id', (0, auth_1.requirePermission)('admin.cms.delete'), cmsController.destroy.bind(cmsController));
-router.patch('/cms/:id/default', (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.setDefault.bind(cmsController));
+router.get('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.index.bind(cmsController));
+router.get('/cms/search', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController));
+router.get('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.show.bind(cmsController));
+router.get('/cms/:id/download', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.download'), cmsController.download.bind(cmsController));
+router.post('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController));
+router.put('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController));
+router.delete('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.delete'), cmsController.destroy.bind(cmsController));
+router.patch('/cms/:id/default', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.setDefault.bind(cmsController));
 // ===== GERENCIAMENTO DE PLANOS =====
-router.get('/plans', (0, auth_1.requirePermission)('admin.plans.manage'), planController.index.bind(planController));
-router.get('/plans/hestia-packages', (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {
+router.get('/plans', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.index.bind(planController));
+router.get('/plans/hestia-packages', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {
     try {
         const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('../services/HestiaCPService')));
         const hestiaService = new HestiaCPService();
@@ -181,35 +181,35 @@ router.get('/plans/hestia-packages', (0, auth_1.requirePermission)('admin.plans.
         });
     }
 });
-router.post('/plans', (0, auth_1.requirePermission)('admin.plans.manage'), planController.create.bind(planController));
-router.get('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.show.bind(planController));
-router.put('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.update.bind(planController));
-router.delete('/plans/:id', (0, auth_1.requirePermission)('admin.plans.manage'), planController.delete.bind(planController));
+router.post('/plans', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.create.bind(planController));
+router.get('/plans/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.show.bind(planController));
+router.put('/plans/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.update.bind(planController));
+router.delete('/plans/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.delete.bind(planController));
 // ===== GERENCIAMENTO DE RELEASES DE DATABASE =====
-router.get('/database', (0, auth_1.requirePermission)('admin.database.view'), databaseController.index.bind(databaseController));
-router.get('/database/latest-active', (0, auth_1.requirePermission)('admin.database.view'), databaseController.getLatestActive.bind(databaseController));
-router.get('/database/:id', (0, auth_1.requirePermission)('admin.database.view'), databaseController.show.bind(databaseController));
-router.post('/database', (0, auth_1.requirePermission)('admin.database.create'), databaseController.uploadFile(), databaseController.create.bind(databaseController));
-router.put('/database/:id', (0, auth_1.requirePermission)('admin.database.edit'), databaseController.update.bind(databaseController));
-router.delete('/database/:id', (0, auth_1.requirePermission)('admin.database.delete'), databaseController.destroy.bind(databaseController));
-router.get('/database/:id/download', (0, auth_1.requirePermission)('admin.database.download'), databaseController.download.bind(databaseController));
-router.post('/database/execute-active/:serverId', (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeActiveOnServer.bind(databaseController));
-router.post('/database/:id/execute/:serverId', (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeOnServer.bind(databaseController));
-router.get('/database/stats/overview', (0, auth_1.requirePermission)('admin.database.view'), databaseController.stats.bind(databaseController));
+router.get('/database', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.view'), databaseController.index.bind(databaseController));
+router.get('/database/latest-active', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.view'), databaseController.getLatestActive.bind(databaseController));
+router.get('/database/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.view'), databaseController.show.bind(databaseController));
+router.post('/database', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.create'), databaseController.uploadFile(), databaseController.create.bind(databaseController));
+router.put('/database/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.edit'), databaseController.update.bind(databaseController));
+router.delete('/database/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.delete'), databaseController.destroy.bind(databaseController));
+router.get('/database/:id/download', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.download'), databaseController.download.bind(databaseController));
+router.post('/database/execute-active/:serverId', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeActiveOnServer.bind(databaseController));
+router.post('/database/:id/execute/:serverId', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.execute'), databaseController.executeOnServer.bind(databaseController));
+router.get('/database/stats/overview', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.database.view'), databaseController.stats.bind(databaseController));
 // ===== AUDITORIA E LOGS =====
-router.get('/audit', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.index.bind(AuditController_1.auditController));
-router.get('/audit/stats', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.stats.bind(AuditController_1.auditController));
-router.get('/audit/report', (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.report.bind(AuditController_1.auditController));
-router.get('/audit/export', (0, auth_1.requirePermission)('audit.export'), AuditController_1.auditController.export.bind(AuditController_1.auditController));
-router.post('/audit/impersonate/start', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.startImpersonation.bind(AuditController_1.auditController));
-router.post('/audit/impersonate/end', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.endImpersonation.bind(AuditController_1.auditController));
-router.get('/audit/impersonate/sessions', (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.getImpersonationSessions.bind(AuditController_1.auditController));
-router.post('/audit/cleanup', (0, auth_1.requirePermission)('audit.admin'), AuditController_1.auditController.cleanup.bind(AuditController_1.auditController));
+router.get('/audit', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.index.bind(AuditController_1.auditController));
+router.get('/audit/stats', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.stats.bind(AuditController_1.auditController));
+router.get('/audit/report', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.view'), AuditController_1.auditController.report.bind(AuditController_1.auditController));
+router.get('/audit/export', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.export'), AuditController_1.auditController.export.bind(AuditController_1.auditController));
+router.post('/audit/impersonate/start', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.startImpersonation.bind(AuditController_1.auditController));
+router.post('/audit/impersonate/end', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.endImpersonation.bind(AuditController_1.auditController));
+router.get('/audit/impersonate/sessions', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.impersonate'), AuditController_1.auditController.getImpersonationSessions.bind(AuditController_1.auditController));
+router.post('/audit/cleanup', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('audit.admin'), AuditController_1.auditController.cleanup.bind(AuditController_1.auditController));
 // ===== MENSAGENS DO SISTEMA =====
-router.get('/messages', (0, auth_1.requirePermission)('admin.messages.view'), messageController.index.bind(messageController));
-router.post('/messages', (0, auth_1.requirePermission)('admin.messages.create'), messageController.create.bind(messageController));
-router.put('/messages/:id', (0, auth_1.requirePermission)('admin.messages.edit'), messageController.update.bind(messageController));
-router.patch('/messages/:id/toggle', (0, auth_1.requirePermission)('admin.messages.edit'), messageController.toggleActive.bind(messageController));
-router.delete('/messages/:id', (0, auth_1.requirePermission)('admin.messages.delete'), messageController.delete.bind(messageController));
+router.get('/messages', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.messages.view'), messageController.index.bind(messageController));
+router.post('/messages', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.messages.create'), messageController.create.bind(messageController));
+router.put('/messages/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.messages.edit'), messageController.update.bind(messageController));
+router.patch('/messages/:id/toggle', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.messages.edit'), messageController.toggleActive.bind(messageController));
+router.delete('/messages/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.messages.delete'), messageController.delete.bind(messageController));
 exports.default = router;
 //# sourceMappingURL=admin.js.map
