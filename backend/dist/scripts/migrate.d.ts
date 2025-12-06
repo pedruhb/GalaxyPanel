@@ -2,6 +2,14 @@ declare class MigrationRunner {
     private db;
     private migrationsPath;
     /**
+     * Verifica se há migrations que precisam ser re-executadas
+     */
+    private checkMigrationsNeedReexecution;
+    /**
+     * Verifica se uma migration teve efeito completo
+     */
+    private checkMigrationEffect;
+    /**
      * Executa todas as migrations pendentes
      */
     migrate(): Promise<void>;

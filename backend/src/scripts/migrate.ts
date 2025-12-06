@@ -16,6 +16,69 @@ class MigrationRunner {
   private migrationsPath = path.join(__dirname, '..', 'migrations')
 
   /**
+   * Verifica se há migrations que precisam ser re-executadas
+   */
+  private async checkMigrationsNeedReexecution(availableMigrations: Migration[], executedMigrations: string[]): Promise<Migration[]> {
+    const reexecuteMigrations: Migration[] = []
+
+    // Migrations específicas que podem precisar ser re-executadas
+    const migrationsToCheck = ['013_plan_fields_english', '014_reseller_plan_fields_english', '017_servers_fields_english']
+
+    for (const migrationName of migrationsToCheck) {
+      const migration = availableMigrations.find(m => m.id === migrationName)
+      if (migration && executedMigrations.includes(migration.id)) {
+        // Verificar se a migration realmente fez efeito
+        const needsReexecution = await this.checkMigrationEffect(migration.id)
+        if (needsReexecution) {
+          Logger.info(`Migration ${migration.id} pode precisar ser re-executada`)
+          reexecuteMigrations.push(migration)
+        }
+      }
+    }
+
+    return reexecuteMigrations
+  }
+
+  /**
+   * Verifica se uma migration teve efeito completo
+   */
+  private async checkMigrationEffect(migrationId: string): Promise<boolean> {
+    try {
+      switch (migrationId) {
+        case '013_plan_fields_english':
+          // Verificar se colunas em português ainda existem
+          const [plansColumns] = await this.db.query('DESCRIBE plans')
+          const hasPortugueseColumns = (plansColumns as any[]).some((col: any) =>
+            ['nome', 'codigo_hestiacp', 'espaco', 'memoria_ram_emulador'].includes(col.Field)
+          )
+          return hasPortugueseColumns
+
+        case '014_reseller_plan_fields_english':
+          // Verificar se colunas em português ainda existem
+          const [resellerColumns] = await this.db.query('DESCRIBE reseller_plans')
+          const hasPortugueseColumnsReseller = (resellerColumns as any[]).some((col: any) =>
+            ['nome', 'espaco', 'memoria_ram', 'max_servidores'].includes(col.Field)
+          )
+          return hasPortugueseColumnsReseller
+
+        case '017_servers_fields_english':
+          // Verificar se colunas em português ainda existem
+          const [serverColumns] = await this.db.query('DESCRIBE servers')
+          const hasPortugueseColumnsServer = (serverColumns as any[]).some((col: any) =>
+            ['cliente_email', 'porta_tcp', 'porta_mus', 'porta_nitro'].includes(col.Field)
+          )
+          return hasPortugueseColumnsServer
+
+        default:
+          return false
+      }
+    } catch (error) {
+      Logger.error(`Erro ao verificar efeito da migration ${migrationId}:`, error)
+      return false
+    }
+  }
+
+  /**
    * Executa todas as migrations pendentes
    */
   async migrate(): Promise<void> {
@@ -36,6 +99,26 @@ class MigrationRunner {
 
     if (pendingMigrations.length === 0) {
       Logger.info('Nenhuma migration pendente encontrada.')
+
+      // Verificar se há migrations que precisam ser re-executadas por falha anterior
+      Logger.info('Verificando se há migrations que precisam ser re-executadas...')
+      const reexecuteMigrations = await this.checkMigrationsNeedReexecution(availableMigrations, executedMigrations)
+
+      if (reexecuteMigrations.length > 0) {
+        Logger.info(`Re-executando ${reexecuteMigrations.length} migration(s) que podem ter falhado...`)
+        for (const migration of reexecuteMigrations) {
+          try {
+            Logger.info(`Re-executando migration: ${migration.name}`)
+            await migration.up(this.db)
+            await this.recordMigration(migration.id)
+            Logger.info(`Migration re-executada com sucesso: ${migration.name}`)
+          } catch (error) {
+            Logger.error(`Erro ao re-executar migration ${migration.name}:`, error)
+            throw error
+          }
+        }
+      }
+
       return
     }
 
