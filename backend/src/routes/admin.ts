@@ -17,7 +17,7 @@ import { EmulatorConfigController } from '@/controllers/EmulatorConfigController
 import { MessageController } from '@/controllers/MessageController'
 import { UserApiController } from '@/controllers/UserApiController'
 import { LogController } from '@/controllers/LogController'
-import { authenticateToken, loadPermissions, requirePermission, requireAdmin, requireAdminSession } from '@/middleware/auth'
+import { authenticateToken, loadPermissions, requirePermission, requireAdminSession } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
 // ===== ROUTER PRINCIPAL =====
@@ -95,26 +95,26 @@ router.get('/backups/settings', backupController.getSettings.bind(backupControll
 router.put('/backups/settings', backupController.updateSettings.bind(backupController))
 
 // ===== ESTATÍSTICAS E DASHBOARD =====
-router.get('/stats', requireAdmin, adminStatsController.stats.bind(adminStatsController))
-router.get('/recent-hotels', requireAdmin, adminStatsController.recentHotels.bind(adminStatsController))
-router.get('/recent-logs', requireAdmin, adminStatsController.recentLogs.bind(adminStatsController))
+router.get('/stats', authenticateToken, loadPermissions, requireAdminSession, adminStatsController.stats.bind(adminStatsController))
+router.get('/recent-hotels', authenticateToken, loadPermissions, requireAdminSession, adminStatsController.recentHotels.bind(adminStatsController))
+router.get('/recent-logs', authenticateToken, loadPermissions, requireAdminSession, adminStatsController.recentLogs.bind(adminStatsController))
 
 // ===== GERENCIAMENTO DE API KEYS =====
-router.get('/api-keys', requireAdmin, adminApiKeyController.index.bind(adminApiKeyController))
-router.post('/api-keys', requireAdmin, adminApiKeyController.store.bind(adminApiKeyController))
-router.post('/api-keys/regenerate', requireAdmin, adminApiKeyController.regenerate.bind(adminApiKeyController))
+router.get('/api-keys', authenticateToken, loadPermissions, requireAdminSession, adminApiKeyController.index.bind(adminApiKeyController))
+router.post('/api-keys', authenticateToken, loadPermissions, requireAdminSession, adminApiKeyController.store.bind(adminApiKeyController))
+router.post('/api-keys/regenerate', authenticateToken, loadPermissions, requireAdminSession, adminApiKeyController.regenerate.bind(adminApiKeyController))
 
 // ===== GERENCIAMENTO DE PLANOS DE REVENDEDORES =====
-router.get('/resellers/plans', requireAdmin, resellerController.getAllPlans.bind(resellerController))
-router.post('/resellers/plans', requireAdmin, resellerController.createPlan.bind(resellerController))
-router.put('/resellers/plans/:id', requireAdmin, resellerController.updatePlan.bind(resellerController))
-router.delete('/resellers/plans/:id', requireAdmin, resellerController.deletePlan.bind(resellerController))
+router.get('/resellers/plans', authenticateToken, loadPermissions, requireAdminSession, resellerController.getAllPlans.bind(resellerController))
+router.post('/resellers/plans', authenticateToken, loadPermissions, requireAdminSession, resellerController.createPlan.bind(resellerController))
+router.put('/resellers/plans/:id', authenticateToken, loadPermissions, requireAdminSession, resellerController.updatePlan.bind(resellerController))
+router.delete('/resellers/plans/:id', authenticateToken, loadPermissions, requireAdminSession, resellerController.deletePlan.bind(resellerController))
 
 // ===== GERENCIAMENTO DE CONTAS DE REVENDEDORES =====
-router.get('/resellers/accounts', requireAdmin, resellerController.getAccounts.bind(resellerController))
-router.post('/resellers/accounts', requireAdmin, resellerController.createAccount.bind(resellerController))
-router.put('/resellers/accounts/:id', requireAdmin, resellerController.updateAccount.bind(resellerController))
-router.delete('/resellers/accounts/:id', requireAdmin, resellerController.deleteAccount.bind(resellerController))
+router.get('/resellers/accounts', authenticateToken, loadPermissions, requireAdminSession, resellerController.getAccounts.bind(resellerController))
+router.post('/resellers/accounts', authenticateToken, loadPermissions, requireAdminSession, resellerController.createAccount.bind(resellerController))
+router.put('/resellers/accounts/:id', authenticateToken, loadPermissions, requireAdminSession, resellerController.updateAccount.bind(resellerController))
+router.delete('/resellers/accounts/:id', authenticateToken, loadPermissions, requireAdminSession, resellerController.deleteAccount.bind(resellerController))
 
 // ===== GERENCIAMENTO DE CMS =====
 router.get('/cms', requirePermission('admin.cms.view'), cmsController.index.bind(cmsController))

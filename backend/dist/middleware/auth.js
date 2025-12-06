@@ -13,12 +13,9 @@ const userService = new UserService_1.UserService();
  * Middleware de autenticação JWT
  */
 const authenticateToken = (req, res, next) => {
-    console.log('🔐 AUTH MIDDLEWARE - Path:', req.path, 'Method:', req.method);
     const authHeader = req.headers.authorization;
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-    console.log('🔐 AUTH MIDDLEWARE - Token present:', !!token);
     if (!token) {
-        console.log('❌ AUTH FAILED - No token provided');
         res.status(401).json({
             success: false,
             message: 'Token de autenticação não fornecido'
@@ -104,20 +101,7 @@ exports.requireClientSession = (0, exports.requireSessionType)('client');
 /**
  * Middleware para sessões de administrador
  */
-const requireAdminSession = (req, res, next) => {
-    console.log('👑 ADMIN SESSION CHECK - User:', req.user?.username, 'SessionType:', req.user?.sessionType);
-    if (req.user?.sessionType !== 'admin') {
-        console.log('❌ ADMIN SESSION FAILED - Session type:', req.user?.sessionType);
-        res.status(403).json({
-            success: false,
-            message: 'Acesso negado. Esta rota requer sessão de administrador'
-        });
-        return;
-    }
-    console.log('✅ ADMIN SESSION PASSED');
-    next();
-};
-exports.requireAdminSession = requireAdminSession;
+exports.requireAdminSession = (0, exports.requireSessionType)('admin');
 /**
  * Middleware para sessões de revendedor
  */
