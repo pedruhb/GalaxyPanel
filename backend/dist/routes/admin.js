@@ -80,24 +80,34 @@ const logController = new LogController_1.LogController();
 // ===== MIDDLEWARE GLOBAL CONDICIONAL =====
 // Aplica autenticação a TODAS as rotas EXCETO /login
 router.use((req, res, next) => {
-    // Se for POST /login, pula autenticação completamente
-    if (req.method === 'POST' && req.path === '/login') {
-        console.log('🎯 ADMIN LOGIN - PULANDO AUTENTICAÇÃO:');
-        console.log('   Path:', req.path);
-        console.log('   Method:', req.method);
-        console.log('   Headers keys:', Object.keys(req.headers));
-        console.log('   Authorization header:', req.headers.authorization);
-        console.log('   Body:', JSON.stringify(req.body, null, 2));
-        console.log('   ✅ PULANDO MIDDLEWARES PARA LOGIN');
+    console.log('🔍 ADMIN MIDDLEWARE CHECK:');
+    console.log('   Full URL:', req.protocol + '://' + req.get('host') + req.originalUrl);
+    console.log('   Original URL:', req.originalUrl);
+    console.log('   Base URL:', req.baseUrl);
+    console.log('   Path:', req.path);
+    console.log('   Method:', req.method);
+    // Verificar se é a rota de login
+    const isLoginRoute = req.method === 'POST' && req.path === '/login';
+    console.log('   Is login route?', isLoginRoute);
+    console.log('   Method check:', req.method === 'POST');
+    console.log('   Path check:', req.path === '/login');
+    if (isLoginRoute) {
+        console.log('🎯 ADMIN LOGIN DETECTED - PULANDO AUTENTICAÇÃO COMPLETAMENTE');
+        console.log('   ✅ LOGIN ROUTE - NO AUTH REQUIRED');
         return next();
     }
+    console.log('🔐 PROTEGIDA ROUTE - APLICANDO AUTENTICAÇÃO');
     // Para todas as outras rotas, aplica autenticação
     (0, auth_1.authenticateToken)(req, res, (err) => {
-        if (err || res.headersSent)
+        if (err || res.headersSent) {
+            console.log('❌ AUTHENTICATE TOKEN FAILED');
             return;
+        }
         (0, auth_1.loadPermissions)(req, res, (err) => {
-            if (err || res.headersSent)
+            if (err || res.headersSent) {
+                console.log('❌ LOAD PERMISSIONS FAILED');
                 return;
+            }
             (0, auth_1.requireAdminSession)(req, res, next);
         });
     });
