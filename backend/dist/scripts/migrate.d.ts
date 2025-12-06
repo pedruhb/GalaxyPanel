@@ -2,14 +2,6 @@ declare class MigrationRunner {
     private db;
     private migrationsPath;
     /**
-     * Obtém migrations críticas que precisam ser executadas sempre
-     */
-    private getCriticalMigrations;
-    /**
-     * Verifica se uma migration crítica ainda é necessária
-     */
-    private needsCriticalMigration;
-    /**
      * Executa todas as migrations pendentes
      */
     migrate(): Promise<void>;
