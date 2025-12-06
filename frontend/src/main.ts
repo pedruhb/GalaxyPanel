@@ -19,12 +19,25 @@ axios.defaults.headers.common['Content-Type'] = 'application/json'
 
 // Interceptor para adicionar token automaticamente e prefixo correto
 axios.interceptors.request.use((config) => {
-  console.log('📤 REQUEST:', config.method?.toUpperCase(), config.url, 'to', config.baseURL)
+  console.log('📤 REQUEST INTERCEPTOR:')
+  console.log('   Method:', config.method?.toUpperCase())
+  console.log('   Original URL:', config.url)
+  console.log('   Base URL:', config.baseURL)
+  console.log('   Full URL:', config.baseURL + config.url)
+
+  // Verificar tokens disponíveis
+  const localToken = localStorage.getItem('auth_token')
+  const sessionToken = sessionStorage.getItem('auth_token')
+  console.log('   localStorage token exists:', !!localToken)
+  console.log('   sessionStorage token exists:', !!sessionToken)
 
   // Adicionar token automaticamente
-  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
+  const token = localToken || sessionToken
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+    console.log('   ✅ Token added to Authorization header')
+  } else {
+    console.log('   ❌ No token available')
   }
 
   // Não modificar URLs de autenticação ou que já estão completas
@@ -60,11 +73,22 @@ axios.interceptors.request.use((config) => {
 // Interceptor para logar respostas
 axios.interceptors.response.use(
   (response) => {
-    console.log('📥 RESPONSE:', response.status, response.config.method?.toUpperCase(), response.config.url)
+    console.log('📥 RESPONSE SUCCESS:')
+    console.log('   Status:', response.status)
+    console.log('   Method:', response.config.method?.toUpperCase())
+    console.log('   URL:', response.config.url)
+    console.log('   Response data:', JSON.stringify(response.data, null, 2))
     return response
   },
   (error) => {
-    console.error('❌ REQUEST ERROR:', error.response?.status, error.config?.method?.toUpperCase(), error.config?.url, error.message)
+    console.error('❌ RESPONSE ERROR:')
+    console.error('   Status:', error.response?.status)
+    console.error('   Method:', error.config?.method?.toUpperCase())
+    console.error('   URL:', error.config?.url)
+    console.error('   Error message:', error.message)
+    if (error.response?.data) {
+      console.error('   Response data:', JSON.stringify(error.response.data, null, 2))
+    }
     return Promise.reject(error)
   }
 )

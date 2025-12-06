@@ -619,7 +619,18 @@ export class UserService {
    */
   async authenticate(credentials: LoginRequest): Promise<User | null> {
     try {
+      Logger.info('🔍 USER AUTHENTICATE:')
+      Logger.info('   Username:', credentials.username)
+      Logger.info('   Password provided:', !!credentials.password)
+
       const user = await this.findByUsername(credentials.username)
+      Logger.info('   User found in DB:', !!user)
+
+      if (user) {
+        Logger.info('   User ID:', user.id)
+        Logger.info('   User role:', user.role)
+        Logger.info('   User active:', user.is_active)
+      }
 
       if (!user || !user.is_active) {
         return null

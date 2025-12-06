@@ -500,7 +500,16 @@ class UserService {
      */
     async authenticate(credentials) {
         try {
+            logger_1.default.info('🔍 USER AUTHENTICATE:');
+            logger_1.default.info('   Username:', credentials.username);
+            logger_1.default.info('   Password provided:', !!credentials.password);
             const user = await this.findByUsername(credentials.username);
+            logger_1.default.info('   User found in DB:', !!user);
+            if (user) {
+                logger_1.default.info('   User ID:', user.id);
+                logger_1.default.info('   User role:', user.role);
+                logger_1.default.info('   User active:', user.is_active);
+            }
             if (!user || !user.is_active) {
                 return null;
             }

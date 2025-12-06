@@ -36,12 +36,13 @@ class AuthController {
      */
     async performLogin(req, res, sessionType) {
         try {
-            logger_1.Logger.info(`Tentativa de login ${sessionType}: ${req.path}`, {
-                username: req.body?.username,
-                ip: req.ip,
-                userAgent: req.get('User-Agent'),
-                path: req.path
-            });
+            logger_1.Logger.info(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`);
+            logger_1.Logger.info('   Path:', req.path);
+            logger_1.Logger.info('   Headers Authorization:', req.headers.authorization);
+            logger_1.Logger.info('   Body:', JSON.stringify(req.body, null, 2));
+            logger_1.Logger.info('   IP:', req.ip);
+            logger_1.Logger.info('   User-Agent:', req.get('User-Agent'));
+            logger_1.Logger.info(`✅ Método performLogin chamado para ${sessionType}`);
             const credentials = req.body;
             if (!credentials.username || !credentials.password) {
                 res.status(400).json({

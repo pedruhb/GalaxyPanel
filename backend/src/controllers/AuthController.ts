@@ -40,12 +40,14 @@ export class AuthController {
    */
   private async performLogin(req: Request, res: Response, sessionType: 'client' | 'admin' | 'reseller'): Promise<void> {
     try {
-      Logger.info(`Tentativa de login ${sessionType}: ${req.path}`, {
-        username: req.body?.username,
-        ip: req.ip,
-        userAgent: req.get('User-Agent'),
-        path: req.path
-      })
+      Logger.info(`🎯 PERFORM LOGIN - ${sessionType.toUpperCase()}:`)
+      Logger.info('   Path:', req.path)
+      Logger.info('   Headers Authorization:', req.headers.authorization)
+      Logger.info('   Body:', JSON.stringify(req.body, null, 2))
+      Logger.info('   IP:', req.ip)
+      Logger.info('   User-Agent:', req.get('User-Agent'))
+
+      Logger.info(`✅ Método performLogin chamado para ${sessionType}`)
 
       const credentials: LoginRequest = req.body
 
