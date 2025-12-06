@@ -54,11 +54,12 @@ const logController = new LogController()
 
 // Login de administrador (pública - sem middlewares)
 router.post('/login', (req, res) => {
-  console.log('🎯 ADMIN LOGIN ROUTE EXECUTING:')
+  console.log('🎯🎯🎯 ADMIN LOGIN ROUTE EXECUTING - ORDER FIXED 🎯🎯🎯')
+  console.log('   Full URL:', req.protocol + '://' + req.get('host') + req.originalUrl)
   console.log('   Path:', req.path)
   console.log('   Method:', req.method)
   console.log('   Body:', JSON.stringify(req.body, null, 2))
-  console.log('   Calling authController.adminLogin...')
+  console.log('   ✅ SUCCESS - authController.adminLogin will be called')
 
   // Chamar o método original
   authController.adminLogin(req, res)

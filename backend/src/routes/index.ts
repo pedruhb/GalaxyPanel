@@ -187,15 +187,15 @@ router.get('/', (req, res) => {
 // === AUTENTICAÇÃO (pública) ===
 router.use('/auth', authRoutes)
 
-// === ROTAS DE USUÁRIO (clientes finais) ===
-router.use('/', clientRoutes)                   // Todas as rotas de cliente final
+// === ROTAS DE ADMINISTRADOR ===
+router.use('/admin', adminRoutes)               // Todas as rotas admin consolidadas (PRIMEIRO!)
 
 // === ROTAS DE REVENDEDOR ===
 router.use('/resellers', resellerRoutes)        // Gerenciamento de revendas
 router.use('/reseller', resellerRoutes)         // Alias para compatibilidade
 
-// === ROTAS DE ADMINISTRADOR ===
-router.use('/admin', adminRoutes)               // Todas as rotas admin consolidadas
+// === ROTAS DE USUÁRIO (clientes finais) ===
+router.use('/', clientRoutes)                   // Todas as rotas de cliente final (POR ÚLTIMO)
 
 // Version endpoint
 router.get('/version', (req, res) => {

@@ -221,13 +221,13 @@ router.get('/', (req, res) => {
 });
 // === AUTENTICAÇÃO (pública) ===
 router.use('/auth', auth_1.default);
-// === ROTAS DE USUÁRIO (clientes finais) ===
-router.use('/', client_1.default); // Todas as rotas de cliente final
+// === ROTAS DE ADMINISTRADOR ===
+router.use('/admin', admin_1.default); // Todas as rotas admin consolidadas (PRIMEIRO!)
 // === ROTAS DE REVENDEDOR ===
 router.use('/resellers', resellers_1.default); // Gerenciamento de revendas
 router.use('/reseller', resellers_1.default); // Alias para compatibilidade
-// === ROTAS DE ADMINISTRADOR ===
-router.use('/admin', admin_1.default); // Todas as rotas admin consolidadas
+// === ROTAS DE USUÁRIO (clientes finais) ===
+router.use('/', client_1.default); // Todas as rotas de cliente final (POR ÚLTIMO)
 // Version endpoint
 router.get('/version', (req, res) => {
     res.json({
