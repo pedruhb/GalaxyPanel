@@ -53,11 +53,13 @@ const MessageController_1 = require("../controllers/MessageController");
 const UserApiController_1 = require("../controllers/UserApiController");
 const LogController_1 = require("../controllers/LogController");
 const auth_1 = require("../middleware/auth");
+// ===== ROUTER PRINCIPAL =====
 const router = (0, express_1.Router)();
 // Helper function to convert Request to AuthRequest
 function asAuthRequest(req) {
     return req;
 }
+// ===== CONTROLLERS =====
 const serverController = new ServerController_1.ServerController();
 const authController = new AuthController_1.AuthController();
 const emulatorController = new EmulatorController_1.EmulatorController();
@@ -75,22 +77,42 @@ const configController = new EmulatorConfigController_1.EmulatorConfigController
 const messageController = new MessageController_1.MessageController();
 const userApiController = new UserApiController_1.UserApiController();
 const logController = new LogController_1.LogController();
-// Login de administrador (não requer autenticação)
+// ===== MIDDLEWARE CONDICIONAL =====
+// Middleware que pula autenticação para rotas públicas
+router.use((req, res, next) => {
+    // Se for POST /login, pular autenticação
+    if (req.method === 'POST' && req.path === '/login') {
+        console.log('🎯 ADMIN LOGIN - PULANDO AUTENTICAÇÃO:');
+        console.log('   Path:', req.path);
+        console.log('   Method:', req.method);
+        console.log('   Headers keys:', Object.keys(req.headers));
+        console.log('   Authorization header:', req.headers.authorization);
+        console.log('   Body:', JSON.stringify(req.body, null, 2));
+        // Pular para a próxima rota sem aplicar middlewares
+        return next('route');
+    }
+    // Para outras rotas, aplicar middlewares de autenticação
+    (0, auth_1.authenticateToken)(req, res, (err) => {
+        if (err || res.headersSent)
+            return; // Já respondeu com erro
+        (0, auth_1.loadPermissions)(req, res, (err) => {
+            if (err || res.headersSent)
+                return; // Já respondeu com erro
+            (0, auth_1.requireAdminSession)(req, res, next);
+        });
+    });
+});
+// ===== ROTAS =====
+// Login de administrador (pública)
 router.post('/login', (req, res) => {
-    console.log('🎯 ADMIN LOGIN ROUTE HIT:');
+    console.log('🎯 ADMIN LOGIN ROUTE EXECUTING:');
     console.log('   Path:', req.path);
     console.log('   Method:', req.method);
-    console.log('   Headers keys:', Object.keys(req.headers));
-    console.log('   Authorization header:', req.headers.authorization);
     console.log('   Body:', JSON.stringify(req.body, null, 2));
     console.log('   Calling authController.adminLogin...');
     // Chamar o método original
     authController.adminLogin(req, res);
 });
-// Todas as outras rotas requerem autenticação e sessão de admin
-router.use(auth_1.authenticateToken);
-router.use(auth_1.loadPermissions);
-router.use(auth_1.requireAdminSession);
 // ===== GERENCIAMENTO DE SERVIDORES =====
 router.get('/servers', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
 router.post('/servers', (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));

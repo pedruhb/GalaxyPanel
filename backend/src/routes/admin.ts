@@ -20,12 +20,15 @@ import { LogController } from '@/controllers/LogController'
 import { authenticateToken, loadPermissions, requirePermission, requireAdmin, requireAdminSession } from '@/middleware/auth'
 import { AuthRequest } from '@/types'
 
+// ===== ROUTER PRINCIPAL =====
 const router = Router()
 
 // Helper function to convert Request to AuthRequest
 function asAuthRequest(req: Request): AuthRequest {
   return req as unknown as AuthRequest
 }
+
+// ===== CONTROLLERS =====
 const serverController = new ServerController()
 const authController = new AuthController()
 const emulatorController = new EmulatorController()
@@ -44,24 +47,47 @@ const messageController = new MessageController()
 const userApiController = new UserApiController()
 const logController = new LogController()
 
-// Login de administrador (não requer autenticação)
+// ===== MIDDLEWARE CONDICIONAL =====
+// Middleware que pula autenticação para rotas públicas
+router.use((req, res, next) => {
+  // Se for POST /login, pular autenticação
+  if (req.method === 'POST' && req.path === '/login') {
+    console.log('🎯 ADMIN LOGIN - PULANDO AUTENTICAÇÃO:')
+    console.log('   Path:', req.path)
+    console.log('   Method:', req.method)
+    console.log('   Headers keys:', Object.keys(req.headers))
+    console.log('   Authorization header:', req.headers.authorization)
+    console.log('   Body:', JSON.stringify(req.body, null, 2))
+
+    // Pular para a próxima rota sem aplicar middlewares
+    return next('route')
+  }
+
+  // Para outras rotas, aplicar middlewares de autenticação
+  authenticateToken(req, res, (err) => {
+    if (err || res.headersSent) return // Já respondeu com erro
+
+    loadPermissions(req, res, (err) => {
+      if (err || res.headersSent) return // Já respondeu com erro
+
+      requireAdminSession(req, res, next)
+    })
+  })
+})
+
+// ===== ROTAS =====
+
+// Login de administrador (pública)
 router.post('/login', (req, res) => {
-  console.log('🎯 ADMIN LOGIN ROUTE HIT:')
+  console.log('🎯 ADMIN LOGIN ROUTE EXECUTING:')
   console.log('   Path:', req.path)
   console.log('   Method:', req.method)
-  console.log('   Headers keys:', Object.keys(req.headers))
-  console.log('   Authorization header:', req.headers.authorization)
   console.log('   Body:', JSON.stringify(req.body, null, 2))
   console.log('   Calling authController.adminLogin...')
 
   // Chamar o método original
   authController.adminLogin(req, res)
 })
-
-// Todas as outras rotas requerem autenticação e sessão de admin
-router.use(authenticateToken)
-router.use(loadPermissions)
-router.use(requireAdminSession)
 
 // ===== GERENCIAMENTO DE SERVIDORES =====
 router.get('/servers', requirePermission('admin.servers.view'), userApiController.getServer.bind(userApiController))
