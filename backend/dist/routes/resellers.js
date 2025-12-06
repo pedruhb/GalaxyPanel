@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const ResellerController_1 = require("@/controllers/ResellerController");
-const auth_1 = require("@/middleware/auth");
+const ResellerController_1 = require("../controllers/ResellerController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const resellerController = new ResellerController_1.ResellerController();
 // Todas as rotas de revendedor requerem autenticação e sessão de revendedor

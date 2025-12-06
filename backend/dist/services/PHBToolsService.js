@@ -4,12 +4,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PHBToolsService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = require("../utils/logger");
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const ssh2_1 = require("ssh2");
 const promises_1 = require("fs/promises");
-const config_1 = require("@/config");
+const config_1 = require("../config");
 class PHBToolsService {
     constructor() {
         this.db = database_1.default.getInstance();

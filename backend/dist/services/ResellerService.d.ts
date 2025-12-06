@@ -1,4 +1,4 @@
-import { ResellerPlan, ResellerAccount, CreateResellerPlanRequest, UpdateResellerPlanRequest, CreateResellerAccountRequest, UpdateResellerAccountRequest } from '@/types';
+import { ResellerPlan, ResellerAccount, CreateResellerPlanRequest, UpdateResellerPlanRequest, CreateResellerAccountRequest, UpdateResellerAccountRequest } from '../types';
 export declare class ResellerService {
     private db;
     private logService;

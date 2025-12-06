@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BackupController = void 0;
-const BackupService_1 = require("@/services/BackupService");
-const logger_1 = require("@/utils/logger");
+const BackupService_1 = require("../services/BackupService");
+const logger_1 = require("../utils/logger");
 class BackupController {
     constructor() {
         this.backupService = BackupService_1.BackupService;

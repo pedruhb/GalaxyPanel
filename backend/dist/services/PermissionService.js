@@ -4,8 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PermissionService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = require("../utils/logger");
 class PermissionService {
     constructor() {
         this.db = database_1.default.getInstance();

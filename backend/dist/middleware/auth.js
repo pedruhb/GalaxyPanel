@@ -5,9 +5,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireActiveUser = exports.requireAnyPermission = exports.requireAdmin = exports.requirePermission = exports.requireResellerSession = exports.requireAdminSession = exports.requireClientSession = exports.requireSessionType = exports.loadPermissions = exports.authenticateToken = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const config_1 = require("@/config");
-const logger_1 = require("@/utils/logger");
-const UserService_1 = require("@/services/UserService");
+const config_1 = require("../config");
+const logger_1 = require("../utils/logger");
+const UserService_1 = require("../services/UserService");
 const userService = new UserService_1.UserService();
 /**
  * Middleware de autenticação JWT

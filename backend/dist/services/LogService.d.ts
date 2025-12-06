@@ -1,4 +1,4 @@
-import { LogEntry } from '@/types';
+import { LogEntry } from '../types';
 export interface CreateLogRequest {
     server_id?: number;
     user_id?: number;

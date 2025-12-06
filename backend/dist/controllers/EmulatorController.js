@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmulatorController = void 0;
-const EmulatorService_1 = require("@/services/EmulatorService");
-const logger_1 = require("@/utils/logger");
+const EmulatorService_1 = require("../services/EmulatorService");
+const logger_1 = require("../utils/logger");
 class EmulatorController {
     constructor() {
         this.emulatorService = new EmulatorService_1.EmulatorService();

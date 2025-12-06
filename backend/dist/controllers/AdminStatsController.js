@@ -1,11 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminStatsController = void 0;
-const ServerService_1 = require("@/services/ServerService");
-const ResellerService_1 = require("@/services/ResellerService");
-const AuditService_1 = require("@/services/AuditService");
-const HotelDashboardService_1 = require("@/services/HotelDashboardService");
-const SystemMonitorService_1 = require("@/services/SystemMonitorService");
+const ServerService_1 = require("../services/ServerService");
+const ResellerService_1 = require("../services/ResellerService");
+const AuditService_1 = require("../services/AuditService");
+const HotelDashboardService_1 = require("../services/HotelDashboardService");
+const SystemMonitorService_1 = require("../services/SystemMonitorService");
 class AdminStatsController {
     constructor() {
         this.serverService = new ServerService_1.ServerService();

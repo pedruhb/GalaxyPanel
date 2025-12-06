@@ -1,4 +1,4 @@
-import { IFileService } from '@/types';
+import { IFileService } from '../types';
 export declare class FileService implements IFileService {
     /**
      * Faz upload de arquivo para o servidor

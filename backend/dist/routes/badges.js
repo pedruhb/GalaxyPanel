@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const BadgeController_1 = require("@/controllers/BadgeController");
-const auth_1 = require("@/middleware/auth");
+const BadgeController_1 = require("../controllers/BadgeController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const badgeController = new BadgeController_1.BadgeController();
 // Todas as rotas requerem autenticação

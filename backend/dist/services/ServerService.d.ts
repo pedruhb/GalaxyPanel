@@ -1,4 +1,4 @@
-import { Server, CreateServerRequest, UpdateServerRequest } from '@/types';
+import { Server, CreateServerRequest, UpdateServerRequest } from '../types';
 export declare class ServerService {
     private db;
     private hestiaCP;

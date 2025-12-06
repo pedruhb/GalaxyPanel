@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const FileManagerController_1 = require("@/controllers/FileManagerController");
-const auth_1 = require("@/middleware/auth");
+const FileManagerController_1 = require("../controllers/FileManagerController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const fileManagerController = new FileManagerController_1.FileManagerController();
 // Todas as rotas requerem autenticação

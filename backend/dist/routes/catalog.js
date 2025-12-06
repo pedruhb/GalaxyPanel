@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const CatalogController_1 = require("@/controllers/CatalogController");
-const auth_1 = require("@/middleware/auth");
+const CatalogController_1 = require("../controllers/CatalogController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const catalogController = new CatalogController_1.CatalogController();
 // Todas as rotas requerem autenticação

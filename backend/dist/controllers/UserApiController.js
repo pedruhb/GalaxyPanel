@@ -4,11 +4,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.badgeUpload = exports.UserApiController = void 0;
-const database_1 = __importDefault(require("@/config/database"));
+const database_1 = __importDefault(require("../config/database"));
 const ApiKeyService_1 = require("../services/ApiKeyService");
 const EmulatorService_1 = require("../services/EmulatorService");
 const BadgeService_1 = require("../services/BadgeService");
-const ServerService_1 = require("@/services/ServerService");
+const ServerService_1 = require("../services/ServerService");
 const ResellerService_1 = require("../services/ResellerService");
 const BackupService_1 = require("../services/BackupService");
 const HotelLogsService_1 = require("../services/HotelLogsService");

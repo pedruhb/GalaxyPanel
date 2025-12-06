@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const CMSController_1 = require("@/controllers/CMSController");
-const auth_1 = require("@/middleware/auth");
+const CMSController_1 = require("../controllers/CMSController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const cmsController = new CMSController_1.CMSController();
 // Todas as rotas CMS requerem autenticação

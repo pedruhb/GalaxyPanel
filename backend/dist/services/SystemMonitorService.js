@@ -36,7 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SystemMonitorService = void 0;
 const si = __importStar(require("systeminformation"));
 const os = __importStar(require("os"));
-const logger_1 = require("@/utils/logger");
+const logger_1 = require("../utils/logger");
 class SystemMonitorService {
     constructor() {
         this.lastNetworkStats = null;

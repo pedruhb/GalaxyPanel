@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CacheService = void 0;
 const node_cache_1 = __importDefault(require("node-cache"));
 const redis_1 = require("redis");
-const logger_1 = require("@/utils/logger");
+const logger_1 = require("../utils/logger");
 class CacheService {
     constructor(ttlSeconds = 300) {
         this.redisClient = null;

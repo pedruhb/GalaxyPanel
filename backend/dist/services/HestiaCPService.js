@@ -35,7 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HestiaCPService = void 0;
 const axios_1 = __importStar(require("axios"));
-const logger_1 = require("@/utils/logger");
+const logger_1 = require("../utils/logger");
 const crypto = __importStar(require("crypto"));
 const child_process_1 = require("child_process");
 const path = __importStar(require("path"));

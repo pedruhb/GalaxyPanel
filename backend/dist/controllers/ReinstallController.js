@@ -1,10 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReinstallController = void 0;
-const ServerService_1 = require("@/services/ServerService");
-const EmulatorService_1 = require("@/services/EmulatorService");
-const FileService_1 = require("@/services/FileService");
-const logger_1 = require("@/utils/logger");
+const ServerService_1 = require("../services/ServerService");
+const EmulatorService_1 = require("../services/EmulatorService");
+const FileService_1 = require("../services/FileService");
+const logger_1 = require("../utils/logger");
 class ReinstallController {
     constructor() {
         this.serverService = new ServerService_1.ServerService();

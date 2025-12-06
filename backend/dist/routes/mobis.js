@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const MobisController_1 = require("@/controllers/MobisController");
-const auth_1 = require("@/middleware/auth");
+const MobisController_1 = require("../controllers/MobisController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const mobisController = new MobisController_1.MobisController();
 // Todas as rotas requerem autenticação

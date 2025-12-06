@@ -1,4 +1,4 @@
-import { UserBadge } from '@/types';
+import { UserBadge } from '../types';
 export interface Badge {
     id: number;
     user_id?: number;

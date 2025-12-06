@@ -37,9 +37,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseController = void 0;
-const DatabaseService_1 = require("@/services/DatabaseService");
-const logger_1 = require("@/utils/logger");
-const config_1 = require("@/config");
+const DatabaseService_1 = require("../services/DatabaseService");
+const logger_1 = require("../utils/logger");
+const config_1 = require("../config");
 const multer_1 = __importDefault(require("multer"));
 const path = __importStar(require("path"));
 class DatabaseController {

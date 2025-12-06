@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserManagementController = void 0;
-const UserManagementService_1 = require("@/services/UserManagementService");
-const logger_1 = require("@/utils/logger");
+const UserManagementService_1 = require("../services/UserManagementService");
+const logger_1 = require("../utils/logger");
 class UserManagementController {
     constructor() {
         this.userService = new UserManagementService_1.UserManagementService();

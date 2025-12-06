@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MobisController = void 0;
-const MobisService_1 = require("@/services/MobisService");
-const logger_1 = require("@/utils/logger");
+const MobisService_1 = require("../services/MobisService");
+const logger_1 = require("../utils/logger");
 class MobisController {
     constructor() {
         this.mobisService = new MobisService_1.MobisService();

@@ -38,8 +38,8 @@ const fs = __importStar(require("fs/promises"));
 const path = __importStar(require("path"));
 const child_process_1 = require("child_process");
 const util_1 = require("util");
-const logger_1 = require("@/utils/logger");
-const config_1 = require("@/config");
+const logger_1 = require("../utils/logger");
+const config_1 = require("../config");
 const execAsync = (0, util_1.promisify)(child_process_1.exec);
 class PluginSecurityService {
     constructor() {

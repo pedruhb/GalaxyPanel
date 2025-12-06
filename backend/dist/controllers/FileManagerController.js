@@ -4,8 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FileManagerController = void 0;
-const FileManagerService_1 = require("@/services/FileManagerService");
-const logger_1 = require("@/utils/logger");
+const FileManagerService_1 = require("../services/FileManagerService");
+const logger_1 = require("../utils/logger");
 const multer_1 = __importDefault(require("multer"));
 class FileManagerController {
     constructor() {

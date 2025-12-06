@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ResellerController = void 0;
-const ResellerService_1 = require("@/services/ResellerService");
-const LogService_1 = require("@/services/LogService");
-const logger_1 = require("@/utils/logger");
+const ResellerService_1 = require("../services/ResellerService");
+const LogService_1 = require("../services/LogService");
+const logger_1 = require("../utils/logger");
 class ResellerController {
     constructor() {
         this.resellerService = new ResellerService_1.ResellerService();

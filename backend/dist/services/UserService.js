@@ -4,11 +4,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = __importDefault(require("@/utils/logger"));
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = __importDefault(require("../utils/logger"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const config_1 = require("@/config");
+const config_1 = require("../config");
 var UserErrorType;
 (function (UserErrorType) {
     UserErrorType["DATABASE"] = "database";

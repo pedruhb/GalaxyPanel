@@ -4,14 +4,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BadgeService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = require("../utils/logger");
 const LogService_1 = require("./LogService");
 const ServerService_1 = require("./ServerService");
 const promise_1 = __importDefault(require("mysql2/promise"));
 const FileService_1 = require("./FileService");
 const BadgeSecurityService_1 = require("./BadgeSecurityService");
-const config_1 = require("@/config");
+const config_1 = require("../config");
 class BadgeService {
     constructor() {
         this.db = database_1.default.getInstance();

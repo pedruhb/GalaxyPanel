@@ -37,8 +37,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmulatorService = void 0;
-const logger_1 = require("@/utils/logger");
-const database_1 = __importDefault(require("@/config/database"));
+const logger_1 = require("../utils/logger");
+const database_1 = __importDefault(require("../config/database"));
 const LinuxProcessService_1 = require("./LinuxProcessService");
 const FileService_1 = require("./FileService");
 const path_1 = __importDefault(require("path"));

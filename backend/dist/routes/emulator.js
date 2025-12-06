@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const EmulatorController_1 = require("@/controllers/EmulatorController");
+const EmulatorController_1 = require("../controllers/EmulatorController");
 const router = (0, express_1.Router)();
 const emulatorController = new EmulatorController_1.EmulatorController();
 // Lista todas as instâncias

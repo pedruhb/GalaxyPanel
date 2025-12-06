@@ -4,9 +4,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CMSController = void 0;
-const CMSService_1 = require("@/services/CMSService");
-const LogService_1 = require("@/services/LogService");
-const logger_1 = require("@/utils/logger");
+const CMSService_1 = require("../services/CMSService");
+const LogService_1 = require("../services/LogService");
+const logger_1 = require("../utils/logger");
 const multer_1 = __importDefault(require("multer"));
 const path_1 = __importDefault(require("path"));
 const promises_1 = __importDefault(require("fs/promises"));

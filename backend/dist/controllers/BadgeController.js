@@ -37,9 +37,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BadgeController = void 0;
-const BadgeService_1 = require("@/services/BadgeService");
-const logger_1 = require("@/utils/logger");
-const config_1 = require("@/config");
+const BadgeService_1 = require("../services/BadgeService");
+const logger_1 = require("../utils/logger");
+const config_1 = require("../config");
 const multer_1 = __importDefault(require("multer"));
 const path = __importStar(require("path"));
 class BadgeController {

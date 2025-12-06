@@ -1,4 +1,4 @@
-import { CMS, CMSCreateInput, CMSUpdateInput } from '@/models/CMS';
+import { CMS, CMSCreateInput, CMSUpdateInput } from '../models/CMS';
 export declare class CMSService {
     private db;
     private cache;

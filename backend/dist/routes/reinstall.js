@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const ReinstallController_1 = require("@/controllers/ReinstallController");
-const auth_1 = require("@/middleware/auth");
+const ReinstallController_1 = require("../controllers/ReinstallController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const reinstallController = new ReinstallController_1.ReinstallController();
 // Todas as rotas requerem autenticação

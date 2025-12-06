@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const ModerationController_1 = require("@/controllers/ModerationController");
-const auth_1 = require("@/middleware/auth");
+const ModerationController_1 = require("../controllers/ModerationController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const moderationController = new ModerationController_1.ModerationController();
 // Todas as rotas requerem autenticação

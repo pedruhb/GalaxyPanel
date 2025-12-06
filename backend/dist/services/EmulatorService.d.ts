@@ -1,4 +1,4 @@
-import { EmulatorInstance } from '@/types';
+import { EmulatorInstance } from '../types';
 export declare class EmulatorService {
     private db;
     private linuxService;

@@ -34,8 +34,8 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const PlanController_1 = require("@/controllers/PlanController");
-const auth_1 = require("@/middleware/auth");
+const PlanController_1 = require("../controllers/PlanController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const planController = new PlanController_1.PlanController();
 // Todas as rotas requerem autenticação de admin
@@ -45,7 +45,7 @@ router.use((0, auth_1.requirePermission)('admin.plans.manage'));
 // Rota para listar packages do HestiaCP (deve vir antes de /:id)
 router.get('/hestia-packages', (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {
     try {
-        const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('@/services/HestiaCPService')));
+        const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('../services/HestiaCPService')));
         const hestiaService = new HestiaCPService();
         const rawPackages = await hestiaService.listPackages();
         // Filtrar apenas packages com SHELL = "bash" e extrair informações relevantes

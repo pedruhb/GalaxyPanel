@@ -4,8 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorLogger = exports.requestTimeout = exports.attackDetection = exports.compressionCheck = exports.securityHeaders = exports.inputSanitizer = exports.requestLogger = void 0;
-const MonitoringService_1 = require("@/services/MonitoringService");
-const logger_1 = __importDefault(require("@/utils/logger"));
+const MonitoringService_1 = require("../services/MonitoringService");
+const logger_1 = __importDefault(require("../utils/logger"));
 const uuid_1 = require("uuid");
 const monitoringService = new MonitoringService_1.MonitoringService();
 /**

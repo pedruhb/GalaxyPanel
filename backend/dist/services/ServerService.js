@@ -4,8 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ServerService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = require("../utils/logger");
 const HestiaCPService_1 = require("./HestiaCPService");
 const EmulatorService_1 = require("./EmulatorService");
 const CMSService_1 = require("./CMSService");

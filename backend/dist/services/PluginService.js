@@ -37,8 +37,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PluginService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const logger_1 = require("../utils/logger");
 const FileService_1 = require("./FileService");
 const EmulatorService_1 = require("./EmulatorService");
 const LogService_1 = require("./LogService");

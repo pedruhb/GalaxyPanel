@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PermissionController = void 0;
-const PermissionService_1 = require("@/services/PermissionService");
-const logger_1 = require("@/utils/logger");
+const PermissionService_1 = require("../services/PermissionService");
+const logger_1 = require("../utils/logger");
 class PermissionController {
     constructor() {
         this.permissionService = new PermissionService_1.PermissionService();

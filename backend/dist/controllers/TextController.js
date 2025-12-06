@@ -4,8 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TextController = void 0;
-const TextService_1 = require("@/services/TextService");
-const logger_1 = require("@/utils/logger");
+const TextService_1 = require("../services/TextService");
+const logger_1 = require("../utils/logger");
 const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 class TextController {
     constructor() {

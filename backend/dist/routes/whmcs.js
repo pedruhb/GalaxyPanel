@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const WHMCSController_1 = require("@/controllers/WHMCSController");
+const WHMCSController_1 = require("../controllers/WHMCSController");
 const router = (0, express_1.Router)();
 const whmcsController = new WHMCSController_1.WHMCSController();
 // Health check endpoint

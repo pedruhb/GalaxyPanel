@@ -1,4 +1,4 @@
-import { User } from '@/types';
+import { User } from '../types';
 export interface CreateUserRequest {
     username: string;
     password: string;

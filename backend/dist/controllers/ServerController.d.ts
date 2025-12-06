@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { AuthRequest } from '@/types';
+import { AuthRequest } from '../types';
 export declare class ServerController {
     private serverService;
     private resellerService;

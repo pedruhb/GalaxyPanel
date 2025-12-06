@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LogController = void 0;
-const LogService_1 = require("@/services/LogService");
-const logger_1 = require("@/utils/logger");
+const LogService_1 = require("../services/LogService");
+const logger_1 = require("../utils/logger");
 class LogController {
     constructor() {
         this.logService = new LogService_1.LogService();

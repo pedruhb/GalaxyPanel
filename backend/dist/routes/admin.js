@@ -34,25 +34,25 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const ServerController_1 = require("@/controllers/ServerController");
-const AuthController_1 = require("@/controllers/AuthController");
-const EmulatorController_1 = require("@/controllers/EmulatorController");
-const BackupController_1 = require("@/controllers/BackupController");
-const AdminStatsController_1 = require("@/controllers/AdminStatsController");
-const AdminApiKeyController_1 = require("@/controllers/AdminApiKeyController");
-const ResellerController_1 = require("@/controllers/ResellerController");
-const CMSController_1 = require("@/controllers/CMSController");
-const PlanController_1 = require("@/controllers/PlanController");
-const DatabaseController_1 = require("@/controllers/DatabaseController");
-const AuditController_1 = require("@/controllers/AuditController");
-const PluginController_1 = require("@/controllers/PluginController");
-const BadgeController_1 = require("@/controllers/BadgeController");
-const TextController_1 = require("@/controllers/TextController");
-const EmulatorConfigController_1 = require("@/controllers/EmulatorConfigController");
-const MessageController_1 = require("@/controllers/MessageController");
-const UserApiController_1 = require("@/controllers/UserApiController");
-const LogController_1 = require("@/controllers/LogController");
-const auth_1 = require("@/middleware/auth");
+const ServerController_1 = require("../controllers/ServerController");
+const AuthController_1 = require("../controllers/AuthController");
+const EmulatorController_1 = require("../controllers/EmulatorController");
+const BackupController_1 = require("../controllers/BackupController");
+const AdminStatsController_1 = require("../controllers/AdminStatsController");
+const AdminApiKeyController_1 = require("../controllers/AdminApiKeyController");
+const ResellerController_1 = require("../controllers/ResellerController");
+const CMSController_1 = require("../controllers/CMSController");
+const PlanController_1 = require("../controllers/PlanController");
+const DatabaseController_1 = require("../controllers/DatabaseController");
+const AuditController_1 = require("../controllers/AuditController");
+const PluginController_1 = require("../controllers/PluginController");
+const BadgeController_1 = require("../controllers/BadgeController");
+const TextController_1 = require("../controllers/TextController");
+const EmulatorConfigController_1 = require("../controllers/EmulatorConfigController");
+const MessageController_1 = require("../controllers/MessageController");
+const UserApiController_1 = require("../controllers/UserApiController");
+const LogController_1 = require("../controllers/LogController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 // Helper function to convert Request to AuthRequest
 function asAuthRequest(req) {
@@ -142,7 +142,7 @@ router.patch('/cms/:id/default', (0, auth_1.requirePermission)('admin.cms.edit')
 router.get('/plans', (0, auth_1.requirePermission)('admin.plans.manage'), planController.index.bind(planController));
 router.get('/plans/hestia-packages', (0, auth_1.requirePermission)('admin.plans.manage'), async (req, res) => {
     try {
-        const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('@/services/HestiaCPService')));
+        const { HestiaCPService } = await Promise.resolve().then(() => __importStar(require('../services/HestiaCPService')));
         const hestiaService = new HestiaCPService();
         const rawPackages = await hestiaService.listPackages();
         // Filtrar apenas packages com SHELL = "bash" e extrair informações relevantes

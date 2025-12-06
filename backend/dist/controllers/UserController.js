@@ -34,8 +34,8 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
-const UserService_1 = require("@/services/UserService");
-const logger_1 = require("@/utils/logger");
+const UserService_1 = require("../services/UserService");
+const logger_1 = require("../utils/logger");
 class UserController {
     constructor() {
         this.userService = new UserService_1.UserService();

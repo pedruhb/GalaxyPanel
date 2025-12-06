@@ -37,9 +37,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PluginController = void 0;
-const PluginService_1 = require("@/services/PluginService");
-const PluginSecurityService_1 = require("@/services/PluginSecurityService");
-const logger_1 = require("@/utils/logger");
+const PluginService_1 = require("../services/PluginService");
+const PluginSecurityService_1 = require("../services/PluginSecurityService");
+const logger_1 = require("../utils/logger");
 const multer_1 = __importDefault(require("multer"));
 const path = __importStar(require("path"));
 class PluginController {

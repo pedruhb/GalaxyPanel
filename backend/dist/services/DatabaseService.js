@@ -4,9 +4,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseService = void 0;
-const database_1 = __importDefault(require("@/config/database"));
-const config_1 = __importDefault(require("@/config"));
-const logger_1 = require("@/utils/logger");
+const database_1 = __importDefault(require("../config/database"));
+const config_1 = __importDefault(require("../config"));
+const logger_1 = require("../utils/logger");
 const LogService_1 = require("./LogService");
 const FileService_1 = require("./FileService");
 var DatabaseErrorType;

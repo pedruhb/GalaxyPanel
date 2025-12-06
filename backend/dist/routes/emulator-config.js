@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
-const EmulatorConfigController_1 = require("@/controllers/EmulatorConfigController");
-const auth_1 = require("@/middleware/auth");
+const EmulatorConfigController_1 = require("../controllers/EmulatorConfigController");
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 const configController = new EmulatorConfigController_1.EmulatorConfigController();
 // Todas as rotas requerem autenticação
