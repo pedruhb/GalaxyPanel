@@ -47,10 +47,10 @@ const messageController = new MessageController()
 const userApiController = new UserApiController()
 const logController = new LogController()
 
-// ===== MIDDLEWARE CONDICIONAL =====
-// Middleware que pula autenticação para rotas públicas
+// ===== MIDDLEWARE GLOBAL CONDICIONAL =====
+// Aplica autenticação a TODAS as rotas EXCETO /login
 router.use((req, res, next) => {
-  // Se for POST /login, pular autenticação
+  // Se for POST /login, pula autenticação completamente
   if (req.method === 'POST' && req.path === '/login') {
     console.log('🎯 ADMIN LOGIN - PULANDO AUTENTICAÇÃO:')
     console.log('   Path:', req.path)
@@ -58,18 +58,15 @@ router.use((req, res, next) => {
     console.log('   Headers keys:', Object.keys(req.headers))
     console.log('   Authorization header:', req.headers.authorization)
     console.log('   Body:', JSON.stringify(req.body, null, 2))
-
-    // Pular para a próxima rota sem aplicar middlewares
-    return next('route')
+    console.log('   ✅ PULANDO MIDDLEWARES PARA LOGIN')
+    return next()
   }
 
-  // Para outras rotas, aplicar middlewares de autenticação
+  // Para todas as outras rotas, aplica autenticação
   authenticateToken(req, res, (err) => {
-    if (err || res.headersSent) return // Já respondeu com erro
-
+    if (err || res.headersSent) return
     loadPermissions(req, res, (err) => {
-      if (err || res.headersSent) return // Já respondeu com erro
-
+      if (err || res.headersSent) return
       requireAdminSession(req, res, next)
     })
   })
@@ -77,7 +74,7 @@ router.use((req, res, next) => {
 
 // ===== ROTAS =====
 
-// Login de administrador (pública)
+// Login de administrador (pública - sem middlewares)
 router.post('/login', (req, res) => {
   console.log('🎯 ADMIN LOGIN ROUTE EXECUTING:')
   console.log('   Path:', req.path)
