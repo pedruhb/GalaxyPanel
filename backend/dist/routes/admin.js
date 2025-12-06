@@ -77,41 +77,8 @@ const configController = new EmulatorConfigController_1.EmulatorConfigController
 const messageController = new MessageController_1.MessageController();
 const userApiController = new UserApiController_1.UserApiController();
 const logController = new LogController_1.LogController();
-// ===== MIDDLEWARE GLOBAL CONDICIONAL =====
-// Aplica autenticação a TODAS as rotas EXCETO /login
-router.use((req, res, next) => {
-    console.log('🔍 ADMIN MIDDLEWARE CHECK:');
-    console.log('   Full URL:', req.protocol + '://' + req.get('host') + req.originalUrl);
-    console.log('   Original URL:', req.originalUrl);
-    console.log('   Base URL:', req.baseUrl);
-    console.log('   Path:', req.path);
-    console.log('   Method:', req.method);
-    // Verificar se é a rota de login
-    const isLoginRoute = req.method === 'POST' && req.path === '/login';
-    console.log('   Is login route?', isLoginRoute);
-    console.log('   Method check:', req.method === 'POST');
-    console.log('   Path check:', req.path === '/login');
-    if (isLoginRoute) {
-        console.log('🎯 ADMIN LOGIN DETECTED - PULANDO AUTENTICAÇÃO COMPLETAMENTE');
-        console.log('   ✅ LOGIN ROUTE - NO AUTH REQUIRED');
-        return next();
-    }
-    console.log('🔐 PROTEGIDA ROUTE - APLICANDO AUTENTICAÇÃO');
-    // Para todas as outras rotas, aplica autenticação
-    (0, auth_1.authenticateToken)(req, res, (err) => {
-        if (err || res.headersSent) {
-            console.log('❌ AUTHENTICATE TOKEN FAILED');
-            return;
-        }
-        (0, auth_1.loadPermissions)(req, res, (err) => {
-            if (err || res.headersSent) {
-                console.log('❌ LOAD PERMISSIONS FAILED');
-                return;
-            }
-            (0, auth_1.requireAdminSession)(req, res, next);
-        });
-    });
-});
+// ===== SEM MIDDLEWARES GLOBAIS =====
+// Autenticação será aplicada individualmente em cada rota que precisar
 // ===== ROTAS =====
 // Login de administrador (pública - sem middlewares)
 router.post('/login', (req, res) => {
@@ -124,29 +91,29 @@ router.post('/login', (req, res) => {
     authController.adminLogin(req, res);
 });
 // ===== GERENCIAMENTO DE SERVIDORES =====
-router.get('/servers', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
-router.post('/servers', (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));
-router.get('/servers/:id', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
-router.put('/servers/:id', (0, auth_1.requirePermission)('admin.servers.edit'), serverController.update.bind(serverController));
-router.delete('/servers/:id', (0, auth_1.requirePermission)('admin.servers.delete'), userApiController.deleteServer.bind(userApiController));
-router.post('/servers/:id/start', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
-router.post('/servers/:id/stop', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
-router.post('/servers/:id/restart', (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
-router.get('/servers/:id/status', (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getEmulatorStatus.bind(userApiController));
-router.get('/servers/:id/logs', (0, auth_1.requirePermission)('admin.servers.view'), logController.getServerLogs.bind(logController));
-router.post('/servers/:server_id/impersonate', (0, auth_1.requirePermission)('admin.impersonate'), serverController.impersonateUser.bind(serverController));
+router.get('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
+router.post('/servers', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.create'), userApiController.createServer.bind(userApiController));
+router.get('/servers/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getServer.bind(userApiController));
+router.put('/servers/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.edit'), serverController.update.bind(serverController));
+router.delete('/servers/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.delete'), userApiController.deleteServer.bind(userApiController));
+router.post('/servers/:id/start', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.post('/servers/:id/stop', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.post('/servers/:id/restart', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.control'), serverController.updateStatus.bind(serverController));
+router.get('/servers/:id/status', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), userApiController.getEmulatorStatus.bind(userApiController));
+router.get('/servers/:id/logs', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.servers.view'), logController.getServerLogs.bind(logController));
+router.post('/servers/:server_id/impersonate', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.impersonate'), serverController.impersonateUser.bind(serverController));
 // ===== GERENCIAMENTO DE EMULADOR =====
-router.get('/emulator', emulatorController.index.bind(emulatorController));
-router.post('/emulator', emulatorController.store.bind(emulatorController));
-router.get('/emulator/:serverId', emulatorController.show.bind(emulatorController));
-router.post('/emulator/:serverId/start', emulatorController.start.bind(emulatorController));
-router.post('/emulator/:serverId/stop', emulatorController.stop.bind(emulatorController));
-router.post('/emulator/:serverId/restart', emulatorController.restart.bind(emulatorController));
-router.get('/emulator/:serverId/status', emulatorController.status.bind(emulatorController));
-router.get('/emulator/:serverId/logs', emulatorController.logs.bind(emulatorController));
-router.post('/emulator/:serverId/command', emulatorController.command.bind(emulatorController));
-router.get('/emulator/:serverId/plugins', emulatorController.plugins.bind(emulatorController));
-router.delete('/emulator/:serverId', emulatorController.destroy.bind(emulatorController));
+router.get('/emulator', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.index.bind(emulatorController));
+router.post('/emulator', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.store.bind(emulatorController));
+router.get('/emulator/:serverId', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.show.bind(emulatorController));
+router.post('/emulator/:serverId/start', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.start.bind(emulatorController));
+router.post('/emulator/:serverId/stop', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.stop.bind(emulatorController));
+router.post('/emulator/:serverId/restart', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.restart.bind(emulatorController));
+router.get('/emulator/:serverId/status', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.status.bind(emulatorController));
+router.get('/emulator/:serverId/logs', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.logs.bind(emulatorController));
+router.post('/emulator/:serverId/command', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.command.bind(emulatorController));
+router.get('/emulator/:serverId/plugins', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.plugins.bind(emulatorController));
+router.delete('/emulator/:serverId', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, emulatorController.destroy.bind(emulatorController));
 // ===== GERENCIAMENTO DE BACKUPS =====
 router.get('/backups', backupController.index.bind(backupController));
 router.post('/backups', backupController.store.bind(backupController));
