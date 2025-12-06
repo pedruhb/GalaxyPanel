@@ -1013,7 +1013,7 @@ export class UserApiController {
         data: plans.map(plan => ({
           id: plan.id,
           nome: plan.name,
-          hestia_name: plan.name?.toLowerCase().replace(/\s+/g, '_'),
+          hestia_code: plan.name?.toLowerCase().replace(/\s+/g, '_'),
           disk_space: plan.disk_space,
           permissoes_count: 5 // Placeholder
         }))

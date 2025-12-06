@@ -189,7 +189,7 @@ class ServerService {
     async findById(id) {
         try {
             const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
@@ -201,7 +201,7 @@ class ServerService {
             const row = rows[0];
             return {
                 id: row.id,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 username: row.usuario,
                 password: row.senha,
                 is_suspended: row.is_suspended,
@@ -209,9 +209,9 @@ class ServerService {
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_id: row.cms_id,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 data_criacao: row.created_at,
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -236,7 +236,7 @@ class ServerService {
             const userEmail = userRows[0].email;
             // Agora buscar o servidor pelo email do cliente
             const serverSql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.client_email = ?
@@ -251,7 +251,7 @@ class ServerService {
             const row = rows[0];
             return {
                 id: row.id,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 username: row.usuario,
                 password: row.senha,
                 is_suspended: row.is_suspended,
@@ -259,9 +259,9 @@ class ServerService {
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_id: row.cms_id,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 data_criacao: row.created_at,
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -278,7 +278,7 @@ class ServerService {
     async findByUsername(username) {
         try {
             const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.username = ?
@@ -290,7 +290,7 @@ class ServerService {
             const row = rows[0];
             return {
                 id: row.id,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 username: row.usuario,
                 password: row.senha,
                 is_suspended: row.is_suspended,
@@ -298,9 +298,9 @@ class ServerService {
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_id: row.cms_id,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 data_criacao: row.created_at,
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -319,34 +319,34 @@ class ServerService {
         try {
             await transaction.beginTransaction();
             logger_1.Logger.info(`Iniciando criação de servidor: ${data.usuario}`);
-            // 1. Obter portas disponíveis
-            const portaTcp = await this.tools.getNextTcpPort();
-            const portaMus = await this.tools.getNextMusPort();
-            const portaNitro = await this.tools.getNextNitroPort();
+            // 1. Get available ports
+            const tcpPort = await this.tools.getNextTcpPort();
+            const musPort = await this.tools.getNextMusPort();
+            const nitroPort = await this.tools.getNextNitroPort();
             // 2. Buscar plano
-            const planoSql = 'SELECT codigo_hestiacp FROM plans WHERE id = ?';
+            const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?';
             const planoRows = await transaction.execute(planoSql, data.plan_id);
             if (planoRows.length === 0) {
                 throw new Error('Plan not found');
             }
-            const planHestiaCode = planoRows[0].codigo_hestiacp;
+            const planHestiaCode = planoRows[0].hestia_code;
             // 3. Criar conta no HestiaCP
             const hestiaSuccess = await this.hestiaCP.createAccount({
                 username: data.usuario,
                 password: data.senha,
-                email: data.cliente_email,
+                email: data.client_email,
                 domain: data.hotel_url,
                 package: planHestiaCode
             });
             if (!hestiaSuccess) {
                 throw new Error('Falha ao criar conta no HestiaCP');
             }
-            // 4. Adicionar domínio
+            // 4. Add domain
             const dominioSuccess = await this.hestiaCP.addDomain(data.usuario, data.hotel_url);
             if (!dominioSuccess) {
-                // Tentar reverter criação da conta
+                // Try to revert account creation
                 await this.hestiaCP.deleteAccount(data.usuario);
-                throw new Error('Falha ao adicionar domínio');
+                throw new Error('Failed to add domain');
             }
             // 5. Criar banco de dados
             const dbSuccess = await this.hestiaCP.createDatabase({
@@ -371,10 +371,10 @@ class ServerService {
                 data.plan_id,
                 data.hotel_url,
                 data.hotel_name,
-                portaTcp,
-                portaMus,
-                portaNitro,
-                cmsId ? 'cosmic' : 'cosmic' // Por enquanto, depois implementar seleção de CMS
+                tcpPort,
+                musPort,
+                nitroPort,
+                cmsId ? 'cosmic' : 'cosmic' // For now, implement CMS selection later
             ]);
             const serverId = result.insertId;
             // 7. Instalar CMS se especificada
@@ -390,7 +390,7 @@ class ServerService {
                     // Obter RAM do plano do servidor
                     const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
                     const planResult = await this.db.query(planSql, [data.plano]);
-                    const planMemory = planResult[0]?.memoria_ram_emulador || 256; // Padrão 256MB
+                    const planMemory = planResult[0]?.emulator_ram || 256; // Default 256MB
                     // Incrementar RAM usada pelo revendedor
                     await this.db.query('UPDATE reseller_accounts SET used_memory = used_memory + ?, updated_at = NOW() WHERE id = ?', [planMemory, data.reseller_id]);
                     logger_1.Logger.info(`RAM atualizada para revendedor ${data.reseller_id}: +${planMemory}MB`);
@@ -430,9 +430,9 @@ class ServerService {
                 updateFields.push('hotel_name = ?');
                 updateValues.push(data.hotel_name);
             }
-            if (data.cliente_email !== undefined) {
-                updateFields.push('cliente_email = ?');
-                updateValues.push(data.cliente_email);
+            if (data.client_email !== undefined) {
+                updateFields.push('client_email = ?');
+                updateValues.push(data.client_email);
             }
             if (data.hotel_url !== undefined) {
                 updateFields.push('hotel_url = ?');
@@ -766,7 +766,7 @@ class ServerService {
     async findByPlan(planId) {
         try {
             const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.plan_id = ?
@@ -775,7 +775,7 @@ class ServerService {
             const rows = await this.db.query(sql, [planId]);
             return rows.map(row => ({
                 id: row.id,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 username: row.usuario,
                 password: row.senha,
                 is_suspended: row.is_suspended,
@@ -783,9 +783,9 @@ class ServerService {
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_id: row.cms_id,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 data_criacao: row.created_at,
                 created_at: new Date(row.created_at || Date.now()),
                 updated_at: new Date(row.updated_at || Date.now())
@@ -887,11 +887,11 @@ class ServerService {
             const servers = rows.map(row => ({
                 id: row.id,
                 username: row.usuario,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 hotel_url: row.hotel_url,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 bloqueado: row.blocked === 'yes',
                 dono_tipo: row.dono_tipo,
                 reseller_id: row.reseller_id,
@@ -953,11 +953,11 @@ class ServerService {
             const servers = rows.map(row => ({
                 id: row.id,
                 username: row.usuario,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 hotel_url: row.hotel_url,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 bloqueado: row.blocked === 'yes',
                 dono_tipo: row.dono_tipo,
                 reseller_id: row.reseller_id,
@@ -1019,7 +1019,7 @@ class ServerService {
             const rows = await this.db.query(sql, [...params, limit, offset]);
             const servers = rows.map(row => ({
                 id: row.id,
-                client_email: row.cliente_email,
+                client_email: row.client_email,
                 username: row.usuario,
                 password: row.senha,
                 is_suspended: row.bloqueado === 'yes',
@@ -1027,9 +1027,9 @@ class ServerService {
                 hotel_name: row.hotel_name,
                 hotel_url: row.hotel_url,
                 cms_type: row.cms_type,
-                tcp_port: row.porta_tcp,
-                mus_port: row.porta_mus,
-                nitro_port: row.porta_nitro,
+                tcp_port: row.tcp_port,
+                mus_port: row.mus_port,
+                nitro_port: row.nitro_port,
                 dono_tipo: row.dono_tipo,
                 reseller_id: row.reseller_id,
                 status: row.status || 'active',
@@ -1092,7 +1092,7 @@ class ServerService {
                 values.push(updates.hotel_name);
             }
             if (updates.client_email !== undefined) {
-                updateFields.push('cliente_email = ?');
+                updateFields.push('client_email = ?');
                 values.push(updates.client_email);
             }
             if (updates.hotel_url !== undefined) {

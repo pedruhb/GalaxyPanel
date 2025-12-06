@@ -227,7 +227,7 @@ export class ServerService {
   async findById(id: number): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
@@ -280,7 +280,7 @@ export class ServerService {
 
       // Agora buscar o servidor pelo email do cliente
       const serverSql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.client_email = ?
@@ -324,7 +324,7 @@ export class ServerService {
   async findByUsername(username: string): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.username = ?
@@ -372,17 +372,17 @@ export class ServerService {
       Logger.info(`Iniciando criação de servidor: ${data.usuario}`)
 
       // 1. Get available ports
-      const portaTcp = await this.tools.getNextTcpPort()
-      const portaMus = await this.tools.getNextMusPort()
-      const portaNitro = await this.tools.getNextNitroPort()
+      const tcpPort = await this.tools.getNextTcpPort()
+      const musPort = await this.tools.getNextMusPort()
+      const nitroPort = await this.tools.getNextNitroPort()
 
       // 2. Buscar plano
-      const planoSql = 'SELECT codigo_hestiacp FROM plans WHERE id = ?'
+      const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?'
       const planoRows = await transaction.execute(planoSql, data.plan_id) as any[]
       if (planoRows.length === 0) {
         throw new Error('Plan not found')
       }
-      const planHestiaCode = planoRows[0].codigo_hestiacp
+      const planHestiaCode = planoRows[0].hestia_code
 
       // 3. Criar conta no HestiaCP
       const hestiaSuccess = await this.hestiaCP.createAccount({
@@ -430,9 +430,9 @@ export class ServerService {
         data.plan_id,
         data.hotel_url,
         data.hotel_name,
-        portaTcp,
-        portaMus,
-        portaNitro,
+        tcpPort,
+        musPort,
+        nitroPort,
         cmsId ? 'cosmic' : 'cosmic' // For now, implement CMS selection later
       ]) as any
 
@@ -922,7 +922,7 @@ export class ServerService {
   async findByPlan(planId: number): Promise<Server[]> {
     try {
       const sql = `
-        SELECT s.*, p.name as plan_name, p.codigo_hestiacp as hestia_name, p.disk_space
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.plan_id = ?
