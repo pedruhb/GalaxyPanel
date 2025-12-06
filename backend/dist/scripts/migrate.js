@@ -58,7 +58,13 @@ class MigrationRunner {
         await this.createMigrationsTable();
         const executedMigrations = await this.getExecutedMigrations();
         const availableMigrations = await this.getAvailableMigrations();
+        logger_1.Logger.info(`Encontradas ${availableMigrations.length} migrations disponíveis:`);
+        availableMigrations.forEach(m => logger_1.Logger.info(`  - ${m.id}: ${m.name}`));
+        logger_1.Logger.info(`Encontradas ${executedMigrations.length} migrations executadas:`);
+        executedMigrations.forEach(id => logger_1.Logger.info(`  - ${id}`));
         const pendingMigrations = availableMigrations.filter(migration => !executedMigrations.includes(migration.id));
+        logger_1.Logger.info(`Encontradas ${pendingMigrations.length} migrations pendentes:`);
+        pendingMigrations.forEach(m => logger_1.Logger.info(`  - ${m.id}: ${m.name}`));
         if (pendingMigrations.length === 0) {
             logger_1.Logger.info('Nenhuma migration pendente encontrada.');
             return;
@@ -149,25 +155,42 @@ class MigrationRunner {
      * Carrega migrations disponíveis
      */
     async getAvailableMigrations() {
+        logger_1.Logger.info(`Procurando migrations em: ${this.migrationsPath}`);
         const files = await fs.readdir(this.migrationsPath);
+        logger_1.Logger.info(`Arquivos encontrados: ${files.length}`);
+        files.forEach(f => logger_1.Logger.info(`  - ${f}`));
         const migrationFiles = files
             .filter(file => file.endsWith('.ts') && !file.includes('.d.ts'))
             .sort();
+        logger_1.Logger.info(`Arquivos de migration filtrados: ${migrationFiles.length}`);
+        migrationFiles.forEach(f => logger_1.Logger.info(`  - ${f}`));
         const migrations = [];
         for (const file of migrationFiles) {
             const filePath = path.join(this.migrationsPath, file);
-            const migrationModule = await Promise.resolve(`${filePath}`).then(s => __importStar(require(s)));
-            if (migrationModule.up && migrationModule.down) {
-                const id = file.replace('.ts', '');
-                const name = id.split('_').slice(1).join('_');
-                migrations.push({
-                    id,
-                    name,
-                    up: migrationModule.up,
-                    down: migrationModule.down
-                });
+            logger_1.Logger.info(`Tentando carregar: ${filePath}`);
+            try {
+                const migrationModule = await Promise.resolve(`${filePath}`).then(s => __importStar(require(s)));
+                logger_1.Logger.info(`Módulo carregado: ${!!migrationModule.up} ${!!migrationModule.down}`);
+                if (migrationModule.up && migrationModule.down) {
+                    const id = file.replace('.ts', '');
+                    const name = id.split('_').slice(1).join('_');
+                    logger_1.Logger.info(`Migration válida: ${id} - ${name}`);
+                    migrations.push({
+                        id,
+                        name,
+                        up: migrationModule.up,
+                        down: migrationModule.down
+                    });
+                }
+                else {
+                    logger_1.Logger.warn(`Migration inválida (sem up/down): ${file}`);
+                }
+            }
+            catch (error) {
+                logger_1.Logger.error(`Erro ao carregar migration ${file}:`, error.message);
             }
         }
+        logger_1.Logger.info(`Total de migrations válidas carregadas: ${migrations.length}`);
         return migrations;
     }
     /**
