@@ -23,13 +23,14 @@ class ResellerService {
           id,
           name,
           description,
+          max_hotels,
+          ram_memory,
           disk_space,
-          1024 as ram_memory,
           price,
           CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
-        FROM plans
+        FROM reseller_plans
         WHERE 1=1
       `;
             const params = [];
@@ -66,13 +67,14 @@ class ResellerService {
           id,
           name,
           description,
+          max_hotels,
+          ram_memory,
           disk_space,
-          1024 as ram_memory,
           price,
           CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
-        FROM plans
+        FROM reseller_plans
         WHERE id = ?
       `;
             const rows = await this.db.query(sql, [id]);
@@ -130,7 +132,7 @@ class ResellerService {
     async updatePlanAdmin(id, updates) {
         try {
             // Verificar se o plano existe
-            const existingPlan = await this.db.query('SELECT * FROM plans WHERE id = ?', [id]);
+            const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
             if (existingPlan.length === 0) {
                 return null;
             }
@@ -149,9 +151,9 @@ class ResellerService {
                 updateFields.push('max_hotels = ?');
                 updateValues.push(updates.max_hotels);
             }
-            if (updates.disk_space !== undefined) {
-                updateFields.push('disk_space = ?');
-                updateValues.push(updates.disk_space);
+            if (updates.ram_memory !== undefined) {
+                updateFields.push('ram_memory = ?');
+                updateValues.push(updates.ram_memory);
             }
             if (updates.price !== undefined) {
                 updateFields.push('price = ?');
@@ -166,7 +168,7 @@ class ResellerService {
             }
             updateFields.push('updated_at = NOW()');
             updateValues.push(id);
-            const sql = `UPDATE plans SET ${updateFields.join(', ')} WHERE id = ?`;
+            const sql = `UPDATE reseller_plans SET ${updateFields.join(', ')} WHERE id = ?`;
             await this.db.query(sql, updateValues);
             // Registrar log
             await this.logService.logAdminAction(1, // admin
@@ -188,7 +190,7 @@ class ResellerService {
             if (accounts[0].count > 0) {
                 throw new Error('Não é possível deletar plano que possui contas ativas');
             }
-            await this.db.query('DELETE FROM plans WHERE id = ?', [id]);
+            await this.db.query('DELETE FROM reseller_plans WHERE id = ?', [id]);
             // Registrar log
             await this.logService.logAdminAction(1, // admin
             'RESELLER_PLAN_DELETED', `Plano de revendedor deletado: ID ${id}`, id);

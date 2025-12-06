@@ -20,10 +20,10 @@ class PlanController {
             const sql = `
         SELECT
           id,
-          nome,
-          codigo_hestiacp,
+          name,
+          hestia_code,
           disk_space,
-          memoria_ram_emulador,
+          emulator_ram,
           status,
           description,
           price,

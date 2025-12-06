@@ -76,7 +76,9 @@ class DatabaseController {
      */
     async index(req, res) {
         try {
+            logger_1.Logger.info('DatabaseController.index: Iniciando busca de releases');
             const releases = await this.databaseService.findAll();
+            logger_1.Logger.info(`DatabaseController.index: Encontrados ${releases.length} releases`);
             const response = {
                 success: true,
                 data: releases
@@ -84,10 +86,12 @@ class DatabaseController {
             res.json(response);
         }
         catch (error) {
-            logger_1.Logger.error('Erro ao listar releases de banco:', error);
+            logger_1.Logger.error('DatabaseController.index: Erro detalhado:', error);
+            logger_1.Logger.error('DatabaseController.index: Stack:', error.stack);
             res.status(500).json({
                 success: false,
-                message: 'Erro interno do servidor'
+                message: 'Erro interno do servidor',
+                error: error.message
             });
         }
     }

@@ -46,7 +46,9 @@ export class DatabaseController {
    */
   async index(req: Request, res: Response): Promise<void> {
     try {
+      Logger.info('DatabaseController.index: Iniciando busca de releases')
       const releases = await this.databaseService.findAll()
+      Logger.info(`DatabaseController.index: Encontrados ${releases.length} releases`)
 
       const response: ApiResponse = {
         success: true,
@@ -55,10 +57,12 @@ export class DatabaseController {
 
       res.json(response)
     } catch (error) {
-      Logger.error('Erro ao listar releases de banco:', error)
+      Logger.error('DatabaseController.index: Erro detalhado:', error)
+      Logger.error('DatabaseController.index: Stack:', error.stack)
       res.status(500).json({
         success: false,
-        message: 'Erro interno do servidor'
+        message: 'Erro interno do servidor',
+        error: error.message
       })
     }
   }

@@ -425,6 +425,7 @@ export interface UpdateResellerPlanRequest {
   name?: string
   description?: string
   max_hotels?: number
+  ram_memory?: number
   disk_space?: number
   price?: number
   status?: 'active' | 'inactive'
