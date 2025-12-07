@@ -335,6 +335,7 @@ const submitPlan = async () => {
         description: `Plano ${currentPlan.value.name}`,
         max_hotels: currentPlan.value.max_hotels,
         disk_space: currentPlan.value.disk_space,
+        ram_memory: currentPlan.value.ram_memory,
         price: 0 // Será definido pelo admin depois
       }
 

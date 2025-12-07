@@ -115,19 +115,25 @@ export class ResellerService {
    */
   async createPlanAdmin(planData: CreateResellerPlanRequest): Promise<ResellerPlan> {
     try {
+      console.log('🔧 CREATE PLAN SERVICE - Dados a salvar:', planData)
+
       const sql = `
         INSERT INTO reseller_plans (name, description, disk_space, ram_memory, max_hotels, price, is_active, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, TRUE, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const values = [
         planData.name,
         planData.description || '',
         planData.disk_space,
         planData.ram_memory || 0,
         planData.max_hotels,
         planData.price
-      ]) as any
+      ]
+
+      console.log('🔧 CREATE PLAN SERVICE - SQL Values:', values)
+
+      const result = await this.db.query(sql, values) as any
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -150,6 +156,8 @@ export class ResellerService {
    */
   async updatePlanAdmin(id: number, updates: UpdateResellerPlanRequest): Promise<ResellerPlan | null> {
     try {
+      console.log('🔧 UPDATE PLAN SERVICE - ID:', id, 'Updates:', updates)
+
       // Verificar se o plano existe
       const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id])
       if (existingPlan.length === 0) {

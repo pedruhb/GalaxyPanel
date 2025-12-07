@@ -412,9 +412,23 @@ class LogService {
         try {
             // Importação dinâmica para evitar dependência circular
             const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
+            logger_1.Logger.info('📝 LOG SERVICE: Iniciando logAdminAction', {
+                adminId,
+                action,
+                details,
+                serverId,
+                ipAddress
+            });
             const auditService = new AuditService();
             const description = details || action;
             const resourceId = serverId?.toString();
+            logger_1.Logger.info('📝 LOG SERVICE: Chamando auditService.logAdminAction', {
+                adminId,
+                action,
+                description,
+                resourceId,
+                severity: 'medium'
+            });
             await auditService.logAdminAction(adminId, action, description, resourceId, 'medium');
         }
         catch (error) {
@@ -426,10 +440,17 @@ class LogService {
      */
     async logResellerAction(resellerId, action, details, serverId, ipAddress) {
         try {
+            logger_1.Logger.info('📝 LOG SERVICE: Iniciando logResellerAction', {
+                resellerId,
+                action,
+                details,
+                serverId,
+                ipAddress
+            });
             // Importação dinâmica para evitar dependência circular
             const { AuditService } = await Promise.resolve().then(() => __importStar(require('./AuditService')));
             const auditService = new AuditService();
-            await auditService.logAuditEntry({
+            const auditEntry = {
                 user_id: resellerId,
                 user_type: 'reseller',
                 action: `RESELLER_${action.toUpperCase()}`,
@@ -439,7 +460,9 @@ class LogService {
                 ip_address: ipAddress,
                 severity: 'medium',
                 status: 'success'
-            });
+            };
+            logger_1.Logger.info('📝 LOG SERVICE: Chamando auditService.logAuditEntry', auditEntry);
+            await auditService.logAuditEntry(auditEntry);
         }
         catch (error) {
             logger_1.Logger.error('Erro ao registrar ação do revendedor:', error);

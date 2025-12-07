@@ -82,6 +82,20 @@ export class AuditService {
    */
   async logAuditEntry(entry: Omit<AuditEntry, 'id' | 'created_at' | 'updated_at'>): Promise<number> {
     try {
+      Logger.info('🔍 AUDIT LOG: Iniciando logAuditEntry')
+      Logger.info('🔍 AUDIT LOG: Dados recebidos:', {
+        user_id: entry.user_id,
+        action: entry.action,
+        resource_type: entry.resource_type,
+        resource_id: entry.resource_id,
+        resource_name: entry.resource_name,
+        description: entry.description,
+        ip_address: entry.ip_address,
+        user_agent: entry.user_agent,
+        severity: entry.severity,
+        status: entry.status
+      })
+
       // Verificar quais colunas existem na tabela
       const columns = await this.db.query(`
         SELECT COLUMN_NAME
@@ -91,6 +105,7 @@ export class AuditService {
       `) as any[]
 
       const availableColumns = columns.map(col => col.COLUMN_NAME)
+      Logger.info('🔍 AUDIT LOG: Colunas disponíveis na tabela audit_logs:', availableColumns)
 
       // Construir query dinamicamente baseada nas colunas disponíveis
       const insertColumns = ['user_id', 'action', 'resource_type', 'description', 'created_at', 'updated_at']
@@ -169,6 +184,10 @@ export class AuditService {
         VALUES (${insertColumns.map(() => '?').join(', ')})
       `
 
+      Logger.info('🔍 AUDIT LOG: SQL a ser executada:', sql)
+      Logger.info('🔍 AUDIT LOG: Valores:', values)
+      Logger.info('🔍 AUDIT LOG: Colunas insert:', insertColumns)
+
       const result = await this.db.query(sql, values) as any
       const auditId = result.insertId
 
@@ -184,8 +203,26 @@ export class AuditService {
       }
 
       return auditId
-    } catch (error) {
-      Logger.error('Erro ao registrar entrada de auditoria:', error)
+    } catch (error: any) {
+      Logger.error('❌ AUDIT LOG ERROR: Erro ao registrar entrada de auditoria')
+      Logger.error('❌ AUDIT LOG ERROR: Dados que causaram erro:', {
+        user_id: entry.user_id,
+        action: entry.action,
+        resource_type: entry.resource_type,
+        resource_id: entry.resource_id,
+        description: entry.description,
+        severity: entry.severity,
+        status: entry.status
+      })
+      Logger.error('❌ AUDIT LOG ERROR: Detalhes do erro:', {
+        message: error.message,
+        code: error.code,
+        errno: error.errno,
+        sql: error.sql,
+        sqlState: error.sqlState,
+        sqlMessage: error.sqlMessage
+      })
+      Logger.error('❌ AUDIT LOG ERROR: Stack trace:', error.stack)
       throw error
     }
   }

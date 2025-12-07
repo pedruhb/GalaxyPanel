@@ -626,7 +626,15 @@ export class ResellerController {
    */
   async createPlan(req: Request, res: Response): Promise<void> {
     try {
-      const { name, description, max_hotels, disk_space, price } = req.body
+      const { name, description, max_hotels, disk_space, ram_memory, price } = req.body
+
+      console.log('🎯 CREATE PLAN - Dados recebidos:', {
+        name,
+        max_hotels,
+        disk_space,
+        ram_memory,
+        price
+      })
 
       if (!name || max_hotels === undefined || disk_space === undefined || price === undefined) {
         res.status(400).json({
@@ -642,6 +650,7 @@ export class ResellerController {
         description: description ? description.trim() : `Plano ${name.trim()}`,
         max_hotels: Number(max_hotels),
         disk_space: Number(disk_space),
+        ram_memory: ram_memory ? Number(ram_memory) : 0,
         price: Number(price)
       }
 
@@ -649,6 +658,12 @@ export class ResellerController {
 
       // Registrar log de auditoria
       const adminId = (req as any).user?.id || 1
+      console.log('🎯 CONTROLLER: Tentando registrar log de criação de plano', {
+        adminId,
+        planName: plan.name,
+        planId: plan.id
+      })
+
       await this.logService.logAdminAction(
         adminId,
         'RESELLER_PLAN_CREATED',
@@ -682,6 +697,16 @@ export class ResellerController {
     try {
       const planId = parseInt(req.params.id)
       const { name, description, max_hotels, disk_space, ram_memory, price, status } = req.body
+
+      console.log('🎯 UPDATE PLAN - Dados recebidos:', {
+        planId,
+        name,
+        max_hotels,
+        disk_space,
+        ram_memory,
+        price,
+        status
+      })
 
       if (isNaN(planId)) {
         res.status(400).json({

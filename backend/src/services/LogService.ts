@@ -462,10 +462,26 @@ export class LogService {
     try {
       // Importação dinâmica para evitar dependência circular
       const { AuditService } = await import('./AuditService')
+      Logger.info('📝 LOG SERVICE: Iniciando logAdminAction', {
+        adminId,
+        action,
+        details,
+        serverId,
+        ipAddress
+      })
+
       const auditService = new AuditService()
 
       const description = details || action
       const resourceId = serverId?.toString()
+
+      Logger.info('📝 LOG SERVICE: Chamando auditService.logAdminAction', {
+        adminId,
+        action,
+        description,
+        resourceId,
+        severity: 'medium'
+      })
 
       await auditService.logAdminAction(adminId, action, description, resourceId, 'medium')
     } catch (error) {
@@ -478,20 +494,33 @@ export class LogService {
    */
   async logResellerAction(resellerId: number, action: string, details?: string, serverId?: number, ipAddress?: string): Promise<void> {
     try {
+      Logger.info('📝 LOG SERVICE: Iniciando logResellerAction', {
+        resellerId,
+        action,
+        details,
+        serverId,
+        ipAddress
+      })
+
       // Importação dinâmica para evitar dependência circular
       const { AuditService } = await import('./AuditService')
       const auditService = new AuditService()
-      await auditService.logAuditEntry({
+
+      const auditEntry = {
         user_id: resellerId,
-        user_type: 'reseller',
+        user_type: 'reseller' as const,
         action: `RESELLER_${action.toUpperCase()}`,
         resource_type: 'reseller',
         resource_id: serverId?.toString(),
         description: details || '',
         ip_address: ipAddress,
-        severity: 'medium',
-        status: 'success'
-      })
+        severity: 'medium' as const,
+        status: 'success' as const
+      }
+
+      Logger.info('📝 LOG SERVICE: Chamando auditService.logAuditEntry', auditEntry)
+
+      await auditService.logAuditEntry(auditEntry)
     } catch (error) {
       Logger.error('Erro ao registrar ação do revendedor:', error)
     }

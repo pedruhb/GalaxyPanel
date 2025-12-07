@@ -105,18 +105,21 @@ class ResellerService {
      */
     async createPlanAdmin(planData) {
         try {
+            console.log('🔧 CREATE PLAN SERVICE - Dados a salvar:', planData);
             const sql = `
         INSERT INTO reseller_plans (name, description, disk_space, ram_memory, max_hotels, price, is_active, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, TRUE, NOW(), NOW())
       `;
-            const result = await this.db.query(sql, [
+            const values = [
                 planData.name,
                 planData.description || '',
                 planData.disk_space,
                 planData.ram_memory || 0,
                 planData.max_hotels,
                 planData.price
-            ]);
+            ];
+            console.log('🔧 CREATE PLAN SERVICE - SQL Values:', values);
+            const result = await this.db.query(sql, values);
             // Registrar log
             await this.logService.logAdminAction(1, // admin
             'RESELLER_PLAN_CREATED', `Plano de revendedor criado: ${planData.name}`, result.insertId);
@@ -133,6 +136,7 @@ class ResellerService {
      */
     async updatePlanAdmin(id, updates) {
         try {
+            console.log('🔧 UPDATE PLAN SERVICE - ID:', id, 'Updates:', updates);
             // Verificar se o plano existe
             const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id]);
             if (existingPlan.length === 0) {

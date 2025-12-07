@@ -17,6 +17,19 @@ class AuditService {
      */
     async logAuditEntry(entry) {
         try {
+            logger_1.Logger.info('🔍 AUDIT LOG: Iniciando logAuditEntry');
+            logger_1.Logger.info('🔍 AUDIT LOG: Dados recebidos:', {
+                user_id: entry.user_id,
+                action: entry.action,
+                resource_type: entry.resource_type,
+                resource_id: entry.resource_id,
+                resource_name: entry.resource_name,
+                description: entry.description,
+                ip_address: entry.ip_address,
+                user_agent: entry.user_agent,
+                severity: entry.severity,
+                status: entry.status
+            });
             // Verificar quais colunas existem na tabela
             const columns = await this.db.query(`
         SELECT COLUMN_NAME
@@ -25,6 +38,7 @@ class AuditService {
         AND TABLE_SCHEMA = DATABASE()
       `);
             const availableColumns = columns.map(col => col.COLUMN_NAME);
+            logger_1.Logger.info('🔍 AUDIT LOG: Colunas disponíveis na tabela audit_logs:', availableColumns);
             // Construir query dinamicamente baseada nas colunas disponíveis
             const insertColumns = ['user_id', 'action', 'resource_type', 'description', 'created_at', 'updated_at'];
             const values = [entry.user_id || null, entry.action, entry.resource_type, entry.description];
@@ -98,6 +112,9 @@ class AuditService {
         INSERT INTO audit_logs (${insertColumns.join(', ')})
         VALUES (${insertColumns.map(() => '?').join(', ')})
       `;
+            logger_1.Logger.info('🔍 AUDIT LOG: SQL a ser executada:', sql);
+            logger_1.Logger.info('🔍 AUDIT LOG: Valores:', values);
+            logger_1.Logger.info('🔍 AUDIT LOG: Colunas insert:', insertColumns);
             const result = await this.db.query(sql, values);
             const auditId = result.insertId;
             // Log estruturado para casos críticos
@@ -113,7 +130,25 @@ class AuditService {
             return auditId;
         }
         catch (error) {
-            logger_1.Logger.error('Erro ao registrar entrada de auditoria:', error);
+            logger_1.Logger.error('❌ AUDIT LOG ERROR: Erro ao registrar entrada de auditoria');
+            logger_1.Logger.error('❌ AUDIT LOG ERROR: Dados que causaram erro:', {
+                user_id: entry.user_id,
+                action: entry.action,
+                resource_type: entry.resource_type,
+                resource_id: entry.resource_id,
+                description: entry.description,
+                severity: entry.severity,
+                status: entry.status
+            });
+            logger_1.Logger.error('❌ AUDIT LOG ERROR: Detalhes do erro:', {
+                message: error.message,
+                code: error.code,
+                errno: error.errno,
+                sql: error.sql,
+                sqlState: error.sqlState,
+                sqlMessage: error.sqlMessage
+            });
+            logger_1.Logger.error('❌ AUDIT LOG ERROR: Stack trace:', error.stack);
             throw error;
         }
     }
