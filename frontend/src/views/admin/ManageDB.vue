@@ -379,12 +379,12 @@ const handleUploadDB = async () => {
 
     // Criar FormData para envio
     const formData = new FormData()
-    formData.append('nome', dbForm.nome)
-    formData.append('versao', dbForm.versao)
-    formData.append('descricao', dbForm.descricao)
+    formData.append('name', dbForm.nome)
+    formData.append('version', dbForm.versao)
+    formData.append('description', dbForm.descricao)
     formData.append('arquivo', dbForm.arquivo)
 
-    const response = await axios.post('/database', formData, {
+    const response = await axios.post('/admin/database', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }

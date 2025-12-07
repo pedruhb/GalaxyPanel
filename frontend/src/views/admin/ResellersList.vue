@@ -656,7 +656,7 @@ const loadAvailablePlans = async () => {
   try {
     const response = await axios.get('/admin/resellers/plans')
 
-    if (response.data.success) {
+    if (response.data.success && response.data.data) {
       availablePlans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
         name: plan.name,

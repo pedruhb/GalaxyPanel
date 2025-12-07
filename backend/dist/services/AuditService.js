@@ -40,7 +40,7 @@ class AuditService {
             const availableColumns = columns.map(col => col.COLUMN_NAME);
             logger_1.Logger.info('🔍 AUDIT LOG: Colunas disponíveis na tabela audit_logs:', availableColumns);
             // Construir query dinamicamente baseada nas colunas disponíveis
-            const insertColumns = ['user_id', 'action', 'resource_type', 'description', 'created_at', 'updated_at'];
+            const insertColumns = ['user_id', 'action', 'resource_type', 'description'];
             const values = [entry.user_id || null, entry.action, entry.resource_type, entry.description];
             // Adicionar colunas opcionais se existirem
             if (availableColumns.includes('user_type')) {
@@ -99,22 +99,15 @@ class AuditService {
                 insertColumns.push('metadata');
                 values.push(entry.metadata ? JSON.stringify(entry.metadata) : null);
             }
-            // Adicionar colunas de timestamp se não estiverem na lista
-            if (!insertColumns.includes('created_at')) {
-                insertColumns.push('created_at');
-                values.push(new Date().toISOString());
-            }
-            if (!insertColumns.includes('updated_at')) {
-                insertColumns.push('updated_at');
-                values.push(new Date().toISOString());
-            }
             const sql = `
         INSERT INTO audit_logs (${insertColumns.join(', ')})
         VALUES (${insertColumns.map(() => '?').join(', ')})
       `;
             logger_1.Logger.info('🔍 AUDIT LOG: SQL a ser executada:', sql);
+            logger_1.Logger.info('🔍 AUDIT LOG: Número de colunas:', insertColumns.length);
+            logger_1.Logger.info('🔍 AUDIT LOG: Número de valores:', values.length);
+            logger_1.Logger.info('🔍 AUDIT LOG: Colunas:', insertColumns);
             logger_1.Logger.info('🔍 AUDIT LOG: Valores:', values);
-            logger_1.Logger.info('🔍 AUDIT LOG: Colunas insert:', insertColumns);
             const result = await this.db.query(sql, values);
             const auditId = result.insertId;
             // Log estruturado para casos críticos

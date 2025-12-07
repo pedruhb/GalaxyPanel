@@ -44,7 +44,7 @@ class ResellerService {
                 name: row.name,
                 disk_space: row.disk_space,
                 ram_memory: row.ram_memory || 1024,
-                max_hotels: 999, // Ilimitado para planos de admin
+                max_hotels: row.max_hotels,
                 status: row.status === 1 ? 'active' : 'inactive',
                 description: row.description,
                 price: row.price,
@@ -87,7 +87,7 @@ class ResellerService {
                 name: row.name,
                 disk_space: row.disk_space,
                 ram_memory: row.ram_memory || 1024,
-                max_hotels: 999, // Ilimitado para planos de admin
+                max_hotels: row.max_hotels,
                 status: row.status === 1 ? 'active' : 'inactive',
                 description: row.description,
                 price: row.price,

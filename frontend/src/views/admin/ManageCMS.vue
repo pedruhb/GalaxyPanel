@@ -467,7 +467,7 @@ const executeDeleteCms = async () => {
 
 const editCms = (cms: any) => {
   // Preencher formulário com dados da CMS
-  cmsForm.name = cms.name
+  cmsForm.nome = cms.name
   cmsForm.versao = cms.versao || ''
   cmsForm.descricao = cms.descricao || ''
   cmsForm.config_path = cms.config_path || ''
@@ -499,7 +499,7 @@ const downloadCms = async (cmsId: number) => {
     const url = window.URL.createObjectURL(new Blob([response.data]))
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', cms.nome_arquivo || `${cms.nome}.zip`)
+    link.setAttribute('download', cms.filename || `${cms.name}.zip`)
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -587,7 +587,7 @@ const setDefaultCms = async (cmsId: number) => {
 
     if (cms.is_default) {
       // Já é padrão, mostrar aviso
-      success(`A CMS "${cms.nome}" já é a padrão.`)
+      success(`A CMS "${cms.name}" já é a padrão.`)
       return
     }
 
@@ -596,7 +596,7 @@ const setDefaultCms = async (cmsId: number) => {
     if (response.data.success) {
       // Atualizar lista local
       cmsList.value.forEach(c => c.is_default = c.id === cmsId)
-      success(`CMS "${cms.nome}" definida como padrão com sucesso!`)
+      success(`CMS "${cms.name}" definida como padrão com sucesso!`)
     } else {
       throw new Error(response.data.message || 'Erro ao definir CMS como padrão')
     }
@@ -821,14 +821,14 @@ const loadCms = async () => {
     if (response.data.success) {
       cmsList.value = response.data.data.map((cms: any) => ({
         id: cms.id,
-        nome: cms.nome_arquivo || cms.nome,
-        versao: cms.versao,
-        tamanho: cms.tamanho,
-        data_upload: new Date(cms.data_upload || cms.created_at),
-        status: cms.status,
+        nome: cms.filename || cms.name,
+        versao: cms.version,
+        tamanho: cms.size,
+        data_upload: new Date(cms.upload_date || cms.created_at),
+        status: cms.is_active ? 'ativo' : 'inativo',
         is_default: cms.is_default || false,
         config_path: cms.config_path,
-        screenshots: cms.print1 ? [cms.print1, cms.print2, cms.print3].filter(Boolean) : []
+        screenshots: cms.screenshot1 ? [cms.screenshot1, cms.screenshot2, cms.screenshot3].filter(Boolean) : []
       }))
     } else {
       throw new Error(response.data.message || 'Erro na API')
