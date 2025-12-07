@@ -12,14 +12,14 @@ async function up() {
     try {
         logger_1.Logger.info('🔄 Adicionando coluna allowed_plans à tabela cms...');
         // Verificar se a coluna já existe
-        const [columns] = await db.query(`
+        const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_NAME = 'cms'
       AND TABLE_SCHEMA = DATABASE()
       AND COLUMN_NAME = 'allowed_plans'
     `);
-        if (columns.length === 0) {
+        if (!columns || columns.length === 0) {
             // Adicionar coluna allowed_plans como JSON
             await db.query(`
         ALTER TABLE cms
@@ -42,14 +42,14 @@ async function down() {
     try {
         logger_1.Logger.info('🔄 Removendo coluna allowed_plans da tabela cms...');
         // Verificar se a coluna existe antes de tentar remover
-        const [columns] = await db.query(`
+        const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_NAME = 'cms'
       AND TABLE_SCHEMA = DATABASE()
       AND COLUMN_NAME = 'allowed_plans'
     `);
-        if (columns.length > 0) {
+        if (columns && columns.length > 0) {
             await db.query('ALTER TABLE cms DROP COLUMN allowed_plans');
             logger_1.Logger.info('✅ Coluna allowed_plans removida da tabela cms');
         }
