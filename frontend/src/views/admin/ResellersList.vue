@@ -247,7 +247,7 @@
                         @click="selectOption('plano', plan.id)"
                         :class="{ 'selected': currentReseller.plano_id === plan.id }"
                       >
-                        {{ plan.nome }}
+                        {{ plan.name }}
                       </div>
                     </div>
                   </div>
@@ -502,7 +502,7 @@ const selectOption = (selectName: string, value: any) => {
 
 const getSelectedPlanName = (planId: any) => {
   const plan = availablePlans.value.find(p => p.id === planId)
-  return plan ? plan.nome : ''
+  return plan ? plan.name : ''
 }
 
 // Click outside handler for custom selects

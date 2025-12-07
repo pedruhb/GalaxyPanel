@@ -77,7 +77,7 @@
                     </td>
                   </tr>
                   <tr v-for="plan in paginatedPlans" :key="plan.id">
-                    <td class="text-white">{{ plan.nome }}</td>
+                    <td class="text-white">{{ plan.name }}</td>
                     <td class="text-white">{{ plan.hestia_code }}</td>
                     <td class="text-white">{{ plan.disk_space }}</td>
                     <td class="text-white">{{ plan.emulator_ram }}</td>
@@ -294,7 +294,7 @@ const showEditModal = ref(false)
 // Current plan for editing
 const currentPlan = ref({
   id: 0,
-  nome: '',
+  name: '',
   hestia_code: '',
   disk_space: 0,
   emulator_ram: 0,
@@ -337,7 +337,7 @@ const loadPlans = async () => {
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
-        nome: plan.nome,
+        name: plan.name,
         hestia_code: plan.hestia_code,
         disk_space: plan.disk_space,
         emulator_ram: plan.emulator_ram,
@@ -368,7 +368,7 @@ const applyFilters = () => {
 
   if (filters.value.search) {
     result = result.filter(plan =>
-      plan.nome.toLowerCase().includes(filters.value.search.toLowerCase())
+      plan.name.toLowerCase().includes(filters.value.search.toLowerCase())
     )
   }
 
@@ -384,7 +384,7 @@ const getStatusBadgeClass = (status: string) => {
 const openCreateModal = () => {
   currentPlan.value = {
     id: 0,
-    nome: '',
+    name: '',
     hestia_code: '',
     disk_space: 0,
     emulator_ram: 0,
@@ -446,7 +446,7 @@ const submitPlan = async () => {
     saving.value = true
 
     // Validação adicional no frontend
-    if (!currentPlan.value.nome?.trim()) {
+    if (!currentPlan.value.name?.trim()) {
       validationErrors.value.push('Nome do plano é obrigatório')
     }
     if (!currentPlan.value.hestia_code?.trim()) {
@@ -471,7 +471,7 @@ const submitPlan = async () => {
     if (showCreateModal.value) {
       // Criar novo plano
       const requestData = {
-        nome: currentPlan.value.nome.trim(),
+        name: currentPlan.value.nome.trim(),
         hestia_code: currentPlan.value.hestia_code.trim(),
         disk_space: Number(currentPlan.value.disk_space),
         emulator_ram: Number(currentPlan.value.emulator_ram),
@@ -484,7 +484,7 @@ const submitPlan = async () => {
       if (response.data.success) {
         plans.value.push({
           id: response.data.data.id,
-          nome: response.data.data.nome,
+          name: response.data.data.nome,
           hestia_code: response.data.data.hestia_code,
           disk_space: response.data.data.disk_space,
           emulator_ram: response.data.data.emulator_ram,
@@ -502,7 +502,7 @@ const submitPlan = async () => {
     } else {
       // Editar plano existente
       const requestData = {
-        nome: currentPlan.value.nome.trim(),
+        name: currentPlan.value.nome.trim(),
         hestia_code: currentPlan.value.hestia_code.trim(),
         disk_space: Number(currentPlan.value.disk_space),
         emulator_ram: Number(currentPlan.value.emulator_ram),
@@ -582,7 +582,7 @@ const confirmDeletePlan = (plan: Plan) => {
   modal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
-    message: `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
+    message: `Tem certeza que deseja excluir o plano "${plan.name}"? Esta ação não pode ser desfeita.`,
     type: 'confirm',
     showCancel: true
   }

@@ -52,7 +52,7 @@
             </thead>
             <tbody>
               <tr v-for="cms in cmsList" :key="cms.id">
-                <td><strong class="table-text">{{ cms.nome }}</strong></td>
+                <td><strong class="table-text">{{ cms.name }}</strong></td>
                 <td><span class="table-text">{{ cms.versao }}</span></td>
                 <td><span class="table-text">{{ cms.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
@@ -450,7 +450,7 @@ const confirmDeleteCms = (cmsId: number) => {
     modal.value = {
       isOpen: true,
       title: 'Confirmar Exclusão',
-      message: `Tem certeza que deseja excluir a CMS "${cms.nome}"? Esta ação não pode ser desfeita.`,
+      message: `Tem certeza que deseja excluir a CMS "${cms.name}"? Esta ação não pode ser desfeita.`,
       type: 'confirm',
       showCancel: true
     }
@@ -467,7 +467,7 @@ const executeDeleteCms = async () => {
 
 const editCms = (cms: any) => {
   // Preencher formulário com dados da CMS
-  cmsForm.nome = cms.nome
+  cmsForm.name = cms.name
   cmsForm.versao = cms.versao || ''
   cmsForm.descricao = cms.descricao || ''
   cmsForm.config_path = cms.config_path || ''

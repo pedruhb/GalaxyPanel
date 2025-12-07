@@ -292,7 +292,7 @@ const applyFilters = () => {
 
   if (filters.value.search) {
     result = result.filter(plan =>
-      plan.nome.toLowerCase().includes(filters.value.search.toLowerCase())
+      plan.name.toLowerCase().includes(filters.value.search.toLowerCase())
     )
   }
 
@@ -331,8 +331,8 @@ const submitPlan = async () => {
     if (showCreateModal.value) {
       // Criar novo plano
       const planData = {
-        name: currentPlan.value.nome.trim(),
-        description: `Plano ${currentPlan.value.nome}`,
+        name: currentPlan.value.name.trim(),
+        description: `Plano ${currentPlan.value.name}`,
         max_hotels: currentPlan.value.max_hotels,
         disk_space: currentPlan.value.disk_space,
         price: 0 // Será definido pelo admin depois
@@ -350,7 +350,7 @@ const submitPlan = async () => {
     } else {
       // Editar plano existente
       const planData = {
-        name: currentPlan.value.nome.trim(),
+        name: currentPlan.value.name.trim(),
         max_hotels: currentPlan.value.max_hotels,
         disk_space: currentPlan.value.disk_space,
         ram_memory: currentPlan.value.ram_memory
@@ -398,7 +398,7 @@ const confirmDeletePlan = (plan: Plan) => {
   modal.value = {
     isOpen: true,
     title: 'Confirmar Exclusão',
-    message: `Tem certeza que deseja excluir o plano "${plan.nome}"? Esta ação não pode ser desfeita.`,
+    message: `Tem certeza que deseja excluir o plano "${plan.name}"? Esta ação não pode ser desfeita.`,
     type: 'confirm',
     showCancel: true
   }
