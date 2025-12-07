@@ -346,6 +346,7 @@ class CMSService {
                     config_path: row.config_path,
                     config_content: row.config_content,
                     run_composer_install: Boolean(row.run_composer_install),
+                    allowed_plans: row.allowed_plans ? JSON.parse(row.allowed_plans) : [],
                     created_at: new Date(row.created_at),
                     updated_at: new Date(row.updated_at)
                 };
@@ -397,6 +398,7 @@ class CMSService {
           file_path,
           config_path,
           config_content,
+          allowed_plans,
           is_active,
           created_at,
           updated_at
@@ -424,6 +426,7 @@ class CMSService {
                 config_path: row.config_path,
                 config_content: row.config_content,
                 run_composer_install: Boolean(row.run_composer_install),
+                allowed_plans: row.allowed_plans ? JSON.parse(row.allowed_plans) : [],
                 created_at: new Date(row.created_at),
                 updated_at: new Date(row.updated_at)
             };
@@ -464,8 +467,8 @@ class CMSService {
             }
             const sql = `
         INSERT INTO cms (type, name, filename, version, size, is_active, screenshot1, screenshot2, screenshot3,
-                        min_plan_id, file_path, config_path, config_content, run_composer_install, is_default, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                        min_plan_id, file_path, config_path, config_content, run_composer_install, allowed_plans, is_default, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [
                 data.type,
@@ -482,6 +485,7 @@ class CMSService {
                 data.config_path,
                 data.config_content,
                 data.run_composer_install || false,
+                data.allowed_plans ? JSON.stringify(data.allowed_plans) : null,
                 data.is_default || false
             ]);
             const cmsId = result.insertId;
@@ -574,6 +578,10 @@ class CMSService {
             if (data.is_default !== undefined) {
                 updateFields.push('is_default = ?');
                 updateValues.push(data.is_default ? 1 : 0);
+            }
+            if (data.allowed_plans !== undefined) {
+                updateFields.push('allowed_plans = ?');
+                updateValues.push(data.allowed_plans ? JSON.stringify(data.allowed_plans) : null);
             }
             if (updateFields.length === 0) {
                 return await this.findById(id);

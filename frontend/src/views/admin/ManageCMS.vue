@@ -466,8 +466,9 @@ const executeDeleteCms = async () => {
 }
 
 const editCms = (cms: any) => {
+  console.log('🔧 CMS: Iniciando edição de CMS:', cms.id, cms.nome)
   // Preencher formulário com dados da CMS
-  cmsForm.nome = cms.name
+  cmsForm.nome = cms.nome
   cmsForm.versao = cms.versao || ''
   cmsForm.descricao = cms.descricao || ''
   cmsForm.config_path = cms.config_path || ''
@@ -477,6 +478,13 @@ const editCms = (cms: any) => {
 
   // Armazenar ID para edição
   cmsForm.id = cms.id
+
+  console.log('🔧 CMS: Formulário preenchido para edição:', {
+    id: cmsForm.id,
+    nome: cmsForm.nome,
+    versao: cmsForm.versao,
+    allowed_plans: cmsForm.allowed_plans
+  })
 
   // Abrir modal de upload (que será usado para edição)
   showUploadModal.value = true
@@ -578,30 +586,39 @@ const toggleCmsStatus = async (cmsId: number) => {
 }
 
 const setDefaultCms = async (cmsId: number) => {
+  console.log('🎯 CMS: Iniciando setDefaultCms para ID:', cmsId)
   try {
     const cms = cmsList.value.find(c => c.id === cmsId)
+    console.log('🎯 CMS: CMS encontrada:', cms ? cms.nome : 'não encontrada')
     if (!cms) {
+      console.error('❌ CMS: CMS não encontrada para ID:', cmsId)
       error('CMS não encontrada.')
       return
     }
 
     if (cms.is_default) {
       // Já é padrão, mostrar aviso
-      success(`A CMS "${cms.name}" já é a padrão.`)
+      console.log('ℹ️ CMS: CMS já é padrão:', cms.nome)
+      success(`A CMS "${cms.nome}" já é a padrão.`)
       return
     }
 
+    console.log('📡 CMS: Enviando request PATCH para definir como padrão:', cmsId)
     const response = await axios.patch(`/cms/${cmsId}/default`)
+    console.log('📡 CMS: Response do PATCH:', response.data)
 
     if (response.data.success) {
       // Atualizar lista local
       cmsList.value.forEach(c => c.is_default = c.id === cmsId)
-      success(`CMS "${cms.name}" definida como padrão com sucesso!`)
+      console.log('✅ CMS: Lista local atualizada, nova CMS padrão:', cms.nome)
+      success(`CMS "${cms.nome}" definida como padrão com sucesso!`)
     } else {
+      console.error('❌ CMS: API retornou success=false:', response.data.message)
       throw new Error(response.data.message || 'Erro ao definir CMS como padrão')
     }
   } catch (error: any) {
-    console.error('Erro ao definir CMS como padrão:', error)
+    console.error('❌ CMS: Erro ao definir CMS como padrão:', error)
+    console.error('❌ CMS: Detalhes do erro:', error.response?.data || error.message)
     error(error.message || 'Erro ao definir CMS como padrão.')
   }
 }
@@ -678,8 +695,10 @@ const removeScreenshot = (index: number) => {
 }
 
 const handleUploadCMS = async () => {
+  console.log('🎯 CMS: Iniciando handleUploadCMS')
   if (uploading.value) return
 
+  console.log('🎯 CMS: Iniciando upload, definindo uploading = true')
   uploading.value = true
 
   try {
@@ -695,9 +714,12 @@ const handleUploadCMS = async () => {
       throw new Error('Selecione um arquivo ZIP para upload.')
     }
 
+    console.log('🎯 CMS: Verificando planos permitidos:', cmsForm.allowed_plans)
     if (cmsForm.allowed_plans.length === 0) {
+      console.error('❌ CMS: Nenhum plano selecionado, lançando erro')
       throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
     }
+    console.log('✅ CMS: Planos permitidos OK:', cmsForm.allowed_plans.length, 'planos')
 
     console.log('✅ CMS: Validações passaram', { isEdit: !!cmsForm.id })
 
@@ -714,16 +736,26 @@ const handleUploadCMS = async () => {
         plano_minimo: cmsForm.plano_minimo,
         config_path: cmsForm.config_path,
         config_content: cmsForm.config_content,
-        runComposerInstall: cmsForm.runComposerInstall
+        runComposerInstall: cmsForm.runComposerInstall,
+        allowed_plans: cmsForm.allowed_plans
       }
 
-      console.log('📤 CMS: Enviando dados para API', updateData)
-      response = await axios.put(`/cms/${cmsForm.id}`, updateData)
-      console.log('📥 CMS: Resposta da API', response.data)
+      console.log('📤 CMS: Enviando dados para edição:', updateData)
+      console.log('📤 CMS: URL da API:', `/cms/${cmsForm.id}`)
+
+      try {
+        response = await axios.put(`/cms/${cmsForm.id}`, updateData)
+        console.log('📥 CMS: Resposta da edição:', response.data)
+      } catch (editError: any) {
+        console.error('❌ CMS: Erro na edição:', editError.response?.data || editError.message)
+        throw editError
+      }
 
       if (response.data.success) {
+        console.log('✅ CMS: Edição realizada com sucesso')
         // Atualizar item na lista
         const index = cmsList.value.findIndex(c => c.id === cmsForm.id)
+        console.log('🔄 CMS: Atualizando item na lista, index:', index)
         if (index !== -1) {
           cmsList.value[index] = {
             ...cmsList.value[index],
@@ -732,6 +764,7 @@ const handleUploadCMS = async () => {
             descricao: cmsForm.descricao,
             config_path: cmsForm.config_path
           }
+          console.log('✅ CMS: Item atualizado na lista local')
         }
         console.log('✅ CMS: Item atualizado na lista local')
         success('CMS atualizada com sucesso!')
@@ -750,6 +783,11 @@ const handleUploadCMS = async () => {
       formData.append('config_content', cmsForm.config_content)
       formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
 
+      // Enviar allowed_plans como JSON string
+      if (cmsForm.allowed_plans && cmsForm.allowed_plans.length > 0) {
+        formData.append('allowed_plans', JSON.stringify(cmsForm.allowed_plans))
+      }
+
       if (cmsForm.descricao) {
         formData.append('descricao', cmsForm.descricao)
       }
@@ -758,14 +796,22 @@ const handleUploadCMS = async () => {
         tipo: cmsForm.tipo,
         versao: cmsForm.versao,
         nome: cmsForm.nome,
-        runComposerInstall: cmsForm.runComposerInstall
+        plano_minimo: cmsForm.plano_minimo,
+        runComposerInstall: cmsForm.runComposerInstall,
+        arquivo: cmsForm.arquivo?.name
       })
 
-      response = await axios.post('/cms', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
+      try {
+        response = await axios.post('/cms', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        })
+        console.log('📥 CMS: Resposta da criação:', response.data)
+      } catch (createError: any) {
+        console.error('❌ CMS: Erro na criação:', createError.response?.data || createError.message)
+        throw createError
+      }
 
       console.log('📥 CMS: Resposta da criação', response.data)
 
@@ -806,7 +852,10 @@ const handleUploadCMS = async () => {
 
     closeUploadModal()
   } catch (error: any) {
-    console.error('Erro na operação da CMS:', error)
+    console.error('❌ CMS: Erro na operação da CMS:', error)
+    console.error('❌ CMS: Status code:', error.response?.status)
+    console.error('❌ CMS: Response data:', error.response?.data)
+    console.error('❌ CMS: Error message:', error.message)
     error(error.response?.data?.message || error.message || 'Erro na operação da CMS.')
   } finally {
     uploading.value = false
@@ -815,26 +864,35 @@ const handleUploadCMS = async () => {
 
 // Carregar CMS da API
 const loadCms = async () => {
+  console.log('📡 CMS: Iniciando carregamento de CMS da API')
   try {
     const response = await axios.get('/cms')
+    console.log('📡 CMS: Response da API:', response.data)
 
     if (response.data.success) {
-      cmsList.value = response.data.data.map((cms: any) => ({
-        id: cms.id,
-        nome: cms.filename || cms.name,
-        versao: cms.version,
-        tamanho: cms.size,
-        data_upload: new Date(cms.upload_date || cms.created_at),
-        status: cms.is_active ? 'ativo' : 'inativo',
-        is_default: cms.is_default || false,
-        config_path: cms.config_path,
-        screenshots: cms.screenshot1 ? [cms.screenshot1, cms.screenshot2, cms.screenshot3].filter(Boolean) : []
-      }))
+      console.log('📡 CMS: Mapeando dados da API, total de itens:', response.data.data.length)
+      cmsList.value = response.data.data.map((cms: any) => {
+        const mappedCms = {
+          id: cms.id,
+          nome: cms.filename || cms.name,
+          versao: cms.version,
+          tamanho: cms.size,
+          data_upload: new Date(cms.upload_date || cms.created_at),
+          status: cms.is_active ? 'ativo' : 'inativo',
+          is_default: cms.is_default || false,
+          config_path: cms.config_path,
+          screenshots: cms.screenshot1 ? [cms.screenshot1, cms.screenshot2, cms.screenshot3].filter(Boolean) : []
+        }
+        console.log('📡 CMS: Item mapeado:', mappedCms.id, mappedCms.nome)
+        return mappedCms
+      })
+      console.log('📡 CMS: Lista carregada com sucesso, total:', cmsList.value.length)
     } else {
       throw new Error(response.data.message || 'Erro na API')
     }
-  } catch (error) {
-    console.error('Erro ao carregar CMS:', error)
+  } catch (error: any) {
+    console.error('❌ CMS: Erro ao carregar CMS:', error)
+    console.error('❌ CMS: Detalhes do erro:', error.response?.data || error.message)
     // Começar vazio - sem dados simulados
     cmsList.value = []
   }

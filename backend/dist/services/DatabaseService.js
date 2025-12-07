@@ -373,7 +373,7 @@ class DatabaseService {
             }
             // Inserir no banco
             const sql = `
-        INSERT INTO database_releases (name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at)
+        INSERT INTO database_releases (nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at)
         VALUES (?, ?, ?, ?, NOW(), TRUE, ?, ?, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [

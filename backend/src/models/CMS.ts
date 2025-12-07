@@ -15,6 +15,7 @@ export interface CMS {
   run_composer_install: boolean
   is_active: boolean
   is_default?: boolean
+  allowed_plans?: number[]
   created_at: Date
   updated_at: Date
 }
@@ -35,6 +36,7 @@ export interface CMSCreateInput {
   config_path: string
   config_content: string
   run_composer_install?: boolean
+  allowed_plans?: number[]
 }
 
 export interface CMSUpdateInput {
@@ -53,4 +55,5 @@ export interface CMSUpdateInput {
   config_path?: string
   config_content?: string
   run_composer_install?: boolean
+  allowed_plans?: number[]
 }

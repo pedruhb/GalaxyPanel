@@ -223,7 +223,8 @@ export class CMSController {
         'config_path': 'config_path',
         'config_content': 'config_content',
         'is_active': 'is_active',
-        'runComposerInstall': 'run_composer_install'
+        'runComposerInstall': 'run_composer_install',
+        'allowed_plans': 'allowed_plans'
       }
 
       const allowedFields = Object.keys(fieldMapping)
@@ -231,7 +232,19 @@ export class CMSController {
       allowedFields.forEach(field => {
         if (req.body[field] !== undefined) {
           const backendField = fieldMapping[field]
-          updateData[backendField] = req.body[field]
+          let value = req.body[field]
+
+          // Processar campos especiais
+          if (field === 'allowed_plans' && typeof value === 'string') {
+            try {
+              value = JSON.parse(value)
+            } catch (e) {
+              console.error('Erro ao parsear allowed_plans:', e)
+              value = []
+            }
+          }
+
+          updateData[backendField] = value
         }
       })
 
