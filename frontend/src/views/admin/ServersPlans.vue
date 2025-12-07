@@ -78,13 +78,13 @@
                   </tr>
                   <tr v-for="plan in paginatedPlans" :key="plan.id">
                     <td class="text-white">{{ plan.nome }}</td>
-                    <td class="text-white">{{ plan.codigo_hestiacp }}</td>
-                    <td class="text-white">{{ plan.espaco }}</td>
-                    <td class="text-white">{{ plan.memoria_ram_emulador }}</td>
+                    <td class="text-white">{{ plan.hestia_code }}</td>
+                    <td class="text-white">{{ plan.disk_space }}</td>
+                    <td class="text-white">{{ plan.emulator_ram }}</td>
                     <td class="text-white">{{ plan.description || 'Sem descrição' }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
-                        {{ plan.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+                        {{ plan.status === 'active' ? 'Active' : 'Inactive' }}
                       </span>
                     </td>
                     <td>
@@ -181,8 +181,8 @@
                         class="custom-select"
                         @click="showPackagesDropdown = !showPackagesDropdown"
                       >
-                        <span v-if="currentPlan.codigo_hestiacp" class="selected-value">
-                          {{ currentPlan.codigo_hestiacp }}
+                        <span v-if="currentPlan.hestia_code" class="selected-value">
+                          {{ currentPlan.hestia_code }}
                         </span>
                         <span v-else class="placeholder">Selecione um package do HestiaCP</span>
                         <i class="fas fa-chevron-down select-arrow"></i>
@@ -209,7 +209,7 @@
                     <label for="planSpace" class="form-label">Espaço em Disco (MB) *</label>
                     <input
                       id="planSpace"
-                      v-model.number="currentPlan.espaco"
+                      v-model.number="currentPlan.disk_space"
                       type="number"
                       class="form-input"
                       placeholder="Ex: 1024"
@@ -224,7 +224,7 @@
                     <label for="emulatorRam" class="form-label">Memória RAM para emulador (MB) *</label>
                     <input
                       id="emulatorRam"
-                      v-model.number="currentPlan.memoria_ram_emulador"
+                      v-model.number="currentPlan.emulator_ram"
                       type="number"
                       class="form-input"
                       placeholder="Ex: 512"
@@ -260,11 +260,11 @@ import { useToast } from '@/composables/useToast'
 
 interface Plan {
   id: number
-  nome: string
-  codigo_hestiacp: string
-  espaco: number
-  memoria_ram_emulador: number
-  status: 'ativo' | 'inativo'
+  name: string
+  hestia_code: string
+  disk_space: number
+  emulator_ram: number
+  status: 'active' | 'inactive'
   description?: string
   price?: string
 }
@@ -295,11 +295,11 @@ const showEditModal = ref(false)
 const currentPlan = ref({
   id: 0,
   nome: '',
-  codigo_hestiacp: '',
-  espaco: 0,
-  memoria_ram_emulador: 0,
-  max_servidores: 0,
-  status: 'ativo' as 'ativo' | 'inativo',
+  hestia_code: '',
+  disk_space: 0,
+  emulator_ram: 0,
+  max_hotels: 0,
+  status: 'active' as 'active' | 'inactive',
   description: '',
   price: ''
 })
@@ -338,9 +338,9 @@ const loadPlans = async () => {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
         nome: plan.nome,
-        codigo_hestiacp: plan.codigo_hestiacp,
-        espaco: plan.espaco,
-        memoria_ram_emulador: plan.memoria_ram_emulador,
+        hestia_code: plan.hestia_code,
+        disk_space: plan.disk_space,
+        emulator_ram: plan.emulator_ram,
         status: plan.status,
         description: plan.description,
         price: plan.price
@@ -349,9 +349,9 @@ const loadPlans = async () => {
     } else {
       // Fallback para dados mock
       plans.value = [
-        { id: 1, nome: 'Plano Básico', espaco: 1024, max_servidores: 5, status: 'ativo' },
-        { id: 2, nome: 'Plano Premium', espaco: 2560, max_servidores: 15, status: 'ativo' },
-        { id: 3, nome: 'Plano Ultra', espaco: 5120, max_servidores: 20, status: 'ativo' }
+        { id: 1, name: 'Basic Plan', disk_space: 1024, max_hotels: 5, status: 'active' },
+        { id: 2, name: 'Premium Plan', disk_space: 2560, max_hotels: 15, status: 'active' },
+        { id: 3, name: 'Ultra Plan', disk_space: 5120, max_hotels: 20, status: 'active' }
       ]
       applyFilters()
     }
@@ -377,7 +377,7 @@ const applyFilters = () => {
 }
 
 const getStatusBadgeClass = (status: string) => {
-  return status === 'ativo' ? 'badge badge-success' : 'badge badge-danger'
+  return status === 'active' ? 'badge badge-success' : 'badge badge-danger'
 }
 
 // Modal methods
@@ -385,11 +385,11 @@ const openCreateModal = () => {
   currentPlan.value = {
     id: 0,
     nome: '',
-    codigo_hestiacp: '',
-    espaco: 0,
-    memoria_ram_emulador: 0,
-    max_servidores: 0,
-    status: 'ativo',
+    hestia_code: '',
+    disk_space: 0,
+    emulator_ram: 0,
+    max_hotels: 0,
+    status: 'active',
     description: '',
     price: ''
   }
@@ -431,10 +431,10 @@ const loadHestiaPackages = async () => {
 }
 
 const selectPackage = (packageData: any) => {
-  currentPlan.value.codigo_hestiacp = packageData.name
+  currentPlan.value.hestia_code = packageData.name
   // Definir automaticamente o espaço em disco baseado no DISK_QUOTA do package
   if (packageData.diskQuota && packageData.diskQuota !== 'unlimited') {
-    currentPlan.value.espaco = packageData.diskQuota
+    currentPlan.value.disk_space = packageData.diskQuota
   }
   showPackagesDropdown.value = false
 }
@@ -449,13 +449,13 @@ const submitPlan = async () => {
     if (!currentPlan.value.nome?.trim()) {
       validationErrors.value.push('Nome do plano é obrigatório')
     }
-    if (!currentPlan.value.codigo_hestiacp?.trim()) {
+    if (!currentPlan.value.hestia_code?.trim()) {
       validationErrors.value.push('Selecione um plano HestiaCP')
     }
-    if (!currentPlan.value.espaco || currentPlan.value.espaco <= 0) {
+    if (!currentPlan.value.disk_space || currentPlan.value.disk_space <= 0) {
       validationErrors.value.push('Espaço em disco deve ser maior que 0')
     }
-    if (!currentPlan.value.memoria_ram_emulador || currentPlan.value.memoria_ram_emulador <= 0) {
+    if (!currentPlan.value.emulator_ram || currentPlan.value.emulator_ram <= 0) {
       validationErrors.value.push('Memória RAM deve ser maior que 0')
     }
 
@@ -472,11 +472,11 @@ const submitPlan = async () => {
       // Criar novo plano
       const requestData = {
         nome: currentPlan.value.nome.trim(),
-        codigo_hestiacp: currentPlan.value.codigo_hestiacp.trim(),
-        espaco: Number(currentPlan.value.espaco),
-        memoria_ram_emulador: Number(currentPlan.value.memoria_ram_emulador),
-        max_servers: Number(currentPlan.value.max_servidores) || 0,
-        status: 'ativo'
+        hestia_code: currentPlan.value.hestia_code.trim(),
+        disk_space: Number(currentPlan.value.disk_space),
+        emulator_ram: Number(currentPlan.value.emulator_ram),
+        max_hotels: Number(currentPlan.value.max_hotels) || 0,
+        status: 'active'
       }
 
       const response = await axios.post('/plans', requestData)
@@ -485,10 +485,10 @@ const submitPlan = async () => {
         plans.value.push({
           id: response.data.data.id,
           nome: response.data.data.nome,
-          codigo_hestiacp: response.data.data.codigo_hestiacp,
-          espaco: response.data.data.espaco,
-          memoria_ram_emulador: response.data.data.memoria_ram_emulador,
-          max_servidores: response.data.data.max_servers || 0,
+          hestia_code: response.data.data.hestia_code,
+          disk_space: response.data.data.disk_space,
+          emulator_ram: response.data.data.emulator_ram,
+          max_hotels: response.data.data.max_hotels || 0,
           status: response.data.data.status,
           description: response.data.data.description,
           price: response.data.data.price
@@ -503,10 +503,10 @@ const submitPlan = async () => {
       // Editar plano existente
       const requestData = {
         nome: currentPlan.value.nome.trim(),
-        codigo_hestiacp: currentPlan.value.codigo_hestiacp.trim(),
-        espaco: Number(currentPlan.value.espaco),
-        memoria_ram_emulador: Number(currentPlan.value.memoria_ram_emulador),
-        max_servers: Number(currentPlan.value.max_servidores) || 0,
+        hestia_code: currentPlan.value.hestia_code.trim(),
+        disk_space: Number(currentPlan.value.disk_space),
+        emulator_ram: Number(currentPlan.value.emulator_ram),
+        max_hotels: Number(currentPlan.value.max_hotels) || 0,
         status: currentPlan.value.status
       }
 

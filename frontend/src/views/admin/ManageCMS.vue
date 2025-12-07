@@ -742,6 +742,7 @@ const handleUploadCMS = async () => {
 
       const formData = new FormData()
       formData.append('file', cmsForm.arquivo!)
+      formData.append('tipo', cmsForm.tipo)
       formData.append('versao', cmsForm.versao)
       formData.append('nome', cmsForm.nome)
       formData.append('plano_minimo', cmsForm.plano_minimo.toString())

@@ -106,13 +106,15 @@ class ResellerService {
     async createPlanAdmin(planData) {
         try {
             const sql = `
-        INSERT INTO plans (name, description, disk_space, price, is_active, created_at, updated_at)
-        VALUES (?, ?, ?, ?, TRUE, NOW(), NOW())
+        INSERT INTO reseller_plans (name, description, disk_space, ram_memory, max_hotels, price, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, TRUE, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [
                 planData.name,
                 planData.description || '',
                 planData.disk_space,
+                planData.ram_memory || 0,
+                planData.max_hotels,
                 planData.price
             ]);
             // Registrar log
@@ -154,6 +156,10 @@ class ResellerService {
             if (updates.ram_memory !== undefined) {
                 updateFields.push('ram_memory = ?');
                 updateValues.push(updates.ram_memory);
+            }
+            if (updates.disk_space !== undefined) {
+                updateFields.push('disk_space = ?');
+                updateValues.push(updates.disk_space);
             }
             if (updates.price !== undefined) {
                 updateFields.push('price = ?');
@@ -226,10 +232,10 @@ class ResellerService {
     /**
      * Listar contas de revendedor com paginação
      */
-    async getAccounts(limit = 10, offset = 0) {
+    async getAccounts(page = 1, limit = 10) {
         try {
-            // Calcular página atual
-            const page = Math.floor(offset / limit) + 1;
+            // Calcular offset
+            const offset = (page - 1) * limit;
             // Buscar total de registros
             const totalResult = await this.db.query('SELECT COUNT(*) as total FROM reseller_accounts');
             const total = totalResult[0].total;

@@ -364,6 +364,7 @@ export interface CreateResellerPlanRequest {
     description?: string;
     max_hotels: number;
     disk_space: number;
+    ram_memory?: number;
     price: number;
 }
 export interface UpdateResellerPlanRequest {

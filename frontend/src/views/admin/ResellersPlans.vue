@@ -68,10 +68,10 @@
                 </thead>
                 <tbody>
                   <tr v-for="plan in paginatedPlans" :key="plan.id">
-                    <td>{{ plan.nome }}</td>
-                    <td>{{ plan.espaco }}</td>
-                    <td>{{ plan.memoria_ram }}</td>
-                    <td>{{ plan.max_servidores }}</td>
+                    <td>{{ plan.name }}</td>
+                    <td>{{ plan.disk_space }}</td>
+                    <td>{{ plan.ram_memory }}</td>
+                    <td>{{ plan.max_hotels }}</td>
                     <td>
                       <div class="action-buttons">
                         <button @click="openEditModal(plan)" class="btn btn-sm btn-warning" title="Editar">
@@ -123,7 +123,7 @@
                   <label for="planName" class="form-label">Nome do Plano *</label>
                   <input
                     id="planName"
-                    v-model="currentPlan.nome"
+                    v-model="currentPlan.name"
                     type="text"
                     class="form-input"
                     placeholder="Ex: Plano Básico"
@@ -137,7 +137,7 @@
                   <label for="planSpace" class="form-label">Espaço de Disco (MB) *</label>
                   <input
                     id="planSpace"
-                    v-model.number="currentPlan.espaco"
+                    v-model.number="currentPlan.disk_space"
                     type="number"
                     class="form-input"
                     placeholder="Ex: 1024"
@@ -152,7 +152,7 @@
                   <label for="planRam" class="form-label">Memória RAM (MB) *</label>
                   <input
                     id="planRam"
-                    v-model.number="currentPlan.memoria_ram"
+                    v-model.number="currentPlan.ram_memory"
                     type="number"
                     class="form-input"
                     placeholder="Ex: 512"
@@ -167,7 +167,7 @@
                   <label for="maxServers" class="form-label">Máximo de Servidores *</label>
                   <input
                     id="maxServers"
-                    v-model.number="currentPlan.max_servidores"
+                    v-model.number="currentPlan.max_hotels"
                     type="number"
                     class="form-input"
                     placeholder="Ex: 10"
@@ -203,11 +203,11 @@ import { useToast } from '@/composables/useToast'
 
 interface Plan {
   id: number
-  nome: string
-  espaco: number
-  memoria_ram: number
-  max_servidores: number
-  status: 'ativo' | 'inativo'
+  name: string
+  disk_space: number
+  ram_memory: number
+  max_hotels: number
+  status: 'active' | 'inactive'
 }
 
 // Modal state
@@ -233,9 +233,10 @@ const showEditModal = ref(false)
 // Current plan for editing
 const currentPlan = ref({
   id: 0,
-  nome: '',
-  espaco: 0,
-  max_servidores: 0
+  name: '',
+  disk_space: 0,
+  ram_memory: 0,
+  max_hotels: 0
 })
 
 // Filters
@@ -267,11 +268,11 @@ const loadPlans = async () => {
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
-        nome: plan.name,
-        espaco: plan.max_disk_space,
-        memoria_ram: plan.max_hotels, // Usando max_hotels como memória para compatibilidade
-        max_servidores: plan.max_hotels,
-        status: plan.is_active ? 'ativo' : 'inativo'
+        name: plan.name,
+        disk_space: plan.disk_space,
+        ram_memory: plan.ram_memory,
+        max_hotels: plan.max_hotels,
+        status: plan.is_active ? 'active' : 'inactive'
       }))
       applyFilters()
     } else {
@@ -307,7 +308,7 @@ const getStatusBadgeClass = (status: string) => {
 
 // Modal methods
 const openCreateModal = () => {
-  currentPlan.value = { id: 0, nome: '', espaco: 0, memoria_ram: 0, max_servidores: 0 }
+  currentPlan.value = { id: 0, name: '', disk_space: 0, ram_memory: 0, max_hotels: 0 }
   showCreateModal.value = true
 }
 
@@ -332,8 +333,8 @@ const submitPlan = async () => {
       const planData = {
         name: currentPlan.value.nome.trim(),
         description: `Plano ${currentPlan.value.nome}`,
-        max_hotels: currentPlan.value.max_servidores,
-        max_disk_space: currentPlan.value.espaco,
+        max_hotels: currentPlan.value.max_hotels,
+        disk_space: currentPlan.value.disk_space,
         price: 0 // Será definido pelo admin depois
       }
 
@@ -350,8 +351,9 @@ const submitPlan = async () => {
       // Editar plano existente
       const planData = {
         name: currentPlan.value.nome.trim(),
-        max_hotels: currentPlan.value.max_servidores,
-        max_disk_space: currentPlan.value.espaco
+        max_hotels: currentPlan.value.max_hotels,
+        disk_space: currentPlan.value.disk_space,
+        ram_memory: currentPlan.value.ram_memory
       }
 
       console.log('EDIT PLAN - Current plan data:', currentPlan.value)
@@ -747,4 +749,4 @@ onMounted(() => {
     opacity: 0;
   }
 }
-</style>
+</style></style>

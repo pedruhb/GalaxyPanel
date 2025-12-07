@@ -573,8 +573,8 @@ const endpoints = ref<Endpoint[]>([
         {
           id: 1,
           nome: 'Galaxy Basic',
-          espaco: 1024,
-          memoria_ram_emulador: 2048,
+          disk_space: 1024,
+          emulator_ram: 2048,
           price: 29.99,
           status: 'ativo',
           is_active: true
@@ -592,8 +592,8 @@ const endpoints = ref<Endpoint[]>([
     description: 'Cria um novo plano',
     parameters: [
       { name: 'nome', type: 'string', required: true, description: 'Nome do plano' },
-      { name: 'espaco', type: 'integer', required: true, description: 'Espaço em disco (MB)' },
-      { name: 'memoria_ram_emulador', type: 'integer', required: true, description: 'Memória RAM do emulador (MB)' },
+      { name: 'disk_space', type: 'integer', required: true, description: 'Espaço em disco (MB)' },
+      { name: 'emulator_ram', type: 'integer', required: true, description: 'Memória RAM do emulador (MB)' },
       { name: 'price', type: 'number', required: true, description: 'Preço do plano' },
       { name: 'description', type: 'string', required: false, description: 'Descrição do plano' }
     ],
@@ -602,8 +602,8 @@ const endpoints = ref<Endpoint[]>([
       data: {
         id: 1,
         nome: 'Galaxy Basic',
-        espaco: 1024,
-        memoria_ram_emulador: 2048,
+        disk_space: 1024,
+        emulator_ram: 2048,
         price: 29.99,
         status: 'ativo',
         created_at: '2025-11-23T10:30:00Z'

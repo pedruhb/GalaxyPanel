@@ -31,7 +31,7 @@ export declare class ResellerService {
     /**
      * Listar contas de revendedor com paginação
      */
-    getAccounts(limit?: number, offset?: number): Promise<{
+    getAccounts(page?: number, limit?: number): Promise<{
         accounts: ResellerAccount[];
         page: number;
         total: number;

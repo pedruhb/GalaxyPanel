@@ -530,17 +530,17 @@ class ResellerController {
     async createPlan(req, res) {
         try {
             const { name, description, max_hotels, disk_space, price } = req.body;
-            if (!name || !description || max_hotels === undefined || disk_space === undefined || price === undefined) {
+            if (!name || max_hotels === undefined || disk_space === undefined || price === undefined) {
                 res.status(400).json({
                     success: false,
-                    message: 'Campos obrigatórios: name, description, max_hotels, disk_space, price',
+                    message: 'Campos obrigatórios: name, max_hotels, disk_space, price',
                     timestamp: new Date().toISOString()
                 });
                 return;
             }
             const planData = {
                 name: name.trim(),
-                description: description.trim(),
+                description: description ? description.trim() : `Plano ${name.trim()}`,
                 max_hotels: Number(max_hotels),
                 disk_space: Number(disk_space),
                 price: Number(price)
@@ -572,7 +572,7 @@ class ResellerController {
     async updatePlan(req, res) {
         try {
             const planId = parseInt(req.params.id);
-            const { name, description, max_hotels, disk_space, price, status } = req.body;
+            const { name, description, max_hotels, disk_space, ram_memory, price, status } = req.body;
             if (isNaN(planId)) {
                 res.status(400).json({
                     success: false,
@@ -590,6 +590,8 @@ class ResellerController {
                 updateData.max_hotels = Number(max_hotels);
             if (disk_space !== undefined)
                 updateData.disk_space = Number(disk_space);
+            if (ram_memory !== undefined)
+                updateData.ram_memory = Number(ram_memory);
             if (price !== undefined)
                 updateData.price = Number(price);
             if (status !== undefined)

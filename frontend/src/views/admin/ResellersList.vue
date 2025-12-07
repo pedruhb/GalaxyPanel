@@ -367,16 +367,16 @@ interface Reseller {
   usuario: string
   email: string
   servidores_count: number
-  status: 'ativo' | 'inativo'
+  status: 'active' | 'inactive'
 }
 
 interface Plan {
   id: number
-  nome: string
-  espaco: number
-  memoria_ram: number
-  max_servidores: number
-  status: 'ativo' | 'inativo'
+  name: string
+  disk_space: number
+  ram_memory: number
+  max_hotels: number
+  status: 'active' | 'inactive'
 }
 
 const resellers = ref<Reseller[]>([])
@@ -659,11 +659,11 @@ const loadAvailablePlans = async () => {
     if (response.data.success) {
       availablePlans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
-        nome: plan.name,
-        espaco: plan.max_disk_space,
-        memoria_ram: plan.max_hotels,
-        max_servidores: plan.max_hotels,
-        status: plan.is_active ? 'ativo' : 'inativo'
+        name: plan.name,
+        disk_space: plan.disk_space,
+        ram_memory: plan.ram_memory,
+        max_hotels: plan.max_hotels,
+        status: plan.is_active ? 'active' : 'inactive'
       }))
     } else {
       availablePlans.value = []

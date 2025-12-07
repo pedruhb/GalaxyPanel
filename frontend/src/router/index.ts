@@ -342,11 +342,11 @@ router.beforeEach((to, from, next) => {
     if (loginPages.includes(to.path) && token && userStr) {
       try {
         const user = JSON.parse(userStr)
-        if (user.type === 'admin') {
+        if (user.role === 'admin') {
           next('/admin/dashboard')
-        } else if (user.type === 'reseller') {
+        } else if (user.role === 'reseller') {
           next('/reseller/dashboard')
-        } else if (user.type === 'client') {
+        } else {
           next('/dashboard')
         }
         return

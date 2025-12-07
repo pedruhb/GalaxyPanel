@@ -245,20 +245,20 @@ class DatabaseService {
                 return cached;
             }
             const sql = `
-        SELECT id, name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at
+        SELECT id, nome, versao, descricao, tamanho, data_upload, status, arquivo_path, created_by, created_at, updated_at
         FROM database_releases
-        ORDER BY upload_date DESC
+        ORDER BY data_upload DESC
       `;
             const rows = await this.db.query(sql);
             const releases = rows.map(row => ({
                 id: row.id,
-                name: row.name,
-                version: row.version,
-                description: row.description,
-                size: row.size,
-                upload_date: new Date(row.upload_date),
+                name: row.nome,
+                version: row.versao,
+                description: row.descricao,
+                size: row.tamanho,
+                upload_date: new Date(row.data_upload),
                 status: row.status === 1 ? 'active' : 'inactive',
-                file_path: row.file_path,
+                file_path: row.arquivo_path,
                 created_by: row.created_by,
                 created_at: new Date(row.created_at),
                 updated_at: new Date(row.updated_at)

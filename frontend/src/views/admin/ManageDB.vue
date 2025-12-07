@@ -218,14 +218,13 @@
             </div>
 
             <div class="form-actions">
-              <button class="btn btn-primary" :disabled="uploading" type="submit">
-                <i v-if="!uploading" class="fas fa-upload"></i>
-                <span v-if="uploading" class="spinner"></span>
-                {{ uploading ? 'Enviando...' : 'Enviar Banco' }}
+              <button type="button" @click="closeUploadModal" class="btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
               </button>
-              <button type="button" class="btn btn-secondary" @click="closeUploadModal">
-                <i class="fas fa-times"></i>
-                Cancelar
+              <button type="submit" :disabled="uploading" class="btn-primary">
+                <i class="fas fa-spinner fa-spin" v-if="uploading"></i>
+                <i class="fas fa-upload" v-else></i>
+                {{ uploading ? 'Enviando...' : 'Enviar Banco' }}
               </button>
             </div>
           </form>

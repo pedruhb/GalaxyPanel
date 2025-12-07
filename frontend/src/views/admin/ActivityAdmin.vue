@@ -237,7 +237,7 @@ const loadLogs = async () => {
         id: log.id,
         admin: log.user_name || log.user_id,
         acao: `${log.action} ${log.resource_type}${log.resource_id ? ` (${log.resource_id})` : ''}`,
-        data: new Date(log.created_at).toLocaleString('pt-BR'),
+        data: log.created_at ? new Date(log.created_at).toLocaleString('pt-BR') : 'N/A',
         ip: log.ip_address || 'N/A'
       }))
     } else {
