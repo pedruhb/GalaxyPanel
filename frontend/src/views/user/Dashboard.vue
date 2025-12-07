@@ -253,9 +253,9 @@ const stats = ref({
   eventosHoje: 0,
   eventosOntem: 0,
   eventosVariacao: 0,
-  espacoUsado: 2.1 * 1024 * 1024 * 1024, // Valor inicial
-  espacoTotal: 10 * 1024 * 1024 * 1024,  // Valor inicial
-  espacoPercentual: 0,
+  usedSpace: 2.1 * 1024 * 1024 * 1024, // Valor inicial
+  totalSpace: 10 * 1024 * 1024 * 1024,  // Valor inicial
+  spacePercentage: 0,
   usoCpu: 45,
   usoRam: 62,
   hotelUrl: 'galaxy-hotel.com',
@@ -277,8 +277,8 @@ const formatBytes = (bytes: number) => {
 const cpuTooltip = computed(() => `CPU: ${Math.round(stats.value.usoCpu * 4.7 / 100)}GHz de 4.7GHz (Core i7-8700K)`)
 const ramTooltip = computed(() => `RAM: ${Math.round(stats.value.usoRam * 32 / 100)}GB de 32GB (DDR4 Dual-Channel)`)
 const diskTooltip = computed(() => {
-  const usadoBytes = stats.value.espacoUsado
-  const totalBytes = stats.value.espacoTotal
+  const usedBytes = stats.value.usedSpace
+  const totalBytes = stats.value.totalSpace
 
   // Se os dados ainda não foram carregados
   if (!usadoBytes || !totalBytes) {
@@ -325,9 +325,9 @@ const loadStats = async () => {
         eventosHoje: data.eventos_hoje || 0,
         eventosOntem: data.eventos_ontem || 0,
         eventosVariacao: data.eventos_variacao || 0,
-        espacoUsado: data.espaco_usado || 0,
-        espacoTotal: data.espaco_total || 0,
-        espacoPercentual: data.espaco_percentual || 0,
+        usedSpace: data.used_space || 0,
+        totalSpace: data.total_space || 0,
+        spacePercentage: data.space_percentage || 0,
         usoCpu: data.uso_cpu || 0,
         usoRam: data.uso_ram || 0,
         hotelUrl: data.server?.hotel_url || 'hotel-exemplo.com',
@@ -384,7 +384,7 @@ const initChart = () => {
   const labels: string[] = []
   const data: number[] = []
   const now = new Date()
-  
+
   for (let i = 23; i >= 0; i--) {
     const date = new Date(now)
     date.setHours(date.getHours() - i)

@@ -1106,8 +1106,8 @@ export class UserApiController {
       const response: ApiResponse = {
         success: true,
         data: {
-          servidores_ativos: serverStats.active_servers || 0,
-          servidores_suspensos: serverStats.suspended_servers || 0,
+          active_servers: serverStats.active_servers || 0,
+          suspended_servers: serverStats.suspended_servers || 0,
           revendas_ativas: resellerStats.active_resellers || 0,
           emblemas_hospedados: badgeCount[0].count || 0
         }

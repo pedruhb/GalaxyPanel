@@ -581,8 +581,8 @@ const endpoints = ref<Endpoint[]>([
         {
           id: 1,
           nome: 'Galaxy Basic',
-          vesta_nome: 'galaxy_basic',
-          espaco: 1024,
+          hestia_code: 'galaxy_basic',
+          disk_space: 1024,
           permissoes_count: 5
         }
       ]

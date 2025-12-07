@@ -479,7 +479,7 @@ class EmulatorService {
             await this.updateStatus(instance.id, 'starting');
             // Obter informações do servidor e plano para configurar a RAM
             const serverInfo = await this.getServerPlanInfo(instance.servidor_id);
-            const memoryMB = serverInfo?.memoria_ram_emulador || 256; // RAM em MB, padrão 256MB
+            const memoryMB = serverInfo?.emulator_ram || 256; // RAM em MB, padrão 256MB
             const emulatorDir = path_1.default.dirname(instance.config_path);
             const javaCommand = `java -Xms${memoryMB}m -Xmx${memoryMB}m -Dfile.encoding=UTF-8 -jar Habbo.jar`;
             const success = await this.linuxService.startScreenSession(instance.screen_name, javaCommand, emulatorDir);
@@ -739,7 +739,7 @@ class EmulatorService {
         try {
             const sql = `
         SELECT
-          COALESCE(p.memoria_ram_emulador, 256) as memoria_ram_emulador,
+          COALESCE(p.emulator_ram, 256) as emulator_ram,
           COALESCE(p.disk_space, 1024) as disk_space,
           COALESCE(p.name, p.name) as plan_name
         FROM servers s
@@ -752,7 +752,7 @@ class EmulatorService {
                 return null;
             }
             return {
-                memoria_ram_emulador: parseInt(rows[0].memoria_ram_emulador) || 256,
+                emulator_ram: parseInt(rows[0].emulator_ram) || 256,
                 disk_space: parseInt(rows[0].disk_space) || 1024,
                 plan_name: rows[0].plan_name || 'Default Plan'
             };

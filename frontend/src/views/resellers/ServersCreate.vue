@@ -140,7 +140,7 @@
                 <div class="custom-select-value">
                   <span v-if="!form.plano" class="placeholder">Selecione um plano</span>
                   <span v-else class="selected-value">
-                    {{ plans.find(p => p.id === parseInt(form.plano))?.nome }} - ({{ plans.find(p => p.id === parseInt(form.plano))?.vesta_nome }})
+                    {{ plans.find(p => p.id === parseInt(form.plano))?.nome }} - ({{ plans.find(p => p.id === parseInt(form.plano))?.hestia_code }})
                   </span>
                 </div>
                 <div class="custom-select-arrow">
@@ -155,7 +155,7 @@
                   @click="selectOption('plano', plan.id.toString())"
                   :class="{ 'selected': parseInt(form.plano) === plan.id }"
                 >
-                  {{ plan.nome }} - ({{ plan.vesta_nome }})
+                  {{ plan.nome }} - ({{ plan.hestia_code }})
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@ const { success, error } = useToast()
 interface Plan {
   id: number
   nome: string
-  vesta_nome: string
+  hestia_code: string
 }
 
 
@@ -346,14 +346,14 @@ const loadPlans = async () => {
       plans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
         nome: plan.name,
-        vesta_nome: plan.hestia_name
+        hestia_code: plan.hestia_name
       }))
     } else {
       // Fallback para dados mock
       plans.value = [
-        { id: 1, nome: 'Básico', vesta_nome: 'basic' },
-        { id: 2, nome: 'Intermediário', vesta_nome: 'intermediate' },
-        { id: 3, nome: 'Premium', vesta_nome: 'premium' }
+        { id: 1, nome: 'Básico', hestia_code: 'basic' },
+        { id: 2, nome: 'Intermediário', hestia_code: 'intermediate' },
+        { id: 3, nome: 'Premium', hestia_code: 'premium' }
       ]
     }
   } catch (err) {

@@ -84,7 +84,7 @@
                     <td class="text-white">{{ plan.description || 'Sem descrição' }}</td>
                     <td>
                       <span :class="getStatusBadgeClass(plan.status)">
-                        {{ plan.status === 'active' ? 'Active' : 'Inactive' }}
+                        {{ plan.status === 'active' ? 'Ativo' : 'Inativo' }}
                       </span>
                     </td>
                     <td>
@@ -349,9 +349,9 @@ const loadPlans = async () => {
     } else {
       // Fallback para dados mock
       plans.value = [
-        { id: 1, name: 'Basic Plan', disk_space: 1024, max_hotels: 5, status: 'active' },
-        { id: 2, name: 'Premium Plan', disk_space: 2560, max_hotels: 15, status: 'active' },
-        { id: 3, name: 'Ultra Plan', disk_space: 5120, max_hotels: 20, status: 'active' }
+        { id: 1, name: 'Plano Básico', disk_space: 1024, max_hotels: 5, status: 'active' },
+        { id: 2, name: 'Plano Premium', disk_space: 2560, max_hotels: 15, status: 'active' },
+        { id: 3, name: 'Plano Ultra', disk_space: 5120, max_hotels: 20, status: 'active' }
       ]
       applyFilters()
     }

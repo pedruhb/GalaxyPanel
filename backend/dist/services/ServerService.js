@@ -388,7 +388,7 @@ class ServerService {
             if (data.reseller_id) {
                 try {
                     // Obter RAM do plano do servidor
-                    const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
+                    const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?';
                     const planResult = await this.db.query(planSql, [data.plano]);
                     const planMemory = planResult[0]?.emulator_ram || 256; // Default 256MB
                     // Incrementar RAM usada pelo revendedor
@@ -572,9 +572,9 @@ class ServerService {
             if (server.reseller_id) {
                 try {
                     // Obter RAM do plano do servidor
-                    const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
+                    const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?';
                     const planResult = await this.db.query(planSql, [server.plan_id]);
-                    const planMemory = planResult[0]?.memoria_ram_emulador || 256; // Padrão 256MB
+                    const planMemory = planResult[0]?.emulator_ram || 256; // Padrão 256MB
                     // Decrementar RAM usada pelo revendedor
                     await transaction.execute('UPDATE reseller_accounts SET used_memory = GREATEST(0, used_memory - ?), updated_at = NOW() WHERE id = ?', [planMemory, server.reseller_id]);
                     logger_1.Logger.info(`RAM atualizada para revendedor ${server.reseller_id}: -${planMemory}MB`);
@@ -1009,7 +1009,7 @@ class ServerService {
           s.*,
           p.nome as plan_name,
           p.description as plan_description,
-          p.memoria_ram_emulador as plan_memory
+          p.emulator_ram as plan_memory
         FROM servers s
         LEFT JOIN plans p ON s.plan_id = p.id
         WHERE ${whereCondition}
@@ -1058,9 +1058,9 @@ class ServerService {
         if (success && server?.reseller_id) {
             try {
                 // Obter RAM do plano do servidor
-                const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
+                const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?';
                 const planResult = await this.db.query(planSql, [server.plan_id]);
-                const planMemory = planResult[0]?.memoria_ram_emulador || 256; // Padrão 256MB
+                const planMemory = planResult[0]?.emulator_ram || 256; // Padrão 256MB
                 // Decrementar RAM usada pelo revendedor
                 await this.db.query('UPDATE reseller_accounts SET used_memory = GREATEST(0, used_memory - ?), updated_at = NOW() WHERE id = ?', [planMemory, server.reseller_id]);
                 logger_1.Logger.info(`RAM liberada para revendedor ${server.reseller_id}: -${planMemory}MB (servidor suspenso)`);
@@ -1128,9 +1128,9 @@ class ServerService {
         if (success && server?.reseller_id) {
             try {
                 // Obter RAM do plano do servidor
-                const planSql = 'SELECT memoria_ram_emulador FROM plans WHERE id = ?';
+                const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?';
                 const planResult = await this.db.query(planSql, [server.plan_id]);
-                const planMemory = planResult[0]?.memoria_ram_emulador || 256; // Padrão 256MB
+                const planMemory = planResult[0]?.emulator_ram || 256; // Padrão 256MB
                 // Incrementar RAM usada pelo revendedor
                 await this.db.query('UPDATE reseller_accounts SET used_memory = used_memory + ?, updated_at = NOW() WHERE id = ?', [planMemory, server.reseller_id]);
                 logger_1.Logger.info(`RAM alocada para revendedor ${server.reseller_id}: +${planMemory}MB (servidor ativado)`);

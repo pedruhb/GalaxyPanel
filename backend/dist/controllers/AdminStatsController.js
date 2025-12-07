@@ -23,8 +23,8 @@ class AdminStatsController {
             const systemMetrics = await this.systemMonitorService.getSystemMetrics();
             // Calcular estatísticas gerais
             const stats = {
-                servidores_ativos: serversStats.ativos,
-                servidores_suspensos: serversStats.suspensos,
+                active_servers: serversStats.ativos,
+                suspended_servers: serversStats.suspensos,
                 revendas_ativas: resellersStats.ativas,
                 emblemas_hospedados: serversStats.emblemas_hospedados,
                 // Métricas do sistema

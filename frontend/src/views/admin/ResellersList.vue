@@ -67,7 +67,7 @@
               <td class="text-white">{{ reseller.servidores_count }}</td>
               <td>
                 <span :class="getStatusBadgeClass(reseller.status)">
-                  {{ reseller.status === 'ativo' ? 'Ativo' : 'Inativo' }}
+                  {{ reseller.status === 'active' ? 'Ativo' : 'Inativo' }}
                 </span>
               </td>
               <td>
@@ -75,9 +75,9 @@
                   <button @click="editReseller(reseller)" class="btn btn-warning btn-sm">
                     <i class="fas fa-edit"></i> Editar
                   </button>
-                  <button @click="toggleStatus(reseller.id)" class="btn btn-sm" :class="reseller.status === 'ativo' ? 'btn-secondary' : 'btn-success'">
-                    <i :class="reseller.status === 'ativo' ? 'fas fa-ban' : 'fas fa-check'"></i>
-                    {{ reseller.status === 'ativo' ? 'Desativar' : 'Ativar' }}
+                  <button @click="toggleStatus(reseller.id)" class="btn btn-sm" :class="reseller.status === 'active' ? 'btn-secondary' : 'btn-success'">
+                    <i :class="reseller.status === 'active' ? 'fas fa-ban' : 'fas fa-check'"></i>
+                    {{ reseller.status === 'active' ? 'Desativar' : 'Ativar' }}
                   </button>
                   <button @click="confirmDeleteReseller(reseller)" class="btn btn-danger btn-sm">
                     <i class="fas fa-trash"></i>
@@ -416,7 +416,7 @@ const filters = ref({
 })
 
 const getStatusBadgeClass = (status: string) => {
-  return status === 'ativo'
+  return status === 'active'
     ? 'badge badge-success'
     : 'badge badge-danger'
 }
@@ -620,8 +620,8 @@ const toggleStatus = async (resellerId: number) => {
     await new Promise(resolve => setTimeout(resolve, 1000))
     const reseller = resellers.value.find(r => r.id === resellerId)
     if (reseller) {
-      reseller.status = reseller.status === 'ativo' ? 'inativo' : 'ativo'
-      success(`Revendedor ${reseller.status === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
+      reseller.status = reseller.status === 'active' ? 'inativo' : 'active'
+      success(`Revendedor ${reseller.status === 'active' ? 'ativado' : 'desativado'} com sucesso!`)
     }
   } catch (error) {
     error('Erro ao alterar status do revendedor.')
@@ -640,7 +640,7 @@ const loadResellers = async () => {
         usuario: account.username,
         email: account.email,
         servidores_count: account.used_hotels || 0,
-        status: account.is_active ? 'ativo' : 'inativo'
+        status: account.is_active ? 'active' : 'inativo'
       }))
     } else {
       resellers.value = []
@@ -1041,12 +1041,12 @@ onUnmounted(() => {
   .filters-container {
     grid-template-columns: 1fr;
   }
-  
+
   .pagination-container {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .pagination-controls {
     justify-content: center;
   }
