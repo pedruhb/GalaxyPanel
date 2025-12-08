@@ -8,7 +8,7 @@ export interface CMS {
   screenshot1?: string
   screenshot2?: string
   screenshot3?: string
-  min_plan_id: number
+  min_plan_id?: number
   file_path: string
   config_path: string
   config_content: string
@@ -31,7 +31,7 @@ export interface CMSCreateInput {
   screenshot1?: string
   screenshot2?: string
   screenshot3?: string
-  min_plan_id: number
+  min_plan_id?: number
   file_path: string
   config_path: string
   config_content: string

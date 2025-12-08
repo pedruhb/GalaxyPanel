@@ -108,39 +108,37 @@ class CMSController {
             console.log('🎯 BACKEND CMS: ===== INÍCIO STORE =====');
             console.log('🎯 BACKEND CMS: Headers:', req.headers);
             console.log('🎯 BACKEND CMS: Body fields:', Object.keys(req.body));
-            console.log('🎯 BACKEND CMS: File:', req.file?.originalname, req.file?.size, 'bytes');
-            const { type, nome, nome_arquivo, print1, print2, print3, plano_minimo, config_path, config_content, runComposerInstall, allowed_plans, versao, descricao } = req.body;
+            const files = req.files;
+            console.log('🎯 BACKEND CMS: Files:', files ? Object.keys(files) : 'none');
+            console.log('🎯 BACKEND CMS: Main file:', files?.file?.[0]?.originalname, files?.file?.[0]?.size, 'bytes');
+            const { type, nome, nome_arquivo, config_path, config_content, runComposerInstall, allowed_plans, versao, descricao } = req.body;
             console.log('🎯 BACKEND CMS: Dados extraídos do body:', {
                 type,
                 nome,
                 nome_arquivo,
                 versao,
                 descricao,
-                plano_minimo,
                 config_path,
                 config_content_length: config_content?.length,
                 runComposerInstall,
                 allowed_plans,
-                print1,
-                print2,
-                print3
+                screenshots: files ? Object.keys(files).filter(key => key.startsWith('print')).length : 0
             });
             logger_1.Logger.info('CMS create request', {
                 nome,
                 nome_arquivo,
                 runComposerInstall,
-                hasFile: !!req.file,
+                hasFile: !!(files?.file?.[0]),
                 allowed_plans_count: allowed_plans?.length || 0
             });
             // Validações básicas
             console.log('🎯 BACKEND CMS: Validando campos obrigatórios...');
             console.log('🎯 BACKEND CMS: nome:', !!nome, '- valor:', nome);
             console.log('🎯 BACKEND CMS: nome_arquivo:', !!nome_arquivo, '- valor:', nome_arquivo);
-            console.log('🎯 BACKEND CMS: plano_minimo:', !!plano_minimo, '- valor:', plano_minimo);
             console.log('🎯 BACKEND CMS: config_path:', !!config_path, '- valor:', config_path);
             console.log('🎯 BACKEND CMS: config_content:', !!config_content, '- comprimento:', config_content?.length);
-            console.log('🎯 BACKEND CMS: file presente:', !!req.file);
-            if (!nome || !nome_arquivo || !plano_minimo || !config_path || !config_content) {
+            console.log('🎯 BACKEND CMS: file presente:', !!(files?.file?.[0]));
+            if (!nome || !nome_arquivo || !config_path || !config_content) {
                 console.error('❌ BACKEND CMS: Falha na validação - campos obrigatórios faltando');
                 res.status(400).json({
                     success: false,
@@ -149,11 +147,12 @@ class CMSController {
                 return;
             }
             // Verificar se arquivo foi enviado
-            if (!req.file) {
+            if (!files?.file?.[0]) {
                 res.status(400).json({
                     success: false,
                     message: 'Arquivo da CMS é obrigatório'
                 });
+                return;
             }
             console.log('🎯 BACKEND CMS: Criando cmsData...');
             const cmsData = {
@@ -161,13 +160,12 @@ class CMSController {
                 name: nome,
                 filename: nome_arquivo,
                 version: versao || undefined,
-                size: req.file.size,
+                size: files.file[0].size,
                 is_active: true,
-                screenshot1: print1 || undefined,
-                screenshot2: print2 || undefined,
-                screenshot3: print3 || undefined,
-                min_plan_id: parseInt(plano_minimo),
-                file_path: req.file.filename,
+                screenshot1: files?.print1?.[0]?.filename || undefined,
+                screenshot2: files?.print2?.[0]?.filename || undefined,
+                screenshot3: files?.print3?.[0]?.filename || undefined,
+                file_path: files.file[0].filename,
                 config_path,
                 config_content,
                 run_composer_install: runComposerInstall === 'true' || runComposerInstall === true,
@@ -213,7 +211,9 @@ class CMSController {
             console.log('🎯 BACKEND CMS: ===== INÍCIO UPDATE =====');
             console.log('🎯 BACKEND CMS: Params:', req.params);
             console.log('🎯 BACKEND CMS: Body fields:', Object.keys(req.body));
-            console.log('🎯 BACKEND CMS: File:', req.file?.originalname);
+            const files = req.files;
+            console.log('🎯 BACKEND CMS: Files:', files ? Object.keys(files) : 'none');
+            console.log('🎯 BACKEND CMS: Main file:', files?.file?.[0]?.originalname);
             const { id } = req.params;
             const cmsId = parseInt(id);
             logger_1.Logger.info(`CMS update request: ID ${cmsId}`, { body: req.body });
@@ -235,7 +235,6 @@ class CMSController {
                 'print1': 'screenshot1',
                 'print2': 'screenshot2',
                 'print3': 'screenshot3',
-                'plano_minimo': 'min_plan_id',
                 'config_path': 'config_path',
                 'config_content': 'config_content',
                 'is_active': 'is_active',
@@ -261,8 +260,8 @@ class CMSController {
                 }
             });
             // Se um novo arquivo foi enviado, atualizar o file_path
-            if (req.file) {
-                updateData.file_path = req.file.filename;
+            if (files?.file?.[0]) {
+                updateData.file_path = files.file[0].filename;
                 // Remover arquivo antigo se existir
                 const oldCms = await this.cmsService.findById(cmsId);
                 if (oldCms && oldCms.file_path) {
@@ -274,6 +273,16 @@ class CMSController {
                         logger_1.Logger.warn('Erro ao remover arquivo antigo:', error);
                     }
                 }
+            }
+            // Processar screenshots
+            if (files?.print1?.[0]) {
+                updateData.screenshot1 = files.print1[0].filename;
+            }
+            if (files?.print2?.[0]) {
+                updateData.screenshot2 = files.print2[0].filename;
+            }
+            if (files?.print3?.[0]) {
+                updateData.screenshot3 = files.print3[0].filename;
             }
             const cms = await this.cmsService.update(cmsId, updateData);
             logger_1.Logger.info(`CMS updated in service: ${cmsId}`, { updateData, cms: cms ? 'found' : 'not found' });
@@ -454,7 +463,12 @@ class CMSController {
      * Upload de arquivo CMS (middleware)
      */
     uploadFile() {
-        return this.upload.single('arquivo');
+        return this.upload.fields([
+            { name: 'file', maxCount: 1 },
+            { name: 'print1', maxCount: 1 },
+            { name: 'print2', maxCount: 1 },
+            { name: 'print3', maxCount: 1 }
+        ]);
     }
     /**
      * Busca CMS por tipo e plano

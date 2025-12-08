@@ -785,7 +785,6 @@ const handleUploadCMS = async () => {
         nome: cmsForm.nome,
         versao: cmsForm.versao,
         descricao: cmsForm.descricao,
-        plano_minimo: cmsForm.plano_minimo,
         config_path: cmsForm.config_path,
         config_content: cmsForm.config_content,
         runComposerInstall: cmsForm.runComposerInstall,
@@ -832,7 +831,6 @@ const handleUploadCMS = async () => {
       formData.append('tipo', cmsForm.tipo)
       formData.append('versao', cmsForm.versao)
       formData.append('nome', cmsForm.nome)
-      formData.append('plano_minimo', cmsForm.plano_minimo.toString())
       formData.append('config_path', cmsForm.config_path)
       formData.append('config_content', cmsForm.config_content)
       formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
@@ -845,6 +843,12 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar')
       }
 
+      // Adicionar screenshots
+      cmsForm.screenshots.forEach((screenshot, index) => {
+        formData.append(`print${index + 1}`, screenshot)
+        console.log(`🎯 CMS: Adicionando screenshot ${index + 1}:`, screenshot.name)
+      })
+
       if (cmsForm.descricao) {
         formData.append('descricao', cmsForm.descricao)
       }
@@ -854,11 +858,11 @@ const handleUploadCMS = async () => {
         tipo: cmsForm.tipo,
         versao: cmsForm.versao,
         nome: cmsForm.nome,
-        plano_minimo: cmsForm.plano_minimo,
         config_path: cmsForm.config_path,
         config_content_length: cmsForm.config_content?.length,
         runComposerInstall: cmsForm.runComposerInstall,
         allowed_plans_count: cmsForm.allowed_plans?.length || 0,
+        screenshots_count: cmsForm.screenshots.length,
         descricao: !!cmsForm.descricao
       })
 
@@ -866,7 +870,6 @@ const handleUploadCMS = async () => {
         tipo: cmsForm.tipo,
         versao: cmsForm.versao,
         nome: cmsForm.nome,
-        plano_minimo: cmsForm.plano_minimo,
         runComposerInstall: cmsForm.runComposerInstall,
         arquivo: cmsForm.arquivo?.name
       })
