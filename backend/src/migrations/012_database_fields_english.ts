@@ -1,4 +1,4 @@
-import Database from '../config/database'
+import Database from '@/config/database'
 import { Logger } from '../utils/logger'
 
 export async function up(db: Database): Promise<void> {
