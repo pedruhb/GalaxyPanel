@@ -778,25 +778,64 @@ const handleUploadCMS = async () => {
     let response
 
     if (cmsForm.id) {
-      // Edição
+      // Edição - também precisa usar FormData para arquivos
       console.log('📝 CMS: Fazendo edição', { id: cmsForm.id })
 
-      const updateData = {
-        nome: cmsForm.nome,
-        versao: cmsForm.versao,
-        descricao: cmsForm.descricao,
-        config_path: cmsForm.config_path,
-        config_content: cmsForm.config_content,
-        runComposerInstall: cmsForm.runComposerInstall,
-        allowed_plans: cmsForm.allowed_plans
+      console.log('🎯 CMS: Criando FormData para edição...')
+      const formData = new FormData()
+
+      // Adicionar arquivo ZIP se um novo foi selecionado
+      if (cmsForm.arquivo) {
+        formData.append('file', cmsForm.arquivo)
+        console.log('🎯 CMS: Adicionando novo arquivo ZIP na edição:', cmsForm.arquivo.name)
+      } else {
+        console.log('🎯 CMS: Mantendo arquivo ZIP existente (nenhum novo selecionado)')
       }
 
-      console.log('📤 CMS: Enviando dados para edição:', updateData)
-      console.log('📤 CMS: URL da API:', `/cms/${cmsForm.id}`)
-      console.log('📤 CMS: allowed_plans sendo enviado:', cmsForm.allowed_plans)
+      // Adicionar campos de texto
+      formData.append('nome', cmsForm.nome)
+      formData.append('versao', cmsForm.versao || '')
+      formData.append('config_path', cmsForm.config_path)
+      formData.append('config_content', cmsForm.config_content)
+      formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
+
+      // Enviar allowed_plans como JSON string
+      if (cmsForm.allowed_plans && cmsForm.allowed_plans.length > 0) {
+        formData.append('allowed_plans', JSON.stringify(cmsForm.allowed_plans))
+        console.log('🎯 CMS: Adicionando allowed_plans na edição:', JSON.stringify(cmsForm.allowed_plans))
+      } else {
+        console.log('🎯 CMS: Nenhum allowed_plans para adicionar na edição')
+      }
+
+      // Adicionar screenshots (apenas os novos, se houver)
+      cmsForm.screenshots.forEach((screenshot, index) => {
+        formData.append(`print${index + 1}`, screenshot)
+        console.log(`🎯 CMS: Adicionando screenshot ${index + 1} na edição:`, screenshot.name)
+      })
+
+      // Adicionar descrição se existir
+      if (cmsForm.descricao) {
+        formData.append('descricao', cmsForm.descricao)
+      }
+
+      console.log('📤 CMS: FormData criado para edição com campos:', {
+        file: cmsForm.arquivo?.name || 'mantendo existente',
+        nome: cmsForm.nome,
+        versao: cmsForm.versao,
+        config_path: cmsForm.config_path,
+        config_content_length: cmsForm.config_content?.length,
+        runComposerInstall: cmsForm.runComposerInstall,
+        allowed_plans_count: cmsForm.allowed_plans?.length || 0,
+        screenshots_count: cmsForm.screenshots.length,
+        descricao: !!cmsForm.descricao
+      })
 
       try {
-        response = await axios.put(`/cms/${cmsForm.id}`, updateData)
+        response = await axios.put(`/cms/${cmsForm.id}`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        })
         console.log('📥 CMS: Resposta da edição:', response.data)
       } catch (editError: any) {
         console.error('❌ CMS: Erro na edição:', editError.response?.data || editError.message)

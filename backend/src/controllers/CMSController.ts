@@ -270,6 +270,9 @@ export class CMSController {
 
       const updateData: any = {}
 
+      console.log('🎯 BACKEND CMS: Iniciando processamento dos campos...')
+      console.log('🎯 BACKEND CMS: Campos recebidos no body:', req.body)
+
       // Mapear campos do frontend (português) para backend (inglês)
       const fieldMapping: { [key: string]: string } = {
         'nome': 'name',
@@ -288,16 +291,45 @@ export class CMSController {
       }
 
       const allowedFields = Object.keys(fieldMapping)
+      console.log('🎯 BACKEND CMS: Campos permitidos:', allowedFields)
 
       allowedFields.forEach(field => {
+        console.log(`🎯 BACKEND CMS: Verificando campo "${field}":`, {
+          exists: req.body[field] !== undefined,
+          value: req.body[field],
+          type: typeof req.body[field],
+          isEmptyString: req.body[field] === '',
+          length: req.body[field]?.length
+        })
+
         if (req.body[field] !== undefined) {
           const backendField = fieldMapping[field]
           let value = req.body[field]
+
+          // DEBUG: Log específico para config_content
+          if (field === 'config_content') {
+            console.log('🎯 BACKEND CMS: DEBUG config_content:', {
+              field,
+              backendField,
+              value,
+              type: typeof value,
+              length: value?.length,
+              firstChars: value?.substring(0, 50)
+            })
+          }
+
+          // Para campos que podem ser vazios (como config_content), permitir strings vazias
+          // Para outros campos, só processar se não for string vazia
+          if (field !== 'config_content' && field !== 'config_path' && field !== 'nome' && field !== 'versao' && value === '') {
+            console.log(`🎯 BACKEND CMS: Campo "${field}" não será atualizado (string vazia):`, value)
+            return
+          }
 
           // Processar campos especiais
           if (field === 'allowed_plans' && typeof value === 'string') {
             try {
               value = JSON.parse(value)
+              console.log('🎯 BACKEND CMS: allowed_plans parseado:', value)
             } catch (e) {
               console.error('Erro ao parsear allowed_plans:', e)
               value = []
@@ -305,8 +337,13 @@ export class CMSController {
           }
 
           updateData[backendField] = value
+          console.log(`🎯 BACKEND CMS: Campo "${field}" mapeado para "${backendField}":`, value)
+        } else {
+          console.log(`🎯 BACKEND CMS: Campo "${field}" não encontrado no body`)
         }
       })
+
+      console.log('🎯 BACKEND CMS: updateData final:', updateData)
 
       // Se um novo arquivo foi enviado, atualizar o file_path
       if (files?.file?.[0]) {

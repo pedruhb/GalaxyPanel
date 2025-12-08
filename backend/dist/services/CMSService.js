@@ -585,6 +585,11 @@ class CMSService {
                 updateValues.push(data.config_path);
             }
             if (data.config_content !== undefined) {
+                console.log('🎯 CMS SERVICE: Atualizando config_content:', {
+                    value: data.config_content,
+                    type: typeof data.config_content,
+                    length: data.config_content?.length
+                });
                 updateFields.push('config_content = ?');
                 updateValues.push(data.config_content);
             }
