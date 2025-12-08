@@ -139,6 +139,8 @@ interface Log {
 const logs = ref<Log[]>([])
 const currentPage = ref(1)
 const itemsPerPage = ref(25)
+const totalItems = ref(0)
+const totalPages = ref(1)
 const { error } = useToast()
 
 const filters = ref({
@@ -180,8 +182,6 @@ const filteredLogs = computed(() => {
 
   return result
 })
-
-const totalPages = ref(1)
 
 // Como a paginação é feita na API, usamos diretamente os logs retornados
 const paginatedLogs = computed(() => {
