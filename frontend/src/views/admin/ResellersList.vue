@@ -635,13 +635,19 @@ const loadResellers = async () => {
     const response = await axios.get('/admin/resellers/accounts')
 
     if (response.data.success) {
-      resellers.value = response.data.data.accounts.map((account: any) => ({
+      console.log('🎯 FRONTEND: Carregando revendedores, response:', response.data)
+      console.log('🎯 FRONTEND: Data type:', typeof response.data.data)
+      console.log('🎯 FRONTEND: Data is array:', Array.isArray(response.data.data))
+
+      const accounts = Array.isArray(response.data.data) ? response.data.data : []
+      resellers.value = accounts.map((account: any) => ({
         id: account.id,
         usuario: account.username,
         email: account.email,
         servidores_count: account.used_hotels || 0,
         status: account.is_active ? 'active' : 'inativo'
       }))
+      console.log('🎯 FRONTEND: Revendedores carregados:', resellers.value.length)
     } else {
       resellers.value = []
     }
@@ -654,9 +660,12 @@ const loadResellers = async () => {
 // Load available plans
 const loadAvailablePlans = async () => {
   try {
+    console.log('🎯 FRONTEND: Carregando planos disponíveis')
     const response = await axios.get('/admin/resellers/plans')
+    console.log('🎯 FRONTEND: Response da API:', response.data)
 
     if (response.data.success && response.data.data) {
+      console.log('🎯 FRONTEND: Mapeando planos:', response.data.data.length)
       availablePlans.value = response.data.data.map((plan: any) => ({
         id: plan.id,
         name: plan.name,
@@ -665,7 +674,9 @@ const loadAvailablePlans = async () => {
         max_hotels: plan.max_hotels,
         status: plan.is_active ? 'active' : 'inactive'
       }))
+      console.log('🎯 FRONTEND: Planos mapeados:', availablePlans.value.length)
     } else {
+      console.log('🎯 FRONTEND: API retornou sem dados ou erro')
       availablePlans.value = []
     }
   } catch (err) {

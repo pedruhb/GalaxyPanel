@@ -602,7 +602,9 @@ export class ResellerController {
    */
   async getAllPlans(req: Request, res: Response): Promise<void> {
     try {
+      console.log('🎯 GET ALL PLANS: Iniciando busca de planos')
       const plans = await this.resellerService.getAllPlans()
+      console.log('🎯 GET ALL PLANS: Planos encontrados:', plans.length)
 
       const response: ApiResponse = {
         success: true,
@@ -610,6 +612,7 @@ export class ResellerController {
         timestamp: new Date().toISOString()
       }
 
+      console.log('🎯 GET ALL PLANS: Response final:', response)
       res.json(response)
     } catch (error) {
       Logger.error('Erro ao listar planos:', error)

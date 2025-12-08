@@ -110,6 +110,11 @@ export class CMSController {
    */
   async store(req: Request, res: Response) {
     try {
+      console.log('🎯 BACKEND CMS: ===== INÍCIO STORE =====')
+      console.log('🎯 BACKEND CMS: Headers:', req.headers)
+      console.log('🎯 BACKEND CMS: Body fields:', Object.keys(req.body))
+      console.log('🎯 BACKEND CMS: File:', req.file?.originalname, req.file?.size, 'bytes')
+
       const {
         type,
         nome,
@@ -120,18 +125,47 @@ export class CMSController {
         plano_minimo,
         config_path,
         config_content,
-        runComposerInstall
+        runComposerInstall,
+        allowed_plans,
+        versao,
+        descricao
       } = req.body
+
+      console.log('🎯 BACKEND CMS: Dados extraídos do body:', {
+        type,
+        nome,
+        nome_arquivo,
+        versao,
+        descricao,
+        plano_minimo,
+        config_path,
+        config_content_length: config_content?.length,
+        runComposerInstall,
+        allowed_plans,
+        print1,
+        print2,
+        print3
+      })
 
       Logger.info('CMS create request', {
         nome,
         nome_arquivo,
         runComposerInstall,
-        hasFile: !!req.file
+        hasFile: !!req.file,
+        allowed_plans_count: allowed_plans?.length || 0
       })
 
       // Validações básicas
+      console.log('🎯 BACKEND CMS: Validando campos obrigatórios...')
+      console.log('🎯 BACKEND CMS: nome:', !!nome, '- valor:', nome)
+      console.log('🎯 BACKEND CMS: nome_arquivo:', !!nome_arquivo, '- valor:', nome_arquivo)
+      console.log('🎯 BACKEND CMS: plano_minimo:', !!plano_minimo, '- valor:', plano_minimo)
+      console.log('🎯 BACKEND CMS: config_path:', !!config_path, '- valor:', config_path)
+      console.log('🎯 BACKEND CMS: config_content:', !!config_content, '- comprimento:', config_content?.length)
+      console.log('🎯 BACKEND CMS: file presente:', !!req.file)
+
       if (!nome || !nome_arquivo || !plano_minimo || !config_path || !config_content) {
+        console.error('❌ BACKEND CMS: Falha na validação - campos obrigatórios faltando')
         res.status(400).json({
           success: false,
           message: 'Campos obrigatórios não preenchidos'
@@ -147,10 +181,14 @@ export class CMSController {
         })
       }
 
+      console.log('🎯 BACKEND CMS: Criando cmsData...')
       const cmsData: CMSCreateInput = {
         type: type as 'cosmic' | 'brain',
         name: nome,
         filename: nome_arquivo,
+        version: versao || undefined,
+        size: req.file.size,
+        is_active: true,
         screenshot1: print1 || undefined,
         screenshot2: print2 || undefined,
         screenshot3: print3 || undefined,
@@ -158,10 +196,25 @@ export class CMSController {
         file_path: req.file.filename,
         config_path,
         config_content,
-        run_composer_install: runComposerInstall === 'true' || runComposerInstall === true
+        run_composer_install: runComposerInstall === 'true' || runComposerInstall === true,
+        allowed_plans: allowed_plans ? (typeof allowed_plans === 'string' ? JSON.parse(allowed_plans) : allowed_plans) : undefined
       }
 
+      console.log('🎯 BACKEND CMS: cmsData criado:', {
+        type: cmsData.type,
+        name: cmsData.name,
+        filename: cmsData.filename,
+        version: cmsData.version,
+        size: cmsData.size,
+        min_plan_id: cmsData.min_plan_id,
+        file_path: cmsData.file_path,
+        run_composer_install: cmsData.run_composer_install,
+        allowed_plans: cmsData.allowed_plans
+      })
+
+      console.log('🎯 BACKEND CMS: Chamando cmsService.create...')
       const cms = await this.cmsService.create(cmsData)
+      console.log('🎯 BACKEND CMS: CMS criada com sucesso, ID:', cms.id)
 
       Logger.info(`CMS created successfully: ${cms.name} (ID: ${cms.id})`)
 
@@ -194,6 +247,10 @@ export class CMSController {
    */
   async update(req: Request, res: Response) {
     try {
+      console.log('🎯 BACKEND CMS: ===== INÍCIO UPDATE =====')
+      console.log('🎯 BACKEND CMS: Params:', req.params)
+      console.log('🎯 BACKEND CMS: Body fields:', Object.keys(req.body))
+      console.log('🎯 BACKEND CMS: File:', req.file?.originalname)
       const { id } = req.params
       const cmsId = parseInt(id)
 

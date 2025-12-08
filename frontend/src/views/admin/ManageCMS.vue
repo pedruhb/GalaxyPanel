@@ -695,31 +695,61 @@ const removeScreenshot = (index: number) => {
 }
 
 const handleUploadCMS = async () => {
-  console.log('🎯 CMS: Iniciando handleUploadCMS')
-  if (uploading.value) return
+  console.log('🎯 CMS: ===== INÍCIO handleUploadCMS =====')
+  console.log('🎯 CMS: Estado atual do cmsForm:', {
+    id: cmsForm.id,
+    nome: cmsForm.nome,
+    versao: cmsForm.versao,
+    arquivo: cmsForm.arquivo?.name,
+    tipo: cmsForm.tipo,
+    plano_minimo: cmsForm.plano_minimo,
+    config_path: cmsForm.config_path,
+    config_content: cmsForm.config_content?.substring(0, 100) + '...',
+    runComposerInstall: cmsForm.runComposerInstall,
+    allowed_plans: cmsForm.allowed_plans,
+    screenshots: cmsForm.screenshots.length
+  })
 
-  console.log('🎯 CMS: Iniciando upload, definindo uploading = true')
+  if (uploading.value) {
+    console.log('🎯 CMS: Upload já em andamento, cancelando')
+    return
+  }
+
+  console.log('🎯 CMS: Definindo uploading = true')
   uploading.value = true
 
   try {
     console.log('🔄 CMS: Iniciando upload/edição', { id: cmsForm.id, nome: cmsForm.nome })
 
     // Validações
+    console.log('🎯 CMS: Validando campos obrigatórios...')
+    console.log('🎯 CMS: nome:', !!cmsForm.nome, '- valor:', cmsForm.nome)
+    console.log('🎯 CMS: versao:', !!cmsForm.versao, '- valor:', cmsForm.versao)
+    console.log('🎯 CMS: descricao:', !!cmsForm.descricao, '- valor:', cmsForm.descricao)
+    console.log('🎯 CMS: config_path:', !!cmsForm.config_path, '- valor:', cmsForm.config_path)
+    console.log('🎯 CMS: config_content:', !!cmsForm.config_content, '- valor:', cmsForm.config_content?.substring(0, 50))
+
     if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.config_path || !cmsForm.config_content) {
+      console.error('❌ CMS: Falha na validação - campos obrigatórios faltando')
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
     }
+    console.log('✅ CMS: Validação dos campos obrigatórios passou')
 
     // Para edição, arquivo não é obrigatório
+    console.log('🎯 CMS: Verificando arquivo - cmsForm.id:', cmsForm.id, '- cmsForm.arquivo:', cmsForm.arquivo?.name)
     if (!cmsForm.id && !cmsForm.arquivo) {
+      console.error('❌ CMS: Arquivo obrigatório para criação mas não fornecido')
       throw new Error('Selecione um arquivo ZIP para upload.')
     }
+    console.log('✅ CMS: Validação de arquivo OK')
 
     console.log('🎯 CMS: Verificando planos permitidos:', cmsForm.allowed_plans)
+    console.log('🎯 CMS: Quantidade de planos selecionados:', cmsForm.allowed_plans.length)
     if (cmsForm.allowed_plans.length === 0) {
       console.error('❌ CMS: Nenhum plano selecionado, lançando erro')
       throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
     }
-    console.log('✅ CMS: Planos permitidos OK:', cmsForm.allowed_plans.length, 'planos')
+    console.log('✅ CMS: Planos permitidos OK:', cmsForm.allowed_plans.length, 'planos selecionados:', cmsForm.allowed_plans)
 
     console.log('✅ CMS: Validações passaram', { isEdit: !!cmsForm.id })
 
@@ -742,6 +772,7 @@ const handleUploadCMS = async () => {
 
       console.log('📤 CMS: Enviando dados para edição:', updateData)
       console.log('📤 CMS: URL da API:', `/cms/${cmsForm.id}`)
+      console.log('📤 CMS: allowed_plans sendo enviado:', cmsForm.allowed_plans)
 
       try {
         response = await axios.put(`/cms/${cmsForm.id}`, updateData)
@@ -773,6 +804,7 @@ const handleUploadCMS = async () => {
       // Criação
       console.log('📝 CMS: Fazendo criação')
 
+      console.log('🎯 CMS: Criando FormData para envio...')
       const formData = new FormData()
       formData.append('file', cmsForm.arquivo!)
       formData.append('tipo', cmsForm.tipo)
@@ -786,11 +818,27 @@ const handleUploadCMS = async () => {
       // Enviar allowed_plans como JSON string
       if (cmsForm.allowed_plans && cmsForm.allowed_plans.length > 0) {
         formData.append('allowed_plans', JSON.stringify(cmsForm.allowed_plans))
+        console.log('🎯 CMS: Adicionando allowed_plans:', JSON.stringify(cmsForm.allowed_plans))
+      } else {
+        console.log('🎯 CMS: Nenhum allowed_plans para adicionar')
       }
 
       if (cmsForm.descricao) {
         formData.append('descricao', cmsForm.descricao)
       }
+
+      console.log('🎯 CMS: FormData criado com campos:', {
+        file: cmsForm.arquivo?.name,
+        tipo: cmsForm.tipo,
+        versao: cmsForm.versao,
+        nome: cmsForm.nome,
+        plano_minimo: cmsForm.plano_minimo,
+        config_path: cmsForm.config_path,
+        config_content_length: cmsForm.config_content?.length,
+        runComposerInstall: cmsForm.runComposerInstall,
+        allowed_plans_count: cmsForm.allowed_plans?.length || 0,
+        descricao: !!cmsForm.descricao
+      })
 
       console.log('📤 CMS: Enviando FormData para criação', {
         tipo: cmsForm.tipo,
