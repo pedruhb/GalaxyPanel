@@ -592,9 +592,10 @@ const submitReseller = async () => {
     console.log(`${isEditing.value ? 'EDIT' : 'CREATE'} RESELLER - Response:`, response.data)
 
     if (response.data.success) {
+      console.log('EDIT SUCCESS - isEditing:', isEditing.value, '- Toast message:', isEditing.value ? 'atualizado' : 'criado')
       await loadResellers()
-      closeModal()
       success(`Revendedor ${isEditing.value ? 'atualizado' : 'criado'} com sucesso!`)
+      closeModal()
     } else {
       throw new Error(response.data.message || `Erro ao ${isEditing.value ? 'atualizar' : 'criar'} revendedor`)
     }
@@ -679,7 +680,7 @@ const toggleStatus = async (resellerId: number) => {
     }
 
     const newStatus = reseller.status === 'active' ? false : true
-    const action = newStatus ? 'ativar' : 'desativar'
+    const action = newStatus ? 'ativado' : 'desativado'
 
     console.log(`TOGGLE STATUS - ${action.toUpperCase()} reseller:`, reseller.usuario)
     console.log('TOGGLE STATUS - Making API call to:', `/admin/resellers/accounts/${resellerId}`)
@@ -696,7 +697,7 @@ const toggleStatus = async (resellerId: number) => {
     if (response.data.success) {
       // Recarregar lista de revendedores para refletir mudanças
       await loadResellers()
-      success(`Revendedor ${reseller.usuario} foi ${action}do com sucesso!`)
+      success(`Revendedor ${reseller.usuario} foi ${action} com sucesso!`)
     } else {
       throw new Error(response.data.message || `Erro ao ${action} revendedor`)
     }
