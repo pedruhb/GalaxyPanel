@@ -147,7 +147,6 @@
                   class="form-input"
                   v-model="cmsForm.nome"
                   placeholder="Ex: Cosmic CMS"
-                  required
                 >
               </div>
 
@@ -160,7 +159,6 @@
                   class="form-input"
                   v-model="cmsForm.versao"
                   placeholder="Ex: 2.0.1"
-                  required
                 >
               </div>
 
@@ -173,7 +171,6 @@
                   v-model="cmsForm.descricao"
                   rows="3"
                   placeholder="Descrição da CMS..."
-                  required
                 ></textarea>
               </div>
 
@@ -227,7 +224,6 @@
                   class="form-input"
                   v-model="cmsForm.config_path"
                   placeholder="Ex: config.php"
-                  required
                 >
               </div>
 
@@ -264,7 +260,6 @@
                   v-model="cmsForm.config_content"
                   rows="8"
                   placeholder="Cole aqui o conteúdo do arquivo de configuração com as variáveis..."
-                  required
                 ></textarea>
                 <small class="text-muted">
                   Use variáveis como {hotel_nome}, {hotel_url}, {db_host}, {db_name}, {db_user}, {db_pass}
@@ -751,7 +746,9 @@ const handleUploadCMS = async () => {
 
     if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.config_path || !cmsForm.config_content) {
       console.error('❌ CMS: Falha na validação - campos obrigatórios faltando')
-      throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
+      const errorMsg = 'Todos os campos obrigatórios devem ser preenchidos.'
+      error(errorMsg) // Toast de erro
+      throw new Error(errorMsg)
     }
     console.log('✅ CMS: Validação dos campos obrigatórios passou')
 
@@ -759,7 +756,9 @@ const handleUploadCMS = async () => {
     console.log('🎯 CMS: Verificando arquivo - cmsForm.id:', cmsForm.id, '- cmsForm.arquivo:', cmsForm.arquivo?.name)
     if (!cmsForm.id && !cmsForm.arquivo) {
       console.error('❌ CMS: Arquivo obrigatório para criação mas não fornecido')
-      throw new Error('Selecione um arquivo ZIP para upload.')
+      const errorMsg = 'Selecione um arquivo ZIP para upload.'
+      error(errorMsg) // Toast de erro
+      throw new Error(errorMsg)
     }
     console.log('✅ CMS: Validação de arquivo OK')
 
@@ -767,7 +766,10 @@ const handleUploadCMS = async () => {
     console.log('🎯 CMS: Quantidade de planos selecionados:', cmsForm.allowed_plans.length)
     if (cmsForm.allowed_plans.length === 0) {
       console.error('❌ CMS: Nenhum plano selecionado, lançando erro')
-      throw new Error('Selecione pelo menos um plano que pode usar esta CMS.')
+      const errorMsg = 'Selecione pelo menos um plano que pode usar esta CMS.'
+      console.error('❌ CMS: Error message:', errorMsg)
+      error(errorMsg) // Toast de erro
+      throw new Error(errorMsg)
     }
     console.log('✅ CMS: Planos permitidos OK:', cmsForm.allowed_plans.length, 'planos selecionados:', cmsForm.allowed_plans)
 
@@ -918,13 +920,21 @@ const handleUploadCMS = async () => {
     cmsForm.config_content = ''
     cmsForm.allowed_plans = []
 
+    console.log('✅ CMS: Operação bem-sucedida, fechando modal')
     closeUploadModal()
   } catch (error: any) {
     console.error('❌ CMS: Erro na operação da CMS:', error)
     console.error('❌ CMS: Status code:', error.response?.status)
     console.error('❌ CMS: Response data:', error.response?.data)
     console.error('❌ CMS: Error message:', error.message)
-    error(error.response?.data?.message || error.message || 'Erro na operação da CMS.')
+
+    // Mostrar toast de erro
+    const errorMessage = error.response?.data?.message || error.message || 'Erro na operação da CMS.'
+    console.error('❌ CMS: Mostrando toast de erro:', errorMessage)
+    error(errorMessage)
+
+    // NÃO fechar modal em caso de erro para que o usuário veja o toast e possa corrigir
+    console.log('❌ CMS: Mantendo modal aberto para correção do usuário')
   } finally {
     uploading.value = false
   }
