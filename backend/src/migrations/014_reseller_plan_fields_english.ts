@@ -1,10 +1,7 @@
 import Database from '../config/database'
-import Logger from '../utils/logger'
+import { Logger } from '../utils/logger'
 
-export default {
-  name: '014_reseller_plan_fields_english',
-
-  async up(db: Database): Promise<void> {
+export async function up(db: Database): Promise<void> {
     Logger.info('Renomeando campos da tabela reseller_plans para inglês...')
 
     try {
@@ -37,35 +34,34 @@ export default {
       Logger.error('Erro ao processar campos da tabela reseller_plans:', error)
       throw error
     }
-  },
+}
 
-  async down(db: Database): Promise<void> {
-    Logger.info('Revertendo renomeação de campos da tabela reseller_plans...')
+export async function down(db: Database): Promise<void> {
+  Logger.info('Revertendo renomeação de campos da tabela reseller_plans...')
 
-    try {
-      // Reverter apenas se as colunas em inglês existirem
-      const [columns] = await db.query('DESCRIBE reseller_plans')
+  try {
+    // Reverter apenas se as colunas em inglês existirem
+    const [columns] = await db.query('DESCRIBE reseller_plans')
 
-      if (columns.some((col: any) => col.Field === 'name')) {
-        await db.query('ALTER TABLE reseller_plans CHANGE COLUMN name nome VARCHAR(100) NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'disk_space')) {
-        await db.query('ALTER TABLE reseller_plans CHANGE COLUMN disk_space espaco INT NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'ram_memory')) {
-        await db.query('ALTER TABLE reseller_plans CHANGE COLUMN ram_memory memoria_ram INT NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'max_hotels')) {
-        await db.query('ALTER TABLE reseller_plans CHANGE COLUMN max_hotels max_servidores INT NOT NULL')
-      }
-
-      Logger.info('Renomeação de campos revertida com sucesso!')
-    } catch (error) {
-      Logger.error('Erro ao reverter campos da tabela reseller_plans:', error)
-      throw error
+    if (columns.some((col: any) => col.Field === 'name')) {
+      await db.query('ALTER TABLE reseller_plans CHANGE COLUMN name nome VARCHAR(100) NOT NULL')
     }
+
+    if (columns.some((col: any) => col.Field === 'disk_space')) {
+      await db.query('ALTER TABLE reseller_plans CHANGE COLUMN disk_space espaco INT NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'ram_memory')) {
+      await db.query('ALTER TABLE reseller_plans CHANGE COLUMN ram_memory memoria_ram INT NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'max_hotels')) {
+      await db.query('ALTER TABLE reseller_plans CHANGE COLUMN max_hotels max_servidores INT NOT NULL')
+    }
+
+    Logger.info('Renomeação de campos revertida com sucesso!')
+  } catch (error) {
+    Logger.error('Erro ao reverter campos da tabela reseller_plans:', error)
+    throw error
   }
 }

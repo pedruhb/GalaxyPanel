@@ -1,10 +1,7 @@
 import Database from '../config/database'
-import Logger from '../utils/logger'
+import { Logger } from '../utils/logger'
 
-export default {
-  name: '013_plan_fields_english',
-
-  async up(db: Database): Promise<void> {
+export async function up(db: Database): Promise<void> {
     Logger.info('Renomeando campos da tabela plans para inglês...')
 
     try {
@@ -37,35 +34,34 @@ export default {
       Logger.error('Erro ao processar campos da tabela plans:', error)
       throw error
     }
-  },
+}
 
-  async down(db: Database): Promise<void> {
-    Logger.info('Revertendo renomeação de campos da tabela plans...')
+export async function down(db: Database): Promise<void> {
+  Logger.info('Revertendo renomeação de campos da tabela plans...')
 
-    try {
-      // Reverter apenas se as colunas em inglês existirem
-      const [columns] = await db.query('DESCRIBE plans')
+  try {
+    // Reverter apenas se as colunas em inglês existirem
+    const [columns] = await db.query('DESCRIBE plans')
 
-      if (columns.some((col: any) => col.Field === 'name')) {
-        await db.query('ALTER TABLE plans CHANGE COLUMN name nome VARCHAR(100) NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'hestia_code')) {
-        await db.query('ALTER TABLE plans CHANGE COLUMN hestia_code codigo_hestiacp VARCHAR(50) NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'disk_space')) {
-        await db.query('ALTER TABLE plans CHANGE COLUMN disk_space espaco INT NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'emulator_ram')) {
-        await db.query('ALTER TABLE plans CHANGE COLUMN emulator_ram memoria_ram_emulador INT NOT NULL')
-      }
-
-      Logger.info('Renomeação de campos revertida com sucesso!')
-    } catch (error) {
-      Logger.error('Erro ao reverter campos da tabela plans:', error)
-      throw error
+    if (columns.some((col: any) => col.Field === 'name')) {
+      await db.query('ALTER TABLE plans CHANGE COLUMN name nome VARCHAR(100) NOT NULL')
     }
+
+    if (columns.some((col: any) => col.Field === 'hestia_code')) {
+      await db.query('ALTER TABLE plans CHANGE COLUMN hestia_code codigo_hestiacp VARCHAR(50) NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'disk_space')) {
+      await db.query('ALTER TABLE plans CHANGE COLUMN disk_space espaco INT NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'emulator_ram')) {
+      await db.query('ALTER TABLE plans CHANGE COLUMN emulator_ram memoria_ram_emulador INT NOT NULL')
+    }
+
+    Logger.info('Renomeação de campos revertida com sucesso!')
+  } catch (error) {
+    Logger.error('Erro ao reverter campos da tabela plans:', error)
+    throw error
   }
 }

@@ -1,10 +1,7 @@
 import Database from '../config/database'
-import Logger from '../utils/logger'
+import { Logger } from '../utils/logger'
 
-export default {
-  name: '017_servers_fields_english',
-
-  async up(db: Database): Promise<void> {
+export async function up(db: Database): Promise<void> {
     Logger.info('Renaming server table fields to English...')
 
     try {
@@ -37,35 +34,34 @@ export default {
       Logger.error('Erro ao processar campos da tabela servers:', error)
       throw error
     }
-  },
+}
 
-  async down(db: Database): Promise<void> {
-    Logger.info('Reverting server table fields to Portuguese...')
+export async function down(db: Database): Promise<void> {
+  Logger.info('Reverting server table field renames...')
 
-    try {
-      // Reverter apenas se as colunas em inglês existirem
-      const [columns] = await db.query('DESCRIBE servers')
+  try {
+    // Revert only if English columns exist
+    const [columns] = await db.query('DESCRIBE servers')
 
-      if (columns.some((col: any) => col.Field === 'client_email')) {
-        await db.query('ALTER TABLE servers CHANGE COLUMN client_email cliente_email VARCHAR(255) NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'tcp_port')) {
-        await db.query('ALTER TABLE servers CHANGE COLUMN tcp_port porta_tcp INT NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'mus_port')) {
-        await db.query('ALTER TABLE servers CHANGE COLUMN mus_port porta_mus INT NOT NULL')
-      }
-
-      if (columns.some((col: any) => col.Field === 'nitro_port')) {
-        await db.query('ALTER TABLE servers CHANGE COLUMN nitro_port porta_nitro INT NOT NULL')
-      }
-
-      Logger.info('Server table fields reverted to Portuguese successfully!')
-    } catch (error) {
-      Logger.error('Erro ao reverter campos da tabela servers:', error)
-      throw error
+    if (columns.some((col: any) => col.Field === 'client_email')) {
+      await db.query('ALTER TABLE servers CHANGE COLUMN client_email cliente_email VARCHAR(255) NOT NULL')
     }
+
+    if (columns.some((col: any) => col.Field === 'tcp_port')) {
+      await db.query('ALTER TABLE servers CHANGE COLUMN tcp_port porta_tcp INT NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'mus_port')) {
+      await db.query('ALTER TABLE servers CHANGE COLUMN mus_port porta_mus INT NOT NULL')
+    }
+
+    if (columns.some((col: any) => col.Field === 'nitro_port')) {
+      await db.query('ALTER TABLE servers CHANGE COLUMN nitro_port porta_nitro INT NOT NULL')
+    }
+
+    Logger.info('Server field renames reverted successfully!')
+  } catch (error) {
+    Logger.error('Error reverting server table fields:', error)
+    throw error
   }
 }

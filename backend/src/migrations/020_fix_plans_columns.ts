@@ -1,10 +1,7 @@
 import Database from '../config/database'
-import Logger from '../utils/logger'
+import { Logger } from '../utils/logger'
 
-export default {
-  name: '020_fix_plans_columns',
-
-  async up(db: Database): Promise<void> {
+export async function up(db: Database): Promise<void> {
     Logger.info('🔧 Corrigindo colunas da tabela plans...')
 
     try {
@@ -39,36 +36,32 @@ export default {
       Logger.error('Erro ao corrigir colunas da tabela plans:', error)
       throw error
     }
-  },
+}
 
-  async down(db: Database): Promise<void> {
-    Logger.info('Revertendo correções da tabela plans...')
+export async function down(db: Database): Promise<void> {
+  Logger.info('Revertendo correções da tabela plans...')
 
-    try {
-      // Reverter renomeações (se necessário)
-      const [columns] = await db.query('DESCRIBE plans')
+  try {
+    // Reverter renomeações (se necessário)
+    const [columns] = await db.query('DESCRIBE plans')
 
-      const reverseMappings = [
-        { old: 'name', new: 'nome' },
-        { old: 'hestia_code', new: 'codigo_hestiacp' },
-        { old: 'disk_space', new: 'espaco' },
-        { old: 'emulator_ram', new: 'memoria_ram_emulador' }
-      ]
+    const reverseMappings = [
+      { old: 'name', new: 'nome' },
+      { old: 'hestia_code', new: 'codigo_hestiacp' },
+      { old: 'disk_space', new: 'espaco' },
+      { old: 'emulator_ram', new: 'memoria_ram_emulador' }
+    ]
 
-      for (const mapping of reverseMappings) {
-        const hasOldColumn = (columns as any[]).some(col => col.Field === mapping.old)
-
-        if (hasOldColumn) {
-          Logger.info(`Revertendo coluna ${mapping.old} para ${mapping.new}`)
-          const type = mapping.new === 'espaco' || mapping.new === 'memoria_ram_emulador' ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
-          await db.query(`ALTER TABLE plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
-        }
+    for (const mapping of reverseMappings) {
+      if (columns.some((col: any) => col.Field === mapping.old)) {
+        const type = mapping.new === 'espaco' || mapping.new === 'memoria_ram_emulador' ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
+        await db.query(`ALTER TABLE plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
       }
-
-      Logger.info('Correções da tabela plans revertidas!')
-    } catch (error) {
-      Logger.error('Erro ao reverter correções da tabela plans:', error)
-      throw error
     }
+
+    Logger.info('Correções da tabela plans revertidas!')
+  } catch (error) {
+    Logger.error('Erro ao reverter correções da tabela plans:', error)
+    throw error
   }
 }

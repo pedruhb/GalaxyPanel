@@ -1,10 +1,7 @@
 import Database from '../config/database'
-import Logger from '../utils/logger'
+import { Logger } from '../utils/logger'
 
-export default {
-  name: '021_fix_servers_columns',
-
-  async up(db: Database): Promise<void> {
+export async function up(db: Database): Promise<void> {
     Logger.info('🔧 Corrigindo colunas da tabela servers...')
 
     try {
@@ -39,36 +36,32 @@ export default {
       Logger.error('Erro ao corrigir colunas da tabela servers:', error)
       throw error
     }
-  },
+}
 
-  async down(db: Database): Promise<void> {
-    Logger.info('Revertendo correções da tabela servers...')
+export async function down(db: Database): Promise<void> {
+  Logger.info('Revertendo correções da tabela servers...')
 
-    try {
-      // Reverter renomeações (se necessário)
-      const [columns] = await db.query('DESCRIBE servers')
+  try {
+    // Reverter renomeações (se necessário)
+    const [columns] = await db.query('DESCRIBE servers')
 
-      const reverseMappings = [
-        { old: 'client_email', new: 'cliente_email' },
-        { old: 'tcp_port', new: 'porta_tcp' },
-        { old: 'mus_port', new: 'porta_mus' },
-        { old: 'nitro_port', new: 'porta_nitro' }
-      ]
+    const reverseMappings = [
+      { old: 'client_email', new: 'cliente_email' },
+      { old: 'tcp_port', new: 'porta_tcp' },
+      { old: 'mus_port', new: 'porta_mus' },
+      { old: 'nitro_port', new: 'porta_nitro' }
+    ]
 
-      for (const mapping of reverseMappings) {
-        const hasOldColumn = (columns as any[]).some(col => col.Field === mapping.old)
-
-        if (hasOldColumn) {
-          Logger.info(`Revertendo coluna ${mapping.old} para ${mapping.new}`)
-          const type = mapping.new.includes('porta_') ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
-          await db.query(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
-        }
+    for (const mapping of reverseMappings) {
+      if (columns.some((col: any) => col.Field === mapping.old)) {
+        const type = mapping.new.includes('porta_') ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
+        await db.query(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
       }
-
-      Logger.info('Correções da tabela servers revertidas!')
-    } catch (error) {
-      Logger.error('Erro ao reverter correções da tabela servers:', error)
-      throw error
     }
+
+    Logger.info('Correções da tabela servers revertidas!')
+  } catch (error) {
+    Logger.error('Erro ao reverter correções da tabela servers:', error)
+    throw error
   }
 }
