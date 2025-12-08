@@ -212,7 +212,7 @@
                     type="password"
                     class="form-input"
                     :placeholder="isEditing ? 'Digite nova senha (opcional)' : 'Digite uma senha segura'"
-                    required
+                    :required="!isEditing"
                   >
                 </div>
               </div>
@@ -652,14 +652,38 @@ const toggleStatus = async (resellerId: number) => {
   loadingAction.value = resellerId
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 1000))
     const reseller = resellers.value.find(r => r.id === resellerId)
-    if (reseller) {
-      reseller.status = reseller.status === 'active' ? 'inativo' : 'active'
-      success(`Revendedor ${reseller.status === 'active' ? 'ativado' : 'desativado'} com sucesso!`)
+    if (!reseller) {
+      error('Revendedor não encontrado.')
+      return
     }
-  } catch (error) {
-    error('Erro ao alterar status do revendedor.')
+
+    const newStatus = reseller.status === 'active' ? false : true
+    const action = newStatus ? 'ativar' : 'desativar'
+
+    console.log(`TOGGLE STATUS - ${action.toUpperCase()} reseller:`, reseller.usuario)
+    console.log('TOGGLE STATUS - Making API call to:', `/admin/resellers/accounts/${resellerId}`)
+    console.log('TOGGLE STATUS - Sending data:', { is_active: newStatus })
+
+    // Fazer chamada para a API
+    const response = await axios.put(`/admin/resellers/accounts/${resellerId}`, {
+      is_active: newStatus
+    })
+
+    console.log('TOGGLE STATUS - Response status:', response.status)
+    console.log('TOGGLE STATUS - Response:', response.data)
+
+    if (response.data.success) {
+      // Recarregar lista de revendedores para refletir mudanças
+      await loadResellers()
+      success(`Revendedor ${reseller.usuario} foi ${action}do com sucesso!`)
+    } else {
+      throw new Error(response.data.message || `Erro ao ${action} revendedor`)
+    }
+
+  } catch (err: any) {
+    console.error('Erro ao alterar status do revendedor:', err)
+    error(err.response?.data?.message || 'Erro ao alterar status do revendedor.')
   } finally {
     loadingAction.value = null
   }

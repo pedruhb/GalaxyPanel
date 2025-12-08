@@ -244,5 +244,13 @@ export declare class EmulatorService {
      * Comando para executar housekeeping (limpeza)
      */
     runHousekeeping(hotelId: number): Promise<boolean>;
+    /**
+     * Inicia emulador por ID do servidor
+     */
+    startEmulatorByServerId(serverId: number): Promise<boolean>;
+    /**
+     * Para emulador por ID do servidor
+     */
+    stopEmulatorByServerId(serverId: number): Promise<boolean>;
 }
 //# sourceMappingURL=EmulatorService.d.ts.map

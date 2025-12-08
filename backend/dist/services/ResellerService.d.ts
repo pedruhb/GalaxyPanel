@@ -2,6 +2,8 @@ import { ResellerPlan, ResellerAccount, CreateResellerPlanRequest, UpdateReselle
 export declare class ResellerService {
     private db;
     private logService;
+    private emulatorService;
+    private hestiaService;
     /**
      * Listar planos disponíveis (usando tabela plans de administradores)
      */

@@ -1326,4 +1326,46 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
     const response = await this.sendMessageToHotel('housekeeping', hotelId)
     return response !== false
   }
+
+  /**
+   * Inicia emulador por ID do servidor
+   */
+  async startEmulatorByServerId(serverId: number): Promise<boolean> {
+    try {
+      Logger.info(`Iniciando emulador para servidor ID: ${serverId}`)
+
+      // Buscar instância do emulador pelo server_id
+      const instance = await this.findByServerId(serverId)
+      if (!instance) {
+        Logger.warn(`Instância do emulador não encontrada para servidor ${serverId}`)
+        return false
+      }
+
+      return await this.startEmulator(instance)
+    } catch (error) {
+      Logger.error(`Erro ao iniciar emulador para servidor ${serverId}:`, error)
+      return false
+    }
+  }
+
+  /**
+   * Para emulador por ID do servidor
+   */
+  async stopEmulatorByServerId(serverId: number): Promise<boolean> {
+    try {
+      Logger.info(`Parando emulador para servidor ID: ${serverId}`)
+
+      // Buscar instância do emulador pelo server_id
+      const instance = await this.findByServerId(serverId)
+      if (!instance) {
+        Logger.warn(`Instância do emulador não encontrada para servidor ${serverId}`)
+        return false
+      }
+
+      return await this.stopEmulator(instance)
+    } catch (error) {
+      Logger.error(`Erro ao parar emulador para servidor ${serverId}:`, error)
+      return false
+    }
+  }
 }

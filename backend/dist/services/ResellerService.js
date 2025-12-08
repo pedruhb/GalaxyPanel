@@ -7,11 +7,15 @@ exports.ResellerService = void 0;
 const database_1 = __importDefault(require("../config/database"));
 const logger_1 = require("../utils/logger");
 const LogService_1 = require("./LogService");
+const EmulatorService_1 = require("./EmulatorService");
+const HestiaCPService_1 = require("./HestiaCPService");
 const bcrypt_1 = __importDefault(require("bcrypt"));
 class ResellerService {
     constructor() {
         this.db = database_1.default.getInstance();
         this.logService = new LogService_1.LogService();
+        this.emulatorService = new EmulatorService_1.EmulatorService();
+        this.hestiaService = new HestiaCPService_1.HestiaCPService();
     }
     /**
      * Listar planos disponíveis (usando tabela plans de administradores)
@@ -528,7 +532,75 @@ class ResellerService {
             updateValues.push(id);
             const sql = `UPDATE reseller_accounts SET ${updateFields.join(', ')} WHERE id = ?`;
             await this.db.query(sql, updateValues);
-            // Registrar log
+            // Se o status foi alterado, atualizar também os hotéis associados
+            if (updates.is_active !== undefined) {
+                const account = await this.getAccountById(id);
+                if (account) {
+                    logger_1.Logger.info(`Atualizando status dos hotéis do revendedor ${account.username}: ${updates.is_active ? 'ativando' : 'desativando'}`);
+                    // Buscar todos os hotéis associados ao revendedor
+                    const servers = await this.db.query('SELECT id, domain FROM servers WHERE client_email = ?', [account.email]);
+                    logger_1.Logger.info(`Encontrados ${servers.length} hotéis para o revendedor ${account.username}`);
+                    for (const server of servers) {
+                        try {
+                            if (updates.is_active) {
+                                // REATIVANDO: reativar hospedagem e ligar emulador
+                                logger_1.Logger.info(`Reativando hotel: ${server.domain} (ID: ${server.id})`);
+                                try {
+                                    // Reativar hospedagem no HestiaCP
+                                    await this.hestiaService.unsuspendAccount(server.domain);
+                                    logger_1.Logger.info(`Hospedagem reativada: ${server.domain}`);
+                                }
+                                catch (hestiaError) {
+                                    logger_1.Logger.error(`Erro ao reativar hospedagem ${server.domain}:`, hestiaError);
+                                    // Continua mesmo com erro na hospedagem
+                                }
+                                try {
+                                    // Ligar emulador
+                                    await this.emulatorService.startEmulatorByServerId(server.id);
+                                    logger_1.Logger.info(`Emulador ligado: ${server.domain}`);
+                                }
+                                catch (emulatorError) {
+                                    logger_1.Logger.error(`Erro ao ligar emulador ${server.domain}:`, emulatorError);
+                                    // Continua mesmo com erro no emulador
+                                }
+                            }
+                            else {
+                                // DESATIVANDO: fechar emulador e suspender hospedagem
+                                logger_1.Logger.info(`Desativando hotel: ${server.domain} (ID: ${server.id})`);
+                                try {
+                                    // Fechar emulador
+                                    await this.emulatorService.stopEmulatorByServerId(server.id);
+                                    logger_1.Logger.info(`Emulador parado: ${server.domain}`);
+                                }
+                                catch (emulatorError) {
+                                    logger_1.Logger.error(`Erro ao parar emulador ${server.domain}:`, emulatorError);
+                                    // Continua mesmo com erro no emulador
+                                }
+                                try {
+                                    // Suspender hospedagem no HestiaCP
+                                    await this.hestiaService.suspendAccount(server.domain);
+                                    logger_1.Logger.info(`Hospedagem suspensa: ${server.domain}`);
+                                }
+                                catch (hestiaError) {
+                                    logger_1.Logger.error(`Erro ao suspender hospedagem ${server.domain}:`, hestiaError);
+                                    // Continua mesmo com erro na hospedagem
+                                }
+                            }
+                        }
+                        catch (error) {
+                            logger_1.Logger.error(`Erro ao processar hotel ${server.domain}:`, error);
+                            // Continua processando outros hotéis mesmo se um falhar
+                        }
+                    }
+                    // Atualizar status dos hotéis no banco de dados
+                    await this.db.query('UPDATE servers SET is_suspended = ? WHERE client_email = ?', [!updates.is_active, account.email] // is_suspended = true quando is_active = false
+                    );
+                    // Registrar log específico para hotéis
+                    await this.logService.logAdminAction(1, // admin
+                    updates.is_active ? 'RESELLER_SERVERS_ACTIVATED' : 'RESELLER_SERVERS_SUSPENDED', `Hotéis do revendedor ${account.username} foram ${updates.is_active ? 'reativados' : 'desativados'} (emuladores e hospedagem)`, id);
+                }
+            }
+            // Registrar log da atualização da conta
             await this.logService.logAdminAction(1, // admin
             'RESELLER_ACCOUNT_UPDATED', `Conta de revendedor atualizada: ID ${id}`, id);
             return await this.getAccountById(id);
