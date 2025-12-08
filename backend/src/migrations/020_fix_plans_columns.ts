@@ -6,7 +6,7 @@ export async function up(db: Database): Promise<void> {
 
     try {
       // Verificar estrutura atual
-      const [columns] = await db.query('DESCRIBE plans')
+      const columns = await db.query('DESCRIBE plans')
       Logger.info('Colunas atuais em plans:', (columns as any[]).map(c => c.Field))
 
       // Renomear colunas em português para inglês

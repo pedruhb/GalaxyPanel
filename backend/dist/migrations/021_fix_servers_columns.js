@@ -7,7 +7,7 @@ async function up(db) {
     logger_1.Logger.info('🔧 Corrigindo colunas da tabela servers...');
     try {
         // Verificar estrutura atual
-        const [columns] = await db.query('DESCRIBE servers');
+        const columns = await db.query('DESCRIBE servers');
         logger_1.Logger.info('Colunas atuais em servers:', columns.map(c => c.Field));
         // Renomear colunas em português para inglês
         const columnMappings = [

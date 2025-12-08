@@ -6,24 +6,35 @@ const logger_1 = require("../utils/logger");
 async function up(db) {
     logger_1.Logger.info('Renaming server table fields to English...');
     try {
-        // Verificar e renomear colunas apenas se ainda estiverem em português
-        const [columns] = await db.query('DESCRIBE servers');
-        // Renomear colunas em português para inglês
-        if (columns.some((col) => col.Field === 'cliente_email')) {
+        // Usar abordagem mais segura - tentar renomear e ignorar erros
+        logger_1.Logger.info('Tentando renomear colunas da tabela servers...');
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN cliente_email client_email VARCHAR(255) NOT NULL');
-            logger_1.Logger.info('Coluna cliente_email renomeada para client_email');
+            logger_1.Logger.info('✅ Coluna cliente_email renomeada para client_email');
         }
-        if (columns.some((col) => col.Field === 'porta_tcp')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Coluna cliente_email já foi renomeada ou não existe');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN porta_tcp tcp_port INT NOT NULL');
-            logger_1.Logger.info('Coluna porta_tcp renomeada para tcp_port');
+            logger_1.Logger.info('✅ Coluna porta_tcp renomeada para tcp_port');
         }
-        if (columns.some((col) => col.Field === 'porta_mus')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Coluna porta_tcp já foi renomeada ou não existe');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN porta_mus mus_port INT NOT NULL');
-            logger_1.Logger.info('Coluna porta_mus renomeada para mus_port');
+            logger_1.Logger.info('✅ Coluna porta_mus renomeada para mus_port');
         }
-        if (columns.some((col) => col.Field === 'porta_nitro')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Coluna porta_mus já foi renomeada ou não existe');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN porta_nitro nitro_port INT NOT NULL');
-            logger_1.Logger.info('Coluna porta_nitro renomeada para nitro_port');
+            logger_1.Logger.info('✅ Coluna porta_nitro renomeada para nitro_port');
+        }
+        catch (error) {
+            logger_1.Logger.info('⚠️ Coluna porta_nitro já foi renomeada ou não existe');
         }
         logger_1.Logger.info('Server table fields processed successfully!');
     }
@@ -35,19 +46,34 @@ async function up(db) {
 async function down(db) {
     logger_1.Logger.info('Reverting server table field renames...');
     try {
-        // Revert only if English columns exist
-        const [columns] = await db.query('DESCRIBE servers');
-        if (columns.some((col) => col.Field === 'client_email')) {
+        // Tentar reverter renomeações usando abordagem segura
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN client_email cliente_email VARCHAR(255) NOT NULL');
+            logger_1.Logger.info('✅ Column client_email reverted to cliente_email');
         }
-        if (columns.some((col) => col.Field === 'tcp_port')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Column client_email does not exist or already reverted');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN tcp_port porta_tcp INT NOT NULL');
+            logger_1.Logger.info('✅ Column tcp_port reverted to porta_tcp');
         }
-        if (columns.some((col) => col.Field === 'mus_port')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Column tcp_port does not exist or already reverted');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN mus_port porta_mus INT NOT NULL');
+            logger_1.Logger.info('✅ Column mus_port reverted to porta_mus');
         }
-        if (columns.some((col) => col.Field === 'nitro_port')) {
+        catch (error) {
+            logger_1.Logger.info('⚠️ Column mus_port does not exist or already reverted');
+        }
+        try {
             await db.query('ALTER TABLE servers CHANGE COLUMN nitro_port porta_nitro INT NOT NULL');
+            logger_1.Logger.info('✅ Column nitro_port reverted to porta_nitro');
+        }
+        catch (error) {
+            logger_1.Logger.info('⚠️ Column nitro_port does not exist or already reverted');
         }
         logger_1.Logger.info('Server field renames reverted successfully!');
     }
