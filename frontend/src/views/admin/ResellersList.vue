@@ -49,7 +49,7 @@
             <tr>
               <th>Usuário</th>
               <th>Email</th>
-              <th>Servidores</th>
+              <th>Uso</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
@@ -64,7 +64,22 @@
             <tr v-for="reseller in paginatedResellers" :key="reseller.id">
               <td class="text-white">{{ reseller.usuario }}</td>
               <td class="text-white">{{ reseller.email }}</td>
-              <td class="text-white">{{ reseller.servidores_count }}</td>
+              <td class="text-white">
+                <div class="usage-info">
+                  <div class="usage-item">
+                    <i class="fas fa-server"></i>
+                    {{ reseller.used_hotels || 0 }}/{{ reseller.plan_max_hotels || 0 }}
+                  </div>
+                  <div class="usage-item">
+                    <i class="fas fa-hdd"></i>
+                    {{ formatBytes(reseller.used_disk_space || 0) }}/{{ formatBytes(reseller.plan_disk_space || 0) }}
+                  </div>
+                  <div class="usage-item">
+                    <i class="fas fa-memory"></i>
+                    {{ formatMB(reseller.used_memory || 0) }}/{{ formatMB(reseller.plan_ram_memory || 0) }}
+                  </div>
+                </div>
+              </td>
               <td>
                 <span :class="getStatusBadgeClass(reseller.status)">
                   {{ reseller.status === 'active' ? 'Ativo' : 'Inativo' }}
@@ -366,8 +381,15 @@ interface Reseller {
   id: number
   usuario: string
   email: string
+  plan_id?: number
   servidores_count: number
-  status: 'active' | 'inactive'
+  used_hotels: number
+  plan_max_hotels: number
+  used_disk_space: number
+  plan_disk_space: number
+  used_memory: number
+  plan_ram_memory: number
+  status: 'active' | 'inativo'
 }
 
 interface Plan {
@@ -515,6 +537,22 @@ const selectOption = (selectName: string, value: any) => {
 const getSelectedPlanName = (planId: any) => {
   const plan = availablePlans.value.find(p => p.id === planId)
   return plan ? plan.name : ''
+}
+
+// Funções de formatação
+const formatBytes = (bytes: number) => {
+  if (bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
+}
+
+const formatMB = (mb: number) => {
+  if (mb === 0) return '0 MB'
+  if (mb < 1024) return `${mb} MB`
+  return `${(mb / 1024).toFixed(1)} GB`
+}
 }
 
 // Click outside handler for custom selects
@@ -703,7 +741,14 @@ const loadResellers = async () => {
         id: account.id,
         usuario: account.username,
         email: account.email,
+        plan_id: account.plan_id,
         servidores_count: account.used_hotels || 0,
+        used_hotels: account.used_hotels || 0,
+        plan_max_hotels: account.plan_max_hotels || 0,
+        used_disk_space: account.used_disk_space || 0,
+        plan_disk_space: account.plan_disk_space || 0,
+        used_memory: account.used_memory || 0,
+        plan_ram_memory: account.plan_ram_memory || 0,
         status: account.is_active ? 'active' : 'inativo'
       }))
       console.log('🎯 FRONTEND: Revendedores carregados:', resellers.value.length)
@@ -1629,5 +1674,25 @@ onUnmounted(() => {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+/* Estilos para a coluna de uso */
+.usage-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.usage-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.usage-item i {
+  width: 12px;
+  color: rgba(168, 85, 247, 0.8);
 }
 </style>
