@@ -623,7 +623,7 @@ export class ResellerService {
 
           // Buscar todos os hotéis associados ao revendedor
           const servers = await this.db.query(
-            'SELECT id, domain FROM servers WHERE client_email = ?',
+            'SELECT id, hotel_url, hotel_name FROM servers WHERE client_email = ?',
             [account.email]
           ) as any[]
 
@@ -631,52 +631,55 @@ export class ResellerService {
 
           for (const server of servers) {
             try {
+              // Extrair domínio do hotel_url (remover protocolo)
+              const domain = server.hotel_url.replace(/^https?:\/\//, '')
+
               if (updates.is_active) {
                 // REATIVANDO: reativar hospedagem e ligar emulador
-                Logger.info(`Reativando hotel: ${server.domain} (ID: ${server.id})`)
+                Logger.info(`Reativando hotel: ${server.hotel_name} (${domain}) - ID: ${server.id}`)
 
                 try {
                   // Reativar hospedagem no HestiaCP
-                  await this.hestiaService.unsuspendAccount(server.domain)
-                  Logger.info(`Hospedagem reativada: ${server.domain}`)
+                  await this.hestiaService.unsuspendAccount(domain)
+                  Logger.info(`Hospedagem reativada: ${domain}`)
                 } catch (hestiaError) {
-                  Logger.error(`Erro ao reativar hospedagem ${server.domain}:`, hestiaError)
+                  Logger.error(`Erro ao reativar hospedagem ${domain}:`, hestiaError)
                   // Continua mesmo com erro na hospedagem
                 }
 
                 try {
                   // Ligar emulador
                   await this.emulatorService.startEmulatorByServerId(server.id)
-                  Logger.info(`Emulador ligado: ${server.domain}`)
+                  Logger.info(`Emulador ligado: ${server.hotel_name}`)
                 } catch (emulatorError) {
-                  Logger.error(`Erro ao ligar emulador ${server.domain}:`, emulatorError)
+                  Logger.error(`Erro ao ligar emulador ${server.hotel_name}:`, emulatorError)
                   // Continua mesmo com erro no emulador
                 }
 
               } else {
                 // DESATIVANDO: fechar emulador e suspender hospedagem
-                Logger.info(`Desativando hotel: ${server.domain} (ID: ${server.id})`)
+                Logger.info(`Desativando hotel: ${server.hotel_name} (${domain}) - ID: ${server.id}`)
 
                 try {
                   // Fechar emulador
                   await this.emulatorService.stopEmulatorByServerId(server.id)
-                  Logger.info(`Emulador parado: ${server.domain}`)
+                  Logger.info(`Emulador parado: ${server.hotel_name}`)
                 } catch (emulatorError) {
-                  Logger.error(`Erro ao parar emulador ${server.domain}:`, emulatorError)
+                  Logger.error(`Erro ao parar emulador ${server.hotel_name}:`, emulatorError)
                   // Continua mesmo com erro no emulador
                 }
 
                 try {
                   // Suspender hospedagem no HestiaCP
-                  await this.hestiaService.suspendAccount(server.domain)
-                  Logger.info(`Hospedagem suspensa: ${server.domain}`)
+                  await this.hestiaService.suspendAccount(domain)
+                  Logger.info(`Hospedagem suspensa: ${domain}`)
                 } catch (hestiaError) {
-                  Logger.error(`Erro ao suspender hospedagem ${server.domain}:`, hestiaError)
+                  Logger.error(`Erro ao suspender hospedagem ${domain}:`, hestiaError)
                   // Continua mesmo com erro na hospedagem
                 }
               }
             } catch (error) {
-              Logger.error(`Erro ao processar hotel ${server.domain}:`, error)
+              Logger.error(`Erro ao processar hotel ${server.hotel_name}:`, error)
               // Continua processando outros hotéis mesmo se um falhar
             }
           }
