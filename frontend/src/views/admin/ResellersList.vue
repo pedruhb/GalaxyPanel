@@ -553,7 +553,6 @@ const formatMB = (mb: number) => {
   if (mb < 1024) return `${mb} MB`
   return `${(mb / 1024).toFixed(1)} GB`
 }
-}
 
 // Click outside handler for custom selects
 const handleClickOutside = (event: Event) => {
