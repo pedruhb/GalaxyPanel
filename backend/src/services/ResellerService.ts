@@ -560,6 +560,16 @@ export class ResellerService {
       const updateFields: string[] = []
       const updateValues: any[] = []
 
+      if (updates.username !== undefined) {
+        // Verificar se username já está em uso por outra conta
+        const usernameCheck = await this.db.query('SELECT id FROM reseller_accounts WHERE username = ? AND id != ?', [updates.username, id])
+        if (usernameCheck.length > 0) {
+          throw new Error('Nome de usuário já está em uso')
+        }
+        updateFields.push('username = ?')
+        updateValues.push(updates.username)
+      }
+
       if (updates.email !== undefined) {
         // Verificar se email já está em uso por outra conta
         const emailCheck = await this.db.query('SELECT id FROM reseller_accounts WHERE email = ? AND id != ?', [updates.email, id])

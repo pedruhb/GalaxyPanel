@@ -384,6 +384,7 @@ export interface CreateResellerAccountRequest {
     created_by?: number;
 }
 export interface UpdateResellerAccountRequest {
+    username?: string;
     email?: string;
     plan_id?: number;
     password?: string;

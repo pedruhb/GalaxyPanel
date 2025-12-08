@@ -441,6 +441,7 @@ export interface CreateResellerAccountRequest {
 }
 
 export interface UpdateResellerAccountRequest {
+  username?: string
   email?: string
   plan_id?: number
   password?: string

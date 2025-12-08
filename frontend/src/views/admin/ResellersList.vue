@@ -153,7 +153,7 @@
             <div class="modal-header">
               <h3 class="modal-title">
                 <i class="fas fa-user-plus"></i>
-                Criar Novo Revendedor
+                {{ isEditing ? 'Editar Revendedor' : 'Criar Novo Revendedor' }}
               </h3>
               <button @click="closeModal" class="btn-close">
                 <i class="fas fa-times"></i>
@@ -205,13 +205,13 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="resellerPassword" class="form-label">Senha *</label>
+                  <label for="resellerPassword" class="form-label">Senha {{ isEditing ? '(deixe vazio para manter)' : '*' }}</label>
                   <input
                     id="resellerPassword"
                     v-model="currentReseller.senha"
                     type="password"
                     class="form-input"
-                    placeholder="Digite uma senha segura"
+                    :placeholder="isEditing ? 'Digite nova senha (opcional)' : 'Digite uma senha segura'"
                     required
                   >
                 </div>
@@ -261,7 +261,7 @@
                 <button type="submit" :disabled="saving" class="btn btn-primary">
                   <i v-if="saving" class="fas fa-spinner fa-spin"></i>
                   <i v-else class="fas fa-save"></i>
-                  {{ saving ? 'Criando...' : 'Criar Revendedor' }}
+                  {{ saving ? (isEditing ? 'Atualizando...' : 'Criando...') : (isEditing ? 'Atualizar Revendedor' : 'Criar Revendedor') }}
                 </button>
               </div>
             </form>
@@ -388,6 +388,7 @@ const itemsPerPage = ref(10)
 
 // Modal state
 const showCreateModal = ref(false)
+const isEditing = ref(false)
 const saving = ref(false)
 const currentReseller = ref({
   nome: '',
@@ -468,8 +469,17 @@ const clearFilters = () => {
 }
 
 const editReseller = (reseller: Reseller) => {
-  // Implementar edição
   console.log('Editar revendedor:', reseller)
+  currentReseller.value = {
+    id: reseller.id,
+    nome: reseller.usuario, // O nome do revendedor é o usuário
+    email: reseller.email,
+    usuario: reseller.usuario,
+    senha: '', // Senha vazia para edição (não mostra senha atual)
+    plano_id: reseller.plan_id
+  }
+  isEditing.value = true
+  showCreateModal.value = true
 }
 
 // Modal functions
@@ -481,11 +491,13 @@ const openCreateModal = () => {
     senha: '',
     plano_id: ''
   }
+  isEditing.value = false
   showCreateModal.value = true
 }
 
 const closeModal = () => {
   showCreateModal.value = false
+  isEditing.value = false
 }
 
 // Custom select functions
@@ -519,42 +531,57 @@ const submitReseller = async () => {
   try {
     saving.value = true
 
-    // Validação básica
+    // Validação básica - senha só é obrigatória na criação
     if (!currentReseller.value.nome || !currentReseller.value.email ||
-        !currentReseller.value.usuario || !currentReseller.value.senha ||
-        !currentReseller.value.plano_id) {
+        !currentReseller.value.usuario || !currentReseller.value.plano_id) {
       error('Preencha todos os campos obrigatórios.')
       return
     }
 
-    // Preparar dados para envio
-    const resellerData = {
+    // Senha só é obrigatória na criação
+    if (!isEditing.value && !currentReseller.value.senha) {
+      error('A senha é obrigatória para novos revendedores.')
+      return
+    }
+
+    let resellerData: any = {
       username: currentReseller.value.usuario.trim(),
       email: currentReseller.value.email.trim(),
-      password: currentReseller.value.senha,
       plan_id: parseInt(currentReseller.value.plano_id)
     }
 
-    console.log('CREATE RESELLER - Sending data:', resellerData)
+    // Incluir senha apenas se foi fornecida (criação ou alteração)
+    if (currentReseller.value.senha) {
+      resellerData.password = currentReseller.value.senha
+    }
 
-    // Fazer chamada para a API
-    console.log('CREATE RESELLER - Making API call to:', '/admin/resellers/accounts')
-    const response = await axios.post('/admin/resellers/accounts', resellerData)
+    console.log(`${isEditing.value ? 'EDIT' : 'CREATE'} RESELLER - Sending data:`, resellerData)
 
-    console.log('CREATE RESELLER - Response status:', response.status)
-    console.log('CREATE RESELLER - Response:', response.data)
+    let response
+    if (isEditing.value) {
+      // Edição
+      console.log('EDIT RESELLER - Making API call to:', `/admin/resellers/accounts/${currentReseller.value.id}`)
+      response = await axios.put(`/admin/resellers/accounts/${currentReseller.value.id}`, resellerData)
+    } else {
+      // Criação
+      console.log('CREATE RESELLER - Making API call to:', '/admin/resellers/accounts')
+      response = await axios.post('/admin/resellers/accounts', resellerData)
+    }
+
+    console.log(`${isEditing.value ? 'EDIT' : 'CREATE'} RESELLER - Response status:`, response.status)
+    console.log(`${isEditing.value ? 'EDIT' : 'CREATE'} RESELLER - Response:`, response.data)
 
     if (response.data.success) {
       await loadResellers()
       closeModal()
-      success('Revendedor criado com sucesso!')
+      success(`Revendedor ${isEditing.value ? 'atualizado' : 'criado'} com sucesso!`)
     } else {
-      throw new Error(response.data.message || 'Erro ao criar revendedor')
+      throw new Error(response.data.message || `Erro ao ${isEditing.value ? 'atualizar' : 'criar'} revendedor`)
     }
 
   } catch (err: any) {
-    console.error('Erro ao criar revendedor:', err)
-    error(err.response?.data?.message || 'Erro ao criar revendedor.')
+    console.error(`Erro ao ${isEditing.value ? 'atualizar' : 'criar'} revendedor:`, err)
+    error(err.response?.data?.message || `Erro ao ${isEditing.value ? 'atualizar' : 'criar'} revendedor.`)
   } finally {
     saving.value = false
   }
@@ -592,20 +619,28 @@ const deleteReseller = async () => {
   try {
     deleting.value = true
 
-    // Simulação de exclusão
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    console.log('DELETE RESELLER - Starting deletion for:', resellerToDelete.value.usuario)
+    console.log('DELETE RESELLER - Making API call to:', `/admin/resellers/accounts/${resellerToDelete.value.id}`)
 
-    // Remover da lista
-    const index = resellers.value.findIndex(r => r.id === resellerToDelete.value!.id)
-    if (index !== -1) {
-      resellers.value.splice(index, 1)
+    // Fazer chamada real para a API
+    const response = await axios.delete(`/admin/resellers/accounts/${resellerToDelete.value.id}`)
+
+    console.log('DELETE RESELLER - Response status:', response.status)
+    console.log('DELETE RESELLER - Response:', response.data)
+
+    if (response.data.success) {
+      // Recarregar lista de revendedores
+      await loadResellers()
+
+      success(`Revendedor ${resellerToDelete.value.usuario} foi excluído com sucesso!`)
+      closeDeleteModal()
+    } else {
+      throw new Error(response.data.message || 'Erro ao excluir revendedor')
     }
 
-    success(`Revendedor ${resellerToDelete.value.usuario} e todos os seus hotéis foram excluídos com sucesso!`)
-    closeDeleteModal()
-
-  } catch (error) {
-    error('Erro ao excluir revendedor.')
+  } catch (err: any) {
+    console.error('Erro ao excluir revendedor:', err)
+    error(err.response?.data?.message || 'Erro ao excluir revendedor.')
   } finally {
     deleting.value = false
   }

@@ -292,7 +292,7 @@ export class ResellerController {
   async updateAccount(req: Request, res: Response): Promise<void> {
     try {
       const { id } = req.params
-      const { email, plan_id, is_active } = req.body
+      const { username, email, password, plan_id, is_active } = req.body
 
       if (!id || isNaN(parseInt(id))) {
         res.status(400).json({
@@ -305,7 +305,9 @@ export class ResellerController {
 
       const updates: UpdateResellerAccountRequest = {}
 
+      if (username !== undefined) updates.username = username?.trim()
       if (email !== undefined) updates.email = email?.trim()
+      if (password !== undefined && password) updates.password = password
       if (plan_id !== undefined) updates.plan_id = parseInt(plan_id)
       if (is_active !== undefined) updates.is_active = is_active === true
 
