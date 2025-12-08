@@ -10,6 +10,7 @@ export declare class CMSService {
     /**
      * Validate CMS input data
      */
+    private validateAllowedPlans;
     private validateCMSInput;
     /**
      * Check circuit breaker state

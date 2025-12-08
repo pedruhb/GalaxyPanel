@@ -57,6 +57,19 @@ class CMSService {
     /**
      * Validate CMS input data
      */
+    async validateAllowedPlans(planIds) {
+        if (!planIds || planIds.length === 0) {
+            return;
+        }
+        const placeholders = planIds.map(() => '?').join(',');
+        const sql = `SELECT id FROM plans WHERE id IN (${placeholders})`;
+        const existingPlans = await this.db.query(sql, planIds);
+        if (existingPlans.length !== planIds.length) {
+            const existingIds = existingPlans.map(p => p.id);
+            const invalidIds = planIds.filter(id => !existingIds.includes(id));
+            throw new CMSError(`Invalid plan IDs: ${invalidIds.join(', ')}`, CMSErrorType.VALIDATION);
+        }
+    }
     validateCMSInput(data) {
         if (data.name && !/^[a-zA-Z0-9\s\-_.]{1,100}$/.test(data.name)) {
             throw new CMSError('Invalid CMS name format', CMSErrorType.VALIDATION);
@@ -449,6 +462,10 @@ class CMSService {
             }
             // Validate input
             this.validateCMSInput(data);
+            // Validate allowed_plans if provided
+            if (data.allowed_plans && data.allowed_plans.length > 0) {
+                await this.validateAllowedPlans(data.allowed_plans);
+            }
             // Check if CMS with same name already exists
             const existing = await this.db.query('SELECT id FROM cms WHERE name = ? AND is_active = 1', [data.name]);
             if (existing.length > 0) {
@@ -516,6 +533,10 @@ class CMSService {
      */
     async update(id, data) {
         try {
+            // Validate allowed_plans if provided
+            if (data.allowed_plans && data.allowed_plans.length > 0) {
+                await this.validateAllowedPlans(data.allowed_plans);
+            }
             const updateFields = [];
             const updateValues = [];
             // Campo tipo

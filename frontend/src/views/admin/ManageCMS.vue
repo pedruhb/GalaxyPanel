@@ -52,7 +52,7 @@
             </thead>
             <tbody>
               <tr v-for="cms in cmsList" :key="cms.id">
-                <td><strong class="table-text">{{ cms.name }}</strong></td>
+                <td><strong class="table-text">{{ cms.nome }}</strong></td>
                 <td><span class="table-text">{{ cms.versao }}</span></td>
                 <td><span class="table-text">{{ cms.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
@@ -519,13 +519,33 @@ const downloadCms = async (cmsId: number) => {
   }
 }
 
-// Dados simulados de planos disponíveis
-const availablePlans = ref([
-  { id: 1, nome: 'Básico', preco: '29.90' },
-  { id: 2, nome: 'Profissional', preco: '59.90' },
-  { id: 3, nome: 'Premium', preco: '99.90' },
-  { id: 4, nome: 'Enterprise', preco: '149.90' }
-])
+// Planos disponíveis - carregados do backend
+const availablePlans = ref([])
+
+// Carregar planos disponíveis
+const loadAvailablePlans = async () => {
+  try {
+    console.log('🎯 CMS: Carregando planos disponíveis...')
+    const response = await axios.get('/admin/plans')
+
+    if (response.data.success && response.data.data) {
+      availablePlans.value = response.data.data.map((plan: any) => ({
+        id: plan.id,
+        nome: plan.name,
+        preco: plan.price || '0.00'
+      }))
+      console.log('🎯 CMS: Planos carregados:', availablePlans.value.length)
+    } else {
+      console.warn('🎯 CMS: Resposta da API sem dados')
+      availablePlans.value = []
+    }
+  } catch (error) {
+    console.error('Erro ao carregar planos:', error)
+    availablePlans.value = []
+    // Mostrar erro para o usuário
+    error('Erro ao carregar planos disponíveis.')
+  }
+}
 
 const cmsForm = reactive({
   nome: '',
@@ -867,11 +887,11 @@ const handleUploadCMS = async () => {
         // Adicionar à lista
         const newCMS: CMS = {
           id: response.data.data.id,
-          nome: response.data.data.nome_arquivo,
-          versao: response.data.data.versao,
+          nome: cmsForm.nome, // Usar o nome digitado pelo usuário
+          versao: cmsForm.versao,
           descricao: cmsForm.descricao,
-          tamanho: response.data.data.tamanho,
-          data_upload: new Date(response.data.data.data_upload),
+          tamanho: response.data.data.size || 0,
+          data_upload: new Date(),
           status: 'ativo',
           is_default: false,
           config_path: cmsForm.config_path,
@@ -948,6 +968,7 @@ const loadCms = async () => {
 
 onMounted(async () => {
   await loadCms()
+  await loadAvailablePlans()
 })
 </script>
 
