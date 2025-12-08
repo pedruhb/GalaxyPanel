@@ -178,20 +178,6 @@
             <form @submit.prevent="submitReseller" class="modal-body">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="resellerName" class="form-label">Nome do Revendedor *</label>
-                  <input
-                    id="resellerName"
-                    v-model="currentReseller.nome"
-                    type="text"
-                    class="form-input"
-                    placeholder="Ex: João Silva"
-                    required
-                  >
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
                   <label for="resellerEmail" class="form-label">Email *</label>
                   <input
                     id="resellerEmail"
@@ -206,14 +192,15 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="resellerUsername" class="form-label">Nome de Usuário *</label>
+                  <label for="resellerUsername" class="form-label">Nome de Usuário {{ isEditing ? '(não modificável)' : '*' }}</label>
                   <input
                     id="resellerUsername"
                     v-model="currentReseller.usuario"
                     type="text"
                     class="form-input"
                     placeholder="Ex: joaosilva"
-                    required
+                    readonly
+                    :class="{ 'form-input-readonly': isEditing }"
                   >
                 </div>
               </div>
@@ -413,7 +400,6 @@ const showCreateModal = ref(false)
 const isEditing = ref(false)
 const saving = ref(false)
 const currentReseller = ref({
-  nome: '',
   email: '',
   usuario: '',
   senha: '',
@@ -494,7 +480,6 @@ const editReseller = (reseller: Reseller) => {
   console.log('Editar revendedor:', reseller)
   currentReseller.value = {
     id: reseller.id,
-    nome: reseller.usuario, // O nome do revendedor é o usuário
     email: reseller.email,
     usuario: reseller.usuario,
     senha: '', // Senha vazia para edição (não mostra senha atual)
@@ -507,7 +492,6 @@ const editReseller = (reseller: Reseller) => {
 // Modal functions
 const openCreateModal = () => {
   currentReseller.value = {
-    nome: '',
     email: '',
     usuario: '',
     senha: '',
@@ -569,8 +553,7 @@ const submitReseller = async () => {
     saving.value = true
 
     // Validação básica - senha só é obrigatória na criação
-    if (!currentReseller.value.nome || !currentReseller.value.email ||
-        !currentReseller.value.usuario || !currentReseller.value.plano_id) {
+    if (!currentReseller.value.email || !currentReseller.value.usuario || !currentReseller.value.plano_id) {
       error('Preencha todos os campos obrigatórios.')
       return
     }
@@ -1693,5 +1676,12 @@ onUnmounted(() => {
 .usage-item i {
   width: 12px;
   color: rgba(168, 85, 247, 0.8);
+}
+
+/* Estilo para campos readonly */
+.form-input-readonly {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  cursor: not-allowed !important;
 }
 </style>
