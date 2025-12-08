@@ -13,6 +13,13 @@ interface UploadedFiles {
   print1?: Express.Multer.File[]
   print2?: Express.Multer.File[]
   print3?: Express.Multer.File[]
+  print4?: Express.Multer.File[]
+  print5?: Express.Multer.File[]
+  print6?: Express.Multer.File[]
+  print7?: Express.Multer.File[]
+  print8?: Express.Multer.File[]
+  print9?: Express.Multer.File[]
+  print10?: Express.Multer.File[]
 }
 
 export class CMSController {
@@ -42,11 +49,23 @@ export class CMSController {
       }
     }),
     fileFilter: (req, file, cb) => {
-      // Aceitar apenas arquivos ZIP
-      if (file.mimetype === 'application/zip' || file.mimetype === 'application/x-zip-compressed') {
-        cb(null, true)
+      // Validação baseada no campo
+      if (file.fieldname === 'file') {
+        // Arquivo principal deve ser ZIP
+        if (file.mimetype === 'application/zip' || file.mimetype === 'application/x-zip-compressed') {
+          cb(null, true)
+        } else {
+          cb(new Error('Apenas arquivos ZIP são permitidos para o arquivo principal') as any, false)
+        }
+      } else if (file.fieldname.startsWith('print')) {
+        // Screenshots devem ser imagens
+        if (file.mimetype.startsWith('image/')) {
+          cb(null, true)
+        } else {
+          cb(new Error('Apenas arquivos de imagem são permitidos para screenshots') as any, false)
+        }
       } else {
-        cb(new Error('Apenas arquivos ZIP são permitidos') as any, false)
+        cb(new Error('Campo de arquivo não reconhecido') as any, false)
       }
     },
     limits: {
@@ -195,6 +214,13 @@ export class CMSController {
         screenshot1: files?.print1?.[0]?.filename || undefined,
         screenshot2: files?.print2?.[0]?.filename || undefined,
         screenshot3: files?.print3?.[0]?.filename || undefined,
+        screenshot4: files?.print4?.[0]?.filename || undefined,
+        screenshot5: files?.print5?.[0]?.filename || undefined,
+        screenshot6: files?.print6?.[0]?.filename || undefined,
+        screenshot7: files?.print7?.[0]?.filename || undefined,
+        screenshot8: files?.print8?.[0]?.filename || undefined,
+        screenshot9: files?.print9?.[0]?.filename || undefined,
+        screenshot10: files?.print10?.[0]?.filename || undefined,
         file_path: files.file[0].filename,
         config_path,
         config_content,
@@ -283,6 +309,13 @@ export class CMSController {
         'print1': 'screenshot1',
         'print2': 'screenshot2',
         'print3': 'screenshot3',
+        'print4': 'screenshot4',
+        'print5': 'screenshot5',
+        'print6': 'screenshot6',
+        'print7': 'screenshot7',
+        'print8': 'screenshot8',
+        'print9': 'screenshot9',
+        'print10': 'screenshot10',
         'config_path': 'config_path',
         'config_content': 'config_content',
         'is_active': 'is_active',
@@ -361,7 +394,8 @@ export class CMSController {
         }
       }
 
-      // Processar screenshots
+      // Processar screenshots - sobrescrever apenas os que foram enviados
+      // Se nenhum screenshot for enviado, manter os existentes
       if (files?.print1?.[0]) {
         updateData.screenshot1 = files.print1[0].filename
       }
@@ -370,6 +404,27 @@ export class CMSController {
       }
       if (files?.print3?.[0]) {
         updateData.screenshot3 = files.print3[0].filename
+      }
+      if (files?.print4?.[0]) {
+        updateData.screenshot4 = files.print4[0].filename
+      }
+      if (files?.print5?.[0]) {
+        updateData.screenshot5 = files.print5[0].filename
+      }
+      if (files?.print6?.[0]) {
+        updateData.screenshot6 = files.print6[0].filename
+      }
+      if (files?.print7?.[0]) {
+        updateData.screenshot7 = files.print7[0].filename
+      }
+      if (files?.print8?.[0]) {
+        updateData.screenshot8 = files.print8[0].filename
+      }
+      if (files?.print9?.[0]) {
+        updateData.screenshot9 = files.print9[0].filename
+      }
+      if (files?.print10?.[0]) {
+        updateData.screenshot10 = files.print10[0].filename
       }
 
       const cms = await this.cmsService.update(cmsId, updateData)
@@ -386,14 +441,15 @@ export class CMSController {
 
       Logger.info(`CMS update successful: ${cmsId}`)
 
-      // TODO: Reativar log de auditoria após corrigir erro de argumentos
-      // const adminId = (req as any).user?.id || 1
-      // await this.logService.logAdminAction(
-      //   adminId,
-      //   'CMS_UPDATED',
-      //   `CMS "${cms.name}" foi atualizada`,
-      //   cms.id.toString()
-      // )
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_UPDATED',
+        `CMS "${cms.name}" foi atualizada`,
+        cms.id, // resourceId (serverId parameter)
+        undefined // ipAddress
+      )
 
       res.json({
         success: true,
@@ -425,14 +481,31 @@ export class CMSController {
         return
       }
 
-      // Buscar CMS antes de deletar para remover arquivo
+      // Buscar CMS antes de deletar para remover arquivos
       const cms = await this.cmsService.findById(cmsId)
-      if (cms && cms.file_path) {
-        try {
-          const filePath = path.join(process.cwd(), 'uploads', 'cms', cms.file_path)
-          await fs.unlink(filePath)
-        } catch (error) {
-          Logger.warn('Erro ao remover arquivo da CMS:', error)
+      if (cms) {
+        // Remover arquivo principal
+        if (cms.file_path) {
+          try {
+            const filePath = path.join(process.cwd(), 'uploads', 'cms', cms.file_path)
+            await fs.unlink(filePath)
+          } catch (error) {
+            Logger.warn('Erro ao remover arquivo principal da CMS:', error)
+          }
+        }
+
+        // Remover screenshots
+        const screenshotFields = ['screenshot1', 'screenshot2', 'screenshot3', 'screenshot4', 'screenshot5', 'screenshot6', 'screenshot7', 'screenshot8', 'screenshot9', 'screenshot10']
+        for (const field of screenshotFields) {
+          const screenshotPath = (cms as any)[field]
+          if (screenshotPath) {
+            try {
+              const screenshotFilePath = path.join(process.cwd(), 'uploads', 'cms', screenshotPath)
+              await fs.unlink(screenshotFilePath)
+            } catch (error) {
+              Logger.warn(`Erro ao remover screenshot ${field} da CMS:`, error)
+            }
+          }
         }
       }
 
@@ -593,7 +666,14 @@ export class CMSController {
       { name: 'file', maxCount: 1 },
       { name: 'print1', maxCount: 1 },
       { name: 'print2', maxCount: 1 },
-      { name: 'print3', maxCount: 1 }
+      { name: 'print3', maxCount: 1 },
+      { name: 'print4', maxCount: 1 },
+      { name: 'print5', maxCount: 1 },
+      { name: 'print6', maxCount: 1 },
+      { name: 'print7', maxCount: 1 },
+      { name: 'print8', maxCount: 1 },
+      { name: 'print9', maxCount: 1 },
+      { name: 'print10', maxCount: 1 }
     ])
   }
 

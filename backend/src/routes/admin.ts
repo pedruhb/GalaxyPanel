@@ -13,6 +13,7 @@ import { auditController } from '@/controllers/AuditController'
 import { PluginController } from '@/controllers/PluginController'
 import { BadgeController } from '@/controllers/BadgeController'
 import { TextController } from '@/controllers/TextController'
+import { createRateLimit, heavyOperationRateLimit } from '@/middleware/rateLimiter'
 import { EmulatorConfigController } from '@/controllers/EmulatorConfigController'
 import { MessageController } from '@/controllers/MessageController'
 import { UserApiController } from '@/controllers/UserApiController'
@@ -120,10 +121,10 @@ router.delete('/resellers/accounts/:id', authenticateToken, loadPermissions, req
 router.get('/cms', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.index.bind(cmsController))
 router.get('/cms/search', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController))
 router.get('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.show.bind(cmsController))
-router.get('/cms/:id/download', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.download'), cmsController.download.bind(cmsController))
-router.post('/cms', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController))
-router.put('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController))
-router.delete('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.delete'), cmsController.destroy.bind(cmsController))
+router.get('/cms/:id/download', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.download'), heavyOperationRateLimit, cmsController.download.bind(cmsController))
+router.post('/cms', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.create'), createRateLimit, cmsController.uploadFile(), cmsController.store.bind(cmsController))
+router.put('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), createRateLimit, cmsController.uploadFile(), cmsController.update.bind(cmsController))
+router.delete('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.delete'), heavyOperationRateLimit, cmsController.destroy.bind(cmsController))
 router.patch('/cms/:id/default', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), cmsController.setDefault.bind(cmsController))
 
 // ===== GERENCIAMENTO DE PLANOS =====

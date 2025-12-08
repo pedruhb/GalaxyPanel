@@ -48,6 +48,7 @@ const AuditController_1 = require("../controllers/AuditController");
 const PluginController_1 = require("../controllers/PluginController");
 const BadgeController_1 = require("../controllers/BadgeController");
 const TextController_1 = require("../controllers/TextController");
+const rateLimiter_1 = require("../middleware/rateLimiter");
 const EmulatorConfigController_1 = require("../controllers/EmulatorConfigController");
 const MessageController_1 = require("../controllers/MessageController");
 const UserApiController_1 = require("../controllers/UserApiController");
@@ -136,10 +137,10 @@ router.delete('/resellers/accounts/:id', auth_1.authenticateToken, auth_1.loadPe
 router.get('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.index.bind(cmsController));
 router.get('/cms/search', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController));
 router.get('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.show.bind(cmsController));
-router.get('/cms/:id/download', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.download'), cmsController.download.bind(cmsController));
-router.post('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.create'), cmsController.uploadFile(), cmsController.store.bind(cmsController));
-router.put('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.uploadFile(), cmsController.update.bind(cmsController));
-router.delete('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.delete'), cmsController.destroy.bind(cmsController));
+router.get('/cms/:id/download', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.download'), rateLimiter_1.heavyOperationRateLimit, cmsController.download.bind(cmsController));
+router.post('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.create'), rateLimiter_1.createRateLimit, cmsController.uploadFile(), cmsController.store.bind(cmsController));
+router.put('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.edit'), rateLimiter_1.createRateLimit, cmsController.uploadFile(), cmsController.update.bind(cmsController));
+router.delete('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.delete'), rateLimiter_1.heavyOperationRateLimit, cmsController.destroy.bind(cmsController));
 router.patch('/cms/:id/default', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.edit'), cmsController.setDefault.bind(cmsController));
 // ===== GERENCIAMENTO DE PLANOS =====
 router.get('/plans', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.plans.manage'), planController.index.bind(planController));

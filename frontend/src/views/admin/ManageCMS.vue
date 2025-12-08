@@ -711,13 +711,12 @@ const removeScreenshot = (index: number) => {
 
 const handleUploadCMS = async () => {
   console.log('🎯 CMS: ===== INÍCIO handleUploadCMS =====')
-  console.log('🎯 CMS: Estado atual do cmsForm:', {
+    console.log('🎯 CMS: Estado atual do cmsForm:', {
     id: cmsForm.id,
     nome: cmsForm.nome,
     versao: cmsForm.versao,
     arquivo: cmsForm.arquivo?.name,
     tipo: cmsForm.tipo,
-    plano_minimo: cmsForm.plano_minimo,
     config_path: cmsForm.config_path,
     config_content: cmsForm.config_content?.substring(0, 100) + '...',
     runComposerInstall: cmsForm.runComposerInstall,
@@ -807,10 +806,11 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar na edição')
       }
 
-      // Adicionar screenshots (apenas os novos, se houver)
-      cmsForm.screenshots.forEach((screenshot, index) => {
-        formData.append(`print${index + 1}`, screenshot)
-        console.log(`🎯 CMS: Adicionando screenshot ${index + 1} na edição:`, screenshot.name)
+      // Adicionar screenshots (até 10 screenshots)
+      cmsForm.screenshots.slice(0, 10).forEach((screenshot, index) => {
+        const fieldName = `print${index + 1}`
+        formData.append(fieldName, screenshot)
+        console.log(`🎯 CMS: Adicionando screenshot ${fieldName} na edição:`, screenshot.name)
       })
 
       // Adicionar descrição se existir
@@ -882,10 +882,11 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar')
       }
 
-      // Adicionar screenshots
-      cmsForm.screenshots.forEach((screenshot, index) => {
-        formData.append(`print${index + 1}`, screenshot)
-        console.log(`🎯 CMS: Adicionando screenshot ${index + 1}:`, screenshot.name)
+      // Adicionar screenshots (até 10 screenshots)
+      cmsForm.screenshots.slice(0, 10).forEach((screenshot, index) => {
+        const fieldName = `print${index + 1}`
+        formData.append(fieldName, screenshot)
+        console.log(`🎯 CMS: Adicionando screenshot ${fieldName}:`, screenshot.name)
       })
 
       if (cmsForm.descricao) {
@@ -1001,6 +1002,9 @@ const loadCms = async () => {
           status: cms.is_active ? 'ativo' : 'inativo',
           is_default: cms.is_default || false,
           config_path: cms.config_path,
+          config_content: cms.config_content,
+          run_composer_install: cms.run_composer_install,
+          allowed_plans: cms.allowed_plans || [],
           screenshots: cms.screenshot1 ? [cms.screenshot1, cms.screenshot2, cms.screenshot3].filter(Boolean) : []
         }
         console.log('📡 CMS: Item mapeado:', mappedCms.id, mappedCms.nome)
