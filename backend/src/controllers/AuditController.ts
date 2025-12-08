@@ -52,16 +52,16 @@ export class AuditController {
 
       const response: ApiResponse = {
         success: true,
-        data: result.entries,
-        pagination: {
-          page: result.page,
-          limit: query.limit || 50,
-          total: result.total,
-          pages: result.pages,
-          has_next: result.page < result.pages,
-          has_prev: result.page > 1
-        },
-        metadata: {
+        data: {
+          logs: result.entries,
+          pagination: {
+            page: result.page,
+            limit: query.limit || 50,
+            total: result.total,
+            pages: result.pages,
+            has_next: result.page < result.pages,
+            has_prev: result.page > 1
+          },
           stats: result.stats
         }
       }

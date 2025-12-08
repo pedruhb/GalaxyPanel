@@ -71,7 +71,7 @@
           <!-- Paginação -->
       <div class="pagination-container" v-if="totalPages > 1">
         <div class="pagination-info">
-          Mostrando {{ startIndex + 1 }} - {{ endIndex }} de {{ filteredLogs.length }} logs
+          Mostrando {{ ((currentPage - 1) * itemsPerPage) + 1 }} - {{ Math.min(currentPage * itemsPerPage, totalItems) }} de {{ totalItems }} logs
         </div>
         <div class="pagination-controls">
           <button
@@ -181,20 +181,11 @@ const filteredLogs = computed(() => {
   return result
 })
 
-const totalPages = computed(() => {
-  return Math.ceil(filteredLogs.value.length / itemsPerPage.value)
-})
+const totalPages = ref(1)
 
-const startIndex = computed(() => {
-  return (currentPage.value - 1) * itemsPerPage.value
-})
-
-const endIndex = computed(() => {
-  return Math.min(startIndex.value + itemsPerPage.value, filteredLogs.value.length)
-})
-
+// Como a paginação é feita na API, usamos diretamente os logs retornados
 const paginatedLogs = computed(() => {
-  return filteredLogs.value.slice(startIndex.value, endIndex.value)
+  return filteredLogs.value
 })
 
 const applyFilters = () => {
@@ -240,14 +231,33 @@ const loadLogs = async () => {
         data: new Date(log.created_at).toLocaleString('pt-BR'),
         ip: log.ip_address || 'N/A'
       }))
+
+      // Atualizar paginação da API
+      totalItems.value = response.data.data.pagination?.total || logs.value.length
+      currentPage.value = response.data.data.pagination?.page || 1
+      totalPages.value = response.data.data.pagination?.pages || 1
     } else {
       logs.value = []
+      totalItems.value = 0
+      currentPage.value = 1
+      totalPages.value = 1
     }
   } catch (error) {
     console.error('Erro ao carregar logs:', error)
     logs.value = []
   }
 }
+
+// Watcher para recarregar logs quando a página muda
+watch(currentPage, () => {
+  loadLogs()
+})
+
+// Watcher para recarregar logs quando itemsPerPage muda
+watch(itemsPerPage, () => {
+  currentPage.value = 1
+  loadLogs()
+})
 
 onMounted(() => {
   loadLogs()
