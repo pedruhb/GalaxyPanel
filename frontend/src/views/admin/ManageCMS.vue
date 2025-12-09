@@ -584,7 +584,7 @@ const toggleCmsStatus = async (cmsId: number) => {
 
     // Chamar API para atualizar status
     const response = await axios.put(`/cms/${cmsId}`, {
-      status: newStatus
+      is_active: newStatus === 'ativo'
     })
 
     if (response.data.success) {
@@ -806,11 +806,13 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar na edição')
       }
 
-      // Adicionar screenshots (até 10 screenshots)
-      cmsForm.screenshots.slice(0, 10).forEach((screenshot, index) => {
+      // Adicionar apenas screenshots que são novos arquivos (File objects)
+      // Filtrar apenas os arquivos que são File objects, não strings (screenshots existentes)
+      const newScreenshots = cmsForm.screenshots.filter(screenshot => screenshot instanceof File)
+      newScreenshots.slice(0, 10).forEach((screenshot, index) => {
         const fieldName = `print${index + 1}`
         formData.append(fieldName, screenshot)
-        console.log(`🎯 CMS: Adicionando screenshot ${fieldName} na edição:`, screenshot.name)
+        console.log(`🎯 CMS: Adicionando NOVO screenshot ${fieldName}:`, screenshot.name)
       })
 
       // Adicionar descrição se existir
@@ -882,8 +884,8 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar')
       }
 
-      // Adicionar screenshots (até 10 screenshots)
-      cmsForm.screenshots.slice(0, 10).forEach((screenshot, index) => {
+      // Adicionar screenshots (até 10 screenshots) - apenas File objects
+      cmsForm.screenshots.filter(screenshot => screenshot instanceof File).slice(0, 10).forEach((screenshot, index) => {
         const fieldName = `print${index + 1}`
         formData.append(fieldName, screenshot)
         console.log(`🎯 CMS: Adicionando screenshot ${fieldName}:`, screenshot.name)

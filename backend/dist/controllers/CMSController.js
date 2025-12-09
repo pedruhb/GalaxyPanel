@@ -271,8 +271,7 @@ class CMSController {
                 'is_active': 'is_active',
                 'runComposerInstall': 'run_composer_install',
                 'allowed_plans': 'allowed_plans',
-                'descricao': 'description',
-                'tipo': 'type'
+                'descricao': 'description'
             };
             const allowedFields = Object.keys(fieldMapping);
             console.log('🎯 BACKEND CMS: Campos permitidos:', allowedFields);
