@@ -5,7 +5,7 @@ export async function up(db: Database): Promise<void> {
 
   try {
     // Verificar se a coluna já existe
-    const [columns] = await db.query(`
+    const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -13,7 +13,7 @@ export async function up(db: Database): Promise<void> {
         AND COLUMN_NAME = 'description'
     `)
 
-    if (columns.length > 0) {
+    if (columns && columns.length > 0) {
       console.log('✅ Coluna description já existe na tabela cms')
       return
     }
@@ -38,7 +38,7 @@ export async function down(db: Database): Promise<void> {
 
   try {
     // Verificar se a coluna existe
-    const [columns] = await db.query(`
+    const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -46,7 +46,7 @@ export async function down(db: Database): Promise<void> {
         AND COLUMN_NAME = 'description'
     `)
 
-    if (columns.length === 0) {
+    if (!columns || columns.length === 0) {
       console.log('✅ Coluna description não existe na tabela cms')
       return
     }

@@ -6,14 +6,14 @@ async function up(db) {
     console.log('🔄 Executando migration: add_description_to_cms');
     try {
         // Verificar se a coluna já existe
-        const [columns] = await db.query(`
+        const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'cms'
         AND COLUMN_NAME = 'description'
     `);
-        if (columns.length > 0) {
+        if (columns && columns.length > 0) {
             console.log('✅ Coluna description já existe na tabela cms');
             return;
         }
@@ -34,14 +34,14 @@ async function down(db) {
     console.log('🔄 Revertendo migration: add_description_to_cms');
     try {
         // Verificar se a coluna existe
-        const [columns] = await db.query(`
+        const columns = await db.query(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'cms'
         AND COLUMN_NAME = 'description'
     `);
-        if (columns.length === 0) {
+        if (!columns || columns.length === 0) {
             console.log('✅ Coluna description não existe na tabela cms');
             return;
         }
