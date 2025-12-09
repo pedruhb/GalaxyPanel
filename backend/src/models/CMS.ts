@@ -5,6 +5,7 @@ export interface CMS {
   filename: string
   version?: string
   size?: number
+  description?: string
   screenshot1?: string
   screenshot2?: string
   screenshot3?: string
@@ -33,6 +34,7 @@ export interface CMSCreateInput {
   filename: string
   version?: string
   size?: number
+  description?: string
   is_active?: boolean
   is_default?: boolean
   screenshot1?: string
@@ -59,6 +61,7 @@ export interface CMSUpdateInput {
   filename?: string
   version?: string
   size?: number
+  description?: string
   is_active?: boolean
   is_default?: boolean
   screenshot1?: string

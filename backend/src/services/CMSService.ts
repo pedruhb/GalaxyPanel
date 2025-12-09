@@ -318,7 +318,6 @@ export class CMSService {
           screenshot1,
           screenshot2,
           screenshot3,
-          min_plan_id,
           file_path,
           config_path,
           config_content,
@@ -349,7 +348,6 @@ export class CMSService {
         screenshot1: row.screenshot1,
         screenshot2: row.screenshot2,
         screenshot3: row.screenshot3,
-        min_plan_id: row.min_plan_id,
         file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
@@ -394,15 +392,23 @@ export class CMSService {
           filename,
           version,
           size,
+          description,
           is_default,
           screenshot1,
           screenshot2,
           screenshot3,
-          min_plan_id,
+          screenshot4,
+          screenshot5,
+          screenshot6,
+          screenshot7,
+          screenshot8,
+          screenshot9,
+          screenshot10,
           file_path,
           config_path,
           config_content,
           run_composer_install,
+          allowed_plans,
           is_active,
           created_at,
           updated_at
@@ -426,7 +432,6 @@ export class CMSService {
           screenshot1: row.screenshot1,
           screenshot2: row.screenshot2,
           screenshot3: row.screenshot3,
-          min_plan_id: row.min_plan_id,
           file_path: row.file_path,
           config_path: row.config_path,
           config_content: row.config_content,
@@ -481,16 +486,24 @@ export class CMSService {
           filename,
           version,
           size,
+          description,
           data_upload,
           status,
           is_default,
           screenshot1,
           screenshot2,
           screenshot3,
-          min_plan_id,
+          screenshot4,
+          screenshot5,
+          screenshot6,
+          screenshot7,
+          screenshot8,
+          screenshot9,
+          screenshot10,
           file_path,
           config_path,
           config_content,
+          run_composer_install,
           allowed_plans,
           is_active,
           created_at,
@@ -513,11 +526,19 @@ export class CMSService {
         type: row.type,
         version: row.version || '1.0',
         size: row.size || 0,
+        description: row.description || '',
         is_active: Boolean(row.is_active),
+        is_default: Boolean(row.is_default),
         screenshot1: row.screenshot1,
         screenshot2: row.screenshot2,
         screenshot3: row.screenshot3,
-        min_plan_id: row.min_plan_id,
+        screenshot4: row.screenshot4,
+        screenshot5: row.screenshot5,
+        screenshot6: row.screenshot6,
+        screenshot7: row.screenshot7,
+        screenshot8: row.screenshot8,
+        screenshot9: row.screenshot9,
+        screenshot10: row.screenshot10,
         file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
@@ -571,9 +592,10 @@ export class CMSService {
       }
 
       const sql = `
-        INSERT INTO cms (type, name, filename, version, size, is_active, screenshot1, screenshot2, screenshot3,
-                        min_plan_id, file_path, config_path, config_content, run_composer_install, allowed_plans, is_default, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+        INSERT INTO cms (type, name, filename, version, size, description, is_active, screenshot1, screenshot2, screenshot3,
+                        screenshot4, screenshot5, screenshot6, screenshot7, screenshot8, screenshot9, screenshot10,
+                        file_path, config_path, config_content, run_composer_install, allowed_plans, is_default, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `
 
       const result = await this.db.query(sql, [
@@ -582,11 +604,18 @@ export class CMSService {
         data.filename,
         data.version || '1.0',
         data.size || 0,
+        data.description || '',
         data.is_active ? 1 : 0,
         data.screenshot1 || null,
         data.screenshot2 || null,
         data.screenshot3 || null,
-        data.min_plan_id,
+        data.screenshot4 || null,
+        data.screenshot5 || null,
+        data.screenshot6 || null,
+        data.screenshot7 || null,
+        data.screenshot8 || null,
+        data.screenshot9 || null,
+        data.screenshot10 || null,
         data.file_path,
         data.config_path,
         data.config_content,
@@ -660,6 +689,10 @@ export class CMSService {
       if (data.size !== undefined) {
         updateFields.push('size = ?')
         updateValues.push(data.size)
+      }
+      if (data.description !== undefined) {
+        updateFields.push('description = ?')
+        updateValues.push(data.description)
       }
       if (data.screenshot1 !== undefined) {
         updateFields.push('screenshot1 = ?')
@@ -826,7 +859,6 @@ export class CMSService {
         screenshot1: row.screenshot1,
         screenshot2: row.screenshot2,
         screenshot3: row.screenshot3,
-        min_plan_id: row.min_plan_id,
         file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,

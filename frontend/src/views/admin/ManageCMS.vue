@@ -997,6 +997,7 @@ const loadCms = async () => {
           id: cms.id,
           nome: cms.filename || cms.name,
           versao: cms.version,
+          descricao: cms.description || '',
           tamanho: cms.size,
           data_upload: new Date(cms.upload_date || cms.created_at),
           status: cms.is_active ? 'ativo' : 'inativo',
@@ -1005,7 +1006,12 @@ const loadCms = async () => {
           config_content: cms.config_content,
           run_composer_install: cms.run_composer_install,
           allowed_plans: cms.allowed_plans || [],
-          screenshots: cms.screenshot1 ? [cms.screenshot1, cms.screenshot2, cms.screenshot3].filter(Boolean) : []
+          screenshots: [
+            cms.screenshot1, cms.screenshot2, cms.screenshot3,
+            cms.screenshot4, cms.screenshot5, cms.screenshot6,
+            cms.screenshot7, cms.screenshot8, cms.screenshot9,
+            cms.screenshot10
+          ].filter(Boolean)
         }
         console.log('📡 CMS: Item mapeado:', mappedCms.id, mappedCms.nome)
         return mappedCms

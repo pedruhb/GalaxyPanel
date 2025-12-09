@@ -176,6 +176,7 @@ class CMSController {
                 filename: nome_arquivo,
                 version: versao || undefined,
                 size: files.file[0].size,
+                description: descricao || undefined,
                 is_active: true,
                 screenshot1: files?.print1?.[0]?.filename || undefined,
                 screenshot2: files?.print2?.[0]?.filename || undefined,
@@ -199,7 +200,6 @@ class CMSController {
                 filename: cmsData.filename,
                 version: cmsData.version,
                 size: cmsData.size,
-                min_plan_id: cmsData.min_plan_id,
                 file_path: cmsData.file_path,
                 run_composer_install: cmsData.run_composer_install,
                 allowed_plans: cmsData.allowed_plans
@@ -270,7 +270,9 @@ class CMSController {
                 'config_content': 'config_content',
                 'is_active': 'is_active',
                 'runComposerInstall': 'run_composer_install',
-                'allowed_plans': 'allowed_plans'
+                'allowed_plans': 'allowed_plans',
+                'descricao': 'description',
+                'tipo': 'type'
             };
             const allowedFields = Object.keys(fieldMapping);
             console.log('🎯 BACKEND CMS: Campos permitidos:', allowedFields);
