@@ -58,7 +58,7 @@
                     <i
                       v-if="!cms.file_exists"
                       class="fas fa-exclamation-triangle file-missing-icon"
-                      :title="'Arquivo não encontrado no servidor'"
+                      data-tooltip="Arquivo ZIP não encontrado no servidor"
                     ></i>
                   </div>
                 </td>
@@ -1022,6 +1022,7 @@ const loadCms = async () => {
           config_content: cms.config_content,
           run_composer_install: cms.run_composer_install,
           allowed_plans: cms.allowed_plans || [],
+          file_exists: cms.file_exists !== false, // Garante que seja boolean
           screenshots: [
             cms.screenshot1, cms.screenshot2, cms.screenshot3,
             cms.screenshot4, cms.screenshot5, cms.screenshot6,

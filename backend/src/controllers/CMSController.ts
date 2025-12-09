@@ -302,7 +302,6 @@ export class CMSController {
       // Mapear campos do frontend (português) para backend (inglês)
       const fieldMapping: { [key: string]: string } = {
         'nome': 'name',
-        'nome_arquivo': 'filename',
         'versao': 'version',
         'tamanho': 'size',
         'status': 'is_active',
@@ -644,7 +643,8 @@ export class CMSController {
       )
 
       // Enviar arquivo para download
-      res.download(filePath, cms.filename, (err) => {
+      const downloadName = cms.filename || `${cms.name}.zip`
+      res.download(filePath, downloadName, (err) => {
         if (err) {
           Logger.error('Erro ao fazer download do arquivo CMS:', err)
           // Não enviar resposta aqui pois headers já foram enviados

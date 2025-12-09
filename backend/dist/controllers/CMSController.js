@@ -252,7 +252,6 @@ class CMSController {
             // Mapear campos do frontend (português) para backend (inglês)
             const fieldMapping = {
                 'nome': 'name',
-                'nome_arquivo': 'filename',
                 'versao': 'version',
                 'tamanho': 'size',
                 'status': 'is_active',
@@ -544,7 +543,8 @@ class CMSController {
             // Registrar log de auditoria
             await this.logService.logAdminAction(req.user?.id || 1, 'CMS_DOWNLOADED', `CMS "${cms.name}" foi baixada`, cmsId, 'low');
             // Enviar arquivo para download
-            res.download(filePath, cms.filename, (err) => {
+            const downloadName = cms.filename || `${cms.name}.zip`;
+            res.download(filePath, downloadName, (err) => {
                 if (err) {
                     logger_1.Logger.error('Erro ao fazer download do arquivo CMS:', err);
                     // Não enviar resposta aqui pois headers já foram enviados
