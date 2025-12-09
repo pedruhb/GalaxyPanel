@@ -427,6 +427,7 @@ export class CMSService {
           type: row.type,
           version: row.version || '1.0',
           size: row.size || 0,
+          description: row.description || '',
           is_active: Boolean(row.is_active),
           is_default: Boolean(row.is_default),
           screenshot1: row.screenshot1,

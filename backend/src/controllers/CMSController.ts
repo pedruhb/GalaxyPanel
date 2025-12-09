@@ -379,9 +379,10 @@ export class CMSController {
 
       console.log('🎯 BACKEND CMS: updateData final:', updateData)
 
-      // Se um novo arquivo foi enviado, atualizar o file_path
+      // Se um novo arquivo foi enviado, atualizar o file_path e size
       if (files?.file?.[0]) {
         updateData.file_path = files.file[0].filename
+        updateData.size = files.file[0].size
 
         // Remover arquivo antigo se existir
         const oldCms = await this.cmsService.findById(cmsId)

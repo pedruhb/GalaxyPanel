@@ -52,7 +52,16 @@
             </thead>
             <tbody>
               <tr v-for="cms in cmsList" :key="cms.id">
-                <td><strong class="table-text">{{ cms.nome }}</strong></td>
+                <td>
+                  <div class="cms-name-cell">
+                    <strong class="table-text">{{ cms.nome }}</strong>
+                    <i
+                      v-if="!cms.file_exists"
+                      class="fas fa-exclamation-triangle file-missing-icon"
+                      :title="'Arquivo não encontrado no servidor'"
+                    ></i>
+                  </div>
+                </td>
                 <td><span class="table-text">{{ cms.versao }}</span></td>
                 <td><span class="table-text">{{ cms.tamanho }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
@@ -210,7 +219,6 @@
                     @change="handleFileSelect"
                     accept=".zip"
                     style="display: none"
-                    :required="!cmsForm.id"
                   >
                 </div>
               </div>
@@ -559,10 +567,16 @@ const formatDate = (timestamp: number) => {
 }
 
 const formatFileSize = (bytes: number) => {
-  if (bytes === 0) return '0 Bytes'
+  if (!bytes || bytes === 0) return '0 Bytes'
+  if (bytes < 0) return 'Tamanho inválido'
+
   const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  // Previne índice fora do array
+  if (i >= sizes.length) return '>1TB'
+
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
@@ -1001,7 +1015,7 @@ const loadCms = async () => {
           versao: cms.version,
           descricao: cms.description || '',
           tamanho: cms.size,
-          data_upload: new Date(cms.upload_date || cms.created_at),
+          data_upload: new Date(cms.upload_date || cms.created_at).getTime(),
           status: cms.is_active ? 'ativo' : 'inativo',
           is_default: cms.is_default || false,
           config_path: cms.config_path,
@@ -2133,5 +2147,24 @@ onMounted(async () => {
   line-height: 1.4;
   margin-top: 4px;
   display: block;
+}
+
+/* Indicador de arquivo faltante */
+.cms-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-missing-icon {
+  color: #ef4444;
+  font-size: 14px;
+  animation: pulse 2s infinite;
+  cursor: help;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 </style>

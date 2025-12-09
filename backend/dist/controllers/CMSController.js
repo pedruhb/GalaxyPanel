@@ -322,9 +322,10 @@ class CMSController {
                 }
             });
             console.log('🎯 BACKEND CMS: updateData final:', updateData);
-            // Se um novo arquivo foi enviado, atualizar o file_path
+            // Se um novo arquivo foi enviado, atualizar o file_path e size
             if (files?.file?.[0]) {
                 updateData.file_path = files.file[0].filename;
+                updateData.size = files.file[0].size;
                 // Remover arquivo antigo se existir
                 const oldCms = await this.cmsService.findById(cmsId);
                 if (oldCms && oldCms.file_path) {
@@ -529,7 +530,7 @@ class CMSController {
                 return;
             }
             // Verificar se o arquivo existe
-            const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.filename);
+            const filePath = path_1.default.join(process.cwd(), 'uploads', 'cms', cms.file_path);
             try {
                 await promises_1.default.access(filePath);
             }
