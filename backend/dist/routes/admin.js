@@ -135,7 +135,6 @@ router.put('/resellers/accounts/:id', auth_1.authenticateToken, auth_1.loadPermi
 router.delete('/resellers/accounts/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, resellerController.deleteAccount.bind(resellerController));
 // ===== GERENCIAMENTO DE CMS =====
 router.get('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.index.bind(cmsController));
-router.get('/cms/search', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController));
 router.get('/cms/:id', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.view'), cmsController.show.bind(cmsController));
 router.get('/cms/:id/download', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.download'), rateLimiter_1.heavyOperationRateLimit, cmsController.download.bind(cmsController));
 router.post('/cms', auth_1.authenticateToken, auth_1.loadPermissions, auth_1.requireAdminSession, (0, auth_1.requirePermission)('admin.cms.create'), rateLimiter_1.createRateLimit, cmsController.uploadFile(), cmsController.store.bind(cmsController));

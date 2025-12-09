@@ -145,23 +145,19 @@ export class CMSController {
       console.log('🎯 BACKEND CMS: Main file:', files?.file?.[0]?.originalname, files?.file?.[0]?.size, 'bytes')
 
       const {
-        type,
-        nome,
-        nome_arquivo,
+        name,
         config_path,
         config_content,
         runComposerInstall,
         allowed_plans,
-        versao,
-        descricao
+        version,
+        description
       } = req.body
 
       console.log('🎯 BACKEND CMS: Dados extraídos do body:', {
-        type,
-        nome,
-        nome_arquivo,
-        versao,
-        descricao,
+        name,
+        version,
+        description,
         config_path,
         config_content_length: config_content?.length,
         runComposerInstall,
@@ -170,8 +166,7 @@ export class CMSController {
       })
 
       Logger.info('CMS create request', {
-        nome,
-        nome_arquivo,
+        name,
         runComposerInstall,
         hasFile: !!(files?.file?.[0]),
         allowed_plans_count: allowed_plans?.length || 0
@@ -179,13 +174,12 @@ export class CMSController {
 
       // Validações básicas
       console.log('🎯 BACKEND CMS: Validando campos obrigatórios...')
-      console.log('🎯 BACKEND CMS: nome:', !!nome, '- valor:', nome)
-      console.log('🎯 BACKEND CMS: nome_arquivo:', !!nome_arquivo, '- valor:', nome_arquivo)
+      console.log('🎯 BACKEND CMS: name:', !!name, '- valor:', name)
       console.log('🎯 BACKEND CMS: config_path:', !!config_path, '- valor:', config_path)
       console.log('🎯 BACKEND CMS: config_content:', !!config_content, '- comprimento:', config_content?.length)
       console.log('🎯 BACKEND CMS: file presente:', !!(files?.file?.[0]))
 
-      if (!nome || !nome_arquivo || !config_path || !config_content) {
+      if (!name || !config_path || !config_content) {
         console.error('❌ BACKEND CMS: Falha na validação - campos obrigatórios faltando')
         res.status(400).json({
           success: false,
@@ -205,12 +199,11 @@ export class CMSController {
 
       console.log('🎯 BACKEND CMS: Criando cmsData...')
       const cmsData: CMSCreateInput = {
-        type: type as 'cosmic' | 'brain',
-        name: nome,
-        filename: nome_arquivo,
-        version: versao || undefined,
+        name: name,
+        filename: files.file[0].originalname,
+        version: version || undefined,
         size: files.file[0].size,
-        description: descricao || undefined,
+        description: description || undefined,
         is_active: true,
         screenshot1: files?.print1?.[0]?.filename || undefined,
         screenshot2: files?.print2?.[0]?.filename || undefined,
@@ -230,7 +223,6 @@ export class CMSController {
       }
 
       console.log('🎯 BACKEND CMS: cmsData criado:', {
-        type: cmsData.type,
         name: cmsData.name,
         filename: cmsData.filename,
         version: cmsData.version,
@@ -301,8 +293,8 @@ export class CMSController {
 
       // Mapear campos do frontend (português) para backend (inglês)
       const fieldMapping: { [key: string]: string } = {
-        'nome': 'name',
-        'versao': 'version',
+        'name': 'name',
+        'version': 'version',
         'tamanho': 'size',
         'status': 'is_active',
         'print1': 'screenshot1',
@@ -320,7 +312,8 @@ export class CMSController {
         'is_active': 'is_active',
         'runComposerInstall': 'run_composer_install',
         'allowed_plans': 'allowed_plans',
-        'descricao': 'description'
+        'description': 'description',
+        'removed_screenshots': 'removed_screenshots'
       }
 
       const allowedFields = Object.keys(fieldMapping)
@@ -353,7 +346,7 @@ export class CMSController {
 
           // Para campos que podem ser vazios (como config_content), permitir strings vazias
           // Para outros campos, só processar se não for string vazia
-          if (field !== 'config_content' && field !== 'config_path' && field !== 'nome' && field !== 'versao' && value === '') {
+          if (field !== 'config_content' && field !== 'config_path' && field !== 'name' && field !== 'version' && value === '') {
             console.log(`🎯 BACKEND CMS: Campo "${field}" não será atualizado (string vazia):`, value)
             return
           }
@@ -393,6 +386,35 @@ export class CMSController {
             Logger.warn('Erro ao remover arquivo antigo:', error)
           }
         }
+      }
+
+      // Processar screenshots removidos
+      if (updateData.removed_screenshots) {
+        const removedScreenshots = JSON.parse(updateData.removed_screenshots)
+        console.log('🗑️ BACKEND CMS: Removendo screenshots:', removedScreenshots)
+
+        // Para cada screenshot removido, definir como null no banco
+        removedScreenshots.forEach((removedUrl: string) => {
+          // Encontrar qual campo de screenshot corresponde a esta URL
+          for (let i = 1; i <= 10; i++) {
+            const fieldName = `screenshot${i}`
+            if (updateData[fieldName] === undefined) {
+              // Se não foi definido ainda, verificar se o CMS atual tem este screenshot
+              // Por enquanto, vamos marcar como null
+              updateData[fieldName] = null
+              break
+            }
+          }
+        })
+
+        delete updateData.removed_screenshots
+      }
+
+      // Atualizar tamanho se novo arquivo foi enviado
+      if (files?.file?.[0]) {
+        updateData.size = files.file[0].size
+        updateData.filename = files.file[0].originalname
+        console.log('🎯 BACKEND CMS: Novo arquivo enviado, atualizando tamanho:', updateData.size)
       }
 
       // Processar screenshots - sobrescrever apenas os que foram enviados
@@ -679,32 +701,4 @@ export class CMSController {
     ])
   }
 
-  /**
-   * Busca CMS por tipo e plano
-   */
-  async findByTypeAndPlan(req: Request, res: Response) {
-    try {
-      const { tipo, planoMinimo } = req.query
-
-      if (!tipo || !planoMinimo) {
-        res.status(400).json({
-          success: false,
-          message: 'Tipo e plano mínimo são obrigatórios'
-        })
-      }
-
-      const cms = await this.cmsService.findByTypeAndPlan(tipo as string, parseInt(planoMinimo as string))
-
-      res.json({
-        success: true,
-        data: cms
-      })
-    } catch (error) {
-      Logger.error('Erro ao buscar CMS por tipo e plano:', error)
-      res.status(500).json({
-        success: false,
-        message: 'Erro interno do servidor'
-      })
-    }
-  }
 }

@@ -245,7 +245,6 @@ class CMSService {
             const sql = `
         SELECT
           id,
-          type,
           name,
           filename,
           version,
@@ -274,7 +273,6 @@ class CMSService {
                 id: row.id,
                 name: row.name,
                 filename: row.filename,
-                type: row.type,
                 version: row.version || '1.0',
                 size: row.size || 0,
                 is_active: Boolean(row.is_active),
@@ -317,7 +315,6 @@ class CMSService {
             const sql = `
         SELECT
           id,
-          type,
           name,
           filename,
           version,
@@ -352,7 +349,6 @@ class CMSService {
                     id: row.id,
                     name: row.name,
                     filename: row.filename,
-                    type: row.type,
                     version: row.version || '1.0',
                     size: row.size || 0,
                     description: row.description || '',
@@ -361,6 +357,25 @@ class CMSService {
                     screenshot1: row.screenshot1,
                     screenshot2: row.screenshot2,
                     screenshot3: row.screenshot3,
+                    screenshot4: row.screenshot4,
+                    screenshot5: row.screenshot5,
+                    screenshot6: row.screenshot6,
+                    screenshot7: row.screenshot7,
+                    screenshot8: row.screenshot8,
+                    screenshot9: row.screenshot9,
+                    screenshot10: row.screenshot10,
+                    screenshots: [
+                        row.screenshot1,
+                        row.screenshot2,
+                        row.screenshot3,
+                        row.screenshot4,
+                        row.screenshot5,
+                        row.screenshot6,
+                        row.screenshot7,
+                        row.screenshot8,
+                        row.screenshot9,
+                        row.screenshot10
+                    ].filter(s => s), // Filtrar apenas os que existem
                     file_path: row.file_path,
                     config_path: row.config_path,
                     config_content: row.config_content,
@@ -402,8 +417,7 @@ class CMSService {
             const sql = `
         SELECT
           id,
-          type,
-          name as nome,
+          name,
           filename,
           version,
           size,
@@ -441,7 +455,6 @@ class CMSService {
                 id: row.id,
                 name: row.name,
                 filename: row.filename,
-                type: row.type,
                 version: row.version || '1.0',
                 size: row.size || 0,
                 description: row.description || '',
@@ -457,6 +470,18 @@ class CMSService {
                 screenshot8: row.screenshot8,
                 screenshot9: row.screenshot9,
                 screenshot10: row.screenshot10,
+                screenshots: [
+                    row.screenshot1,
+                    row.screenshot2,
+                    row.screenshot3,
+                    row.screenshot4,
+                    row.screenshot5,
+                    row.screenshot6,
+                    row.screenshot7,
+                    row.screenshot8,
+                    row.screenshot9,
+                    row.screenshot10
+                ].filter(s => s), // Filtrar apenas os que existem
                 file_path: row.file_path,
                 config_path: row.config_path,
                 config_content: row.config_content,
@@ -505,13 +530,12 @@ class CMSService {
                 }
             }
             const sql = `
-        INSERT INTO cms (type, name, filename, version, size, description, is_active, screenshot1, screenshot2, screenshot3,
+        INSERT INTO cms (name, filename, version, size, description, is_active, screenshot1, screenshot2, screenshot3,
                         screenshot4, screenshot5, screenshot6, screenshot7, screenshot8, screenshot9, screenshot10,
                         file_path, config_path, config_content, run_composer_install, allowed_plans, is_default, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `;
             const result = await this.db.query(sql, [
-                data.type,
                 data.name,
                 data.filename,
                 data.version || '1.0',
@@ -569,11 +593,6 @@ class CMSService {
             }
             const updateFields = [];
             const updateValues = [];
-            // Campo tipo
-            if (data.type !== undefined) {
-                updateFields.push('type = ?');
-                updateValues.push(data.type);
-            }
             if (data.name !== undefined) {
                 updateFields.push('name = ?');
                 updateValues.push(data.name);
@@ -605,10 +624,6 @@ class CMSService {
             if (data.screenshot3 !== undefined) {
                 updateFields.push('screenshot3 = ?');
                 updateValues.push(data.screenshot3);
-            }
-            if (data.min_plan_id !== undefined) {
-                updateFields.push('min_plan_id = ?');
-                updateValues.push(data.min_plan_id);
             }
             if (data.file_path !== undefined) {
                 updateFields.push('file_path = ?');
@@ -703,65 +718,6 @@ class CMSService {
         }
         catch (error) {
             return false;
-        }
-    }
-    /**
-     * Busca CMS por tipo e plano mínimo com cache
-     */
-    async findByTypeAndPlan(type, minPlanId) {
-        const startTime = Date.now();
-        const cacheKey = `cms:type:${type}:plan:${minPlanId}`;
-        let success = false;
-        try {
-            // Check circuit breaker
-            if (!this.checkCircuitBreaker()) {
-                throw new CMSError('Circuit breaker is open', CMSErrorType.PROCESSING);
-            }
-            // Check cache
-            const cached = this.getCache(cacheKey);
-            if (cached) {
-                logger_1.default.debug(`CMS cache hit for type:${type} plan:${minPlanId}`);
-                this.updateMetrics(startTime, true);
-                return cached;
-            }
-            const sql = `
-        SELECT id, type, name, filename, version, size, screenshot1, screenshot2, screenshot3, min_plan_id,
-               file_path, config_path, config_content, run_composer_install, is_active, created_at, updated_at
-        FROM cms
-        WHERE type = ? AND min_plan_id <= ? AND is_active = 1
-        ORDER BY nome ASC
-      `;
-            const rows = await this.db.query(sql, [type, minPlanId]);
-            const cmsList = rows.map(row => ({
-                id: row.id,
-                name: row.name,
-                filename: row.filename,
-                type: row.type,
-                version: row.version || '1.0',
-                size: row.size || 0,
-                is_active: Boolean(row.is_active),
-                screenshot1: row.screenshot1,
-                screenshot2: row.screenshot2,
-                screenshot3: row.screenshot3,
-                file_path: row.file_path,
-                config_path: row.config_path,
-                config_content: row.config_content,
-                run_composer_install: Boolean(row.run_composer_install),
-                created_at: new Date(row.created_at),
-                updated_at: new Date(row.updated_at)
-            }));
-            // Cache result
-            this.setCache(cacheKey, cmsList);
-            success = true;
-            logger_1.default.info(`CMS findByTypeAndPlan completed: ${cmsList.length} items for ${type}/${minPlanId}`);
-            return cmsList;
-        }
-        catch (error) {
-            logger_1.default.error('Erro ao buscar CMS por tipo e plano:', error);
-            throw new CMSError(`Failed to fetch CMS by type/plan: ${error.message}`, error.code === 'ER_NO_SUCH_TABLE' ? CMSErrorType.DATABASE : CMSErrorType.PROCESSING, error.code, error);
-        }
-        finally {
-            this.updateMetrics(startTime, success);
         }
     }
     /**

@@ -154,7 +154,7 @@
                 <input
                   type="text"
                   class="form-input"
-                  v-model="cmsForm.nome"
+                  v-model="cmsForm.name"
                   placeholder="Ex: Cosmic CMS"
                 >
               </div>
@@ -166,7 +166,7 @@
                 <input
                   type="text"
                   class="form-input"
-                  v-model="cmsForm.versao"
+                  v-model="cmsForm.version"
                   placeholder="Ex: 2.0.1"
                 >
               </div>
@@ -177,7 +177,7 @@
                 </label>
                 <textarea
                   class="form-input"
-                  v-model="cmsForm.descricao"
+                  v-model="cmsForm.description"
                   rows="3"
                   placeholder="Descrição da CMS..."
                 ></textarea>
@@ -198,7 +198,7 @@
                 >
                   <div class="file-upload-content">
                     <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
-                    <div v-if="!cmsForm.arquivo">
+                    <div v-if="!cmsForm.file">
                       <p class="file-upload-text">
                         <strong>Clique aqui</strong> ou arraste um arquivo ZIP
                       </p>
@@ -206,8 +206,8 @@
                     </div>
                     <div v-else class="file-upload-success">
                       <i class="fas fa-check-circle"></i>
-                      <p><strong>{{ cmsForm.arquivo.name }}</strong></p>
-                      <p class="file-size">{{ formatFileSize(cmsForm.arquivo.size) }}</p>
+                      <p><strong>{{ cmsForm.file.name }}</strong></p>
+                      <p class="file-size">{{ formatFileSize(cmsForm.file.size) }}</p>
                       <button type="button" class="file-remove" @click.stop="removeFile">
                         <i class="fas fa-times"></i>
                       </button>
@@ -282,10 +282,17 @@
                 <div class="screenshots-upload">
                   <div
                     v-for="(screenshot, index) in cmsForm.screenshots"
-                    :key="index"
+                    :key="`screenshot-${index}`"
                     class="screenshot-preview"
+                    :class="{ 'screenshot-existing': screenshot.isExisting }"
                   >
-                    <img :src="createObjectURL(screenshot)" alt="Screenshot">
+                    <img
+                      :src="screenshot.isExisting ? screenshot.url : createObjectURL(screenshot)"
+                      :alt="screenshot.isExisting ? 'Screenshot existente' : 'Novo screenshot'"
+                    >
+                    <div class="screenshot-info" v-if="screenshot.isExisting">
+                      <small>Existente</small>
+                    </div>
                     <button type="button" class="screenshot-remove" @click="removeScreenshot(index)">
                       <i class="fas fa-times"></i>
                     </button>
@@ -366,8 +373,11 @@ const fileInput = ref<HTMLInputElement>()
 const screenshotInput = ref<HTMLInputElement>()
 
 // Helper para criar URL de objeto
-const createObjectURL = (file: File) => {
-  return URL.createObjectURL(file)
+const createObjectURL = (file: any) => {
+  if (file instanceof File) {
+    return URL.createObjectURL(file)
+  }
+  return file.url || '' // Para screenshots existentes
 }
 
 interface CMS {
@@ -471,21 +481,49 @@ const executeDeleteCms = async () => {
 const editCms = (cms: any) => {
   console.log('🔧 CMS: Iniciando edição de CMS:', cms.id, cms.nome)
   // Preencher formulário com dados da CMS
-  cmsForm.nome = cms.nome
-  cmsForm.versao = cms.versao || ''
-  cmsForm.descricao = cms.descricao || ''
+  cmsForm.name = cms.name
+  cmsForm.version = cms.version || ''
+  cmsForm.description = cms.description || ''
   cmsForm.config_path = cms.config_path || ''
   cmsForm.config_content = cms.config_content || ''
   cmsForm.runComposerInstall = cms.run_composer_install || false
   cmsForm.allowed_plans = cms.allowed_plans || []
+
+  // Carregar screenshots existentes
+  cmsForm.screenshots = []
+  if (cms.screenshots && cms.screenshots.length > 0) {
+    cms.screenshots.forEach((screenshotUrl: string, index: number) => {
+      if (screenshotUrl) {
+        cmsForm.screenshots.push({
+          url: screenshotUrl,
+          filename: `screenshot${index + 1}`,
+          isExisting: true,
+          index: index
+        })
+      }
+    })
+  } else {
+    // Fallback para campos individuais se array não existir
+    for (let i = 1; i <= 10; i++) {
+      const screenshotUrl = cms[`screenshot${i}`]
+      if (screenshotUrl) {
+        cmsForm.screenshots.push({
+          url: screenshotUrl,
+          filename: `screenshot${i}`,
+          isExisting: true,
+          index: i - 1
+        })
+      }
+    }
+  }
 
   // Armazenar ID para edição
   cmsForm.id = cms.id
 
   console.log('🔧 CMS: Formulário preenchido para edição:', {
     id: cmsForm.id,
-    nome: cmsForm.nome,
-    versao: cmsForm.versao,
+    nome: cmsForm.name,
+    versao: cmsForm.version,
     allowed_plans: cmsForm.allowed_plans
   })
 
@@ -551,13 +589,13 @@ const loadAvailablePlans = async () => {
 }
 
 const cmsForm = reactive({
-  nome: '',
-  versao: '',
-  descricao: '',
-  arquivo: null as File | null,
+  name: '',
+  version: '',
+  description: '',
+  file: null as File | null,
   config_path: '',
   config_content: '',
-  screenshots: [] as File[],
+  screenshots: [] as any[], // Pode ser File (novo) ou { url, filename, isExisting } (existente)
   allowed_plans: [] as number[],
   runComposerInstall: false
 })
@@ -597,7 +635,7 @@ const toggleCmsStatus = async (cmsId: number) => {
     const newStatus = cms.status === 'ativo' ? 'inativo' : 'ativo'
 
     // Chamar API para atualizar status
-    const response = await axios.put(`/cms/${cmsId}`, {
+    const response = await axios.put(`/admin/cms/${cmsId}`, {
       is_active: newStatus === 'ativo'
     })
 
@@ -657,10 +695,10 @@ const closeUploadModal = () => {
   isDragOver.value = false
   // Reset form
   cmsForm.id = undefined
-  cmsForm.nome = ''
-  cmsForm.versao = ''
-  cmsForm.descricao = ''
-  cmsForm.arquivo = null
+  cmsForm.name = ''
+  cmsForm.version = ''
+  cmsForm.description = ''
+  cmsForm.file = null
   cmsForm.config_path = ''
   cmsForm.config_content = ''
   cmsForm.screenshots = []
@@ -682,7 +720,7 @@ const handleDrop = (event: DragEvent) => {
   if (files && files.length > 0) {
     const file = files[0]
     if (file.type === 'application/zip' || file.name.endsWith('.zip')) {
-      cmsForm.arquivo = file
+      cmsForm.file = file
     } else {
       showModal('Atenção', 'Apenas arquivos ZIP são aceitos.', 'warning')
     }
@@ -694,12 +732,12 @@ const handleFileSelect = (event: Event) => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
   if (file) {
-    cmsForm.arquivo = file
+    cmsForm.file = file
   }
 }
 
 const removeFile = () => {
-  cmsForm.arquivo = null
+  cmsForm.file = null
 }
 
 // Plan selection
@@ -720,17 +758,27 @@ const handleScreenshotsSelect = (event: Event) => {
 }
 
 const removeScreenshot = (index: number) => {
-  cmsForm.screenshots.splice(index, 1)
+  const screenshot = cmsForm.screenshots[index]
+  if (screenshot.isExisting) {
+    // Para screenshots existentes, confirmar remoção
+    if (confirm('Tem certeza que deseja remover este screenshot existente? Esta ação não pode ser desfeita.')) {
+      cmsForm.screenshots.splice(index, 1)
+      console.log('🗑️ CMS: Screenshot existente removido:', screenshot.filename)
+    }
+  } else {
+    // Para screenshots novos, apenas remover
+    cmsForm.screenshots.splice(index, 1)
+    console.log('🗑️ CMS: Screenshot novo removido')
+  }
 }
 
 const handleUploadCMS = async () => {
   console.log('🎯 CMS: ===== INÍCIO handleUploadCMS =====')
     console.log('🎯 CMS: Estado atual do cmsForm:', {
     id: cmsForm.id,
-    nome: cmsForm.nome,
-    versao: cmsForm.versao,
-    arquivo: cmsForm.arquivo?.name,
-    tipo: cmsForm.tipo,
+    name: cmsForm.name,
+    version: cmsForm.version,
+    file: cmsForm.file?.name,
     config_path: cmsForm.config_path,
     config_content: cmsForm.config_content?.substring(0, 100) + '...',
     runComposerInstall: cmsForm.runComposerInstall,
@@ -747,17 +795,17 @@ const handleUploadCMS = async () => {
   uploading.value = true
 
   try {
-    console.log('🔄 CMS: Iniciando upload/edição', { id: cmsForm.id, nome: cmsForm.nome })
+    console.log('🔄 CMS: Iniciando upload/edição', { id: cmsForm.id, name: cmsForm.name })
 
     // Validações
     console.log('🎯 CMS: Validando campos obrigatórios...')
-    console.log('🎯 CMS: nome:', !!cmsForm.nome, '- valor:', cmsForm.nome)
-    console.log('🎯 CMS: versao:', !!cmsForm.versao, '- valor:', cmsForm.versao)
-    console.log('🎯 CMS: descricao:', !!cmsForm.descricao, '- valor:', cmsForm.descricao)
+    console.log('🎯 CMS: name:', !!cmsForm.name, '- valor:', cmsForm.name)
+    console.log('🎯 CMS: version:', !!cmsForm.version, '- valor:', cmsForm.version)
+    console.log('🎯 CMS: description:', !!cmsForm.description, '- valor:', cmsForm.description)
     console.log('🎯 CMS: config_path:', !!cmsForm.config_path, '- valor:', cmsForm.config_path)
     console.log('🎯 CMS: config_content:', !!cmsForm.config_content, '- valor:', cmsForm.config_content?.substring(0, 50))
 
-    if (!cmsForm.nome || !cmsForm.versao || !cmsForm.descricao || !cmsForm.config_path || !cmsForm.config_content) {
+    if (!cmsForm.name || !cmsForm.version || !cmsForm.description || !cmsForm.config_path || !cmsForm.config_content) {
       console.error('❌ CMS: Falha na validação - campos obrigatórios faltando')
       const errorMsg = 'Todos os campos obrigatórios devem ser preenchidos.'
       error(errorMsg) // Toast de erro
@@ -766,8 +814,8 @@ const handleUploadCMS = async () => {
     console.log('✅ CMS: Validação dos campos obrigatórios passou')
 
     // Para edição, arquivo não é obrigatório
-    console.log('🎯 CMS: Verificando arquivo - cmsForm.id:', cmsForm.id, '- cmsForm.arquivo:', cmsForm.arquivo?.name)
-    if (!cmsForm.id && !cmsForm.arquivo) {
+    console.log('🎯 CMS: Verificando arquivo - cmsForm.id:', cmsForm.id, '- cmsForm.file:', cmsForm.file?.name)
+    if (!cmsForm.id && !cmsForm.file) {
       console.error('❌ CMS: Arquivo obrigatório para criação mas não fornecido')
       const errorMsg = 'Selecione um arquivo ZIP para upload.'
       error(errorMsg) // Toast de erro
@@ -798,16 +846,28 @@ const handleUploadCMS = async () => {
       const formData = new FormData()
 
       // Adicionar arquivo ZIP se um novo foi selecionado
-      if (cmsForm.arquivo) {
-        formData.append('file', cmsForm.arquivo)
-        console.log('🎯 CMS: Adicionando novo arquivo ZIP na edição:', cmsForm.arquivo.name)
+      if (cmsForm.file) {
+        formData.append('file', cmsForm.file)
+        console.log('🎯 CMS: Adicionando novo arquivo ZIP na edição:', cmsForm.file.name)
       } else {
         console.log('🎯 CMS: Mantendo arquivo ZIP existente (nenhum novo selecionado)')
       }
 
+      // Identificar screenshots existentes que foram removidos
+      const originalScreenshots = cms.screenshots || []
+      const currentScreenshots = cmsForm.screenshots.filter(s => s.isExisting)
+      const removedScreenshots = originalScreenshots.filter((orig: string) =>
+        !currentScreenshots.some(curr => curr.url === orig)
+      )
+
+      if (removedScreenshots.length > 0) {
+        formData.append('removed_screenshots', JSON.stringify(removedScreenshots))
+        console.log('🗑️ CMS: Screenshots removidos:', removedScreenshots)
+      }
+
       // Adicionar campos de texto
-      formData.append('nome', cmsForm.nome)
-      formData.append('versao', cmsForm.versao || '')
+      formData.append('name', cmsForm.name)
+      formData.append('version', cmsForm.version || '')
       formData.append('config_path', cmsForm.config_path)
       formData.append('config_content', cmsForm.config_content)
       formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
@@ -830,20 +890,20 @@ const handleUploadCMS = async () => {
       })
 
       // Adicionar descrição se existir
-      if (cmsForm.descricao) {
-        formData.append('descricao', cmsForm.descricao)
+      if (cmsForm.description) {
+        formData.append('description', cmsForm.description)
       }
 
       console.log('📤 CMS: FormData criado para edição com campos:', {
-        file: cmsForm.arquivo?.name || 'mantendo existente',
-        nome: cmsForm.nome,
-        versao: cmsForm.versao,
+        file: cmsForm.file?.name || 'mantendo existente',
+        nome: cmsForm.name,
+        versao: cmsForm.version,
         config_path: cmsForm.config_path,
         config_content_length: cmsForm.config_content?.length,
         runComposerInstall: cmsForm.runComposerInstall,
         allowed_plans_count: cmsForm.allowed_plans?.length || 0,
         screenshots_count: cmsForm.screenshots.length,
-        descricao: !!cmsForm.descricao
+        descricao: !!cmsForm.description
       })
 
       try {
@@ -866,9 +926,9 @@ const handleUploadCMS = async () => {
         if (index !== -1) {
           cmsList.value[index] = {
             ...cmsList.value[index],
-            nome: cmsForm.nome,
-            versao: cmsForm.versao,
-            descricao: cmsForm.descricao,
+            name: cmsForm.name,
+            version: cmsForm.version,
+            description: cmsForm.description,
             config_path: cmsForm.config_path
           }
           console.log('✅ CMS: Item atualizado na lista local')
@@ -882,10 +942,9 @@ const handleUploadCMS = async () => {
 
       console.log('🎯 CMS: Criando FormData para envio...')
       const formData = new FormData()
-      formData.append('file', cmsForm.arquivo!)
-      formData.append('tipo', cmsForm.tipo)
-      formData.append('versao', cmsForm.versao)
-      formData.append('nome', cmsForm.nome)
+      formData.append('file', cmsForm.file!)
+      formData.append('version', cmsForm.version || '')
+      formData.append('name', cmsForm.name)
       formData.append('config_path', cmsForm.config_path)
       formData.append('config_content', cmsForm.config_content)
       formData.append('runComposerInstall', cmsForm.runComposerInstall ? 'true' : 'false')
@@ -905,29 +964,27 @@ const handleUploadCMS = async () => {
         console.log(`🎯 CMS: Adicionando screenshot ${fieldName}:`, screenshot.name)
       })
 
-      if (cmsForm.descricao) {
-        formData.append('descricao', cmsForm.descricao)
+      if (cmsForm.description) {
+        formData.append('description', cmsForm.description)
       }
 
       console.log('🎯 CMS: FormData criado com campos:', {
-        file: cmsForm.arquivo?.name,
-        tipo: cmsForm.tipo,
-        versao: cmsForm.versao,
-        nome: cmsForm.nome,
+        file: cmsForm.file?.name,
+        version: cmsForm.version,
+        name: cmsForm.name,
         config_path: cmsForm.config_path,
         config_content_length: cmsForm.config_content?.length,
         runComposerInstall: cmsForm.runComposerInstall,
         allowed_plans_count: cmsForm.allowed_plans?.length || 0,
         screenshots_count: cmsForm.screenshots.length,
-        descricao: !!cmsForm.descricao
+        descricao: !!cmsForm.description
       })
 
       console.log('📤 CMS: Enviando FormData para criação', {
-        tipo: cmsForm.tipo,
-        versao: cmsForm.versao,
-        nome: cmsForm.nome,
+        version: cmsForm.version,
+        name: cmsForm.name,
         runComposerInstall: cmsForm.runComposerInstall,
-        arquivo: cmsForm.arquivo?.name
+        file: cmsForm.file?.name
       })
 
       try {
@@ -948,9 +1005,9 @@ const handleUploadCMS = async () => {
         // Adicionar à lista
         const newCMS: CMS = {
           id: response.data.data.id,
-          nome: cmsForm.nome, // Usar o nome digitado pelo usuário
-          versao: cmsForm.versao,
-          descricao: cmsForm.descricao,
+          name: cmsForm.name, // Usar o nome digitado pelo usuário
+          version: cmsForm.version,
+          description: cmsForm.description,
           tamanho: response.data.data.size || 0,
           data_upload: new Date(),
           status: 'ativo',
@@ -971,10 +1028,10 @@ const handleUploadCMS = async () => {
 
     // Limpar formulário
     cmsForm.id = undefined
-    cmsForm.nome = ''
-    cmsForm.versao = ''
-    cmsForm.descricao = ''
-    cmsForm.arquivo = null
+    cmsForm.name = ''
+    cmsForm.version = ''
+    cmsForm.description = ''
+    cmsForm.file = null
     cmsForm.config_path = ''
     cmsForm.config_content = ''
     cmsForm.allowed_plans = []
@@ -2167,5 +2224,110 @@ onMounted(async () => {
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
+}
+
+/* Screenshots management */
+.screenshot-preview {
+  position: relative;
+  display: inline-block;
+  margin: 5px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.screenshot-preview:hover {
+  border-color: #a855f7;
+  transform: scale(1.05);
+}
+
+.screenshot-preview img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  display: block;
+}
+
+.screenshot-preview.screenshot-existing {
+  border-color: #10b981;
+}
+
+.screenshot-preview.screenshot-existing::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(16, 185, 129, 0.1);
+  pointer-events: none;
+}
+
+.screenshot-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(16, 185, 129, 0.9);
+  color: white;
+  text-align: center;
+  padding: 2px;
+  font-size: 10px;
+}
+
+.screenshot-remove {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 10px;
+  transition: all 0.3s ease;
+}
+
+.screenshot-remove:hover {
+  background: #dc2626;
+  transform: scale(1.1);
+}
+
+.screenshot-add {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 5px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.screenshot-add:hover {
+  border-color: #a855f7;
+  background: #f3f4f6;
+  color: #a855f7;
+}
+
+.screenshot-add i {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.screenshot-add span {
+  font-size: 11px;
+  font-weight: 500;
 }
 </style>

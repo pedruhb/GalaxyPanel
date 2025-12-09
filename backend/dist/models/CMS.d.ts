@@ -1,6 +1,5 @@
 export interface CMS {
     id: number;
-    type: 'cosmic' | 'brain';
     name: string;
     filename: string;
     version?: string;
@@ -16,7 +15,7 @@ export interface CMS {
     screenshot8?: string;
     screenshot9?: string;
     screenshot10?: string;
-    min_plan_id?: number;
+    screenshots?: string[];
     file_path: string;
     config_path: string;
     config_content: string;
@@ -28,7 +27,6 @@ export interface CMS {
     updated_at: Date;
 }
 export interface CMSCreateInput {
-    type: 'cosmic' | 'brain';
     name: string;
     filename: string;
     version?: string;
@@ -46,7 +44,6 @@ export interface CMSCreateInput {
     screenshot8?: string;
     screenshot9?: string;
     screenshot10?: string;
-    min_plan_id?: number;
     file_path: string;
     config_path: string;
     config_content: string;
@@ -54,7 +51,6 @@ export interface CMSCreateInput {
     allowed_plans?: number[];
 }
 export interface CMSUpdateInput {
-    type?: 'cosmic' | 'brain';
     name?: string;
     filename?: string;
     version?: string;
@@ -72,7 +68,6 @@ export interface CMSUpdateInput {
     screenshot8?: string;
     screenshot9?: string;
     screenshot10?: string;
-    min_plan_id?: number;
     file_path?: string;
     config_path?: string;
     config_content?: string;

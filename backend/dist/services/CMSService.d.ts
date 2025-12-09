@@ -77,10 +77,6 @@ export declare class CMSService {
      */
     checkCMSFile(cms: CMS): Promise<boolean>;
     /**
-     * Busca CMS por tipo e plano mínimo com cache
-     */
-    findByTypeAndPlan(type: string, minPlanId: number): Promise<CMS[]>;
-    /**
      * Get CMS service metrics and health status
      */
     getMetrics(): {

@@ -119,7 +119,6 @@ router.delete('/resellers/accounts/:id', authenticateToken, loadPermissions, req
 
 // ===== GERENCIAMENTO DE CMS =====
 router.get('/cms', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.index.bind(cmsController))
-router.get('/cms/search', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.findByTypeAndPlan.bind(cmsController))
 router.get('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.view'), cmsController.show.bind(cmsController))
 router.get('/cms/:id/download', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.download'), heavyOperationRateLimit, cmsController.download.bind(cmsController))
 router.post('/cms', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.create'), createRateLimit, cmsController.uploadFile(), cmsController.store.bind(cmsController))

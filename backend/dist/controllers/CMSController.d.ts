@@ -36,9 +36,5 @@ export declare class CMSController {
      * Upload de arquivo CMS (middleware)
      */
     uploadFile(): import("express").RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>;
-    /**
-     * Busca CMS por tipo e plano
-     */
-    findByTypeAndPlan(req: Request, res: Response): Promise<void>;
 }
 //# sourceMappingURL=CMSController.d.ts.map
