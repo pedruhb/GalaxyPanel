@@ -63,7 +63,7 @@
                   </div>
                 </td>
                 <td><span class="table-text">{{ cms.versao }}</span></td>
-                <td><span class="table-text">{{ cms.tamanho }}</span></td>
+                <td><span class="table-text">{{ formatFileSize(cms.tamanho) }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(cms.data_upload) }}</span></td>
                 <td>
                   <span :class="getStatusBadgeClass(cms.status)">
@@ -388,14 +388,24 @@ const createObjectURL = (file: any) => {
 interface CMS {
   id: number
   nome: string
+  name: string
   versao: string
+  version: string
   descricao: string
-  tamanho: string
+  description: string
+  tamanho: number
+  size: number
   data_upload: Date | number
   status: 'ativo' | 'inativo'
+  is_active: boolean
   is_default: boolean
   config_path: string
+  config_content: string
+  run_composer_install: boolean
+  allowed_plans: number[]
   screenshots: string[]
+  file_exists: boolean
+  filename?: string
 }
 
 const cmsList = ref<CMS[]>([])
@@ -437,7 +447,7 @@ const handleModalConfirm = async () => {
       const cms = modalData.cmsToDelete
       console.log('🗑️ CMS: Fazendo delete da CMS', cms.id)
 
-      const response = await axios.delete(`/cms/${cms.id}`)
+      const response = await axios.delete(`/admin/cms/${cms.id}`)
 
       if (response.data.success) {
         // Remover da lista local
@@ -465,10 +475,11 @@ const handleModalConfirm = async () => {
 const confirmDeleteCms = (cmsId: number) => {
   const cms = cmsList.value.find(c => c.id === cmsId)
   if (cms) {
+    const cmsName = cms.name || cms.nome || 'CMS'
     modal.value = {
       isOpen: true,
       title: 'Confirmar Exclusão',
-      message: `Tem certeza que deseja excluir a CMS "${cms.name}"? Esta ação não pode ser desfeita.`,
+      message: `Tem certeza que deseja excluir a CMS "${cmsName}"? Esta ação não pode ser desfeita.`,
       type: 'confirm',
       showCancel: true
     }
@@ -483,12 +494,12 @@ const executeDeleteCms = async () => {
   // Esta função agora é chamada pelo handleModalConfirm
 }
 
-const editCms = (cms: any) => {
-  console.log('🔧 CMS: Iniciando edição de CMS:', cms.id, cms.nome)
+const editCms = (cms: CMS) => {
+  console.log('🔧 CMS: Iniciando edição de CMS:', cms.id, cms.name || cms.nome)
   // Preencher formulário com dados da CMS
-  cmsForm.name = cms.name
-  cmsForm.version = cms.version || ''
-  cmsForm.description = cms.description || ''
+  cmsForm.name = cms.name || cms.nome || ''
+  cmsForm.version = cms.version || cms.versao || ''
+  cmsForm.description = cms.description || cms.descricao || ''
   cmsForm.config_path = cms.config_path || ''
   cmsForm.config_content = cms.config_content || ''
   cmsForm.runComposerInstall = cms.run_composer_install || false
@@ -545,8 +556,11 @@ const downloadCms = async (cmsId: number) => {
     }
 
     // Fazer download do arquivo
-    const response = await axios.get(`/cms/${cmsId}/download`, {
-      responseType: 'blob'
+    const response = await axios.get(`/admin/cms/${cmsId}/download`, {
+      responseType: 'blob',
+      headers: {
+        'Accept': 'application/zip, application/octet-stream'
+      }
     })
 
     // Criar link para download
@@ -642,6 +656,10 @@ const toggleCmsStatus = async (cmsId: number) => {
     // Chamar API para atualizar status
     const response = await axios.put(`/admin/cms/${cmsId}`, {
       is_active: newStatus === 'ativo'
+    }, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
 
     if (response.data.success) {
@@ -676,7 +694,11 @@ const setDefaultCms = async (cmsId: number) => {
     }
 
     console.log('📡 CMS: Enviando request PATCH para definir como padrão:', cmsId)
-    const response = await axios.patch(`/cms/${cmsId}/default`)
+    const response = await axios.patch(`/admin/cms/${cmsId}/default`, {}, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
     console.log('📡 CMS: Response do PATCH:', response.data)
 
     if (response.data.success) {
@@ -971,7 +993,7 @@ const handleUploadCMS = async () => {
       })
 
       try {
-        response = await axios.put(`/cms/${cmsForm.id}`, formData, {
+        response = await axios.put(`/admin/cms/${cmsForm.id}`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data'
           }
@@ -984,20 +1006,8 @@ const handleUploadCMS = async () => {
 
       if (response.data.success) {
         console.log('✅ CMS: Edição realizada com sucesso')
-        // Atualizar item na lista
-        const index = cmsList.value.findIndex(c => c.id === cmsForm.id)
-        console.log('🔄 CMS: Atualizando item na lista, index:', index)
-        if (index !== -1) {
-          cmsList.value[index] = {
-            ...cmsList.value[index],
-            name: cmsForm.name,
-            version: cmsForm.version,
-            description: cmsForm.description,
-            config_path: cmsForm.config_path
-          }
-          console.log('✅ CMS: Item atualizado na lista local')
-        }
-        console.log('✅ CMS: Item atualizado na lista local')
+        // Recarregar lista completa para garantir dados atualizados (nome, versão, tamanho)
+        await loadCms()
         success('CMS atualizada com sucesso!')
       }
     } else {
@@ -1052,7 +1062,7 @@ const handleUploadCMS = async () => {
       })
 
       try {
-        response = await axios.post('/cms', formData, {
+        response = await axios.post('/admin/cms', formData, {
           headers: {
             'Content-Type': 'multipart/form-data'
           }
@@ -1066,22 +1076,9 @@ const handleUploadCMS = async () => {
       console.log('📥 CMS: Resposta da criação', response.data)
 
       if (response.data.success) {
-        // Adicionar à lista
-        const newCMS: CMS = {
-          id: response.data.data.id,
-          name: cmsForm.name, // Usar o nome digitado pelo usuário
-          version: cmsForm.version,
-          description: cmsForm.description,
-          tamanho: response.data.data.size || 0,
-          data_upload: new Date(),
-          status: 'ativo',
-          is_default: false,
-          config_path: cmsForm.config_path,
-          screenshots: []
-        }
-
-        cmsList.value.unshift(newCMS)
-        console.log('✅ CMS: Item criado e adicionado na lista local')
+        console.log('✅ CMS: Criação realizada com sucesso')
+        // Recarregar lista completa para garantir dados atualizados (nome, versão, tamanho)
+        await loadCms()
         success('CMS criada com sucesso!')
       }
     }
@@ -1131,34 +1128,49 @@ const handleUploadCMS = async () => {
 const loadCms = async () => {
   console.log('📡 CMS: Iniciando carregamento de CMS da API')
   try {
-    const response = await axios.get('/cms')
+    const response = await axios.get('/admin/cms')
     console.log('📡 CMS: Response da API:', response.data)
 
     if (response.data.success) {
       console.log('📡 CMS: Mapeando dados da API, total de itens:', response.data.data.length)
       cmsList.value = response.data.data.map((cms: any) => {
-        const mappedCms = {
-          id: cms.id,
-          nome: cms.filename || cms.name,
-          versao: cms.version,
-          descricao: cms.description || '',
-          tamanho: cms.size,
-          data_upload: new Date(cms.upload_date || cms.created_at).getTime(),
-          status: cms.is_active ? 'ativo' : 'inativo',
-          is_default: cms.is_default || false,
-          config_path: cms.config_path,
-          config_content: cms.config_content,
-          run_composer_install: cms.run_composer_install,
-          allowed_plans: cms.allowed_plans || [],
-          file_exists: cms.file_exists !== false, // Garante que seja boolean
-          screenshots: [
+        // Processar screenshots - pode vir como array JSON ou campos individuais
+        let screenshots: string[] = []
+        if (cms.screenshots && Array.isArray(cms.screenshots)) {
+          screenshots = cms.screenshots.filter(Boolean)
+        } else {
+          // Fallback para campos individuais
+          screenshots = [
             cms.screenshot1, cms.screenshot2, cms.screenshot3,
             cms.screenshot4, cms.screenshot5, cms.screenshot6,
             cms.screenshot7, cms.screenshot8, cms.screenshot9,
             cms.screenshot10
           ].filter(Boolean)
         }
-        console.log('📡 CMS: Item mapeado:', mappedCms.id, mappedCms.nome)
+
+        const mappedCms: CMS = {
+          id: cms.id,
+          nome: cms.name || cms.filename || '',
+          name: cms.name || '',
+          versao: cms.version || '',
+          version: cms.version || '',
+          descricao: cms.description || '',
+          description: cms.description || '',
+          tamanho: Number(cms.size) || 0,
+          size: Number(cms.size) || 0,
+          data_upload: new Date(cms.upload_date || cms.created_at).getTime(),
+          status: cms.is_active ? 'ativo' : 'inativo',
+          is_active: cms.is_active || false,
+          is_default: cms.is_default || false,
+          config_path: cms.config_path || '',
+          config_content: cms.config_content || '',
+          run_composer_install: cms.run_composer_install || false,
+          allowed_plans: cms.allowed_plans || [],
+          file_exists: cms.file_exists !== false,
+          screenshots: screenshots,
+          filename: cms.filename
+        }
+        console.log('📡 CMS: Item mapeado:', mappedCms.id, mappedCms.nome, 'Tamanho:', mappedCms.tamanho, 'bytes')
         return mappedCms
       })
       console.log('📡 CMS: Lista carregada com sucesso, total:', cmsList.value.length)
@@ -1744,11 +1756,12 @@ onMounted(async () => {
   width: 80px;
   height: 80px;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(168, 85, 247, 0.3);
   flex-shrink: 0;
   cursor: grab;
   transition: all 0.2s ease;
+  background: transparent;
 }
 
 .screenshot-preview:hover {
@@ -1764,17 +1777,20 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  background: transparent;
 }
 
 .screenshot-remove {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  background: rgba(239, 68, 68, 0.9);
-  border: 2px solid white;
+  top: -8px;
+  right: -8px;
+  background: rgba(239, 68, 68, 0.95);
+  border: 2px solid rgba(20, 20, 40, 0.9);
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1782,6 +1798,8 @@ onMounted(async () => {
   cursor: pointer;
   font-size: 12px;
   transition: all 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .screenshot-remove:hover {
@@ -2310,78 +2328,7 @@ onMounted(async () => {
   50% { opacity: 0.5; }
 }
 
-/* Screenshots management */
-.screenshot-preview {
-  position: relative;
-  display: inline-block;
-  margin: 5px;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.screenshot-preview:hover {
-  border-color: #a855f7;
-  transform: scale(1.05);
-}
-
-.screenshot-preview img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  display: block;
-}
-
-.screenshot-preview.screenshot-existing {
-  border-color: #10b981;
-}
-
-.screenshot-preview.screenshot-existing::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(16, 185, 129, 0.1);
-  pointer-events: none;
-}
-
-.screenshot-info {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(16, 185, 129, 0.9);
-  color: white;
-  text-align: center;
-  padding: 2px;
-  font-size: 10px;
-}
-
-.screenshot-remove {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 10px;
-  transition: all 0.3s ease;
-}
-
-.screenshot-remove:hover {
-  background: #dc2626;
-  transform: scale(1.1);
-}
+/* Screenshots management - CSS duplicado removido, usando o estilo principal acima */
 
 .screenshot-add {
   display: inline-flex;

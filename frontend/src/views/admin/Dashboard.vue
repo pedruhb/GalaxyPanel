@@ -221,7 +221,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
+import { useRouter } from 'vue-router'
 import { useTime } from '@/composables/useTime'
+
+const router = useRouter()
 
 const { formatRelativeTime } = useTime()
 
@@ -344,8 +347,27 @@ const loadStats = async () => {
       console.error('Erro ao carregar logs recentes:', logsError)
       recentLogs.value = []
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erro ao carregar estatísticas:', error)
+    
+    // Verificar se é erro 403 com token inválido ou expirado
+    if (error.response?.status === 403) {
+      const responseData = error.response?.data
+      if (responseData?.success === false && 
+          (responseData?.message?.includes('Token inválido') || 
+           responseData?.message?.includes('Token expirado') ||
+           responseData?.message?.includes('token inválido') ||
+           responseData?.message?.includes('token expirado'))) {
+        console.log('🔒 DASHBOARD: Token inválido ou expirado, redirecionando para login')
+        // Limpar dados de autenticação se existirem
+        localStorage.removeItem('admin_token')
+        localStorage.removeItem('admin_user')
+        // Redirecionar para login
+        router.push('/admin/login')
+        return
+      }
+    }
+    
     // Fallback para dados mock em caso de erro
     Object.assign(stats.value, {
       ativos: 0,

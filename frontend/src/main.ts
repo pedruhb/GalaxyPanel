@@ -53,6 +53,46 @@ axios.interceptors.request.use((config) => {
   return config
 })
 
+// Interceptor de resposta para tratar erros de autenticação
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Verificar se é erro 403 com token inválido ou expirado
+    if (error.response?.status === 403) {
+      const responseData = error.response?.data
+      if (responseData?.success === false && 
+          (responseData?.message?.includes('Token inválido') || 
+           responseData?.message?.includes('Token expirado') ||
+           responseData?.message?.toLowerCase().includes('token inválido') ||
+           responseData?.message?.toLowerCase().includes('token expirado'))) {
+        
+        console.log('🔒 AXIOS: Token inválido ou expirado, redirecionando para login')
+        
+        // Limpar dados de autenticação
+        localStorage.removeItem('auth_token')
+        localStorage.removeItem('admin_token')
+        localStorage.removeItem('admin_user')
+        sessionStorage.removeItem('auth_token')
+        
+        // Determinar rota de login baseado na URL atual
+        const currentPath = window.location.pathname
+        let loginRoute = '/login'
+        
+        if (currentPath.startsWith('/admin')) {
+          loginRoute = '/admin/login'
+        } else if (currentPath.startsWith('/reseller')) {
+          loginRoute = '/reseller/login'
+        }
+        
+        // Redirecionar para login
+        window.location.href = loginRoute
+      }
+    }
+    
+    return Promise.reject(error)
+  }
+)
+
 const app = createApp(App)
 app.use(router)
 app.mount('#app')
