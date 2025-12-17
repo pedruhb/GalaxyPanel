@@ -25,48 +25,107 @@ export async function up(db: any): Promise<void> {
       console.log('⚠️ Coluna screenshots já existe')
     }
 
-    // Migrar dados linha por linha para garantir segurança
-    const cmsRows = await db.query(`
-      SELECT id, screenshot1, screenshot2, screenshot3, screenshot4, screenshot5,
-             screenshot6, screenshot7, screenshot8, screenshot9, screenshot10
-      FROM cms
+    // Verificar se as colunas screenshot1-10 ainda existem
+    const oldColumns = await db.query(`
+      SELECT COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'cms'
+        AND COLUMN_NAME IN ('screenshot1', 'screenshot2', 'screenshot3', 'screenshot4', 'screenshot5',
+                           'screenshot6', 'screenshot7', 'screenshot8', 'screenshot9', 'screenshot10')
     `)
 
-    console.log(`📊 Migrando ${cmsRows.length} registros CMS...`)
+    const existingOldColumns = oldColumns.map((col: any) => col.COLUMN_NAME)
 
-    for (const row of cmsRows) {
-      const screenshots = []
+    if (existingOldColumns.length > 0) {
+      console.log(`📊 Encontradas ${existingOldColumns.length} colunas antigas para migrar`)
+      
+      // Construir SELECT dinâmico apenas com colunas que existem
+      const selectColumns = ['id', ...existingOldColumns].join(', ')
+      
+      // Migrar dados linha por linha para garantir segurança
+      const cmsRows = await db.query(`
+        SELECT ${selectColumns}
+        FROM cms
+      `)
 
-      // Adicionar screenshots não nulos ao array
-      for (let i = 1; i <= 10; i++) {
-        const screenshot = row[`screenshot${i}`]
-        if (screenshot && String(screenshot).trim() !== '') {
-          screenshots.push(String(screenshot))
+      console.log(`📊 Migrando ${cmsRows.length} registros CMS...`)
+
+      for (const row of cmsRows) {
+        const screenshots = []
+
+        // Adicionar screenshots não nulos ao array (apenas das colunas que existem)
+        for (const colName of existingOldColumns) {
+          const screenshot = row[colName]
+          if (screenshot && String(screenshot).trim() !== '') {
+            screenshots.push(String(screenshot))
+          }
+        }
+
+        // Verificar se já tem dados na coluna screenshots
+        const currentScreenshots = row.screenshots
+        let finalScreenshots = screenshots
+
+        if (currentScreenshots) {
+          try {
+            const parsed = JSON.parse(currentScreenshots)
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              // Se já tem dados, mesclar (evitar duplicatas)
+              const merged = [...new Set([...parsed, ...screenshots])]
+              finalScreenshots = merged
+              console.log(`⚠️ CMS ${row.id} já tinha screenshots, mesclando dados`)
+            }
+          } catch (e) {
+            // Se não conseguir fazer parse, usar apenas os novos
+            console.log(`⚠️ CMS ${row.id} tinha screenshots inválidos, usando apenas novos`)
+          }
+        }
+
+        // Atualizar a linha com o JSON array
+        await db.query(
+          'UPDATE cms SET screenshots = ? WHERE id = ?',
+          [JSON.stringify(finalScreenshots), row.id]
+        )
+      }
+
+      console.log('✅ Dados migrados para JSON array')
+
+      // Remover colunas antigas uma por uma
+      for (const column of existingOldColumns) {
+        try {
+          await db.query(`ALTER TABLE cms DROP COLUMN ${column}`)
+          console.log(`✅ Coluna ${column} removida`)
+        } catch (error: any) {
+          console.log(`⚠️ Não foi possível remover coluna ${column}:`, error.message)
         }
       }
-
-      // Atualizar a linha com o JSON array
-      await db.query(
-        'UPDATE cms SET screenshots = ? WHERE id = ?',
-        [JSON.stringify(screenshots), row.id]
-      )
-    }
-
-    console.log('✅ Dados migrados para JSON array')
-
-    // Remover colunas antigas uma por uma
-    const columnsToDrop = [
-      'screenshot1', 'screenshot2', 'screenshot3', 'screenshot4', 'screenshot5',
-      'screenshot6', 'screenshot7', 'screenshot8', 'screenshot9', 'screenshot10'
-    ]
-
-    for (const column of columnsToDrop) {
-      try {
-        await db.query(`ALTER TABLE cms DROP COLUMN ${column}`)
-        console.log(`✅ Coluna ${column} removida`)
-      } catch (error) {
-        console.log(`⚠️ Não foi possível remover coluna ${column}:`, error.message)
+    } else {
+      console.log('✅ Colunas screenshot1-10 já foram removidas, migração já estava completa')
+      
+      // Garantir que todos os registros têm screenshots válidos
+      const cmsRows = await db.query(`SELECT id, screenshots FROM cms`)
+      
+      for (const row of cmsRows) {
+        if (!row.screenshots || row.screenshots.trim() === '' || row.screenshots === '[]') {
+          await db.query(
+            'UPDATE cms SET screenshots = ? WHERE id = ?',
+            [JSON.stringify([]), row.id]
+          )
+        } else {
+          // Validar JSON
+          try {
+            JSON.parse(row.screenshots)
+          } catch (e) {
+            console.log(`⚠️ Corrigindo JSON inválido para CMS ${row.id}`)
+            await db.query(
+              'UPDATE cms SET screenshots = ? WHERE id = ?',
+              [JSON.stringify([]), row.id]
+            )
+          }
+        }
       }
+      
+      console.log('✅ Validação de dados concluída')
     }
 
     console.log('🎉 Migration 026 concluída com sucesso!')
