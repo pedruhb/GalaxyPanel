@@ -115,9 +115,7 @@ export class CMSService {
       throw new CMSError('Invalid CMS name format', CMSErrorType.VALIDATION)
     }
 
-    if (data.version && !/^\d+\.\d+(\.\d+)?$/.test(data.version)) {
-      throw new CMSError('Invalid version format (expected: x.y.z)', CMSErrorType.VALIDATION)
-    }
+    // Versão pode ser qualquer string (removida validação de formato x.y.z)
 
     // Tipo removido - CMS não tem mais campo tipo
 
@@ -314,9 +312,7 @@ export class CMSService {
           version,
           size,
           is_default,
-          screenshot1,
-          screenshot2,
-          screenshot3,
+          screenshots,
           file_path,
           config_path,
           config_content,
@@ -343,9 +339,7 @@ export class CMSService {
         version: row.version || '1.0',
         size: row.size || 0,
         is_active: Boolean(row.is_active),
-        screenshot1: row.screenshot1,
-        screenshot2: row.screenshot2,
-        screenshot3: row.screenshot3,
+        screenshots: row.screenshots ? JSON.parse(row.screenshots) : [],
         file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
@@ -391,16 +385,7 @@ export class CMSService {
           size,
           description,
           is_default,
-          screenshot1,
-          screenshot2,
-          screenshot3,
-          screenshot4,
-          screenshot5,
-          screenshot6,
-          screenshot7,
-          screenshot8,
-          screenshot9,
-          screenshot10,
+          screenshots,
           file_path,
           config_path,
           config_content,
@@ -426,28 +411,7 @@ export class CMSService {
           description: row.description || '',
           is_active: Boolean(row.is_active),
           is_default: Boolean(row.is_default),
-          screenshot1: row.screenshot1,
-          screenshot2: row.screenshot2,
-          screenshot3: row.screenshot3,
-          screenshot4: row.screenshot4,
-          screenshot5: row.screenshot5,
-          screenshot6: row.screenshot6,
-          screenshot7: row.screenshot7,
-          screenshot8: row.screenshot8,
-          screenshot9: row.screenshot9,
-          screenshot10: row.screenshot10,
-          screenshots: [
-            row.screenshot1,
-            row.screenshot2,
-            row.screenshot3,
-            row.screenshot4,
-            row.screenshot5,
-            row.screenshot6,
-            row.screenshot7,
-            row.screenshot8,
-            row.screenshot9,
-            row.screenshot10
-          ].filter(s => s), // Filtrar apenas os que existem
+          screenshots: row.screenshots ? JSON.parse(row.screenshots) : [],
           file_path: row.file_path,
           config_path: row.config_path,
           config_content: row.config_content,
@@ -505,16 +469,7 @@ export class CMSService {
           data_upload,
           status,
           is_default,
-          screenshot1,
-          screenshot2,
-          screenshot3,
-          screenshot4,
-          screenshot5,
-          screenshot6,
-          screenshot7,
-          screenshot8,
-          screenshot9,
-          screenshot10,
+          screenshots,
           file_path,
           config_path,
           config_content,
@@ -543,28 +498,7 @@ export class CMSService {
         description: row.description || '',
         is_active: Boolean(row.is_active),
         is_default: Boolean(row.is_default),
-        screenshot1: row.screenshot1,
-        screenshot2: row.screenshot2,
-        screenshot3: row.screenshot3,
-        screenshot4: row.screenshot4,
-        screenshot5: row.screenshot5,
-        screenshot6: row.screenshot6,
-        screenshot7: row.screenshot7,
-        screenshot8: row.screenshot8,
-        screenshot9: row.screenshot9,
-        screenshot10: row.screenshot10,
-        screenshots: [
-          row.screenshot1,
-          row.screenshot2,
-          row.screenshot3,
-          row.screenshot4,
-          row.screenshot5,
-          row.screenshot6,
-          row.screenshot7,
-          row.screenshot8,
-          row.screenshot9,
-          row.screenshot10
-        ].filter(s => s), // Filtrar apenas os que existem
+        screenshots: row.screenshots ? JSON.parse(row.screenshots) : [],
         file_path: row.file_path,
         config_path: row.config_path,
         config_content: row.config_content,
@@ -618,10 +552,9 @@ export class CMSService {
       }
 
       const sql = `
-        INSERT INTO cms (name, filename, version, size, description, is_active, screenshot1, screenshot2, screenshot3,
-                        screenshot4, screenshot5, screenshot6, screenshot7, screenshot8, screenshot9, screenshot10,
+        INSERT INTO cms (name, filename, version, size, description, is_active, screenshots,
                         file_path, config_path, config_content, run_composer_install, allowed_plans, is_default, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `
 
       const result = await this.db.query(sql, [
@@ -631,22 +564,13 @@ export class CMSService {
         data.size || 0,
         data.description || '',
         data.is_active ? 1 : 0,
-        data.screenshot1 || null,
-        data.screenshot2 || null,
-        data.screenshot3 || null,
-        data.screenshot4 || null,
-        data.screenshot5 || null,
-        data.screenshot6 || null,
-        data.screenshot7 || null,
-        data.screenshot8 || null,
-        data.screenshot9 || null,
-        data.screenshot10 || null,
+        data.screenshots ? JSON.stringify(data.screenshots) : '[]',
         data.file_path,
         data.config_path,
         data.config_content,
-        data.run_composer_install || false,
+        data.run_composer_install ? 1 : 0,
         data.allowed_plans ? JSON.stringify(data.allowed_plans) : null,
-        data.is_default || false
+        data.is_default ? 1 : 0
       ]) as any
 
       const cmsId = result.insertId
@@ -714,17 +638,9 @@ export class CMSService {
         updateFields.push('description = ?')
         updateValues.push(data.description)
       }
-      if (data.screenshot1 !== undefined) {
-        updateFields.push('screenshot1 = ?')
-        updateValues.push(data.screenshot1)
-      }
-      if (data.screenshot2 !== undefined) {
-        updateFields.push('screenshot2 = ?')
-        updateValues.push(data.screenshot2)
-      }
-      if (data.screenshot3 !== undefined) {
-        updateFields.push('screenshot3 = ?')
-        updateValues.push(data.screenshot3)
+      if (data.screenshots !== undefined) {
+        updateFields.push('screenshots = ?')
+        updateValues.push(JSON.stringify(data.screenshots))
       }
       if (data.file_path !== undefined) {
         updateFields.push('file_path = ?')

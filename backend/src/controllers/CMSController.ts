@@ -198,6 +198,18 @@ export class CMSController {
       }
 
       console.log('🎯 BACKEND CMS: Criando cmsData...')
+      const screenshots: string[] = []
+      if (files?.print1?.[0]?.filename) screenshots.push(files.print1[0].filename)
+      if (files?.print2?.[0]?.filename) screenshots.push(files.print2[0].filename)
+      if (files?.print3?.[0]?.filename) screenshots.push(files.print3[0].filename)
+      if (files?.print4?.[0]?.filename) screenshots.push(files.print4[0].filename)
+      if (files?.print5?.[0]?.filename) screenshots.push(files.print5[0].filename)
+      if (files?.print6?.[0]?.filename) screenshots.push(files.print6[0].filename)
+      if (files?.print7?.[0]?.filename) screenshots.push(files.print7[0].filename)
+      if (files?.print8?.[0]?.filename) screenshots.push(files.print8[0].filename)
+      if (files?.print9?.[0]?.filename) screenshots.push(files.print9[0].filename)
+      if (files?.print10?.[0]?.filename) screenshots.push(files.print10[0].filename)
+
       const cmsData: CMSCreateInput = {
         name: name,
         filename: files.file[0].originalname,
@@ -205,16 +217,7 @@ export class CMSController {
         size: files.file[0].size,
         description: description || undefined,
         is_active: true,
-        screenshot1: files?.print1?.[0]?.filename || undefined,
-        screenshot2: files?.print2?.[0]?.filename || undefined,
-        screenshot3: files?.print3?.[0]?.filename || undefined,
-        screenshot4: files?.print4?.[0]?.filename || undefined,
-        screenshot5: files?.print5?.[0]?.filename || undefined,
-        screenshot6: files?.print6?.[0]?.filename || undefined,
-        screenshot7: files?.print7?.[0]?.filename || undefined,
-        screenshot8: files?.print8?.[0]?.filename || undefined,
-        screenshot9: files?.print9?.[0]?.filename || undefined,
-        screenshot10: files?.print10?.[0]?.filename || undefined,
+        screenshots: screenshots.length > 0 ? screenshots : undefined,
         file_path: files.file[0].filename,
         config_path,
         config_content,
@@ -393,19 +396,22 @@ export class CMSController {
         const removedScreenshots = JSON.parse(updateData.removed_screenshots)
         console.log('🗑️ BACKEND CMS: Removendo screenshots:', removedScreenshots)
 
-        // Para cada screenshot removido, definir como null no banco
-        removedScreenshots.forEach((removedUrl: string) => {
-          // Encontrar qual campo de screenshot corresponde a esta URL
-          for (let i = 1; i <= 10; i++) {
-            const fieldName = `screenshot${i}`
-            if (updateData[fieldName] === undefined) {
-              // Se não foi definido ainda, verificar se o CMS atual tem este screenshot
-              // Por enquanto, vamos marcar como null
-              updateData[fieldName] = null
-              break
-            }
+        // Se há screenshots sendo atualizados, filtrar os removidos
+        if (updateData.screenshots !== undefined) {
+          // updateData.screenshots já é um array de strings (novos screenshots)
+          // Os removidos já foram filtrados no frontend
+          console.log('🗑️ BACKEND CMS: Screenshots atualizados após remoção:', updateData.screenshots)
+        } else {
+          // Buscar screenshots atuais da CMS para remover
+          const currentCms = await this.cmsService.findById(cmsId)
+          if (currentCms && currentCms.screenshots) {
+            const filteredScreenshots = currentCms.screenshots.filter(screenshot =>
+              !removedScreenshots.includes(screenshot)
+            )
+            updateData.screenshots = filteredScreenshots
+            console.log('🗑️ BACKEND CMS: Screenshots filtrados:', filteredScreenshots)
           }
-        })
+        }
 
         delete updateData.removed_screenshots
       }
@@ -417,37 +423,32 @@ export class CMSController {
         console.log('🎯 BACKEND CMS: Novo arquivo enviado, atualizando tamanho:', updateData.size)
       }
 
-      // Processar screenshots - sobrescrever apenas os que foram enviados
-      // Se nenhum screenshot for enviado, manter os existentes
-      if (files?.print1?.[0]) {
-        updateData.screenshot1 = files.print1[0].filename
-      }
-      if (files?.print2?.[0]) {
-        updateData.screenshot2 = files.print2[0].filename
-      }
-      if (files?.print3?.[0]) {
-        updateData.screenshot3 = files.print3[0].filename
-      }
-      if (files?.print4?.[0]) {
-        updateData.screenshot4 = files.print4[0].filename
-      }
-      if (files?.print5?.[0]) {
-        updateData.screenshot5 = files.print5[0].filename
-      }
-      if (files?.print6?.[0]) {
-        updateData.screenshot6 = files.print6[0].filename
-      }
-      if (files?.print7?.[0]) {
-        updateData.screenshot7 = files.print7[0].filename
-      }
-      if (files?.print8?.[0]) {
-        updateData.screenshot8 = files.print8[0].filename
-      }
-      if (files?.print9?.[0]) {
-        updateData.screenshot9 = files.print9[0].filename
-      }
-      if (files?.print10?.[0]) {
-        updateData.screenshot10 = files.print10[0].filename
+      // Processar novos screenshots enviados
+      const newScreenshots: string[] = []
+      if (files?.print1?.[0]?.filename) newScreenshots.push(files.print1[0].filename)
+      if (files?.print2?.[0]?.filename) newScreenshots.push(files.print2[0].filename)
+      if (files?.print3?.[0]?.filename) newScreenshots.push(files.print3[0].filename)
+      if (files?.print4?.[0]?.filename) newScreenshots.push(files.print4[0].filename)
+      if (files?.print5?.[0]?.filename) newScreenshots.push(files.print5[0].filename)
+      if (files?.print6?.[0]?.filename) newScreenshots.push(files.print6[0].filename)
+      if (files?.print7?.[0]?.filename) newScreenshots.push(files.print7[0].filename)
+      if (files?.print8?.[0]?.filename) newScreenshots.push(files.print8[0].filename)
+      if (files?.print9?.[0]?.filename) newScreenshots.push(files.print9[0].filename)
+      if (files?.print10?.[0]?.filename) newScreenshots.push(files.print10[0].filename)
+
+      // Se há novos screenshots, combinar com os existentes (se não foram processados como removidos)
+      if (newScreenshots.length > 0) {
+        if (updateData.screenshots === undefined) {
+          // Buscar screenshots atuais e adicionar os novos
+          const currentCms = await this.cmsService.findById(cmsId)
+          const currentScreenshots = currentCms?.screenshots || []
+          updateData.screenshots = [...currentScreenshots, ...newScreenshots]
+          console.log('🎯 BACKEND CMS: Adicionando novos screenshots:', newScreenshots)
+        } else {
+          // Já foram processados os removidos, apenas adicionar os novos
+          updateData.screenshots = [...updateData.screenshots, ...newScreenshots]
+          console.log('🎯 BACKEND CMS: Combinando screenshots existentes com novos:', updateData.screenshots)
+        }
       }
 
       const cms = await this.cmsService.update(cmsId, updateData)

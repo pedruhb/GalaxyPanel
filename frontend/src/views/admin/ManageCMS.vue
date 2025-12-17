@@ -285,6 +285,11 @@
                     :key="`screenshot-${index}`"
                     class="screenshot-preview"
                     :class="{ 'screenshot-existing': screenshot.isExisting }"
+                    draggable="true"
+                    @dragstart="onDragStart($event, index)"
+                    @dragend="onDragEnd($event)"
+                    @dragover="onDragOver($event)"
+                    @drop="onDrop($event, index)"
                   >
                     <img
                       :src="screenshot.isExisting ? screenshot.url : createObjectURL(screenshot)"
@@ -754,7 +759,17 @@ const togglePlan = (planId: number) => {
 const handleScreenshotsSelect = (event: Event) => {
   const target = event.target as HTMLInputElement
   const files = Array.from(target.files || [])
-  cmsForm.screenshots = files.slice(0, 10) // Máximo 10 arquivos
+
+  // Adicionar novos arquivos aos screenshots existentes, respeitando o limite de 10
+  const existingCount = cmsForm.screenshots.length
+  const availableSlots = 10 - existingCount
+  const newFiles = files.slice(0, availableSlots)
+
+  // Adicionar os novos arquivos
+  cmsForm.screenshots = [...cmsForm.screenshots, ...newFiles]
+
+  // Limpar o input para permitir nova seleção
+  target.value = ''
 }
 
 const removeScreenshot = (index: number) => {
@@ -770,6 +785,51 @@ const removeScreenshot = (index: number) => {
     cmsForm.screenshots.splice(index, 1)
     console.log('🗑️ CMS: Screenshot novo removido')
   }
+}
+
+// Drag and Drop para reordenar screenshots
+let draggedIndex = -1
+
+const onDragStart = (event: DragEvent, index: number) => {
+  draggedIndex = index
+  event.dataTransfer!.effectAllowed = 'move'
+  event.dataTransfer!.setData('text/html', event.target as string)
+
+  // Adicionar classe visual de dragging
+  const target = event.target as HTMLElement
+  target.style.opacity = '0.5'
+  target.style.transform = 'scale(1.1)'
+  target.style.zIndex = '1000'
+}
+
+const onDragEnd = (event: DragEvent) => {
+  // Remover classe visual de dragging
+  const target = event.target as HTMLElement
+  target.style.opacity = '1'
+  target.style.transform = 'scale(1)'
+  target.style.zIndex = 'auto'
+  draggedIndex = -1
+}
+
+const onDragOver = (event: DragEvent) => {
+  event.preventDefault()
+  event.dataTransfer!.dropEffect = 'move'
+}
+
+const onDrop = (event: DragEvent, dropIndex: number) => {
+  event.preventDefault()
+
+  if (draggedIndex === -1 || draggedIndex === dropIndex) {
+    return
+  }
+
+  // Reordenar array
+  const screenshots = [...cmsForm.screenshots]
+  const [draggedItem] = screenshots.splice(draggedIndex, 1)
+  screenshots.splice(dropIndex, 0, draggedItem)
+
+  cmsForm.screenshots = screenshots
+  console.log('🎯 CMS: Screenshots reordenados via drag & drop')
 }
 
 const handleUploadCMS = async () => {
@@ -853,17 +913,16 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Mantendo arquivo ZIP existente (nenhum novo selecionado)')
       }
 
-      // Identificar screenshots existentes que foram removidos
-      const originalScreenshots = cms.screenshots || []
-      const currentScreenshots = cmsForm.screenshots.filter(s => s.isExisting)
-      const removedScreenshots = originalScreenshots.filter((orig: string) =>
-        !currentScreenshots.some(curr => curr.url === orig)
-      )
+      // Preparar array de screenshots finais (existentes + novos)
+      const finalScreenshots: string[] = []
 
-      if (removedScreenshots.length > 0) {
-        formData.append('removed_screenshots', JSON.stringify(removedScreenshots))
-        console.log('🗑️ CMS: Screenshots removidos:', removedScreenshots)
-      }
+      // Adicionar screenshots existentes que não foram removidos
+      cmsForm.screenshots.filter(s => s.isExisting).forEach(screenshot => {
+        finalScreenshots.push(screenshot.url)
+      })
+
+      // Adicionar novos screenshots (File objects serão enviados separadamente)
+      console.log('🎯 CMS: Screenshots finais para envio:', finalScreenshots)
 
       // Adicionar campos de texto
       formData.append('name', cmsForm.name)
@@ -880,8 +939,13 @@ const handleUploadCMS = async () => {
         console.log('🎯 CMS: Nenhum allowed_plans para adicionar na edição')
       }
 
+      // Enviar screenshots finais como JSON (existentes + novos serão combinados no backend)
+      if (finalScreenshots.length > 0) {
+        formData.append('screenshots', JSON.stringify(finalScreenshots))
+        console.log('🎯 CMS: Enviando screenshots existentes:', finalScreenshots)
+      }
+
       // Adicionar apenas screenshots que são novos arquivos (File objects)
-      // Filtrar apenas os arquivos que são File objects, não strings (screenshots existentes)
       const newScreenshots = cmsForm.screenshots.filter(screenshot => screenshot instanceof File)
       newScreenshots.slice(0, 10).forEach((screenshot, index) => {
         const fieldName = `print${index + 1}`
@@ -1047,7 +1111,14 @@ const handleUploadCMS = async () => {
     // Mostrar toast de erro
     const errorMessage = error.response?.data?.message || error.message || 'Erro na operação da CMS.'
     console.error('❌ CMS: Mostrando toast de erro:', errorMessage)
-    error(errorMessage)
+
+    try {
+      error(errorMessage)
+    } catch (toastError) {
+      console.error('❌ CMS: Erro ao mostrar toast:', toastError)
+      // Fallback: mostrar alert se toast falhar
+      alert(errorMessage)
+    }
 
     // NÃO fechar modal em caso de erro para que o usuário veja o toast e possa corrigir
     console.log('❌ CMS: Mantendo modal aberto para correção do usuário')
@@ -1662,18 +1733,31 @@ onMounted(async () => {
 /* ===== SCREENSHOTS UPLOAD ===== */
 
 .screenshots-upload {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
 }
 
 .screenshot-preview {
   position: relative;
-  aspect-ratio: 16/9;
+  width: 80px;
+  height: 80px;
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid rgba(168, 85, 247, 0.3);
+  flex-shrink: 0;
+  cursor: grab;
+  transition: all 0.2s ease;
+}
+
+.screenshot-preview:hover {
+  border-color: rgba(168, 85, 247, 0.6);
+  transform: scale(1.05);
+}
+
+.screenshot-preview:active {
+  cursor: grabbing;
 }
 
 .screenshot-preview img {
@@ -1684,13 +1768,13 @@ onMounted(async () => {
 
 .screenshot-remove {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: -2px;
+  right: -2px;
   background: rgba(239, 68, 68, 0.9);
-  border: none;
+  border: 2px solid white;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
