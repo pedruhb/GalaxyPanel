@@ -382,7 +382,17 @@ const createObjectURL = (file: any) => {
   if (file instanceof File) {
     return URL.createObjectURL(file)
   }
-  return file.url || '' // Para screenshots existentes
+  // Para screenshots existentes, construir URL completa
+  if (file.url) {
+    // Se já é uma URL completa, retornar como está
+    if (file.url.startsWith('http://') || file.url.startsWith('https://') || file.url.startsWith('/')) {
+      return file.url
+    }
+    // Se é apenas o nome do arquivo, construir URL completa
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+    return `${apiUrl}/uploads/cms/${file.url}`
+  }
+  return ''
 }
 
 interface CMS {
@@ -940,7 +950,12 @@ const handleUploadCMS = async () => {
 
       // Adicionar screenshots existentes que não foram removidos
       cmsForm.screenshots.filter(s => s.isExisting).forEach(screenshot => {
-        finalScreenshots.push(screenshot.url)
+        // Extrair apenas o nome do arquivo se for uma URL completa
+        let filename = screenshot.url
+        if (filename.includes('/')) {
+          filename = filename.split('/').pop() || filename
+        }
+        finalScreenshots.push(filename)
       })
 
       // Adicionar novos screenshots (File objects serão enviados separadamente)
@@ -1817,12 +1832,12 @@ onMounted(async () => {
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: rgba(20, 20, 40, 0.5);
+  background: transparent;
 }
 
 .screenshot-add:hover {
   border-color: rgba(168, 85, 247, 0.6);
-  background: rgba(20, 20, 40, 0.7);
+  background: transparent;
 }
 
 .screenshot-add i {
@@ -2340,7 +2355,7 @@ onMounted(async () => {
   margin: 5px;
   border: 2px dashed #d1d5db;
   border-radius: 8px;
-  background: #f9fafb;
+  background: transparent;
   color: #6b7280;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -2348,7 +2363,7 @@ onMounted(async () => {
 
 .screenshot-add:hover {
   border-color: #a855f7;
-  background: #f3f4f6;
+  background: transparent;
   color: #a855f7;
 }
 

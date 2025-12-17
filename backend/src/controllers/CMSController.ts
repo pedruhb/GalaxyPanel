@@ -365,6 +365,15 @@ export class CMSController {
             }
           }
 
+          // Processar runComposerInstall (pode vir como string 'true'/'false' do FormData)
+          if (field === 'runComposerInstall') {
+            if (typeof value === 'string') {
+              value = value === 'true' || value === '1'
+            }
+            value = Boolean(value)
+            console.log('🎯 BACKEND CMS: runComposerInstall processado:', value, typeof value)
+          }
+
           updateData[backendField] = value
           console.log(`🎯 BACKEND CMS: Campo "${field}" mapeado para "${backendField}":`, value)
         } else {
