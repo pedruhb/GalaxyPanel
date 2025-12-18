@@ -11,6 +11,7 @@ interface ServerPlanInfo {
   emulator_ram: number
   disk_space: number
   plan_name: string
+  vcores: number
 }
 
 interface EmulatorCacheEntry {
@@ -542,12 +543,13 @@ export class EmulatorService {
 
       await this.updateStatus(instance.id, 'starting')
 
-      // Obter informações do servidor e plano para configurar a RAM
+      // Obter informações do servidor e plano para configurar a RAM e vCores
       const serverInfo = await this.getServerPlanInfo(instance.servidor_id)
       const memoryMB = serverInfo?.emulator_ram || 256 // RAM em MB, padrão 256MB
+      const vcores = serverInfo?.vcores || 1 // vCores, padrão 1
 
       const emulatorDir = path.dirname(instance.config_path)
-      const javaCommand = `java -Xms${memoryMB}m -Xmx${memoryMB}m -Dfile.encoding=UTF-8 -jar Habbo.jar`
+      const javaCommand = `java -Xms${memoryMB}m -Xmx${memoryMB}m -XX:ParallelGCThreads=${vcores} -Dfile.encoding=UTF-8 -jar Habbo.jar`
 
       const success = await this.linuxService.startScreenSession(
         instance.screen_name,
@@ -836,7 +838,8 @@ export class EmulatorService {
         SELECT
           COALESCE(p.emulator_ram, 256) as emulator_ram,
           COALESCE(p.disk_space, 1024) as disk_space,
-          COALESCE(p.name, p.name) as plan_name
+          COALESCE(p.name, p.name) as plan_name,
+          COALESCE(p.vcores, 1) as vcores
         FROM servers s
         LEFT JOIN plans p ON s.plan_id = p.id
         WHERE s.id = ?
@@ -852,7 +855,8 @@ export class EmulatorService {
       return {
         emulator_ram: parseInt(rows[0].emulator_ram) || 256,
         disk_space: parseInt(rows[0].disk_space) || 1024,
-        plan_name: rows[0].plan_name || 'Default Plan'
+        plan_name: rows[0].plan_name || 'Default Plan',
+        vcores: parseInt(rows[0].vcores) || 1
       }
     } catch (error) {
       Logger.error(`Erro ao obter informações do plano para servidor ${serverId}:`, error)

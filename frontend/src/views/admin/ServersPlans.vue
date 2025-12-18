@@ -61,11 +61,11 @@
                 <thead>
                   <tr>
                     <th>Nome</th>
-                    <th>Código HestiaCP</th>
+                    <th>Pacote HCP</th>
                     <th>Espaço (MB)</th>
                     <th>RAM Emulador (MB)</th>
                     <th>Descrição</th>
-                    <th>Status</th>
+                    <th>vCores</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
@@ -82,11 +82,7 @@
                     <td class="text-white">{{ plan.disk_space }}</td>
                     <td class="text-white">{{ plan.emulator_ram }}</td>
                     <td class="text-white">{{ plan.description || 'Sem descrição' }}</td>
-                    <td>
-                      <span :class="getStatusBadgeClass(plan.status)">
-                        {{ plan.status === 'active' ? 'Ativo' : 'Inativo' }}
-                      </span>
-                    </td>
+                    <td class="text-white">{{ plan.vcores || '-' }}</td>
                     <td>
                       <div class="action-buttons">
                         <button @click="openEditModal(plan)" class="btn btn-sm btn-warning" title="Editar">
@@ -164,7 +160,7 @@
                     <label for="planName" class="form-label">Nome do Plano *</label>
                     <input
                       id="planName"
-                      v-model="currentPlan.nome"
+                      v-model="currentPlan.name"
                       type="text"
                       class="form-input"
                       placeholder="Ex: Plano Básico"
@@ -175,7 +171,7 @@
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label for="hestiacpCode" class="form-label">Plano HestiaCP *</label>
+                    <label for="hestiacpCode" class="form-label">Pacote HCP *</label>
                     <div class="custom-select-wrapper">
                       <div
                         class="custom-select"
@@ -184,7 +180,7 @@
                         <span v-if="currentPlan.hestia_code" class="selected-value">
                           {{ currentPlan.hestia_code }}
                         </span>
-                        <span v-else class="placeholder">Selecione um package do HestiaCP</span>
+                        <span v-else class="placeholder">Selecione um pacote HCP</span>
                         <i class="fas fa-chevron-down select-arrow"></i>
                       </div>
                       <div v-if="showPackagesDropdown" class="custom-select-dropdown">
@@ -234,6 +230,22 @@
                   </div>
                 </div>
 
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vCores" class="form-label">vCores *</label>
+                    <input
+                      id="vCores"
+                      v-model.number="currentPlan.vcores"
+                      type="number"
+                      class="form-input"
+                      placeholder="Ex: 2"
+                      min="1"
+                      required
+                    >
+                    <small class="form-help">Será usado na flag -XX:ParallelGCThreads</small>
+                  </div>
+                </div>
+
                 <div class="form-actions">
                   <button type="button" @click="closeModal" class="btn btn-secondary">
                     Cancelar
@@ -264,7 +276,7 @@ interface Plan {
   hestia_code: string
   disk_space: number
   emulator_ram: number
-  status: 'active' | 'inactive'
+  vcores: number
   description?: string
   price?: string
 }
@@ -274,8 +286,9 @@ const modal = ref({
   isOpen: false,
   title: '',
   message: '',
-  type: 'confirm' as 'confirm' | 'warning' | 'info',
-  showCancel: true
+  type: 'confirm' as 'confirm' | 'warning' | 'info' | 'success' | 'error',
+  showCancel: true,
+  onConfirm: null as (() => void) | null
 })
 
 // Reactive data
@@ -298,14 +311,14 @@ const currentPlan = ref({
   hestia_code: '',
   disk_space: 0,
   emulator_ram: 0,
+  vcores: 1,
   max_hotels: 0,
-  status: 'active' as 'active' | 'inactive',
   description: '',
   price: ''
 })
 
 // HestiaCP packages
-const hestiaPackages = ref<string[]>([])
+const hestiaPackages = ref<Array<{ name: string; diskQuota?: number; shell?: string }>>([])
 const showPackagesDropdown = ref(false)
 
 // Filters
@@ -341,7 +354,7 @@ const loadPlans = async () => {
         hestia_code: plan.hestia_code,
         disk_space: plan.disk_space,
         emulator_ram: plan.emulator_ram,
-        status: plan.status,
+        vcores: plan.vcores || plan.v_cores || 0,
         description: plan.description,
         price: plan.price
       }))
@@ -349,9 +362,9 @@ const loadPlans = async () => {
     } else {
       // Fallback para dados mock
       plans.value = [
-        { id: 1, name: 'Plano Básico', disk_space: 1024, max_hotels: 5, status: 'active' },
-        { id: 2, name: 'Plano Premium', disk_space: 2560, max_hotels: 15, status: 'active' },
-        { id: 3, name: 'Plano Ultra', disk_space: 5120, max_hotels: 20, status: 'active' }
+        { id: 1, name: 'Plano Básico', hestia_code: 'basic', disk_space: 1024, emulator_ram: 512, vcores: 2 },
+        { id: 2, name: 'Plano Premium', hestia_code: 'premium', disk_space: 2560, emulator_ram: 1024, vcores: 4 },
+        { id: 3, name: 'Plano Ultra', hestia_code: 'ultra', disk_space: 5120, emulator_ram: 2048, vcores: 8 }
       ]
       applyFilters()
     }
@@ -376,9 +389,6 @@ const applyFilters = () => {
   currentPage.value = 1
 }
 
-const getStatusBadgeClass = (status: string) => {
-  return status === 'active' ? 'badge badge-success' : 'badge badge-danger'
-}
 
 // Modal methods
 const openCreateModal = () => {
@@ -388,8 +398,8 @@ const openCreateModal = () => {
     hestia_code: '',
     disk_space: 0,
     emulator_ram: 0,
+    vcores: 1,
     max_hotels: 0,
-    status: 'active',
     description: '',
     price: ''
   }
@@ -398,7 +408,17 @@ const openCreateModal = () => {
 }
 
 const openEditModal = (plan: Plan) => {
-  currentPlan.value = { ...plan }
+  currentPlan.value = {
+    id: plan.id,
+    name: plan.name,
+    hestia_code: plan.hestia_code,
+    disk_space: plan.disk_space,
+    emulator_ram: plan.emulator_ram,
+    vcores: plan.vcores || 1,
+    max_hotels: 0,
+    description: plan.description || '',
+    price: plan.price || ''
+  }
   loadHestiaPackages()
   showEditModal.value = true
 }
@@ -450,13 +470,16 @@ const submitPlan = async () => {
       validationErrors.value.push('Nome do plano é obrigatório')
     }
     if (!currentPlan.value.hestia_code?.trim()) {
-      validationErrors.value.push('Selecione um plano HestiaCP')
+      validationErrors.value.push('Selecione um Pacote HCP')
     }
     if (!currentPlan.value.disk_space || currentPlan.value.disk_space <= 0) {
       validationErrors.value.push('Espaço em disco deve ser maior que 0')
     }
     if (!currentPlan.value.emulator_ram || currentPlan.value.emulator_ram <= 0) {
       validationErrors.value.push('Memória RAM deve ser maior que 0')
+    }
+    if (!currentPlan.value.vcores || currentPlan.value.vcores <= 0) {
+      validationErrors.value.push('vCores deve ser maior que 0')
     }
 
     // Se há erros de validação, mostrar no toast
@@ -471,12 +494,11 @@ const submitPlan = async () => {
     if (showCreateModal.value) {
       // Criar novo plano
       const requestData = {
-        name: currentPlan.value.nome.trim(),
+        name: currentPlan.value.name.trim(),
         hestia_code: currentPlan.value.hestia_code.trim(),
         disk_space: Number(currentPlan.value.disk_space),
         emulator_ram: Number(currentPlan.value.emulator_ram),
-        max_hotels: Number(currentPlan.value.max_hotels) || 0,
-        status: 'active'
+        vcores: Number(currentPlan.value.vcores)
       }
 
       const response = await axios.post('/plans', requestData)
@@ -484,12 +506,11 @@ const submitPlan = async () => {
       if (response.data.success) {
         plans.value.push({
           id: response.data.data.id,
-          name: response.data.data.nome,
+          name: response.data.data.name || response.data.data.nome,
           hestia_code: response.data.data.hestia_code,
           disk_space: response.data.data.disk_space,
           emulator_ram: response.data.data.emulator_ram,
-          max_hotels: response.data.data.max_hotels || 0,
-          status: response.data.data.status,
+          vcores: response.data.data.vcores || response.data.data.v_cores || 1,
           description: response.data.data.description,
           price: response.data.data.price
         })
@@ -502,12 +523,11 @@ const submitPlan = async () => {
     } else {
       // Editar plano existente
       const requestData = {
-        name: currentPlan.value.nome.trim(),
+        name: currentPlan.value.name.trim(),
         hestia_code: currentPlan.value.hestia_code.trim(),
         disk_space: Number(currentPlan.value.disk_space),
         emulator_ram: Number(currentPlan.value.emulator_ram),
-        max_hotels: Number(currentPlan.value.max_hotels) || 0,
-        status: currentPlan.value.status
+        vcores: Number(currentPlan.value.vcores)
       }
 
       const response = await axios.put(`/plans/${currentPlan.value.id}`, requestData)
@@ -584,7 +604,8 @@ const confirmDeletePlan = (plan: Plan) => {
     title: 'Confirmar Exclusão',
     message: `Tem certeza que deseja excluir o plano "${plan.name}"? Esta ação não pode ser desfeita.`,
     type: 'confirm',
-    showCancel: true
+    showCancel: true,
+    onConfirm: null
   }
 
   // Armazenar o plano para deletar

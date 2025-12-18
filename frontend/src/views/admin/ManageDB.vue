@@ -68,7 +68,7 @@
                     </div>
                   </td>
                 <td><span class="table-text">{{ db.versao }}</span></td>
-                <td><span class="table-text">{{ db.tamanho }}</span></td>
+                <td><span class="table-text">{{ formatFileSize(db.tamanho) }}</span></td>
                 <td><span class="table-text-date">{{ formatDate(db.data_upload) }}</span></td>
                 <td>
                     <span :class="getStatusBadgeClass(db.status)">
@@ -86,7 +86,15 @@
                       Download
                     </button>
                     <button
+                      @click="editDB(db)"
                       class="btn btn-sm btn-warning"
+                      title="Editar"
+                    >
+                      <i class="fas fa-edit"></i>
+                      Editar
+                    </button>
+                    <button
+                      class="btn btn-sm btn-secondary"
                       @click="toggleStatus(db.id)"
                       :title="db.status === 'ativo' ? 'Desativar' : 'Ativar'"
                     >
@@ -224,7 +232,7 @@
               <button type="submit" :disabled="uploading" class="btn-primary">
                 <i class="fas fa-spinner fa-spin" v-if="uploading"></i>
                 <i class="fas fa-upload" v-else></i>
-                {{ uploading ? 'Enviando...' : 'Enviar Banco' }}
+                {{ uploading ? 'Salvando...' : (dbForm.id ? 'Salvar Alterações' : 'Enviar Banco') }}
               </button>
             </div>
           </form>
@@ -245,11 +253,17 @@ import { useToast } from '@/composables/useToast'
 interface Database {
   id: number
   nome: string
+  name: string
   versao: string
+  version: string
   descricao: string
-  tamanho: string
+  description: string
+  tamanho: number
+  size: number
   data_upload: number
   status: 'ativo' | 'inativo'
+  is_active: boolean
+  filename?: string
 }
 
 const databases = ref<Database[]>([])
@@ -296,6 +310,7 @@ const handleModalConfirm = () => {
 }
 
 const dbForm = reactive({
+  id: undefined as number | undefined,
   nome: '',
   versao: '',
   descricao: '',
@@ -352,8 +367,8 @@ const formatFileSize = (bytes: number) => {
 const closeUploadModal = () => {
   showUploadModal.value = false
   isDragOver.value = false
-  isDragOver.value = false
   // Reset form
+  dbForm.id = undefined
   dbForm.nome = ''
   dbForm.versao = ''
   dbForm.descricao = ''
@@ -366,6 +381,19 @@ const getStatusBadgeClass = (status: string) => {
     : 'badge badge-danger'
 }
 
+const editDB = (db: Database) => {
+  console.log('🔧 DB: Iniciando edição de DB:', db.id, db.name || db.nome)
+  // Preencher formulário com dados do DB
+  dbForm.id = db.id
+  dbForm.nome = db.name || db.nome || ''
+  dbForm.versao = db.version || db.versao || ''
+  dbForm.descricao = db.description || db.descricao || ''
+  dbForm.arquivo = null // Arquivo não é pré-carregado na edição
+
+  // Abrir modal de upload (que será usado para edição)
+  showUploadModal.value = true
+}
+
 const handleUploadDB = async () => {
   if (uploading.value) return
 
@@ -373,8 +401,13 @@ const handleUploadDB = async () => {
 
   try {
     // Validações
-    if (!dbForm.nome || !dbForm.versao || !dbForm.descricao || !dbForm.arquivo) {
+    if (!dbForm.nome || !dbForm.versao || !dbForm.descricao) {
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
+    }
+
+    // Arquivo é obrigatório apenas na criação
+    if (!dbForm.id && !dbForm.arquivo) {
+      throw new Error('Arquivo SQL é obrigatório para criar um novo banco.')
     }
 
     // Criar FormData para envio
@@ -382,24 +415,38 @@ const handleUploadDB = async () => {
     formData.append('name', dbForm.nome)
     formData.append('version', dbForm.versao)
     formData.append('description', dbForm.descricao)
-    formData.append('arquivo', dbForm.arquivo)
 
-    const response = await axios.post('/admin/database', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    })
+    if (dbForm.arquivo) {
+      formData.append('arquivo', dbForm.arquivo)
+    }
+
+    let response
+    if (dbForm.id) {
+      // Edição
+      response = await axios.put(`/admin/database/${dbForm.id}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+    } else {
+      // Criação
+      response = await axios.post('/admin/database', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+    }
 
     if (response.data.success) {
       // Recarregar lista
       await loadDatabases()
-      success('Banco de dados enviado com sucesso!')
+      success(dbForm.id ? 'Banco de dados atualizado com sucesso!' : 'Banco de dados enviado com sucesso!')
       closeUploadModal()
     } else {
-      throw new Error(response.data.message || 'Erro no upload')
+      throw new Error(response.data.message || 'Erro na operação')
     }
   } catch (error: any) {
-    error(error.message || 'Erro ao enviar banco de dados.')
+    error(error.response?.data?.message || error.message || 'Erro ao processar banco de dados.')
   } finally {
     uploading.value = false
   }
@@ -490,17 +537,23 @@ const performDeleteDB = async (dbId: number) => {
 
 const loadDatabases = async () => {
   try {
-    const response = await axios.get('/database')
+    const response = await axios.get('/admin/database')
 
     if (response.data.success) {
       databases.value = response.data.data.map((db: any) => ({
         id: db.id,
-        nome: db.nome_arquivo || db.nome,
-        versao: db.versao,
-        descricao: db.descricao || '',
-        tamanho: formatFileSize(db.tamanho),
-        data_upload: new Date(db.data_upload || db.created_at).getTime(),
-        status: db.status || 'ativo'
+        nome: db.name || db.nome || db.nome_arquivo || '',
+        name: db.name || '',
+        versao: db.version || db.versao || '',
+        version: db.version || db.versao || '',
+        descricao: db.description || db.descricao || '',
+        description: db.description || db.descricao || '',
+        tamanho: Number(db.size || db.tamanho || 0),
+        size: Number(db.size || db.tamanho || 0),
+        data_upload: new Date(db.upload_date || db.created_at || db.data_upload).getTime(),
+        status: db.is_active !== false ? 'ativo' : 'inativo',
+        is_active: db.is_active !== false,
+        filename: db.filename || db.nome_arquivo
       }))
     } else {
       databases.value = []

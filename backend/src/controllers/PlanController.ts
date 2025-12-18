@@ -10,7 +10,7 @@ interface Plan {
   hestia_code: string
   disk_space: number
   emulator_ram: number
-  status: 'active' | 'inactive'
+  vcores: number
   description?: string
   price?: number
   created_at?: Date
@@ -33,7 +33,7 @@ export class PlanController {
           hestia_code,
           disk_space,
           emulator_ram,
-          status,
+          vcores,
           description,
           price,
           created_at,
@@ -66,18 +66,19 @@ export class PlanController {
    */
   async create(req: Request, res: Response): Promise<void> {
     try {
-      const { name, hestia_code, disk_space, emulator_ram, status = 'active', description, price } = req.body
+      const { name, hestia_code, disk_space, emulator_ram, vcores, description, price } = req.body
 
       // Validar e sanitizar campos obrigatórios
       const sanitizedName = String(name || '').trim()
       const sanitizedCode = String(hestia_code || '').trim()
       const sanitizedSpace = Number(disk_space)
       const sanitizedRam = Number(emulator_ram)
+      const sanitizedVCores = Number(vcores)
 
-      if (!sanitizedName || !sanitizedCode || isNaN(sanitizedSpace) || sanitizedSpace <= 0 || isNaN(sanitizedRam) || sanitizedRam <= 0) {
+      if (!sanitizedName || !sanitizedCode || isNaN(sanitizedSpace) || sanitizedSpace <= 0 || isNaN(sanitizedRam) || sanitizedRam <= 0 || isNaN(sanitizedVCores) || sanitizedVCores <= 0) {
         res.status(400).json({
           success: false,
-          message: 'Campos obrigatórios inválidos: name, hestia_code, disk_space (deve ser > 0), emulator_ram (deve ser > 0)',
+          message: 'Campos obrigatórios inválidos: name, hestia_code, disk_space (deve ser > 0), emulator_ram (deve ser > 0), vcores (deve ser > 0)',
           timestamp: new Date().toISOString()
         })
         return
@@ -88,7 +89,7 @@ export class PlanController {
 
       const sql = `
         INSERT INTO plans (
-          name, hestia_code, disk_space, emulator_ram, status,
+          name, hestia_code, disk_space, emulator_ram, vcores,
           description, price
         ) VALUES (?, ?, ?, ?, ?, ?, ?)
       `
@@ -98,7 +99,7 @@ export class PlanController {
         sanitizedCode,
         sanitizedSpace,
         sanitizedRam,
-        status,
+        sanitizedVCores,
         description || null,
         price || 0
       ]
@@ -152,7 +153,7 @@ export class PlanController {
           hestia_code,
           disk_space,
           emulator_ram,
-          status,
+          vcores,
           description,
           price,
           created_at,
@@ -195,7 +196,7 @@ export class PlanController {
   async update(req: Request, res: Response): Promise<void> {
     try {
       const { id } = req.params
-      const { name, hestia_code, disk_space, emulator_ram, status, description, price } = req.body
+      const { name, hestia_code, disk_space, emulator_ram, vcores, description, price } = req.body
 
       // Verificar se plano existe
       const existingPlan = await this.db.query('SELECT id FROM plans WHERE id = ?', [id])
@@ -244,9 +245,9 @@ export class PlanController {
         updates.push('emulator_ram = ?')
         values.push(emulator_ram)
       }
-      if (status !== undefined) {
-        updates.push('status = ?')
-        values.push(status)
+      if (vcores !== undefined) {
+        updates.push('vcores = ?')
+        values.push(vcores)
       }
       if (description !== undefined) {
         updates.push('description = ?')
