@@ -628,6 +628,65 @@ export class CMSController {
   }
 
   /**
+   * Alterna o status (ativo/inativo) de uma CMS
+   */
+  async toggleStatus(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params
+      const cmsId = parseInt(id)
+
+      if (isNaN(cmsId)) {
+        res.status(400).json({
+          success: false,
+          message: 'ID inválido'
+        })
+        return
+      }
+
+      // Verificar se a CMS existe
+      const cms = await this.cmsService.findById(cmsId)
+      if (!cms) {
+        res.status(404).json({
+          success: false,
+          message: 'CMS não encontrada'
+        })
+        return
+      }
+
+      // Alternar status
+      await this.cmsService.toggleStatus(cmsId)
+
+      // Buscar CMS atualizada para obter novo status
+      const updatedCms = await this.cmsService.findById(cmsId)
+
+      // Registrar log de auditoria
+      const adminId = (req as any).user?.id || 1
+      await this.logService.logAdminAction(
+        adminId,
+        'CMS_STATUS_TOGGLED',
+        `CMS "${cms.name}" ${updatedCms?.is_active ? 'ativada' : 'desativada'}`,
+        cms.id,
+        undefined
+      )
+
+      res.json({
+        success: true,
+        message: `CMS "${cms.name}" ${updatedCms?.is_active ? 'ativada' : 'desativada'} com sucesso`,
+        data: {
+          id: cmsId,
+          is_active: updatedCms?.is_active
+        }
+      })
+    } catch (error) {
+      Logger.error('Erro ao alternar status da CMS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
    * Download de arquivo CMS
    */
   async download(req: Request, res: Response): Promise<void> {

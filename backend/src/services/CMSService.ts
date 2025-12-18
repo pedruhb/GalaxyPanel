@@ -300,6 +300,32 @@ export class CMSService {
   }
 
   /**
+   * Alterna o status (ativo/inativo) de uma CMS
+   */
+  async toggleStatus(id: number): Promise<boolean> {
+    try {
+      // Buscar CMS atual
+      const cms = await this.findById(id)
+      if (!cms) {
+        throw new CMSError('CMS não encontrada', CMSErrorType.VALIDATION)
+      }
+
+      // Alternar status
+      const newStatus = !cms.is_active
+      await this.db.query('UPDATE cms SET is_active = ?, updated_at = NOW() WHERE id = ?', [newStatus ? 1 : 0, id])
+
+      // Clear cache
+      this.cache.clear()
+
+      Logger.info(`CMS ${id} status alterado para ${newStatus ? 'ativo' : 'inativo'}`, { service: 'CMSService', method: 'toggleStatus', cmsId: id })
+      return true
+    } catch (error) {
+      Logger.error(`Erro ao alternar status da CMS ${id}:`, error)
+      throw error
+    }
+  }
+
+  /**
    * Busca CMS padrão
    */
   async getDefault(): Promise<CMS | null> {
@@ -456,7 +482,7 @@ export class CMSService {
   /**
    * Busca CMS por ID
    */
-  async findById(id: number): Promise<CMS | null> {
+  async findById(id: number, includeInactive: boolean = false): Promise<CMS | null> {
     try {
       const sql = `
         SELECT
@@ -479,7 +505,7 @@ export class CMSService {
           created_at,
           updated_at
         FROM cms
-        WHERE id = ? AND is_active = 1
+        WHERE id = ?${includeInactive ? '' : ' AND is_active = 1'}
       `
 
       const rows = await this.db.query(sql, [id]) as any[]
@@ -694,7 +720,8 @@ export class CMSService {
       // Clear cache after update
       this.cache.clear()
 
-      return await this.findById(id)
+      // Buscar CMS atualizada incluindo inativas (para permitir edição de CMS desativadas)
+      return await this.findById(id, true)
     } catch (error) {
       Logger.error('Erro ao atualizar CMS:', error)
       throw error

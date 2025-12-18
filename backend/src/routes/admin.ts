@@ -125,6 +125,7 @@ router.post('/cms', authenticateToken, loadPermissions, requireAdminSession, req
 router.put('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), createRateLimit, cmsController.uploadFile(), cmsController.update.bind(cmsController))
 router.delete('/cms/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.delete'), heavyOperationRateLimit, cmsController.destroy.bind(cmsController))
 router.patch('/cms/:id/default', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), cmsController.setDefault.bind(cmsController))
+router.patch('/cms/:id/status', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.cms.edit'), cmsController.toggleStatus.bind(cmsController))
 
 // ===== GERENCIAMENTO DE PLANOS =====
 router.get('/plans', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.plans.manage'), planController.index.bind(planController))

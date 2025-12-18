@@ -382,15 +382,9 @@ const createObjectURL = (file: any) => {
   if (file instanceof File) {
     return URL.createObjectURL(file)
   }
-  // Para screenshots existentes, construir URL completa
+  // Para screenshots existentes, usar a URL já normalizada
   if (file.url) {
-    // Se já é uma URL completa, retornar como está
-    if (file.url.startsWith('http://') || file.url.startsWith('https://') || file.url.startsWith('/')) {
-      return file.url
-    }
-    // Se é apenas o nome do arquivo, construir URL completa
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-    return `${apiUrl}/uploads/cms/${file.url}`
+    return file.url
   }
   return ''
 }
@@ -520,9 +514,19 @@ const editCms = (cms: CMS) => {
   if (cms.screenshots && cms.screenshots.length > 0) {
     cms.screenshots.forEach((screenshotUrl: string, index: number) => {
       if (screenshotUrl) {
+        // Normalizar URL: se for apenas nome do arquivo, construir URL completa
+        let normalizedUrl = screenshotUrl
+        if (!screenshotUrl.startsWith('http://') && !screenshotUrl.startsWith('https://') && !screenshotUrl.startsWith('/')) {
+          const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+          normalizedUrl = `${apiUrl}/uploads/cms/${screenshotUrl}`
+        } else if (screenshotUrl.startsWith('/') && !screenshotUrl.startsWith('/uploads')) {
+          // Se começa com / mas não é /uploads, adicionar /uploads/cms
+          normalizedUrl = `/uploads/cms${screenshotUrl}`
+        }
+        
         cmsForm.screenshots.push({
-          url: screenshotUrl,
-          filename: `screenshot${index + 1}`,
+          url: normalizedUrl,
+          filename: screenshotUrl.includes('/') ? screenshotUrl.split('/').pop() || `screenshot${index + 1}` : screenshotUrl,
           isExisting: true,
           index: index
         })
@@ -533,9 +537,19 @@ const editCms = (cms: CMS) => {
     for (let i = 1; i <= 10; i++) {
       const screenshotUrl = cms[`screenshot${i}`]
       if (screenshotUrl) {
+        // Normalizar URL: se for apenas nome do arquivo, construir URL completa
+        let normalizedUrl = screenshotUrl
+        if (!screenshotUrl.startsWith('http://') && !screenshotUrl.startsWith('https://') && !screenshotUrl.startsWith('/')) {
+          const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+          normalizedUrl = `${apiUrl}/uploads/cms/${screenshotUrl}`
+        } else if (screenshotUrl.startsWith('/') && !screenshotUrl.startsWith('/uploads')) {
+          // Se começa com / mas não é /uploads, adicionar /uploads/cms
+          normalizedUrl = `/uploads/cms${screenshotUrl}`
+        }
+        
         cmsForm.screenshots.push({
-          url: screenshotUrl,
-          filename: `screenshot${i}`,
+          url: normalizedUrl,
+          filename: screenshotUrl.includes('/') ? screenshotUrl.split('/').pop() || `screenshot${i}` : screenshotUrl,
           isExisting: true,
           index: i - 1
         })
@@ -661,21 +675,15 @@ const toggleCmsStatus = async (cmsId: number) => {
       return
     }
 
-    const newStatus = cms.status === 'ativo' ? 'inativo' : 'ativo'
-
-    // Chamar API para atualizar status
-    const response = await axios.put(`/admin/cms/${cmsId}`, {
-      is_active: newStatus === 'ativo'
-    }, {
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
+    // Chamar API para alternar status
+    const response = await axios.patch(`/admin/cms/${cmsId}/status`)
 
     if (response.data.success) {
-      // Atualizar status local
+      // Atualizar status local baseado na resposta
+      const newStatus = response.data.data?.is_active ? 'ativo' : 'inativo'
       cms.status = newStatus
-      success(`CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
+      cms.is_active = response.data.data?.is_active
+      success(response.data.message || `CMS ${newStatus === 'ativo' ? 'ativada' : 'desativada'} com sucesso!`)
     } else {
       throw new Error(response.data.message || 'Erro ao alterar status da CMS')
     }

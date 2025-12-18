@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
+import path from 'path'
 import { config, databaseConfig } from './config'
 import Database from './config/database'
 import routes from './routes'
@@ -196,6 +197,15 @@ class App {
         })
       }
     })
+
+    // Servir arquivos estáticos de uploads
+    const uploadsPath = path.join(process.cwd(), 'uploads')
+    this.app.use('/uploads', express.static(uploadsPath, {
+      maxAge: '1d', // Cache por 1 dia
+      etag: true,
+      lastModified: true
+    }))
+    Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
 
     // API routes
     this.app.use('/', routes)
