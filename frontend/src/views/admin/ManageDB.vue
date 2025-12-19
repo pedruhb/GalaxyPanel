@@ -219,7 +219,6 @@
                     @change="handleFileSelect"
                     accept=".sql"
                     style="display: none"
-                    required
                   >
                 </div>
               </div>
@@ -454,7 +453,7 @@ const handleUploadDB = async () => {
 
 const downloadDB = async (dbId: number) => {
   try {
-    const response = await axios.get(`/database/${dbId}/download`, {
+    const response = await axios.get(`/admin/database/${dbId}/download`, {
       responseType: 'blob'
     })
 
@@ -477,31 +476,27 @@ const downloadDB = async (dbId: number) => {
 
 const toggleStatus = async (dbId: number) => {
   try {
-  const db = databases.value.find(d => d.id === dbId)
-    if (!db) return
+    const db = databases.value.find(d => d.id === dbId)
+    if (!db) {
+      error('Banco de dados não encontrado.')
+      return
+    }
 
     const newStatus = db.status === 'ativo' ? 'inativo' : 'ativo'
 
-    const token = localStorage.getItem('auth_token')
-    const response = await fetch(`${API_BASE}/${dbId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        status: newStatus
-      })
+    const response = await axios.put(`/admin/database/${dbId}`, {
+      status: newStatus === 'ativo' ? 'active' : 'inactive'
     })
 
-    if (!response.ok) {
-      throw new Error('Erro ao atualizar status')
+    if (response.data.success) {
+      // Atualizar localmente
+      db.status = newStatus
+      success(`Banco ${newStatus === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
+    } else {
+      throw new Error(response.data.message || 'Erro ao alterar status')
     }
-
-    // Atualizar localmente
-    db.status = newStatus
-    success(`Banco ${newStatus === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
   } catch (err: any) {
+    console.error('Erro ao alterar status do banco de dados:', err)
     error(err.response?.data?.message || err.message || 'Erro ao alterar status do banco de dados.')
   }
 }
@@ -520,7 +515,7 @@ const deleteDB = async (dbId: number) => {
 
 const performDeleteDB = async (dbId: number) => {
   try {
-    const response = await axios.delete(`/database/${dbId}`)
+    const response = await axios.delete(`/admin/database/${dbId}`)
 
     if (response.data.success) {
       // Remover da lista
@@ -551,8 +546,8 @@ const loadDatabases = async () => {
         tamanho: Number(db.size || db.tamanho || 0),
         size: Number(db.size || db.tamanho || 0),
         data_upload: new Date(db.upload_date || db.created_at || db.data_upload).getTime(),
-        status: db.is_active !== false ? 'ativo' : 'inativo',
-        is_active: db.is_active !== false,
+        status: (db.status === 'active' || db.status === 1 || db.status === true) ? 'ativo' : 'inativo',
+        is_active: db.status === 'active' || db.status === 1 || db.status === true,
         filename: db.filename || db.nome_arquivo
       }))
     } else {
