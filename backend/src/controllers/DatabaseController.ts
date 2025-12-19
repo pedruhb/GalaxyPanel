@@ -182,6 +182,19 @@ export class DatabaseController {
         file: req.file
       }
 
+      Logger.info('📦 DATABASE CONTROLLER: Dados recebidos:', {
+        name: request.name,
+        version: request.version,
+        description: request.description,
+        file: {
+          originalname: req.file?.originalname,
+          filename: req.file?.filename,
+          path: req.file?.path,
+          size: req.file?.size
+        },
+        userId: currentUser?.id || 0
+      })
+
       const release = await this.databaseService.create(request, currentUser?.id || 0)
 
       const response: ApiResponse = {
@@ -192,9 +205,12 @@ export class DatabaseController {
 
       res.status(201).json(response)
     } catch (error: any) {
-      Logger.error('Erro ao criar release de banco:', error)
+      Logger.error('❌ DATABASE CONTROLLER: Erro ao criar release de banco:', error)
+      Logger.error('❌ DATABASE CONTROLLER: Stack:', error.stack)
+      Logger.error('❌ DATABASE CONTROLLER: Tipo do erro:', error.constructor.name)
+      Logger.error('❌ DATABASE CONTROLLER: Mensagem:', error.message)
 
-      if (error.message.includes('já existe')) {
+      if (error.message?.includes('já existe')) {
         res.status(400).json({
           success: false,
           message: error.message
@@ -202,9 +218,18 @@ export class DatabaseController {
         return
       }
 
+      // Retornar mensagem mais detalhada em desenvolvimento
+      const errorMessage = process.env.NODE_ENV === 'development' 
+        ? error.message || 'Erro interno do servidor'
+        : error.message || 'Erro interno do servidor'
+
       res.status(500).json({
         success: false,
-        message: error.message || 'Erro interno do servidor'
+        message: errorMessage,
+        ...(process.env.NODE_ENV === 'development' && {
+          error: error.stack,
+          type: error.type || error.constructor.name
+        })
       })
     }
   }

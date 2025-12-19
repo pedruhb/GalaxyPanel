@@ -462,32 +462,46 @@ export class DatabaseService {
    */
   async create(request: CreateDatabaseReleaseRequest, createdBy: number): Promise<DatabaseRelease> {
     try {
+      Logger.info('📦 DATABASE SERVICE: Iniciando criação de release', {
+        name: request.name,
+        version: request.version,
+        filePath: request.file.path,
+        fileSize: request.file.size
+      })
+
       // Garantir que o diretório existe
       const releasesDir = path.isAbsolute(this.databaseReleasesDir) 
         ? this.databaseReleasesDir 
         : path.join(process.cwd(), this.databaseReleasesDir)
+      
+      Logger.info('📦 DATABASE SERVICE: Diretório de releases:', releasesDir)
       await this.fileService.ensureDirectory(releasesDir)
 
       // Gerar nome único para o arquivo
       const timestamp = Date.now()
       const fileName = `database_release_${timestamp}.sql`
       const filePath = path.join(releasesDir, fileName)
+      Logger.info('📦 DATABASE SERVICE: Caminho final do arquivo:', filePath)
 
       // Verificar se arquivo temporário existe
-      const tempFilePath = path.isAbsolute(request.file.path) 
-        ? request.file.path 
-        : path.join(process.cwd(), request.file.path)
+      // O multer salva o arquivo em request.file.path que já é o caminho completo
+      const tempFilePath = request.file.path
       
+      Logger.info('📦 DATABASE SERVICE: Verificando arquivo temporário:', tempFilePath)
       const fileExists = await this.fileService.fileExists(tempFilePath)
       if (!fileExists) {
+        Logger.error('📦 DATABASE SERVICE: Arquivo temporário não encontrado:', tempFilePath)
         throw new DatabaseError(`Arquivo temporário não encontrado: ${tempFilePath}`, DatabaseErrorType.FILESYSTEM)
       }
 
       // Mover arquivo para diretório de releases
+      Logger.info('📦 DATABASE SERVICE: Copiando arquivo...')
       const copySuccess = await this.fileService.copyFile(tempFilePath, filePath)
       if (!copySuccess) {
+        Logger.error('📦 DATABASE SERVICE: Falha ao copiar arquivo')
         throw new DatabaseError('Falha ao copiar arquivo para o diretório de releases', DatabaseErrorType.FILESYSTEM)
       }
+      Logger.info('📦 DATABASE SERVICE: Arquivo copiado com sucesso')
 
       // Remover arquivo temporário
       try {
@@ -497,6 +511,7 @@ export class DatabaseService {
       }
 
       // Inserir no banco
+      Logger.info('📦 DATABASE SERVICE: Inserindo no banco de dados...')
       const sql = `
         INSERT INTO database_releases (name, version, description, size, upload_date, status, file_path, created_by, created_at, updated_at)
         VALUES (?, ?, ?, ?, NOW(), TRUE, ?, ?, NOW(), NOW())
@@ -511,12 +526,15 @@ export class DatabaseService {
         createdBy
       ]) as any
 
+      Logger.info('📦 DATABASE SERVICE: Registro inserido no banco, ID:', result.insertId)
+
       const releaseId = result.insertId
 
       // Desativar todos os outros releases (sistema de "latest active")
+      Logger.info('📦 DATABASE SERVICE: Desativando outros releases...')
       await this.db.query('UPDATE database_releases SET status = 0 WHERE id != ?', [releaseId])
 
-      Logger.info(`Release de banco criado e definido como ativo: ${request.name} (${request.version}) (ID: ${releaseId})`)
+      Logger.info(`📦 DATABASE SERVICE: Release de banco criado e definido como ativo: ${request.name} (${request.version}) (ID: ${releaseId})`)
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -529,9 +547,18 @@ export class DatabaseService {
       // Clear cache after create
       this.cache.clear()
 
-      return await this.findById(releaseId) as DatabaseRelease
-    } catch (error) {
-      Logger.error('Erro ao criar release de banco:', error)
+      Logger.info('📦 DATABASE SERVICE: Buscando release criado...')
+      const release = await this.findById(releaseId) as DatabaseRelease
+      Logger.info('📦 DATABASE SERVICE: Release criado com sucesso!')
+      return release
+    } catch (error: any) {
+      Logger.error('❌ DATABASE SERVICE: Erro ao criar release de banco:', error)
+      Logger.error('❌ DATABASE SERVICE: Stack:', error.stack)
+      Logger.error('❌ DATABASE SERVICE: Detalhes:', {
+        message: error.message,
+        type: error.type,
+        code: error.code
+      })
       throw error
     }
   }
