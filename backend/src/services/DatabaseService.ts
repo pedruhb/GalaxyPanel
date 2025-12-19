@@ -462,17 +462,36 @@ export class DatabaseService {
    */
   async create(request: CreateDatabaseReleaseRequest, createdBy: number): Promise<DatabaseRelease> {
     try {
+      // Garantir que o diretório existe
+      const releasesDir = path.isAbsolute(this.databaseReleasesDir) 
+        ? this.databaseReleasesDir 
+        : path.join(process.cwd(), this.databaseReleasesDir)
+      await this.fileService.ensureDirectory(releasesDir)
+
       // Gerar nome único para o arquivo
       const timestamp = Date.now()
       const fileName = `database_release_${timestamp}.sql`
-      const filePath = `${this.databaseReleasesDir}/${fileName}`
+      const filePath = path.join(releasesDir, fileName)
+
+      // Verificar se arquivo temporário existe
+      const tempFilePath = path.isAbsolute(request.file.path) 
+        ? request.file.path 
+        : path.join(process.cwd(), request.file.path)
+      
+      const fileExists = await this.fileService.fileExists(tempFilePath)
+      if (!fileExists) {
+        throw new DatabaseError(`Arquivo temporário não encontrado: ${tempFilePath}`, DatabaseErrorType.FILESYSTEM)
+      }
 
       // Mover arquivo para diretório de releases
-      await this.fileService.copyFile(request.file.path, filePath)
+      const copySuccess = await this.fileService.copyFile(tempFilePath, filePath)
+      if (!copySuccess) {
+        throw new DatabaseError('Falha ao copiar arquivo para o diretório de releases', DatabaseErrorType.FILESYSTEM)
+      }
 
       // Remover arquivo temporário
       try {
-        await this.fileService.deleteFile(request.file.path)
+        await this.fileService.deleteFile(tempFilePath)
       } catch (error) {
         Logger.warn('Erro ao remover arquivo temporário:', error)
       }

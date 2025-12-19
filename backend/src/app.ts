@@ -55,6 +55,47 @@ class App {
   }
 
   private initializeMiddlewares(): void {
+    // Servir arquivos estáticos de uploads ANTES do Helmet para evitar bloqueios
+    const uploadsPath = path.join(process.cwd(), 'uploads')
+    this.app.use('/uploads', (req, res, next) => {
+      // Adicionar headers CORS para arquivos estáticos
+      const origin = req.headers.origin
+      if (origin && origin.includes('galaxyservers.com.br')) {
+        res.header('Access-Control-Allow-Origin', origin)
+      } else {
+        res.header('Access-Control-Allow-Origin', '*')
+      }
+      res.header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+      res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept')
+      res.header('Cross-Origin-Resource-Policy', 'cross-origin')
+      
+      if (req.method === 'OPTIONS') {
+        return res.sendStatus(200)
+      }
+      next()
+    }, express.static(uploadsPath, {
+      maxAge: '1d', // Cache por 1 dia
+      etag: true,
+      lastModified: true,
+      setHeaders: (res, filePath) => {
+        // Headers adicionais para imagens
+        if (filePath.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+          const ext = filePath.split('.').pop()?.toLowerCase()
+          const mimeTypes: { [key: string]: string } = {
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'gif': 'image/gif',
+            'webp': 'image/webp',
+            'svg': 'image/svg+xml'
+          }
+          res.setHeader('Content-Type', mimeTypes[ext || ''] || 'image/png')
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+        }
+      }
+    }))
+    Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
+
     // Segurança básica
     this.app.use(helmet({
       contentSecurityPolicy: {
@@ -62,12 +103,13 @@ class App {
           defaultSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           scriptSrc: ["'self'", "'unsafe-inline'"],
-          imgSrc: ["'self'", "data:", "https:"],
+          imgSrc: ["'self'", "data:", "https:", "http:", "blob:"],
           fontSrc: ["'self'"],
           connectSrc: ["'self'"]
         }
       },
-      crossOriginEmbedderPolicy: false
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" }
     }))
 
     // CORS específico para galaxyservers.com.br e subdomínios
@@ -198,14 +240,6 @@ class App {
       }
     })
 
-    // Servir arquivos estáticos de uploads
-    const uploadsPath = path.join(process.cwd(), 'uploads')
-    this.app.use('/uploads', express.static(uploadsPath, {
-      maxAge: '1d', // Cache por 1 dia
-      etag: true,
-      lastModified: true
-    }))
-    Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
 
     // API routes
     this.app.use('/', routes)

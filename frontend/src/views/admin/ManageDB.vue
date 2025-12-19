@@ -445,8 +445,8 @@ const handleUploadDB = async () => {
     } else {
       throw new Error(response.data.message || 'Erro na operação')
     }
-  } catch (error: any) {
-    error(error.response?.data?.message || error.message || 'Erro ao processar banco de dados.')
+  } catch (err: any) {
+    error(err.response?.data?.message || err.message || 'Erro ao processar banco de dados.')
   } finally {
     uploading.value = false
   }
@@ -470,7 +470,7 @@ const downloadDB = async (dbId: number) => {
     window.URL.revokeObjectURL(url)
 
     success('Download iniciado com sucesso!')
-  } catch (error) {
+  } catch (err) {
     error('Erro ao fazer download do arquivo.')
   }
 }
@@ -501,8 +501,8 @@ const toggleStatus = async (dbId: number) => {
     // Atualizar localmente
     db.status = newStatus
     success(`Banco ${newStatus === 'ativo' ? 'ativado' : 'desativado'} com sucesso!`)
-  } catch (error) {
-    error('Erro ao alterar status do banco de dados.')
+  } catch (err: any) {
+    error(err.response?.data?.message || err.message || 'Erro ao alterar status do banco de dados.')
   }
 }
 
