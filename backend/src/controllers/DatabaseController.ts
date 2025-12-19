@@ -15,8 +15,23 @@ export class DatabaseController {
 
     // Configurar multer para upload de arquivos SQL
     const storage = multer.diskStorage({
-      destination: (req, file, cb) => {
-        cb(null, config.database?.uploadPath || './uploads/database-releases')
+      destination: async (req, file, cb) => {
+        try {
+          const uploadPath = config.database?.uploadPath || './uploads/database-releases'
+          const absolutePath = path.isAbsolute(uploadPath) 
+            ? uploadPath 
+            : path.join(process.cwd(), uploadPath)
+          
+          // Garantir que o diretório existe
+          const fs = await import('fs/promises')
+          await fs.mkdir(absolutePath, { recursive: true })
+          
+          Logger.info('📤 DATABASE CONTROLLER: Diretório de upload preparado:', absolutePath)
+          cb(null, absolutePath)
+        } catch (error: any) {
+          Logger.error('❌ DATABASE CONTROLLER: Erro ao criar diretório de upload:', error)
+          cb(error, '')
+        }
       },
       filename: (req, file, cb) => {
         const uniqueName = `temp_${Date.now()}_${file.originalname}`
@@ -135,6 +150,16 @@ export class DatabaseController {
    */
   async create(req: Request, res: Response): Promise<void> {
     try {
+      Logger.info('📦 DATABASE CONTROLLER: Método create chamado')
+      Logger.info('📦 DATABASE CONTROLLER: Body:', req.body)
+      Logger.info('📦 DATABASE CONTROLLER: File:', req.file ? {
+        originalname: req.file.originalname,
+        filename: req.file.filename,
+        path: req.file.path,
+        size: req.file.size,
+        mimetype: req.file.mimetype
+      } : 'nenhum arquivo')
+      
       const { name, version, description } = req.body
       const currentUser = (req as any).user
 
@@ -481,9 +506,49 @@ export class DatabaseController {
   }
 
   /**
-   * Middleware de upload
+   * Middleware de upload com tratamento de erro
    */
   uploadFile() {
-    return this.upload.single('arquivo')
+    return (req: Request, res: Response, next: any) => {
+      Logger.info('📤 DATABASE CONTROLLER: Iniciando upload de arquivo')
+      
+      const uploadSingle = this.upload.single('arquivo')
+      
+      uploadSingle(req, res, (err: any) => {
+        if (err) {
+          Logger.error('❌ DATABASE CONTROLLER: Erro no middleware de upload:', err)
+          Logger.error('❌ DATABASE CONTROLLER: Stack:', err.stack)
+          
+          if (err instanceof multer.MulterError) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+              return res.status(400).json({
+                success: false,
+                message: 'Arquivo muito grande. Tamanho máximo: 50MB'
+              })
+            }
+            return res.status(400).json({
+              success: false,
+              message: `Erro no upload: ${err.message}`
+            })
+          }
+          
+          return res.status(400).json({
+            success: false,
+            message: err.message || 'Erro ao processar arquivo'
+          })
+        }
+        
+        Logger.info('📤 DATABASE CONTROLLER: Upload processado com sucesso', {
+          file: req.file ? {
+            originalname: req.file.originalname,
+            filename: req.file.filename,
+            path: req.file.path,
+            size: req.file.size
+          } : 'nenhum arquivo'
+        })
+        
+        next()
+      })
+    }
   }
 }
