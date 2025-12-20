@@ -312,34 +312,41 @@ export class HestiaCPService {
 
   /**
    * Update circuit breaker state
+   * DESABILITADO: Não atualiza o circuit breaker para não bloquear operações válidas
+   * Erros de validação (usuário já existe, etc) não devem abrir o circuit breaker
    */
   private updateCircuitBreaker(success: boolean): void {
-    const now = Date.now()
+    // Circuit breaker desabilitado - não bloqueia operações
+    // Se necessário reativar, descomente o código abaixo e ajuste a lógica
+    // para não contar erros de validação como falhas
+    return
 
-    if (success) {
-      switch (this.circuitBreaker.state) {
-        case 'half-open':
-          this.circuitBreaker.successCount++
-          if (this.circuitBreaker.successCount >= this.circuitBreaker.successThreshold) {
-            this.circuitBreaker.state = 'closed'
-            this.circuitBreaker.failures = 0
-            Logger.info('Circuit breaker transitioned to closed state')
-          }
-          break
-
-        case 'closed':
-          this.circuitBreaker.failures = Math.max(0, this.circuitBreaker.failures - 1)
-          break
-      }
-    } else {
-      this.circuitBreaker.failures++
-      this.circuitBreaker.lastFailureTime = now
-
-      if (this.circuitBreaker.failures >= this.circuitBreaker.failureThreshold) {
-        this.circuitBreaker.state = 'open'
-        Logger.warn(`Circuit breaker opened after ${this.circuitBreaker.failures} failures`)
-      }
-    }
+    // const now = Date.now()
+    //
+    // if (success) {
+    //   switch (this.circuitBreaker.state) {
+    //     case 'half-open':
+    //       this.circuitBreaker.successCount++
+    //       if (this.circuitBreaker.successCount >= this.circuitBreaker.successThreshold) {
+    //         this.circuitBreaker.state = 'closed'
+    //         this.circuitBreaker.failures = 0
+    //         Logger.info('Circuit breaker transitioned to closed state')
+    //       }
+    //       break
+    //
+    //     case 'closed':
+    //       this.circuitBreaker.failures = Math.max(0, this.circuitBreaker.failures - 1)
+    //       break
+    //   }
+    // } else {
+    //   this.circuitBreaker.failures++
+    //   this.circuitBreaker.lastFailureTime = now
+    //
+    //   if (this.circuitBreaker.failures >= this.circuitBreaker.failureThreshold) {
+    //     this.circuitBreaker.state = 'open'
+    //     Logger.warn(`Circuit breaker opened after ${this.circuitBreaker.failures} failures`)
+    //   }
+    // }
   }
 
   /**
@@ -401,16 +408,16 @@ export class HestiaCPService {
         )
       }
 
-      // Check circuit breaker
-      const circuitBreakerAllowed = this.checkCircuitBreaker()
-      if (!circuitBreakerAllowed) {
-        // Não atualizar métricas quando o circuit breaker bloqueia a requisição
-        Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
-        throw new HestiaCPError(
-          'Circuit breaker is open - service temporarily unavailable',
-          HestiaCPErrorType.SERVER
-        )
-      }
+      // Circuit breaker DESABILITADO - estava bloqueando operações válidas
+      // Erros de validação (usuário já existe, etc) não devem abrir o circuit breaker
+      // const circuitBreakerAllowed = this.checkCircuitBreaker()
+      // if (!circuitBreakerAllowed) {
+      //   Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
+      //   throw new HestiaCPError(
+      //     'Circuit breaker is open - service temporarily unavailable',
+      //     HestiaCPErrorType.SERVER
+      //   )
+      // }
 
       // Check cache first
       const cached = this.getCache(cacheKey)
@@ -529,16 +536,16 @@ export class HestiaCPService {
         )
       }
 
-      // Check circuit breaker
-      const circuitBreakerAllowed = this.checkCircuitBreaker()
-      if (!circuitBreakerAllowed) {
-        // Não atualizar métricas quando o circuit breaker bloqueia a requisição
-        Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
-        throw new HestiaCPError(
-          'Circuit breaker is open - service temporarily unavailable',
-          HestiaCPErrorType.SERVER
-        )
-      }
+      // Circuit breaker DESABILITADO - estava bloqueando operações válidas
+      // Erros de validação (usuário já existe, etc) não devem abrir o circuit breaker
+      // const circuitBreakerAllowed = this.checkCircuitBreaker()
+      // if (!circuitBreakerAllowed) {
+      //   Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
+      //   throw new HestiaCPError(
+      //     'Circuit breaker is open - service temporarily unavailable',
+      //     HestiaCPErrorType.SERVER
+      //   )
+      // }
 
       // Build command arguments
       const args = [cmd]
@@ -1198,6 +1205,56 @@ export class HestiaCPService {
     this.validateInput('domain', account.domain)
     this.validateInput('email', account.email)
     this.validateInput('password', account.password)
+
+    // Verificar se o usuário já existe
+    try {
+      const existingUser = await this.executeCommand('v-list-user', {
+        user: account.username,
+        format: 'json'
+      })
+      if (existingUser && Object.keys(existingUser).length > 0) {
+        Logger.warn(`User ${account.username} already exists in HestiaCP`)
+        throw new HestiaCPError(
+          `User ${account.username} already exists`,
+          HestiaCPErrorType.VALIDATION
+        )
+      }
+    } catch (error: any) {
+      // Se o erro não for "user not found", propagar o erro
+      if (error.message && !error.message.includes('not found') && !error.message.includes('does not exist')) {
+        // Se conseguir listar o usuário, significa que ele existe
+        if (!error.type || error.type !== HestiaCPErrorType.VALIDATION) {
+          throw new HestiaCPError(
+            `User ${account.username} already exists`,
+            HestiaCPErrorType.VALIDATION
+          )
+        }
+        throw error
+      }
+      // Se o usuário não existir, continuar normalmente
+    }
+
+    // Verificar se o domínio já existe
+    try {
+      const existingDomains = await this.executeCommand('v-list-web-domains', {
+        format: 'json'
+      })
+      const cleanDomain = account.domain.replace(/^https?:\/\//, '')
+      if (existingDomains && existingDomains[cleanDomain]) {
+        Logger.warn(`Domain ${cleanDomain} already exists in HestiaCP`)
+        throw new HestiaCPError(
+          `Domain ${cleanDomain} already exists`,
+          HestiaCPErrorType.VALIDATION
+        )
+      }
+    } catch (error: any) {
+      // Se o erro for de validação (domínio existe), propagar
+      if (error.type === HestiaCPErrorType.VALIDATION) {
+        throw error
+      }
+      // Se não conseguir listar domínios, apenas logar e continuar
+      Logger.warn(`Could not verify if domain ${account.domain} exists, continuing...`, error)
+    }
 
     let userCreated = false
     let domainAdded = false
@@ -1887,7 +1944,35 @@ export class HestiaCPService {
       // Remove protocol from domain if present
       const cleanDomain = domain.replace(/^https?:\/\//, '')
 
-      // Check if domain already exists
+      // Verificar se o usuário existe
+      try {
+        const existingUser = await this.executeCommand('v-list-user', {
+          user: username,
+          format: 'json'
+        })
+        if (!existingUser || Object.keys(existingUser).length === 0) {
+          Logger.warn(`User ${username} does not exist in HestiaCP`)
+          return {
+            success: false,
+            domain: cleanDomain,
+            message: `User ${username} does not exist`
+          }
+        }
+      } catch (error: any) {
+        // Se o erro indicar que o usuário não existe, retornar erro
+        if (error.message && (error.message.includes('not found') || error.message.includes('does not exist'))) {
+          Logger.warn(`User ${username} does not exist in HestiaCP`)
+          return {
+            success: false,
+            domain: cleanDomain,
+            message: `User ${username} does not exist`
+          }
+        }
+        // Se houver outro erro, apenas logar e continuar (pode ser problema de conexão)
+        Logger.warn(`Could not verify if user ${username} exists, continuing...`, error)
+      }
+
+      // Check if domain already exists for this user
       try {
         const existingDomains = await this.executeCommand('v-list-web-domains', {
           user: username,
@@ -1899,11 +1984,29 @@ export class HestiaCPService {
           return {
             success: false,
             domain: cleanDomain,
-            message: 'Domain already exists'
+            message: 'Domain already exists for this user'
           }
         }
       } catch (error) {
         Logger.warn(`Could not check existing domains for ${username}, continuing...`, error)
+      }
+
+      // Verificar se o domínio já existe em qualquer conta (busca global)
+      try {
+        const allDomains = await this.executeCommand('v-list-web-domains', {
+          format: 'json'
+        })
+
+        if (allDomains && allDomains[cleanDomain]) {
+          Logger.warn(`Domain ${cleanDomain} already exists in HestiaCP (different user)`)
+          return {
+            success: false,
+            domain: cleanDomain,
+            message: `Domain ${cleanDomain} already exists in HestiaCP`
+          }
+        }
+      } catch (error) {
+        Logger.warn(`Could not check if domain ${cleanDomain} exists globally, continuing...`, error)
       }
 
       // Add domain

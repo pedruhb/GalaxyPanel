@@ -17,19 +17,75 @@ export async function up(): Promise<void> {
     `)
 
     if (columns.length === 0) {
-      // Adicionar coluna reseller_id (NULL = admin, qualquer ID = revendedor)
-      await db.query(`
-        ALTER TABLE servers
-        ADD COLUMN reseller_id INT NULL DEFAULT NULL,
-        ADD INDEX idx_reseller_id (reseller_id),
-        ADD CONSTRAINT fk_servers_reseller_id 
-          FOREIGN KEY (reseller_id) 
-          REFERENCES reseller_accounts(id) 
-          ON DELETE SET NULL
+      // Verificar se a tabela reseller_accounts existe
+      const resellerTable = await db.query(`
+        SELECT TABLE_NAME 
+        FROM INFORMATION_SCHEMA.TABLES 
+        WHERE TABLE_SCHEMA = DATABASE() 
+        AND TABLE_NAME = 'reseller_accounts'
       `)
+
+      if (resellerTable.length === 0) {
+        Logger.warn('⚠️ Tabela reseller_accounts não existe. Criando coluna reseller_id sem foreign key.')
+        // Adicionar apenas a coluna e o índice, sem foreign key
+        await db.query(`
+          ALTER TABLE servers
+          ADD COLUMN reseller_id INT NULL DEFAULT NULL
+        `)
+        await db.query(`
+          ALTER TABLE servers
+          ADD INDEX idx_reseller_id (reseller_id)
+        `)
+      } else {
+        // Adicionar coluna, índice e foreign key
+        await db.query(`
+          ALTER TABLE servers
+          ADD COLUMN reseller_id INT NULL DEFAULT NULL
+        `)
+        await db.query(`
+          ALTER TABLE servers
+          ADD INDEX idx_reseller_id (reseller_id)
+        `)
+        await db.query(`
+          ALTER TABLE servers
+          ADD CONSTRAINT fk_servers_reseller_id 
+            FOREIGN KEY (reseller_id) 
+            REFERENCES reseller_accounts(id) 
+            ON DELETE SET NULL
+        `)
+      }
       Logger.info('✅ Coluna reseller_id adicionada à tabela servers')
     } else {
       Logger.info('⚠️ Coluna reseller_id já existe na tabela servers')
+      
+      // Verificar se a foreign key existe, se não, criar
+      const fkExists = await db.query(`
+        SELECT CONSTRAINT_NAME 
+        FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE 
+        WHERE TABLE_SCHEMA = DATABASE() 
+        AND TABLE_NAME = 'servers' 
+        AND CONSTRAINT_NAME = 'fk_servers_reseller_id'
+      `)
+
+      if (fkExists.length === 0) {
+        const resellerTable = await db.query(`
+          SELECT TABLE_NAME 
+          FROM INFORMATION_SCHEMA.TABLES 
+          WHERE TABLE_SCHEMA = DATABASE() 
+          AND TABLE_NAME = 'reseller_accounts'
+        `)
+
+        if (resellerTable.length > 0) {
+          await db.query(`
+            ALTER TABLE servers
+            ADD CONSTRAINT fk_servers_reseller_id 
+              FOREIGN KEY (reseller_id) 
+              REFERENCES reseller_accounts(id) 
+              ON DELETE SET NULL
+          `)
+          Logger.info('✅ Foreign key fk_servers_reseller_id criada')
+        }
+      }
     }
 
     // Verificar se dono_tipo existe e ajustar valores de reseller_id baseado nele
