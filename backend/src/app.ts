@@ -96,6 +96,30 @@ class App {
     }))
     Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
 
+    // CORS configurado ANTES do helmet para evitar bloqueios
+    const corsOptions = {
+      origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+        // Permite qualquer origem de galaxyservers.com.br
+        if (!origin || origin.includes('galaxyservers.com.br')) {
+          callback(null, true)
+        } else {
+          // Em desenvolvimento, permite todas as origens
+          if (process.env.NODE_ENV === 'development') {
+            callback(null, true)
+          } else {
+            callback(null, true) // Permite todas para produção também (pode ajustar se necessário)
+          }
+        }
+      },
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+      allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
+      exposedHeaders: ['Content-Range', 'X-Content-Range'],
+      maxAge: 86400 // 24 horas
+    }
+    this.app.use(cors(corsOptions))
+    Logger.info(`🌐 CORS configurado com pacote cors`)
+
     // Segurança básica
     this.app.use(helmet({
       contentSecurityPolicy: {
@@ -111,31 +135,6 @@ class App {
       crossOriginEmbedderPolicy: false,
       crossOriginResourcePolicy: { policy: "cross-origin" }
     }))
-
-    // CORS específico para galaxyservers.com.br e subdomínios
-    this.app.use((req, res, next) => {
-      const origin = req.headers.origin
-
-      // Permite qualquer origem de galaxyservers.com.br
-      if (origin && origin.includes('galaxyservers.com.br')) {
-        res.header('Access-Control-Allow-Origin', origin)
-      } else {
-        res.header('Access-Control-Allow-Origin', '*')
-      }
-
-      res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH')
-      res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Requested-With')
-      res.header('Access-Control-Allow-Credentials', 'true')
-
-      // Handle preflight OPTIONS requests
-      if (req.method === 'OPTIONS') {
-        res.sendStatus(200)
-        return
-      }
-
-      next()
-    })
-    Logger.info(`🌐 CORS configurado para galaxyservers.com.br e subdomínios`)
 
     // Compressão
     this.app.use(compression({

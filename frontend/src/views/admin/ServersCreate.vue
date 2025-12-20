@@ -440,7 +440,7 @@ const handleClickOutsideSelect = (event: Event) => {
 // API functions
 const loadPlans = async () => {
   try {
-    const response = await axios.get('/plans')
+    const response = await axios.get('/admin/plans')
 
     if (response.data.success) {
       plans.value = response.data.data.map((plan: any) => ({
@@ -466,7 +466,7 @@ const loadPlans = async () => {
 
 const loadResellers = async () => {
   try {
-    const response = await axios.get('/admin/resellers')
+    const response = await axios.get('/admin/resellers/accounts')
     if (response.data.success) {
       resellers.value = response.data.data.map((reseller: any) => ({
         id: reseller.id,
