@@ -114,7 +114,7 @@
               class="form-input"
               :class="{ 'error': !isFieldValid('hotel_url') }"
               v-model="form.hotel_url"
-              placeholder="Domínio do hotel"
+              placeholder="exemplo.com ou https://exemplo.com"
               @blur="markFieldTouched('hotel_url')"
               @input="validateField('hotel_url', ($event.target as HTMLInputElement)?.value || '')"
               required
@@ -356,9 +356,15 @@ const validateField = (field: string, value: string) => {
       if (!value.trim()) {
         errorMessage = 'URL é obrigatória'
         isValid = false
-      } else if (!/^https?:\/\/.+\..+/.test(value)) {
-        errorMessage = 'URL deve ser válida (ex: https://exemplo.com)'
-        isValid = false
+      } else {
+        // Remove http:// ou https:// para validação
+        const cleanDomain = value.trim().replace(/^https?:\/\//i, '').split('/')[0]
+        // Valida formato de domínio (aceita com ou sem protocolo)
+        const domainRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/
+        if (!domainRegex.test(cleanDomain)) {
+          errorMessage = 'Domínio inválido (ex: exemplo.com ou https://exemplo.com)'
+          isValid = false
+        }
       }
       break
 

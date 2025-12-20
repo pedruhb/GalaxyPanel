@@ -137,26 +137,39 @@ export class ServerController {
         password: rawData.password || rawData.senha,
         client_email: rawData.client_email || rawData.email || rawData.cliente_email,
         hotel_url: rawData.hotel_url || rawData.url,
-        plan_id: rawData.plan_id || rawData.plano_id || rawData.plano,
-        reseller_id: rawData.reseller_id,
+        plan_id: rawData.plan_id ? parseInt(rawData.plan_id) : (rawData.plano_id ? parseInt(rawData.plano_id) : (rawData.plano ? parseInt(rawData.plano) : 0)),
+        reseller_id: rawData.reseller_id ? parseInt(rawData.reseller_id) : undefined,
         dono_tipo: rawData.dono_tipo || rawData.owner_type || (currentUser?.role === 'reseller' ? 'reseller' : 'admin'),
         cms_id: rawData.cms_id || rawData.cms
       }
 
-      // Validações básicas
-      if (!data.hotel_name?.trim() || !data.username?.trim() || !data.client_email?.trim() ||
-          !data.hotel_url?.trim() || !data.password?.trim() || !data.plan_id) {
+      // Validações básicas (verificar se campos existem e não estão vazios)
+      const errors: Record<string, string | undefined> = {}
+      
+      if (!data.hotel_name || !String(data.hotel_name).trim()) {
+        errors.hotel_name = 'Nome do hotel é obrigatório'
+      }
+      if (!data.username || !String(data.username).trim()) {
+        errors.username = 'Usuário é obrigatório'
+      }
+      if (!data.client_email || !String(data.client_email).trim()) {
+        errors.client_email = 'Email é obrigatório'
+      }
+      if (!data.hotel_url || !String(data.hotel_url).trim()) {
+        errors.hotel_url = 'URL do hotel é obrigatória'
+      }
+      if (!data.password || !String(data.password).trim()) {
+        errors.password = 'Senha é obrigatória'
+      }
+      if (!data.plan_id || data.plan_id <= 0) {
+        errors.plan_id = 'Plano é obrigatório'
+      }
+
+      if (Object.keys(errors).length > 0) {
         res.status(400).json({
           success: false,
           message: 'Campos obrigatórios não preenchidos',
-          errors: {
-            hotel_name: !data.hotel_name?.trim() ? 'Nome do hotel é obrigatório' : undefined,
-            username: !data.username?.trim() ? 'Usuário é obrigatório' : undefined,
-            client_email: !data.client_email?.trim() ? 'Email é obrigatório' : undefined,
-            hotel_url: !data.hotel_url?.trim() ? 'URL do hotel é obrigatória' : undefined,
-            password: !data.password?.trim() ? 'Senha é obrigatória' : undefined,
-            plan_id: !data.plan_id ? 'Plano é obrigatório' : undefined
-          }
+          errors
         })
         return
       }

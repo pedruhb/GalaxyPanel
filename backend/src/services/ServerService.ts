@@ -113,7 +113,7 @@ export class ServerService {
     if (data.hotel_name && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_name)) {
       throw new ServerError('Invalid hotel name format', ServerErrorType.VALIDATION)
     }
-    if (data.usuario && !/^[a-zA-Z0-9_-]{1,32}$/.test(data.usuario)) {
+    if (data.username && !/^[a-zA-Z0-9_-]{1,32}$/.test(data.username)) {
       throw new ServerError('Invalid username format', ServerErrorType.VALIDATION)
     }
     // Validar formato do domínio (aceita com ou sem http/https)
@@ -467,8 +467,14 @@ export class ServerService {
 
       Logger.info(`🏨 Iniciando criação de servidor: ${data.username}`)
 
+      // 0. Validar que hotel_url existe antes de normalizar
+      if (!data.hotel_url) {
+        await transaction.rollback()
+        throw new Error('hotel_url é obrigatório')
+      }
+
       // 0. Normalizar hotel_url (remover http:// e https://)
-      let cleanDomain = data.hotel_url.trim()
+      let cleanDomain = String(data.hotel_url).trim()
       cleanDomain = cleanDomain.replace(/^https?:\/\//i, '') // Remove http:// ou https://
       cleanDomain = cleanDomain.replace(/\/$/, '') // Remove barra final se houver
       cleanDomain = cleanDomain.split('/')[0] // Pega apenas o domínio (remove path se houver)
