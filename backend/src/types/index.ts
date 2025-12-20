@@ -22,6 +22,7 @@ export interface Server {
   password: string
   is_suspended: boolean
   plan_id: number
+  plan_name?: string
   plan?: {
     id: number
     name: string

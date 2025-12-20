@@ -14,9 +14,6 @@ export interface Badge {
   code: string
   name?: string
   description?: string
-  image_path?: string
-  is_active?: boolean
-  created_by?: number
   created_at: Date
   updated_at?: Date
 }
@@ -73,16 +70,12 @@ export class BadgeService {
   async findAll(activeOnly: boolean = false): Promise<Badge[]> {
     try {
       let sql = `
-        SELECT id, user_id, code, name, description, image_path, is_active, created_by, created_at, updated_at
+        SELECT id, user_id, code, name, description, created_at, updated_at
         FROM badges
         WHERE 1=1
       `
 
       const params: any[] = []
-
-      if (activeOnly) {
-        sql += ' AND (is_active IS NULL OR is_active = TRUE)'
-      }
 
       sql += ' ORDER BY name ASC'
 
@@ -94,9 +87,6 @@ export class BadgeService {
         code: row.code,
         name: row.name,
         description: row.description,
-        image_path: row.image_path,
-        is_active: row.is_active !== 0, // NULL ou TRUE = ativo
-        created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: row.updated_at ? new Date(row.updated_at) : undefined
       }))

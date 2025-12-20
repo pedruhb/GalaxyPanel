@@ -297,6 +297,7 @@ export class ServerService {
         password: row.password,
         is_suspended: row.is_suspended,
         plan_id: row.plan_id,
+        plan_name: row.plan_name,
         plan: {
           id: row.plan_id,
           name: row.plan_name,
@@ -1600,6 +1601,7 @@ export class ServerService {
         owner_type: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
+        plan_name: row.plan_name,
         plan: {
           id: row.plan_id,
           name: row.plan_name,
@@ -1679,6 +1681,7 @@ export class ServerService {
         owner_type: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
+        plan_name: row.plan_name,
         plan: {
           id: row.plan_id,
           name: row.plan_name,
