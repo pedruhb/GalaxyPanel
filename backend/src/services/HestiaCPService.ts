@@ -1212,6 +1212,7 @@ export class HestiaCPService {
         user: account.username,
         format: 'json'
       })
+      // Se conseguiu listar sem erro, o usuário existe
       if (existingUser && Object.keys(existingUser).length > 0) {
         Logger.warn(`User ${account.username} already exists in HestiaCP`)
         throw new HestiaCPError(
@@ -1220,18 +1221,30 @@ export class HestiaCPService {
         )
       }
     } catch (error: any) {
-      // Se o erro não for "user not found", propagar o erro
-      if (error.message && !error.message.includes('not found') && !error.message.includes('does not exist')) {
-        // Se conseguir listar o usuário, significa que ele existe
-        if (!error.type || error.type !== HestiaCPErrorType.VALIDATION) {
-          throw new HestiaCPError(
-            `User ${account.username} already exists`,
-            HestiaCPErrorType.VALIDATION
-          )
+      // Se o erro for "user doesn't exist" (código 3), isso é OK - podemos criar
+      const isUserNotFound = (
+        (error.message && (
+          error.message.toLowerCase().includes("doesn't exist") ||
+          error.message.toLowerCase().includes("does not exist") ||
+          error.message.toLowerCase().includes('not found')
+        )) ||
+        (error.code && String(error.code) === '3') ||
+        (error.originalError && error.originalError.code && String(error.originalError.code) === '3')
+      )
+
+      if (isUserNotFound) {
+        // Usuário não existe, podemos continuar e criar
+        Logger.info(`✅ User ${account.username} não existe - pode ser criado`)
+        // Continuar normalmente - não fazer nada
+      } else {
+        // Outro tipo de erro - se for validação, propagar
+        if (error.type === HestiaCPErrorType.VALIDATION) {
+          throw error
         }
-        throw error
+        // Se não for erro de validação, assumir que pode ser problema de conexão
+        // e tentar criar mesmo assim (será tratado na criação se houver problema real)
+        Logger.warn(`Não foi possível verificar se usuário ${account.username} existe, tentando criar mesmo assim...`, error.message || error)
       }
-      // Se o usuário não existir, continuar normalmente
     }
 
     // Verificar se o domínio já existe

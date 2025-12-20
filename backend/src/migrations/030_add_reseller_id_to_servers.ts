@@ -1,9 +1,6 @@
-import Database from '@/config/database'
-import { Logger } from '@/utils/logger'
+import { Logger } from '../utils/logger'
 
-export async function up(): Promise<void> {
-  const db = Database.getInstance()
-  
+export async function up(db: any): Promise<void> {
   try {
     Logger.info('🔄 Migration 030: Adicionando coluna reseller_id à tabela servers...')
 
@@ -115,9 +112,7 @@ export async function up(): Promise<void> {
   }
 }
 
-export async function down(): Promise<void> {
-  const db = Database.getInstance()
-  
+export async function down(db: any): Promise<void> {
   try {
     Logger.info('🔄 Revertendo migration 030: Removendo coluna reseller_id da tabela servers...')
 
