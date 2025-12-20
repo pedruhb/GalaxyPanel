@@ -132,7 +132,7 @@ export class ServerController {
 
       // Mapear campos (apenas inglês)
       Logger.info('📥 Dados recebidos:', JSON.stringify(rawData))
-      
+
       const data: CreateServerRequest = {
         hotel_name: rawData.hotel_name,
         username: rawData.username,
@@ -149,7 +149,7 @@ export class ServerController {
 
       // Validações básicas (verificar se campos existem e não estão vazios)
       const errors: Record<string, string | undefined> = {}
-      
+
       if (!data.hotel_name || !String(data.hotel_name).trim()) {
         errors.hotel_name = 'Nome do hotel é obrigatório'
       }
@@ -312,29 +312,28 @@ export class ServerController {
 
           // Criar banco de dados no HestiaCP
           await this.hestiaCPService.createDatabase({
-            name: `habbo_${data.username}`,
-            user: `habbo_${data.username}`,
-            password: this.generateRandomPassword()
+            username: data.username,
+            password: data.password
           })
 
           // Criar conta FTP
-          await this.hestiaCPService.createFTPAccount(
+          /* await this.hestiaCPService.createFTPAccount(
             data.usuario,
             data.senha,
             data.hotel_url.replace(/^https?:\/\//, '')
-          )
+          ) */
 
           // Criar SSL se disponível
           try {
             await this.hestiaCPService.createSSL(
-              data.usuario,
+              data.username,
               data.hotel_url.replace(/^https?:\/\//, '')
             )
           } catch (sslError) {
             Logger.warn('SSL não pôde ser criado:', sslError)
           }
 
-          Logger.info(`Servidor integrado com HestiaCP: ${data.usuario}`)
+          Logger.info(`Servidor integrado com HestiaCP: ${data.username}`)
         } catch (hestiaError) {
           Logger.error('Erro na integração com HestiaCP:', hestiaError)
           // Não falhar a criação do servidor por causa do HestiaCP
@@ -360,7 +359,7 @@ export class ServerController {
       await this.logService.logAdminAction(
         currentUser.id,
         'SERVER_CREATED',
-        `Servidor "${data.hotel_name}" criado para usuário "${data.usuario}"`,
+        `Servidor "${data.hotel_name}" criado para usuário "${data.username}"`,
         server.id
       )
 

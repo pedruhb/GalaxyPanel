@@ -591,8 +591,7 @@ export class ServerService {
       const dbName = `${data.username}_h`
       const dbSuccess = await this.retryOperation(
         () => this.hestiaCP.createDatabase({
-          name: dbName,
-          user: data.username,
+          username: data.username,
           password: data.password
         }),
         'criar banco de dados no HestiaCP',

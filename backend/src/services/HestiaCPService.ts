@@ -1314,13 +1314,13 @@ export class HestiaCPService {
     // Create database
     await this.executeCommand('v-add-database', {
       user: database.user,
-      db: database.name,
-      dbuser: database.user,
+      db: 'h',
+      dbuser: 'h',
       dbpass: database.password
     })
 
-    Logger.info(`HestiaCP database created: ${database.name}`)
-    return { success: true, database: database.name, user: database.user }
+    Logger.info(`HestiaCP database created: ${database.user}_h`)
+    return { success: true, database: `${database.user}_h`, user: `${database.user}_h` }
   }
 
   /**
