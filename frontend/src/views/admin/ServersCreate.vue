@@ -25,135 +25,135 @@
         <div class="form-grid">
           <!-- Informações de Acesso -->
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('usuario') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('username') }">
               <i class="fas fa-user"></i> Usuário
             </label>
             <input
               type="text"
               class="form-input"
-              :class="{ 'error': !isFieldValid('usuario') }"
-              v-model="form.usuario"
+              :class="{ 'error': !isFieldValid('username') }"
+              v-model="form.username"
               placeholder="Usuário de login"
-              @blur="markFieldTouched('usuario')"
-              @input="validateField('usuario', ($event.target as HTMLInputElement)?.value || '')"
+              @blur="markFieldTouched('username')"
+              @input="validateField('username', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
-            <div v-if="!isFieldValid('usuario')" class="field-error">
+            <div v-if="!isFieldValid('username')" class="field-error">
               <i class="fas fa-exclamation-circle"></i>
-              {{ formErrors.usuario }}
+              {{ formErrors.username }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('senha') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('password') }">
               <i class="fas fa-lock"></i> Senha
             </label>
             <input
               type="password"
               class="form-input"
-              :class="{ 'error': !isFieldValid('senha') }"
-              v-model="form.senha"
+              :class="{ 'error': !isFieldValid('password') }"
+              v-model="form.password"
               placeholder="Senha"
-              @blur="markFieldTouched('senha')"
-              @input="validateField('senha', ($event.target as HTMLInputElement)?.value || '')"
+              @blur="markFieldTouched('password')"
+              @input="validateField('password', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
-            <div v-if="!isFieldValid('senha')" class="field-error">
+            <div v-if="!isFieldValid('password')" class="field-error">
               <i class="fas fa-exclamation-circle"></i>
-              {{ formErrors.senha }}
+              {{ formErrors.password }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('email') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('client_email') }">
               <i class="fas fa-envelope"></i> Email Cliente
             </label>
             <input
               type="email"
               class="form-input"
-              :class="{ 'error': !isFieldValid('email') }"
-              v-model="form.email"
+              :class="{ 'error': !isFieldValid('client_email') }"
+              v-model="form.client_email"
               placeholder="email@exemplo.com"
-              @blur="markFieldTouched('email')"
-              @input="validateField('email', ($event.target as HTMLInputElement)?.value || '')"
+              @blur="markFieldTouched('client_email')"
+              @input="validateField('client_email', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
-            <div v-if="!isFieldValid('email')" class="field-error">
+            <div v-if="!isFieldValid('client_email')" class="field-error">
               <i class="fas fa-exclamation-circle"></i>
-              {{ formErrors.email }}
+              {{ formErrors.client_email }}
             </div>
           </div>
 
           <!-- Informações do Hotel -->
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('nome') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('hotel_name') }">
               <i class="fas fa-hotel"></i> Nome Hotel
             </label>
             <input
               type="text"
               class="form-input"
-              :class="{ 'error': !isFieldValid('nome') }"
-              v-model="form.nome"
+              :class="{ 'error': !isFieldValid('hotel_name') }"
+              v-model="form.hotel_name"
               placeholder="Nome do hotel"
-              @blur="markFieldTouched('nome')"
-              @input="validateField('nome', ($event.target as HTMLInputElement)?.value || '')"
+              @blur="markFieldTouched('hotel_name')"
+              @input="validateField('hotel_name', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
-            <div v-if="!isFieldValid('nome')" class="field-error">
+            <div v-if="!isFieldValid('hotel_name')" class="field-error">
               <i class="fas fa-exclamation-circle"></i>
-              {{ formErrors.nome }}
+              {{ formErrors.hotel_name }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('url') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('hotel_url') }">
               <i class="fas fa-globe"></i> URL
             </label>
             <input
               type="text"
               class="form-input"
-              :class="{ 'error': !isFieldValid('url') }"
-              v-model="form.url"
+              :class="{ 'error': !isFieldValid('hotel_url') }"
+              v-model="form.hotel_url"
               placeholder="Domínio do hotel"
-              @blur="markFieldTouched('url')"
-              @input="validateField('url', ($event.target as HTMLInputElement)?.value || '')"
+              @blur="markFieldTouched('hotel_url')"
+              @input="validateField('hotel_url', ($event.target as HTMLInputElement)?.value || '')"
               required
             >
-            <div v-if="!isFieldValid('url')" class="field-error">
+            <div v-if="!isFieldValid('hotel_url')" class="field-error">
               <i class="fas fa-exclamation-circle"></i>
-              {{ formErrors.url }}
+              {{ formErrors.hotel_url }}
             </div>
           </div>
 
           <!-- Configurações Técnicas -->
           <div class="form-group">
-            <label class="form-label" :class="{ 'error': !isFieldValid('plano') }">
+            <label class="form-label" :class="{ 'error': !isFieldValid('plan_id') }">
               <i class="fas fa-box"></i> Plano
             </label>
-            <div class="custom-select-wrapper" :class="{ 'error': !isFieldValid('plano') }">
+            <div class="custom-select-wrapper" :class="{ 'error': !isFieldValid('plan_id') }">
               <div
                 class="custom-select"
-                data-select="plano"
-                @click="toggleSelect('plano')"
-                :class="{ 'open': selectOpen.plano }"
+                data-select="plan_id"
+                @click="toggleSelect('plan_id')"
+                :class="{ 'open': selectOpen.plan_id }"
               >
                 <div class="custom-select-value">
-                  <span v-if="!form.plano" class="placeholder">Selecione um plano</span>
+                  <span v-if="!form.plan_id" class="placeholder">Selecione um plano</span>
                   <span v-else class="selected-value">
-                    {{ plans.find(p => p.id === parseInt(form.plano))?.nome }} - ({{ plans.find(p => p.id === parseInt(form.plano))?.hestia_code }})
+                    {{ plans.find(p => p.id === parseInt(form.plan_id))?.nome }} - ({{ plans.find(p => p.id === parseInt(form.plan_id))?.hestia_code }})
                   </span>
                 </div>
                 <div class="custom-select-arrow">
-                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.plano }"></i>
+                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.plan_id }"></i>
                 </div>
               </div>
-              <div class="custom-select-dropdown" v-show="selectOpen.plano">
+              <div class="custom-select-dropdown" v-show="selectOpen.plan_id">
                 <div
                   class="custom-select-option"
                   v-for="plan in plans"
                   :key="plan.id"
-                  @click="selectOption('plano', plan.id.toString())"
-                  :class="{ 'selected': parseInt(form.plano) === plan.id }"
+                  @click="selectOption('plan_id', plan.id.toString())"
+                  :class="{ 'selected': parseInt(form.plan_id) === plan.id }"
                 >
                   {{ plan.nome }} - ({{ plan.hestia_code }})
                 </div>
@@ -168,32 +168,32 @@
             <div class="custom-select-wrapper">
               <div
                 class="custom-select"
-                data-select="dono_tipo"
-                @click="toggleSelect('dono_tipo')"
-                :class="{ 'open': selectOpen.dono_tipo }"
+                data-select="owner_type"
+                @click="toggleSelect('owner_type')"
+                :class="{ 'open': selectOpen.owner_type }"
               >
                 <div class="custom-select-value">
-                  <span v-if="!form.dono_tipo" class="placeholder">Selecione o tipo</span>
+                  <span v-if="!form.owner_type" class="placeholder">Selecione o tipo</span>
                   <span v-else class="selected-value">
-                    {{ form.dono_tipo === 'admin' ? 'Administrador' : 'Revendedor' }}
+                    {{ form.owner_type === 'admin' ? 'Administrador' : 'Revendedor' }}
                   </span>
                 </div>
                 <div class="custom-select-arrow">
-                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.dono_tipo }"></i>
+                  <i class="fas fa-chevron-down" :class="{ 'rotated': selectOpen.owner_type }"></i>
                 </div>
               </div>
-              <div class="custom-select-dropdown" v-show="selectOpen.dono_tipo">
+              <div class="custom-select-dropdown" v-show="selectOpen.owner_type">
                 <div
                   class="custom-select-option"
-                  @click="selectOption('dono_tipo', 'admin')"
-                  :class="{ 'selected': form.dono_tipo === 'admin' }"
+                  @click="selectOption('owner_type', 'admin')"
+                  :class="{ 'selected': form.owner_type === 'admin' }"
                 >
                   Administrador
                 </div>
                 <div
                   class="custom-select-option"
-                  @click="selectOption('dono_tipo', 'reseller')"
-                  :class="{ 'selected': form.dono_tipo === 'reseller' }"
+                  @click="selectOption('owner_type', 'reseller')"
+                  :class="{ 'selected': form.owner_type === 'reseller' }"
                 >
                   Revendedor
                 </div>
@@ -202,7 +202,7 @@
           </div>
 
           <!-- Revendedor (condicional) -->
-          <div class="form-group" v-if="form.dono_tipo === 'reseller'">
+          <div class="form-group" v-if="form.owner_type === 'reseller'">
             <label class="form-label">
               <i class="fas fa-store"></i> Selecionar Revendedor
             </label>
@@ -274,7 +274,9 @@ const form = ref({
   email: '',
   nome: '',
   url: '',
-  plano: ''
+  plano: '',
+  dono_tipo: 'admin',
+  reseller_id: ''
 })
 
 // Form states
@@ -284,7 +286,9 @@ const formErrors = ref<Record<string, string>>({})
 
 // Select states
 const selectOpen = ref({
-  plano: false
+  plan_id: false,
+  owner_type: false,
+  reseller: false
 })
 
 // Search states
@@ -292,13 +296,20 @@ const searchQuery = ref({})
 
 // Data
 const plans = ref<Plan[]>([])
+const resellers = ref<any[]>([])
+
+interface Reseller {
+  id: number
+  usuario: string
+  email: string
+}
 // Validation functions
 const validateField = (field: string, value: string) => {
   let isValid = true
   let errorMessage = ''
 
   switch (field) {
-    case 'usuario':
+    case 'username':
       if (!value.trim()) {
         errorMessage = 'Usuário é obrigatório'
         isValid = false
@@ -311,7 +322,7 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'senha':
+    case 'password':
       if (!value) {
         errorMessage = 'Senha é obrigatória'
         isValid = false
@@ -321,7 +332,7 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'email':
+    case 'client_email':
       if (!value.trim()) {
         errorMessage = 'Email é obrigatório'
         isValid = false
@@ -331,7 +342,7 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'nome':
+    case 'hotel_name':
       if (!value.trim()) {
         errorMessage = 'Nome do hotel é obrigatório'
         isValid = false
@@ -341,7 +352,7 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'url':
+    case 'hotel_url':
       if (!value.trim()) {
         errorMessage = 'URL é obrigatória'
         isValid = false
@@ -351,9 +362,16 @@ const validateField = (field: string, value: string) => {
       }
       break
 
-    case 'plano':
+    case 'plan_id':
       if (!value) {
         errorMessage = 'Plano é obrigatório'
+        isValid = false
+      }
+      break
+
+    case 'reseller_id':
+      if (form.value.owner_type === 'reseller' && !value) {
+        errorMessage = 'Revendedor é obrigatório quando o tipo é Revendedor'
         isValid = false
       }
       break
@@ -440,6 +458,22 @@ const loadPlans = async () => {
   }
 }
 
+const loadResellers = async () => {
+  try {
+    const response = await axios.get('/admin/resellers')
+    if (response.data.success) {
+      resellers.value = response.data.data.map((reseller: any) => ({
+        id: reseller.id,
+        usuario: reseller.username || reseller.usuario,
+        email: reseller.email
+      }))
+    }
+  } catch (err) {
+    console.error('Erro ao carregar revendedores:', err)
+    resellers.value = []
+  }
+}
+
 
 // Form submission
 const handleCreateServer = async () => {
@@ -452,8 +486,16 @@ const handleCreateServer = async () => {
   })
 
   // Validate all fields
-  const requiredFields = ['usuario', 'senha', 'email', 'nome', 'url', 'plano']
+  const requiredFields = ['username', 'password', 'client_email', 'hotel_name', 'hotel_url', 'plan_id']
   const allValid = requiredFields.every(field => validateField(field, form.value[field as keyof typeof form.value] as string))
+  
+  // Validar revendedor se necessário
+  if (form.value.owner_type === 'reseller') {
+    if (!validateField('reseller_id', form.value.reseller_id)) {
+      error('Selecione um revendedor')
+      return
+    }
+  }
 
 
   if (!allValid) {
@@ -465,24 +507,28 @@ const handleCreateServer = async () => {
 
   try {
     const response = await axios.post('/servers', {
-      nome: form.value.nome,
-      usuario: form.value.usuario,
-      senha: form.value.senha,
-      email: form.value.email,
-      plano_id: form.value.plano,
-      url: form.value.url
+      hotel_name: form.value.hotel_name,
+      username: form.value.username,
+      password: form.value.password,
+      client_email: form.value.client_email,
+      plan_id: form.value.plan_id,
+      hotel_url: form.value.hotel_url,
+      dono_tipo: form.value.owner_type,
+      reseller_id: form.value.owner_type === 'reseller' ? form.value.reseller_id : undefined
     })
 
     if (response.data.success) {
       success('Servidor criado com sucesso!')
       // Reset form
       form.value = {
-        usuario: '',
-        senha: '',
-        email: '',
-        nome: '',
-        url: '',
-        plano: 0
+        username: '',
+        password: '',
+        client_email: '',
+        hotel_name: '',
+        hotel_url: '',
+        plan_id: '',
+        owner_type: 'admin',
+        reseller_id: ''
       }
       fieldTouched.value = {}
     } else {
@@ -499,6 +545,7 @@ const handleCreateServer = async () => {
 // Lifecycle hooks
 onMounted(() => {
   loadPlans()
+  loadResellers()
 
   // Event listener for closing selects when clicking outside
   document.addEventListener('click', handleClickOutsideSelect)
@@ -870,6 +917,52 @@ select.form-input:focus {
 .action-card:hover {
   border-color: rgba(168, 85, 247, 0.5);
   box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
+}
+</style>
+
 }
 
 .action-header {

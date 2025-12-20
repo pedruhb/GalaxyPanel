@@ -570,8 +570,9 @@ export class EmulatorService {
       // Busca dados do servidor
       const serverSql = `
         SELECT s.*, p.disk_space
-        FROM servers s, plans p
-        WHERE p.id = s.plano AND s.id = ?
+        FROM servers s
+        LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.id = ?
       `
       const serverRows = await this.db.query(serverSql, [instance.servidor_id])
       const server = serverRows[0]
@@ -584,25 +585,25 @@ export class EmulatorService {
         database: {
           host: process.env.DB_HOST || 'localhost',
           port: parseInt(process.env.DB_PORT || '3306'),
-          name: `${server.usuario}_h`,
-          username: `${server.usuario}_h`,
-          password: server.senha
+          name: `${server.username}_h`,
+          username: `${server.username}_h`,
+          password: server.password
         },
         game: {
           host: process.env.EMULATOR_IP || '0.0.0.0',
-          port: server.porta_tcp,
+          port: server.tcp_port,
           maxConnections: 1000
         },
         mus: {
           host: process.env.EMULATOR_IP || '0.0.0.0',
-          port: server.porta_mus,
+          port: server.mus_port,
           enabled: true
         },
         nitro: {
           host: process.env.EMULATOR_IP || '0.0.0.0',
-          port: server.porta_nitro
+          port: server.nitro_port
         },
-        hotel_name: server.hotel_nome,
+        hotel_name: server.hotel_name,
         hotel_url: server.hotel_url,
         max_users: 1000,
         max_rooms: 500
@@ -614,7 +615,7 @@ export class EmulatorService {
       await fs.writeFile(instance.config_path, configContent, 'utf8')
 
       // Atualiza porta Nitro no banco do hotel
-      await this.updateNitroPort(server.id, server.porta_nitro)
+      await this.updateNitroPort(server.id, server.nitro_port)
 
       Logger.info(`Configuração gerada para ${instance.username}`)
       return true
@@ -635,7 +636,7 @@ export class EmulatorService {
       instance = {
         id: serverData.id,
         servidor_id: serverData.id,
-        username: serverData.usuario,
+        username: serverData.username,
         status: 'stopped'
       } as EmulatorInstance
     }
@@ -686,7 +687,7 @@ export class EmulatorService {
       instance = {
         id: serverData.id,
         servidor_id: serverData.id,
-        username: serverData.usuario,
+        username: serverData.username,
         status: 'running'
       } as EmulatorInstance
     }
@@ -913,9 +914,9 @@ export class EmulatorService {
       // Conecta no banco do hotel e atualiza
       const hotelDbConfig = {
         host: process.env.DB_HOST || 'localhost',
-        user: `${server.usuario}_h`,
-        password: server.senha,
-        database: `${server.usuario}_h`
+        user: `${server.username}_h`,
+        password: server.password,
+        database: `${server.username}_h`
       }
 
       const mysql = require('mysql2/promise')

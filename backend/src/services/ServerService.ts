@@ -116,8 +116,14 @@ export class ServerService {
     if (data.usuario && !/^[a-zA-Z0-9_-]{1,32}$/.test(data.usuario)) {
       throw new ServerError('Invalid username format', ServerErrorType.VALIDATION)
     }
-    if (data.hotel_url && !/^https?:\/\/[^\s/$.?#].[^\s]*$/.test(data.hotel_url)) {
-      throw new ServerError('Invalid hotel URL format', ServerErrorType.VALIDATION)
+    // Validar formato do domínio (aceita com ou sem http/https)
+    if (data.hotel_url) {
+      const cleanUrl = data.hotel_url.trim().replace(/^https?:\/\//i, '').split('/')[0]
+      // Validar formato de domínio básico
+      const domainRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/
+      if (!domainRegex.test(cleanUrl)) {
+        throw new ServerError('Formato de domínio inválido', ServerErrorType.VALIDATION)
+      }
     }
   }
 
@@ -192,6 +198,39 @@ export class ServerService {
       this.metrics.lastHealthCheck = new Date()
       Logger.warn('Server service health check failed:', error)
     }
+  }
+
+  /**
+   * Função de retry para operações que podem falhar temporariamente
+   */
+  private async retryOperation<T>(
+    operation: () => Promise<T>,
+    operationName: string,
+    maxRetries: number = 3,
+    delayMs: number = 1000
+  ): Promise<T | false> {
+    let lastError: any = null
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const result = await operation()
+        if (attempt > 1) {
+          Logger.info(`✅ ${operationName} bem-sucedido na tentativa ${attempt}`)
+        }
+        return result
+      } catch (error: any) {
+        lastError = error
+        if (attempt < maxRetries) {
+          const waitTime = delayMs * attempt // Exponential backoff
+          Logger.warn(`⚠️ ${operationName} falhou na tentativa ${attempt}/${maxRetries}. Tentando novamente em ${waitTime}ms...`)
+          await new Promise(resolve => setTimeout(resolve, waitTime))
+        } else {
+          Logger.error(`❌ ${operationName} falhou após ${maxRetries} tentativas:`, error)
+        }
+      }
+    }
+
+    return false
   }
 
   /**
@@ -273,6 +312,52 @@ export class ServerService {
   }
 
   /**
+   * Busca servidor por domínio (hotel_url normalizado)
+   */
+  async findByDomain(domain: string): Promise<Server | null> {
+    try {
+      // Normalizar domínio para comparação (remover http/https e paths)
+      const normalizedDomain = domain.trim().replace(/^https?:\/\//i, '').split('/')[0]
+
+      const sql = `
+        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
+        FROM servers s
+        LEFT JOIN plans p ON p.id = s.plan_id
+        WHERE s.hotel_url = ?
+      `
+
+      const rows = await this.db.query(sql, [normalizedDomain])
+
+      if (rows.length === 0) {
+        return null
+      }
+
+      const row = rows[0]
+      return {
+        id: row.id,
+        client_email: row.client_email,
+        username: row.username,
+        password: row.password,
+        is_suspended: Boolean(row.is_suspended),
+        plan_id: row.plan_id,
+        hotel_name: row.hotel_name,
+        hotel_url: row.hotel_url,
+        cms_id: row.cms_id,
+        tcp_port: row.tcp_port,
+        mus_port: row.mus_port,
+        nitro_port: row.nitro_port,
+        dono_tipo: row.dono_tipo,
+        reseller_id: row.reseller_id,
+        created_at: new Date(row.created_at || Date.now()),
+        updated_at: new Date(row.updated_at || Date.now())
+      }
+    } catch (error) {
+      Logger.error('Erro ao buscar servidor por domínio:', error)
+      throw error
+    }
+  }
+
+  /**
    * Busca servidor por email do cliente (para API do usuário)
    */
   async findByClientEmailFromUser(userId: number): Promise<Server | null> {
@@ -349,9 +434,9 @@ export class ServerService {
       return {
         id: row.id,
         client_email: row.client_email,
-        username: row.usuario,
-        password: row.senha,
-        is_suspended: row.is_suspended,
+        username: row.username,
+        password: row.password,
+        is_suspended: Boolean(row.is_suspended),
         plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
@@ -359,6 +444,8 @@ export class ServerService {
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
+        dono_tipo: row.dono_tipo,
+        reseller_id: row.reseller_id,
         data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
@@ -378,7 +465,37 @@ export class ServerService {
     try {
       await transaction.beginTransaction()
 
-      Logger.info(`🏨 Iniciando criação de servidor: ${data.usuario}`)
+      Logger.info(`🏨 Iniciando criação de servidor: ${data.username}`)
+
+      // 0. Normalizar hotel_url (remover http:// e https://)
+      let cleanDomain = data.hotel_url.trim()
+      cleanDomain = cleanDomain.replace(/^https?:\/\//i, '') // Remove http:// ou https://
+      cleanDomain = cleanDomain.replace(/\/$/, '') // Remove barra final se houver
+      cleanDomain = cleanDomain.split('/')[0] // Pega apenas o domínio (remove path se houver)
+
+      Logger.info(`🌐 Domínio normalizado: ${cleanDomain} (original: ${data.hotel_url})`)
+
+      // 0.1. Validar duplicatas ANTES de qualquer operação custosa
+      Logger.info('🔍 Verificando duplicatas de usuário e domínio...')
+
+      const existingByUsername = await this.findByUsername(data.username)
+      if (existingByUsername) {
+        await transaction.rollback()
+        Logger.error(`❌ Usuário ${data.username} já existe`)
+        throw new Error(`Usuário ${data.username} já está em uso`)
+      }
+
+      const existingByDomain = await this.findByDomain(cleanDomain)
+      if (existingByDomain) {
+        await transaction.rollback()
+        Logger.error(`❌ Domínio ${cleanDomain} já está em uso`)
+        throw new Error(`O domínio ${cleanDomain} já está cadastrado para outro servidor`)
+      }
+
+      Logger.info('✅ Nenhuma duplicata encontrada')
+
+      // Atualizar data.hotel_url com o domínio limpo
+      data.hotel_url = cleanDomain
 
       // 1. Buscar CMS padrão se não especificada (OBRIGATÓRIA)
       let finalCmsId = cmsId
@@ -423,55 +540,77 @@ export class ServerService {
       const planHestiaCode = planoRows[0].hestia_code
       Logger.info(`📦 Plano encontrado: ${planHestiaCode}`)
 
-      // 5. Criar conta no HestiaCP
+      // 5. Criar conta no HestiaCP (com retry)
       Logger.info('🔧 Criando conta no HestiaCP...')
-      const hestiaSuccess = await this.hestiaCP.createAccount({
-        username: data.usuario,
-        password: data.senha,
-        email: data.client_email,
-        domain: data.hotel_url,
-        package: planHestiaCode
-      })
+      const hestiaSuccess = await this.retryOperation(
+        () => this.hestiaCP.createAccount({
+          username: data.username,
+          password: data.password,
+          email: data.client_email,
+          domain: cleanDomain, // Usar domínio limpo (sem http/https)
+          package: planHestiaCode
+        }),
+        'criar conta no HestiaCP',
+        3,
+        2000
+      )
 
       if (!hestiaSuccess) {
-        throw new Error('Falha ao criar conta no HestiaCP')
+        throw new Error('Falha ao criar conta no HestiaCP após múltiplas tentativas')
       }
       Logger.info('✅ Conta criada no HestiaCP')
 
-      // 6. Add domain
+      // 6. Add domain (com retry)
       Logger.info('🌐 Adicionando domínio no HestiaCP...')
-      const dominioSuccess = await this.hestiaCP.addDomain(data.usuario, data.hotel_url)
+      const dominioSuccess = await this.retryOperation(
+        () => this.hestiaCP.addDomain(data.username, cleanDomain),
+        'adicionar domínio no HestiaCP',
+        3,
+        2000
+      )
+
       if (!dominioSuccess) {
         // Try to revert account creation
-        await this.hestiaCP.deleteAccount(data.usuario)
-        throw new Error('Falha ao adicionar domínio no HestiaCP')
+        try {
+          await this.hestiaCP.deleteAccount(data.username)
+        } catch (cleanupError) {
+          Logger.error('Erro ao reverter criação da conta:', cleanupError)
+        }
+        throw new Error('Falha ao adicionar domínio no HestiaCP após múltiplas tentativas')
       }
       Logger.info('✅ Domínio adicionado no HestiaCP')
 
-      // 7. Criar banco de dados no HestiaCP
+      // 7. Criar banco de dados no HestiaCP (com retry)
       Logger.info('💾 Criando banco de dados no HestiaCP...')
-      const dbName = `${data.usuario}_h`
-      const dbSuccess = await this.hestiaCP.createDatabase({
-        name: dbName,
-        user: data.usuario,
-        password: data.senha
-      })
+      const dbName = `${data.username}_h`
+      const dbSuccess = await this.retryOperation(
+        () => this.hestiaCP.createDatabase({
+          name: dbName,
+          user: data.username,
+          password: data.password
+        }),
+        'criar banco de dados no HestiaCP',
+        3,
+        2000
+      )
+
       if (!dbSuccess) {
-        throw new Error('Falha ao criar banco de dados no HestiaCP')
+        throw new Error('Falha ao criar banco de dados no HestiaCP após múltiplas tentativas')
       }
       Logger.info(`✅ Banco de dados criado: ${dbName}`)
 
       // 8. Popular banco de dados com release (OBRIGATÓRIO)
       Logger.info('📥 Populando banco de dados com release...')
-      await this.populateDatabase(data.usuario, data.senha, dbName, latestDbRelease.file_path)
+      await this.populateDatabase(data.username, data.password, dbName, latestDbRelease.file_path)
       Logger.info('✅ Banco de dados populado com sucesso')
 
       // 9. Inserir servidor no banco
       const serverSql = `
         INSERT INTO servers (
           client_email, username, password, plan_id, hotel_url, hotel_name,
-          tcp_port, mus_port, nitro_port, created_at, is_suspended, cms_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?)
+          tcp_port, mus_port, nitro_port, created_at, is_suspended, cms_id,
+          dono_tipo, reseller_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?, ?, ?)
       `
 
       const result = await transaction.execute(serverSql, [
@@ -479,12 +618,14 @@ export class ServerService {
         data.username,
         data.password,
         data.plan_id,
-        data.hotel_url,
+        cleanDomain, // Salvar apenas o domínio (sem http/https)
         data.hotel_name,
         tcpPort,
         musPort,
         nitroPort,
-        finalCmsId || null
+        finalCmsId || null,
+        (data as any).dono_tipo || 'admin',
+        data.reseller_id && data.reseller_id > 0 ? data.reseller_id : null // NULL para admin, ID para revendedor
       ]) as any
 
       const serverId = result.insertId
@@ -509,7 +650,7 @@ export class ServerService {
         try {
           // Obter RAM do plano do servidor
           const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?'
-          const planResult = await this.db.query(planSql, [data.plano])
+          const planResult = await this.db.query(planSql, [data.plan_id])
           const planMemory = planResult[0]?.emulator_ram || 256 // Default 256MB
 
           // Incrementar RAM usada pelo revendedor
@@ -525,7 +666,7 @@ export class ServerService {
         }
       }
 
-      Logger.info(`Servidor criado com sucesso: ${data.usuario} (ID: ${serverId})`)
+      Logger.info(`Servidor criado com sucesso: ${data.username} (ID: ${serverId})`)
 
       return await this.findById(serverId) as Server
 
@@ -535,7 +676,9 @@ export class ServerService {
 
       // Tentar cleanup em caso de erro
       try {
-        await this.hestiaCP.deleteAccount(data.usuario)
+        if (data.username) {
+          await this.hestiaCP.deleteAccount(data.username)
+        }
       } catch (cleanupError) {
         Logger.error('Erro no cleanup:', cleanupError)
       }
@@ -563,8 +706,15 @@ export class ServerService {
         updateValues.push(data.client_email)
       }
       if (data.hotel_url !== undefined) {
+        // Normalizar domínio (remover http:// e https://)
+        let cleanDomain = data.hotel_url.trim()
+        cleanDomain = cleanDomain.replace(/^https?:\/\//i, '') // Remove http:// ou https://
+        cleanDomain = cleanDomain.replace(/\/$/, '') // Remove barra final se houver
+        cleanDomain = cleanDomain.split('/')[0] // Pega apenas o domínio (remove path se houver)
+
         updateFields.push('hotel_url = ?')
-        updateValues.push(data.hotel_url)
+        updateValues.push(cleanDomain) // Salvar apenas o domínio (sem http/https)
+        Logger.info(`🌐 Domínio normalizado no update: ${cleanDomain} (original: ${data.hotel_url})`)
       }
       if (data.is_suspended !== undefined) {
         updateFields.push('is_suspended = ?')
@@ -611,9 +761,12 @@ export class ServerService {
         throw new Error('Servidor não encontrado')
       }
 
-      // 2. Limpar domínios (remover protocolo)
-      const oldDomain = server.hotel_url.replace(/^https?:\/\//, '')
-      const cleanNewDomain = newDomain.replace(/^https?:\/\//, '')
+      // 2. Limpar domínios (remover protocolo e normalizar)
+      const oldDomain = server.hotel_url.replace(/^https?:\/\//i, '').replace(/\/$/, '').split('/')[0]
+      let cleanNewDomain = newDomain.trim()
+      cleanNewDomain = cleanNewDomain.replace(/^https?:\/\//i, '') // Remove http:// ou https://
+      cleanNewDomain = cleanNewDomain.replace(/\/$/, '') // Remove barra final se houver
+      cleanNewDomain = cleanNewDomain.split('/')[0] // Pega apenas o domínio (remove path se houver)
 
       Logger.info(`Iniciando troca de domínio: ${oldDomain} -> ${cleanNewDomain} para servidor ${id}`)
 
@@ -683,11 +836,10 @@ export class ServerService {
         Logger.info(`Domínio antigo ${oldDomain} removido com sucesso`)
       }
 
-      // 7. Atualizar o banco de dados com o novo domínio
-      const newHotelUrl = `http://${cleanNewDomain}`
+      // 7. Atualizar o banco de dados com o novo domínio (apenas domínio, sem protocolo)
       await transaction.execute(
         'UPDATE servers SET hotel_url = ?, updated_at = NOW() WHERE id = ?',
-        [newHotelUrl, id]
+        [cleanNewDomain, id] // Salvar apenas o domínio (sem http/https)
       )
 
       // 8. Registrar log de auditoria usando o novo sistema

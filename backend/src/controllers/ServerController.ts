@@ -127,55 +127,108 @@ export class ServerController {
    */
   async store(req: Request, res: Response): Promise<void> {
     try {
-      const data: CreateServerRequest = req.body
+      const rawData = req.body
       const currentUser = (req as any).user
 
+      // Mapear campos (aceita inglês e português para compatibilidade)
+      const data: CreateServerRequest = {
+        hotel_name: rawData.hotel_name || rawData.nome,
+        username: rawData.username || rawData.usuario,
+        password: rawData.password || rawData.senha,
+        client_email: rawData.client_email || rawData.email || rawData.cliente_email,
+        hotel_url: rawData.hotel_url || rawData.url,
+        plan_id: rawData.plan_id || rawData.plano_id || rawData.plano,
+        reseller_id: rawData.reseller_id,
+        dono_tipo: rawData.dono_tipo || rawData.owner_type || (currentUser?.role === 'reseller' ? 'reseller' : 'admin'),
+        cms_id: rawData.cms_id || rawData.cms
+      }
+
       // Validações básicas
-      if (!data.hotel_name?.trim() || !data.usuario?.trim() || !data.cliente_email?.trim() ||
-          !data.hotel_url?.trim() || !data.senha?.trim() || !data.plano) {
+      if (!data.hotel_name?.trim() || !data.username?.trim() || !data.client_email?.trim() ||
+          !data.hotel_url?.trim() || !data.password?.trim() || !data.plan_id) {
         res.status(400).json({
           success: false,
           message: 'Campos obrigatórios não preenchidos',
           errors: {
             hotel_name: !data.hotel_name?.trim() ? 'Nome do hotel é obrigatório' : undefined,
-            usuario: !data.usuario?.trim() ? 'Usuário é obrigatório' : undefined,
-            cliente_email: !data.cliente_email?.trim() ? 'Email é obrigatório' : undefined,
+            username: !data.username?.trim() ? 'Usuário é obrigatório' : undefined,
+            client_email: !data.client_email?.trim() ? 'Email é obrigatório' : undefined,
             hotel_url: !data.hotel_url?.trim() ? 'URL do hotel é obrigatória' : undefined,
-            senha: !data.senha?.trim() ? 'Senha é obrigatória' : undefined,
-            plano: !data.plano ? 'Plano é obrigatório' : undefined
+            password: !data.password?.trim() ? 'Senha é obrigatória' : undefined,
+            plan_id: !data.plan_id ? 'Plano é obrigatório' : undefined
           }
         })
         return
       }
 
+      // Ajustar reseller_id baseado no dono_tipo e usuário atual
+      if (currentUser?.role === 'reseller') {
+        // Se o usuário atual é revendedor, usar o ID do revendedor dele
+        const resellerAccount = await this.resellerService.getAccountByUsername(currentUser.username)
+        if (resellerAccount) {
+          data.reseller_id = resellerAccount.id
+          data.dono_tipo = 'reseller'
+        }
+      } else if (data.dono_tipo === 'reseller') {
+        // Se admin está criando para um revendedor, validar reseller_id
+        if (!data.reseller_id) {
+          res.status(400).json({
+            success: false,
+            message: 'Revendedor é obrigatório quando o tipo de proprietário é Revendedor',
+            errors: {
+              reseller_id: 'Selecione um revendedor'
+            }
+          })
+          return
+        }
+      } else {
+        // Se é admin, definir reseller_id como NULL
+        data.reseller_id = null
+        data.dono_tipo = 'admin'
+      }
+
       // Validar formato do email
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(data.cliente_email)) {
+      if (!emailRegex.test(data.client_email)) {
         res.status(400).json({
           success: false,
           message: 'Email inválido',
-          errors: { cliente_email: 'Formato de email inválido' }
+          errors: { client_email: 'Formato de email inválido' }
         })
         return
       }
 
       // Validar usuário (apenas letras, números e underscore)
-      if (!/^[a-zA-Z0-9_]+$/.test(data.usuario)) {
+      if (!/^[a-zA-Z0-9_]+$/.test(data.username)) {
         res.status(400).json({
           success: false,
           message: 'Usuário inválido',
-          errors: { usuario: 'Usuário deve conter apenas letras, números e underscore' }
+          errors: { username: 'Usuário deve conter apenas letras, números e underscore' }
         })
         return
       }
 
       // Verificar se usuário já existe
-      const existingServer = await this.serverService.findByUsername(data.usuario)
-      if (existingServer) {
+      const existingServerByUser = await this.serverService.findByUsername(data.username)
+      if (existingServerByUser) {
         res.status(409).json({
           success: false,
           message: 'Usuário já existe',
-          errors: { usuario: 'Este usuário já está em uso' }
+          errors: { username: 'Este usuário já está em uso' }
+        })
+        return
+      }
+
+      // Normalizar domínio para verificação
+      const cleanDomain = data.hotel_url.trim().replace(/^https?:\/\//i, '').split('/')[0]
+
+      // Verificar se domínio já existe
+      const existingServerByDomain = await this.serverService.findByDomain(cleanDomain)
+      if (existingServerByDomain) {
+        res.status(409).json({
+          success: false,
+          message: 'Domínio já está em uso',
+          errors: { hotel_url: `O domínio ${cleanDomain} já está cadastrado para outro servidor` }
         })
         return
       }
@@ -216,7 +269,7 @@ export class ServerController {
         }
 
         // Definir o email do cliente como o email do revendedor para rastreamento
-        data.cliente_email = resellerAccount.email
+        data.client_email = resellerAccount.email
 
         Logger.info(`Revendedor ${currentUser.username} criando hotel: ${data.hotel_name}`)
       }
@@ -226,21 +279,24 @@ export class ServerController {
       // Integrar com HestiaCP se habilitado
       if (process.env.HESTIA_ENABLED === 'true') {
         try {
-          Logger.info(`Integrando servidor com HestiaCP: ${data.usuario}`)
+          Logger.info(`Integrando servidor com HestiaCP: ${data.username}`)
+
+          // Normalizar domínio (remover http/https)
+          const cleanDomain = data.hotel_url.trim().replace(/^https?:\/\//i, '').split('/')[0]
 
           // Criar conta no HestiaCP
           await this.hestiaCPService.createAccount({
-            username: data.usuario,
-            domain: data.hotel_url.replace(/^https?:\/\//, ''),
-            email: data.cliente_email,
+            username: data.username,
+            domain: cleanDomain,
+            email: data.client_email,
             package: 'habbo_basic', // Pode ser configurado por plano
-            password: data.senha
+            password: data.password
           })
 
           // Criar banco de dados no HestiaCP
           await this.hestiaCPService.createDatabase({
-            name: `habbo_${data.usuario}`,
-            user: `habbo_${data.usuario}`,
+            name: `habbo_${data.username}`,
+            user: `habbo_${data.username}`,
             password: this.generateRandomPassword()
           })
 
