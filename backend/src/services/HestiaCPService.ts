@@ -1215,17 +1215,6 @@ export class HestiaCPService {
       })
       domainAdded = true
 
-      // Configure PHP for the domain
-      try {
-        await this.executeCommand('v-add-web-domain-backend', {
-          user: account.username,
-          domain: account.domain,
-          backend: 'PHP-8_1'
-        })
-      } catch (error) {
-        Logger.warn(`PHP backend configuration failed for ${account.domain}, continuing...`, error)
-      }
-
       Logger.info(`HestiaCP account created successfully: ${account.username}`)
       return { success: true, username: account.username, domain: account.domain }
     } catch (error) {
