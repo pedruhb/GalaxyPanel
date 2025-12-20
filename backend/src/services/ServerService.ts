@@ -586,12 +586,8 @@ export class ServerService {
       }
       Logger.info(`✅ Banco de dados criado: ${dbName}`)
 
-      // 8. Popular banco de dados com release (OBRIGATÓRIO)
-      Logger.info('📥 Populando banco de dados com release...')
-      await this.populateDatabase(data.username, data.password, dbName, latestDbRelease.file_path)
-      Logger.info('✅ Banco de dados populado com sucesso')
-
-      // 9. Inserir servidor no banco
+      // 8. Inserir servidor no banco (ANTES de popular o banco do usuário)
+      // Fazer isso primeiro para garantir que temos o serverId e a transação é commitada
       const serverSql = `
         INSERT INTO servers (
           client_email, username, password, plan_id, hotel_url, hotel_name,
@@ -618,19 +614,27 @@ export class ServerService {
       const serverId = result.insertId
       Logger.info(`✅ Servidor inserido no banco (ID: ${serverId})`)
 
-      // 10. Instalar CMS se disponível
+      // Commit da transação ANTES de operações que usam conexões diferentes
+      // Isso evita problemas de conexão fechada
+      await transaction.commit()
+
+      // 9. Popular banco de dados com release (OBRIGATÓRIO) - FORA da transação
+      // Isso usa conexão separada (banco do usuário) e não deve estar dentro da transação principal
+      Logger.info('📥 Populando banco de dados com release...')
+      await this.populateDatabase(data.username, data.password, dbName, latestDbRelease.file_path)
+      Logger.info('✅ Banco de dados populado com sucesso')
+
+      // 10. Instalar CMS se disponível (FORA da transação - usa file system)
       if (finalCmsId) {
         Logger.info(`📦 Instalando CMS (ID: ${finalCmsId})...`)
         await this.installCMS(serverId, finalCmsId)
         Logger.info('✅ CMS instalada')
       }
 
-      // 11. Preparar emulador
+      // 11. Preparar emulador (FORA da transação - usa file system)
       Logger.info('⚙️ Preparando emulador...')
       await this.prepareEmulator(serverId)
       Logger.info('✅ Emulador preparado')
-
-      await transaction.commit()
 
       // 9. Atualizar RAM usada pelo revendedor (se aplicável)
       if (data.reseller_id) {

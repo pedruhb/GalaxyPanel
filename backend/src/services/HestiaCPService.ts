@@ -1198,6 +1198,7 @@ export class HestiaCPService {
    * Create a hosting account in HestiaCP with validation and rollback
    */
   async createAccount(account: HestiaCPAccount): Promise<any> {
+
     Logger.info(`Creating HestiaCP account: ${account.username}`)
 
     // Validate inputs
@@ -1205,69 +1206,6 @@ export class HestiaCPService {
     this.validateInput('domain', account.domain)
     this.validateInput('email', account.email)
     this.validateInput('password', account.password)
-
-    // Verificar se o usuário já existe
-    try {
-      const existingUser = await this.executeCommand('v-list-user', {
-        user: account.username,
-        format: 'json'
-      })
-      // Se conseguiu listar sem erro, o usuário existe
-      if (existingUser && Object.keys(existingUser).length > 0) {
-        Logger.warn(`User ${account.username} already exists in HestiaCP`)
-        throw new HestiaCPError(
-          `User ${account.username} already exists`,
-          HestiaCPErrorType.VALIDATION
-        )
-      }
-    } catch (error: any) {
-      // Se o erro for "user doesn't exist" (código 3), isso é OK - podemos criar
-      const isUserNotFound = (
-        (error.message && (
-          error.message.toLowerCase().includes("doesn't exist") ||
-          error.message.toLowerCase().includes("does not exist") ||
-          error.message.toLowerCase().includes('not found')
-        )) ||
-        (error.code && String(error.code) === '3') ||
-        (error.originalError && error.originalError.code && String(error.originalError.code) === '3')
-      )
-
-      if (isUserNotFound) {
-        // Usuário não existe, podemos continuar e criar
-        Logger.info(`✅ User ${account.username} não existe - pode ser criado`)
-        // Continuar normalmente - não fazer nada
-      } else {
-        // Outro tipo de erro - se for validação, propagar
-        if (error.type === HestiaCPErrorType.VALIDATION) {
-          throw error
-        }
-        // Se não for erro de validação, assumir que pode ser problema de conexão
-        // e tentar criar mesmo assim (será tratado na criação se houver problema real)
-        Logger.warn(`Não foi possível verificar se usuário ${account.username} existe, tentando criar mesmo assim...`, error.message || error)
-      }
-    }
-
-    // Verificar se o domínio já existe
-    try {
-      const existingDomains = await this.executeCommand('v-list-web-domains', {
-        format: 'json'
-      })
-      const cleanDomain = account.domain.replace(/^https?:\/\//, '')
-      if (existingDomains && existingDomains[cleanDomain]) {
-        Logger.warn(`Domain ${cleanDomain} already exists in HestiaCP`)
-        throw new HestiaCPError(
-          `Domain ${cleanDomain} already exists`,
-          HestiaCPErrorType.VALIDATION
-        )
-      }
-    } catch (error: any) {
-      // Se o erro for de validação (domínio existe), propagar
-      if (error.type === HestiaCPErrorType.VALIDATION) {
-        throw error
-      }
-      // Se não conseguir listar domínios, apenas logar e continuar
-      Logger.warn(`Could not verify if domain ${account.domain} exists, continuing...`, error)
-    }
 
     let userCreated = false
     let domainAdded = false
