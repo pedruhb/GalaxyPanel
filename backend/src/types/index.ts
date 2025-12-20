@@ -205,11 +205,8 @@ export interface CreateServerRequest {
   reseller_id?: number
   cms_id?: number
   domain?: string
-  plano?: string // compatibilidade
-  usuario?: string // compatibilidade
-  cliente_email?: string // compatibilidade
-  senha?: string // compatibilidade
-  cms?: string // compatibilidade
+  owner_type?: 'admin' | 'reseller'
+  dono_tipo?: 'admin' | 'reseller' // usado internamente
 }
 
 export interface UpdateServerRequest {

@@ -269,13 +269,13 @@ interface Plan {
 
 // Form data
 const form = ref({
-  usuario: '',
-  senha: '',
-  email: '',
-  nome: '',
-  url: '',
-  plano: '',
-  dono_tipo: 'admin',
+  username: '',
+  password: '',
+  client_email: '',
+  hotel_name: '',
+  hotel_url: '',
+  plan_id: '',
+  owner_type: 'admin',
   reseller_id: ''
 })
 
@@ -494,7 +494,7 @@ const handleCreateServer = async () => {
   // Validate all fields
   const requiredFields = ['username', 'password', 'client_email', 'hotel_name', 'hotel_url', 'plan_id']
   const allValid = requiredFields.every(field => validateField(field, form.value[field as keyof typeof form.value] as string))
-  
+
   // Validar revendedor se necessário
   if (form.value.owner_type === 'reseller') {
     if (!validateField('reseller_id', form.value.reseller_id)) {
@@ -512,14 +512,14 @@ const handleCreateServer = async () => {
   loading.value = true
 
   try {
-    const response = await axios.post('/servers', {
+    const response = await axios.post('/admin/servers', {
       hotel_name: form.value.hotel_name,
       username: form.value.username,
       password: form.value.password,
       client_email: form.value.client_email,
       plan_id: form.value.plan_id,
       hotel_url: form.value.hotel_url,
-      dono_tipo: form.value.owner_type,
+      owner_type: form.value.owner_type,
       reseller_id: form.value.owner_type === 'reseller' ? form.value.reseller_id : undefined
     })
 

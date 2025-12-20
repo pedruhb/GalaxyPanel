@@ -130,18 +130,22 @@ export class ServerController {
       const rawData = req.body
       const currentUser = (req as any).user
 
-      // Mapear campos (aceita inglês e português para compatibilidade)
+      // Mapear campos (apenas inglês)
+      Logger.info('📥 Dados recebidos:', JSON.stringify(rawData))
+      
       const data: CreateServerRequest = {
-        hotel_name: rawData.hotel_name || rawData.nome,
-        username: rawData.username || rawData.usuario,
-        password: rawData.password || rawData.senha,
-        client_email: rawData.client_email || rawData.email || rawData.cliente_email,
-        hotel_url: rawData.hotel_url || rawData.url,
-        plan_id: rawData.plan_id ? parseInt(rawData.plan_id) : (rawData.plano_id ? parseInt(rawData.plano_id) : (rawData.plano ? parseInt(rawData.plano) : 0)),
-        reseller_id: rawData.reseller_id ? parseInt(rawData.reseller_id) : undefined,
-        dono_tipo: rawData.dono_tipo || rawData.owner_type || (currentUser?.role === 'reseller' ? 'reseller' : 'admin'),
-        cms_id: rawData.cms_id || rawData.cms
+        hotel_name: rawData.hotel_name,
+        username: rawData.username,
+        password: rawData.password,
+        client_email: rawData.client_email,
+        hotel_url: rawData.hotel_url,
+        plan_id: rawData.plan_id ? parseInt(String(rawData.plan_id)) : 0,
+        reseller_id: rawData.reseller_id ? parseInt(String(rawData.reseller_id)) : undefined,
+        dono_tipo: rawData.owner_type || (currentUser?.role === 'reseller' ? 'reseller' : 'admin'),
+        cms_id: rawData.cms_id
       }
+
+      Logger.info('📤 Dados mapeados:', JSON.stringify(data))
 
       // Validações básicas (verificar se campos existem e não estão vazios)
       const errors: Record<string, string | undefined> = {}

@@ -1,5 +1,5 @@
 import express from 'express'
-import cors from 'cors'
+import cors, { CorsOptions } from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
 import path from 'path'
@@ -68,7 +68,7 @@ class App {
       res.header('Access-Control-Allow-Methods', 'GET, OPTIONS')
       res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept')
       res.header('Cross-Origin-Resource-Policy', 'cross-origin')
-      
+
       if (req.method === 'OPTIONS') {
         return res.sendStatus(200)
       }
@@ -97,7 +97,7 @@ class App {
     Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
 
     // CORS configurado ANTES do helmet para evitar bloqueios
-    const corsOptions = {
+    const corsOptions: CorsOptions = {
       origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
         // Permite qualquer origem de galaxyservers.com.br
         if (!origin || origin.includes('galaxyservers.com.br')) {
@@ -113,8 +113,10 @@ class App {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-      allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
+      allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization', 'X-Requested-With'],
       exposedHeaders: ['Content-Range', 'X-Content-Range'],
+      optionsSuccessStatus: 200, // Alguns navegadores antigos (IE11) podem precisar disso
+      preflightContinue: false,
       maxAge: 86400 // 24 horas
     }
     this.app.use(cors(corsOptions))
@@ -129,11 +131,12 @@ class App {
           scriptSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: ["'self'", "data:", "https:", "http:", "blob:"],
           fontSrc: ["'self'"],
-          connectSrc: ["'self'"]
+          connectSrc: ["'self'", "https://api.galaxyservers.com.br", "https://panel.galaxyservers.com.br"]
         }
       },
       crossOriginEmbedderPolicy: false,
-      crossOriginResourcePolicy: { policy: "cross-origin" }
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      crossOriginOpenerPolicy: false
     }))
 
     // Compressão
