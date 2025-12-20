@@ -113,8 +113,9 @@ export class ServerService {
     if (data.hotel_name && !/^[a-zA-Z0-9\s\-_.]{1,50}$/.test(data.hotel_name)) {
       throw new ServerError('Invalid hotel name format', ServerErrorType.VALIDATION)
     }
-    if (data.username && !/^[a-zA-Z0-9_-]{1,32}$/.test(data.username)) {
-      throw new ServerError('Invalid username format', ServerErrorType.VALIDATION)
+    // Username deve conter apenas letras minúsculas e números (sem caracteres especiais)
+    if (data.username && !/^[a-z0-9]{1,32}$/.test(data.username)) {
+      throw new ServerError('Invalid username format - apenas letras minúsculas e números permitidos', ServerErrorType.VALIDATION)
     }
     // Validar formato do domínio (aceita com ou sem http/https)
     if (data.hotel_url) {
@@ -333,6 +334,9 @@ export class ServerService {
       }
 
       const row = rows[0]
+      // Calcular dono_tipo baseado em reseller_id (NULL/0 = admin, qualquer ID = reseller)
+      const ownerType = (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin'
+
       return {
         id: row.id,
         client_email: row.client_email,
@@ -346,8 +350,8 @@ export class ServerService {
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        dono_tipo: row.dono_tipo,
-        reseller_id: row.reseller_id,
+        dono_tipo: ownerType,
+        reseller_id: row.reseller_id || null,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }
@@ -413,6 +417,66 @@ export class ServerService {
   }
 
   /**
+   * Formata um username para o padrão: apenas letras minúsculas e números (sem caracteres especiais)
+   */
+  private formatUsername(username: string): string {
+    if (!username) return ''
+    // Converter para minúsculo e remover TODOS os caracteres especiais (incluindo underscore)
+    // Manter apenas letras e números
+    return username.toLowerCase().replace(/[^a-z0-9]/g, '')
+  }
+
+  /**
+   * Gera um username único baseado no domínio (similar ao cPanel)
+   * Pega a primeira parte do domínio, remove todos os caracteres especiais,
+   * mantém apenas letras e números, tudo minúsculo, e adiciona sufixo numérico se necessário
+   */
+  private async generateUsernameFromDomain(domain: string): Promise<string> {
+    // Extrair a primeira parte do domínio (antes do primeiro ponto) e converter para minúsculo
+    const domainParts = domain.toLowerCase().split('.')
+    let baseUsername = domainParts[0] || domain.toLowerCase()
+
+    // Formatar username (remover caracteres especiais, manter apenas letras e números)
+    baseUsername = this.formatUsername(baseUsername)
+
+    // Limitar tamanho máximo (HestiaCP geralmente permite até 32 caracteres)
+    // Deixamos espaço para sufixo numérico (máximo 4 dígitos)
+    const maxLength = 28
+    if (baseUsername.length > maxLength) {
+      baseUsername = baseUsername.substring(0, maxLength)
+    }
+
+    // Garantir que não está vazio
+    if (!baseUsername || baseUsername.length === 0) {
+      baseUsername = 'user'
+    }
+
+    // Verificar se o username base já existe
+    let username = baseUsername
+    let counter = 1
+
+    // Tentar até encontrar um username único (máximo 9999 tentativas)
+    while (counter < 10000) {
+      const existing = await this.findByUsername(username)
+      if (!existing) {
+        // Username disponível no banco
+        break
+      } else {
+        // Username já existe no banco, tentar próximo
+        username = `${baseUsername}${counter}`
+        counter++
+      }
+    }
+
+    if (counter >= 10000) {
+      throw new Error('Não foi possível gerar um username único após 9999 tentativas')
+    }
+
+    Logger.info(`✅ Username gerado do domínio: ${domain} -> ${username}`)
+    return username
+  }
+
+  /**
    * Busca servidor por usuário
    */
   async findByUsername(username: string): Promise<Server | null> {
@@ -444,8 +508,8 @@ export class ServerService {
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        dono_tipo: row.dono_tipo,
-        reseller_id: row.reseller_id,
+        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        reseller_id: row.reseller_id || null,
         data_criacao: row.created_at,
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
@@ -465,8 +529,6 @@ export class ServerService {
     try {
       await transaction.beginTransaction()
 
-      Logger.info(`🏨 Iniciando criação de servidor: ${data.username}`)
-
       // 0. Validar que hotel_url existe antes de normalizar
       if (!data.hotel_url) {
         await transaction.rollback()
@@ -480,6 +542,29 @@ export class ServerService {
       cleanDomain = cleanDomain.split('/')[0] // Pega apenas o domínio (remove path se houver)
 
       Logger.info(`🌐 Domínio normalizado: ${cleanDomain} (original: ${data.hotel_url})`)
+
+      // 0.0. Gerar ou formatar username
+      if (!data.username || data.username.trim() === '') {
+        // Username não fornecido: gerar baseado no domínio (para módulo WHMCS)
+        Logger.info('📝 Username não fornecido, gerando baseado no domínio...')
+        data.username = await this.generateUsernameFromDomain(cleanDomain)
+        Logger.info(`✅ Username gerado: ${data.username}`)
+      } else {
+        // Username fornecido: formatar para padrão (apenas letras minúsculas e números)
+        const originalUsername = data.username
+        data.username = this.formatUsername(data.username)
+        if (data.username !== originalUsername) {
+          Logger.info(`📝 Username formatado: "${originalUsername}" -> "${data.username}"`)
+        }
+
+        // Validar que o username formatado não está vazio
+        if (!data.username || data.username.length === 0) {
+          await transaction.rollback()
+          throw new Error('Username inválido após formatação (deve conter pelo menos uma letra ou número)')
+        }
+      }
+
+      Logger.info(`🏨 Iniciando criação de servidor: ${data.username}`)
 
       // 0.1. Validar duplicatas ANTES de qualquer operação custosa
       Logger.info('🔍 Verificando duplicatas de usuário e domínio...')
@@ -588,12 +673,13 @@ export class ServerService {
 
       // 8. Inserir servidor no banco (ANTES de popular o banco do usuário)
       // Fazer isso primeiro para garantir que temos o serverId e a transação é commitada
+      // Inserir servidor - reseller_id: NULL = admin, qualquer ID = revendedor
       const serverSql = `
         INSERT INTO servers (
           client_email, username, password, plan_id, hotel_url, hotel_name,
           tcp_port, mus_port, nitro_port, created_at, is_suspended, cms_id,
-          dono_tipo, reseller_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?, ?, ?)
+          reseller_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?, ?)
       `
 
       const result = await transaction.execute(serverSql, [
@@ -607,7 +693,6 @@ export class ServerService {
         musPort,
         nitroPort,
         finalCmsId || null,
-        (data as any).dono_tipo || 'admin',
         data.reseller_id && data.reseller_id > 0 ? data.reseller_id : null // NULL para admin, ID para revendedor
       ]) as any
 
@@ -1391,11 +1476,11 @@ export class ServerService {
 
       if (owner) {
         if (owner === 'admin') {
-          whereConditions.push('s.dono_tipo = ?')
-          params.push('admin')
+          // Admin = reseller_id é NULL ou 0
+          whereConditions.push('(s.reseller_id IS NULL OR s.reseller_id = 0)')
         } else if (owner === 'reseller') {
-          whereConditions.push('s.dono_tipo = ? AND s.reseller_id IS NOT NULL')
-          params.push('reseller')
+          // Reseller = reseller_id não é NULL e maior que 0
+          whereConditions.push('s.reseller_id IS NOT NULL AND s.reseller_id > 0')
         }
       }
 
@@ -1427,8 +1512,8 @@ export class ServerService {
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
         bloqueado: row.blocked === 'yes',
-        dono_tipo: row.dono_tipo,
-        reseller_id: row.reseller_id,
+        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
         plan: {
           id: row.plan_id,
@@ -1505,8 +1590,8 @@ export class ServerService {
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
         bloqueado: row.blocked === 'yes',
-        dono_tipo: row.dono_tipo,
-        reseller_id: row.reseller_id,
+        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
         plan: {
           id: row.plan_id,
@@ -1587,8 +1672,8 @@ export class ServerService {
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        dono_tipo: row.dono_tipo,
-        reseller_id: row.reseller_id,
+        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        reseller_id: row.reseller_id || null,
         status: row.status || 'active',
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)

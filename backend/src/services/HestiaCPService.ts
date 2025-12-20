@@ -573,6 +573,19 @@ export class HestiaCPService {
       if (result.code !== 0) {
         const errorMessage = result.stderr.trim() || result.stdout.trim() || 'Comando falhou sem mensagem de erro'
         Logger.error(`❌ HestiaCP comando ${cmd} falhou com código ${result.code}: ${errorMessage}`)
+
+        // Se for código 4 e mensagem indicar que usuário já existe, tratar como erro de validação
+        if (result.code === 4 && (
+          errorMessage.toLowerCase().includes('user') &&
+          errorMessage.toLowerCase().includes('exists')
+        )) {
+          throw new HestiaCPError(
+            `User already exists: ${errorMessage}`,
+            HestiaCPErrorType.VALIDATION,
+            String(result.code)
+          )
+        }
+
         throw new HestiaCPError(
           `HestiaCP command failed (code ${result.code}): ${errorMessage}`,
           HestiaCPErrorType.SERVER,
@@ -1231,8 +1244,20 @@ export class HestiaCPService {
 
       Logger.info(`HestiaCP account created successfully: ${account.username}`)
       return { success: true, username: account.username, domain: account.domain }
-    } catch (error) {
-      // Rollback on failure
+    } catch (error: any) {
+      // Se for erro de validação (usuário já existe - código 4), lançar imediatamente sem rollback
+      if (error.type === HestiaCPErrorType.VALIDATION && error.message && (
+        error.message.toLowerCase().includes('already exists') ||
+        error.message.toLowerCase().includes('já existe')
+      )) {
+        Logger.error(`❌ Usuário ${account.username} já existe no HestiaCP`)
+        throw new HestiaCPError(
+          `Usuário ${account.username} já existe no HestiaCP`,
+          HestiaCPErrorType.VALIDATION
+        )
+      }
+
+      // Rollback on failure (apenas se usuário ou domínio foram criados)
       Logger.error(`Failed to create account ${account.username}, performing rollback`, error)
 
       if (domainAdded) {
@@ -2132,7 +2157,7 @@ export class HestiaCPService {
         const commonDatabases = [`${username}_h`, `${username}_hotel`]
         for (const database of commonDatabases) {
           try {
-            await this.deleteDatabase(username, database)
+            await this.deleteDatabase(username, 'database')
             Logger.debug(`Banco ${database} removido para usuário ${username}`)
           } catch (error) {
             // Ignora erro se banco não existir

@@ -215,25 +215,37 @@ export class ServerController {
         return
       }
 
-      // Validar usuário (apenas letras, números e underscore)
-      if (!/^[a-zA-Z0-9_]+$/.test(data.username)) {
-        res.status(400).json({
-          success: false,
-          message: 'Usuário inválido',
-          errors: { username: 'Usuário deve conter apenas letras, números e underscore' }
-        })
-        return
-      }
+      // Formatar username se fornecido (será formatado também no ServerService, mas validamos aqui primeiro)
+      // Username é opcional - será gerado do domínio se não fornecido
+      if (data.username && data.username.trim() !== '') {
+        // Formatar username: converter para minúsculo e remover caracteres especiais
+        const formattedUsername = data.username.toLowerCase().replace(/[^a-z0-9]/g, '')
 
-      // Verificar se usuário já existe
-      const existingServerByUser = await this.serverService.findByUsername(data.username)
-      if (existingServerByUser) {
-        res.status(409).json({
-          success: false,
-          message: 'Usuário já existe',
-          errors: { username: 'Este usuário já está em uso' }
-        })
-        return
+        if (formattedUsername !== data.username) {
+          // Se foi formatado, usar o formatado (mas não bloquear, apenas aplicar)
+          data.username = formattedUsername
+        }
+
+        // Validar que após formatação ainda tem conteúdo
+        if (!data.username || data.username.length === 0) {
+          res.status(400).json({
+            success: false,
+            message: 'Usuário inválido',
+            errors: { username: 'Username deve conter pelo menos uma letra ou número' }
+          })
+          return
+        }
+
+        // Verificar se usuário já existe (com username formatado)
+        const existingServerByUser = await this.serverService.findByUsername(data.username)
+        if (existingServerByUser) {
+          res.status(409).json({
+            success: false,
+            message: 'Usuário já existe',
+            errors: { username: 'Este usuário já está em uso' }
+          })
+          return
+        }
       }
 
       // Normalizar domínio para verificação
