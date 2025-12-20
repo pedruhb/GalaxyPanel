@@ -565,26 +565,8 @@ export class ServerService {
         throw new Error('Falha ao criar conta no HestiaCP após múltiplas tentativas')
       }
       Logger.info('✅ Conta criada no HestiaCP')
-
-      // 6. Add domain (com retry)
-      Logger.info('🌐 Adicionando domínio no HestiaCP...')
-      const dominioSuccess = await this.retryOperation(
-        () => this.hestiaCP.addDomain(data.username, cleanDomain),
-        'adicionar domínio no HestiaCP',
-        3,
-        2000
-      )
-
-      if (!dominioSuccess) {
-        // Try to revert account creation
-        try {
-          await this.hestiaCP.deleteAccount(data.username)
-        } catch (cleanupError) {
-          Logger.error('Erro ao reverter criação da conta:', cleanupError)
-        }
-        throw new Error('Falha ao adicionar domínio no HestiaCP após múltiplas tentativas')
-      }
-      Logger.info('✅ Domínio adicionado no HestiaCP')
+      // Nota: O domínio já foi adicionado dentro de createAccount()
+      Logger.info('✅ Domínio adicionado no HestiaCP (feito durante criação da conta)')
 
       // 7. Criar banco de dados no HestiaCP (com retry)
       Logger.info('💾 Criando banco de dados no HestiaCP...')

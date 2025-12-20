@@ -29,8 +29,7 @@ interface HestiaCPAccount {
 }
 
 interface HestiaCPDatabase {
-  name: string
-  user: string
+  username: string
   password: string
 }
 
@@ -553,7 +552,13 @@ export class HestiaCPService {
       const orderedArgs = this.buildCommandArgs(cmd, params)
       args.push(...orderedArgs)
 
-      Logger.info(`🔧 HestiaCP: Comando ${cmd} com argumentos ordenados: ${orderedArgs.map((a, i) => i === 1 ? '***' : a).join(' ')}`)
+      // Mascarar senhas nos logs (segundo argumento para comandos que têm senha)
+      const shouldMaskArg = (index: number, command: string): boolean => {
+        const passwordCommands = ['v-add-user', 'v-change-user-password', 'v-add-database']
+        return passwordCommands.includes(command) && index === 1
+      }
+      const maskedArgs = orderedArgs.map((a, i) => shouldMaskArg(i, cmd) ? '***' : a)
+      Logger.info(`🔧 HestiaCP: Comando ${cmd} com argumentos ordenados: ${maskedArgs.join(' ')}`)
 
       // Execute command
       const result = await this.runHestiaCommand(args)
@@ -705,10 +710,11 @@ export class HestiaCPService {
 
       case 'v-add-database':
         // v-add-database USER DB_NAME DB_USER DB_PASSWORD
+        // database e dbuser sempre serão "h"
         args.push(
           params.user || '',
-          params.db || params.dbname || '',
-          params.dbuser || params.user || '',
+          params.db || 'h',
+          params.dbuser || 'h',
           params.dbpass || params.password || ''
         )
         break
@@ -1309,18 +1315,20 @@ export class HestiaCPService {
    * Create database for Habbo server
    */
   async createDatabase(database: HestiaCPDatabase): Promise<any> {
-    Logger.info(`Creating HestiaCP database: ${database.name}`)
+    const dbName = `${database.username}_h`
+    Logger.info(`Creating HestiaCP database: ${dbName}`)
 
     // Create database
+    // v-add-database USER DATABASE DBUSER DBPASS
+    // database e dbuser sempre serão "h"
     await this.executeCommand('v-add-database', {
-      user: database.user,
+      user: database.username,
       db: 'h',
       dbuser: 'h',
       dbpass: database.password
     })
-
-    Logger.info(`HestiaCP database created: ${database.user}_h`)
-    return { success: true, database: `${database.user}_h`, user: `${database.user}_h` }
+    Logger.info(`HestiaCP database created: ${dbName}`)
+    return { success: true, database: dbName, user: database.username }
   }
 
   /**
