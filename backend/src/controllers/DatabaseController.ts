@@ -317,11 +317,11 @@ export class DatabaseController {
 
       Logger.info('📝 DATABASE CONTROLLER: UpdateRequest:', updateRequest)
 
-      // Se há arquivo, processar upload
+      // Se há arquivo, processar substituição
       if (req.file) {
-        Logger.info('📝 DATABASE CONTROLLER: Processando upload de arquivo...')
-        // TODO: Implementar lógica para substituir arquivo se necessário
-        // Por enquanto, apenas atualizamos os campos de texto
+        Logger.info('📝 DATABASE CONTROLLER: Processando substituição de arquivo...')
+        // Adicionar arquivo ao updateRequest para processar no service
+        updateRequest.file = req.file
       }
 
       const release = await this.databaseService.update(releaseId, updateRequest)

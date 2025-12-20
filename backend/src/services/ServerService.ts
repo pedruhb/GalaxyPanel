@@ -4,9 +4,15 @@ import { Logger } from '@/utils/logger'
 import { HestiaCPService } from './HestiaCPService'
 import { EmulatorService } from './EmulatorService'
 import { CMSService } from './CMSService'
+import { DatabaseService } from './DatabaseService'
 import { PortService } from './PortService'
 import { ResellerService } from './ResellerService'
 import { LogService } from './LogService'
+import { FileService } from './FileService'
+import { ApiKeyService } from './ApiKeyService'
+import { UserService } from './UserService'
+import * as fs from 'fs/promises'
+import * as path from 'path'
 
 interface ServerCacheEntry {
   data: any
@@ -57,9 +63,12 @@ export class ServerService {
   private hestiaCP = new HestiaCPService()
   private emulator = new EmulatorService()
   private cms = new CMSService()
+  private databaseService = new DatabaseService()
   private tools = new PortService()
   private resellerService = new ResellerService()
   private logService = new LogService()
+  private apiKeyService = new ApiKeyService()
+  private userService = new UserService()
   private cache: Map<string, ServerCacheEntry>
   private metrics: ServerMetrics
   private circuitBreaker: ServerCircuitBreaker
@@ -369,22 +378,53 @@ export class ServerService {
     try {
       await transaction.beginTransaction()
 
-      Logger.info(`Iniciando criação de servidor: ${data.usuario}`)
+      Logger.info(`🏨 Iniciando criação de servidor: ${data.usuario}`)
 
-      // 1. Get available ports
+      // 1. Buscar CMS padrão se não especificada (OBRIGATÓRIA)
+      let finalCmsId = cmsId
+      if (!finalCmsId) {
+        Logger.info('🔍 Buscando CMS padrão...')
+        const defaultCms = await this.cms.getDefault()
+        if (!defaultCms) {
+          Logger.error('❌ Nenhuma CMS padrão encontrada. É obrigatório ter uma CMS padrão cadastrada.')
+          throw new Error('Nenhuma CMS padrão encontrada. Cadastre uma CMS e defina-a como padrão antes de criar hotéis.')
+        }
+        finalCmsId = defaultCms.id
+        Logger.info(`✅ CMS padrão encontrada: ${defaultCms.name} (ID: ${finalCmsId})`)
+      } else {
+        Logger.info(`✅ Usando CMS especificada: ID ${finalCmsId}`)
+      }
+
+      // 2. Buscar última release ativa da DB (OBRIGATÓRIA)
+      Logger.info('🔍 Buscando última release ativa da database...')
+      const latestDbRelease = await this.databaseService.getActiveRelease()
+      if (!latestDbRelease) {
+        Logger.error('❌ Nenhuma release de database ativa encontrada. É obrigatório ter uma release ativa cadastrada.')
+        throw new Error('Nenhuma release de database ativa encontrada. Cadastre uma release de database e ative-a antes de criar hotéis.')
+      }
+      if (!latestDbRelease.file_path) {
+        Logger.error('❌ Release de database encontrada mas sem arquivo SQL.')
+        throw new Error('A release de database ativa não possui arquivo SQL. Verifique o upload do arquivo.')
+      }
+      Logger.info(`✅ Release de database encontrada: ${latestDbRelease.name} v${latestDbRelease.version}`)
+
+      // 3. Get available ports
       const tcpPort = await this.tools.getNextTcpPort()
       const musPort = await this.tools.getNextMusPort()
       const nitroPort = await this.tools.getNextNitroPort()
+      Logger.info(`🔌 Portas alocadas: TCP=${tcpPort}, MUS=${musPort}, Nitro=${nitroPort}`)
 
-      // 2. Buscar plano
+      // 4. Buscar plano
       const planoSql = 'SELECT hestia_code FROM plans WHERE id = ?'
-      const planoRows = await transaction.execute(planoSql, data.plan_id) as any[]
+      const planoRows = await transaction.execute(planoSql, [data.plan_id]) as any[]
       if (planoRows.length === 0) {
-        throw new Error('Plan not found')
+        throw new Error('Plano não encontrado')
       }
       const planHestiaCode = planoRows[0].hestia_code
+      Logger.info(`📦 Plano encontrado: ${planHestiaCode}`)
 
-      // 3. Criar conta no HestiaCP
+      // 5. Criar conta no HestiaCP
+      Logger.info('🔧 Criando conta no HestiaCP...')
       const hestiaSuccess = await this.hestiaCP.createAccount({
         username: data.usuario,
         password: data.senha,
@@ -396,26 +436,37 @@ export class ServerService {
       if (!hestiaSuccess) {
         throw new Error('Falha ao criar conta no HestiaCP')
       }
+      Logger.info('✅ Conta criada no HestiaCP')
 
-      // 4. Add domain
+      // 6. Add domain
+      Logger.info('🌐 Adicionando domínio no HestiaCP...')
       const dominioSuccess = await this.hestiaCP.addDomain(data.usuario, data.hotel_url)
       if (!dominioSuccess) {
         // Try to revert account creation
         await this.hestiaCP.deleteAccount(data.usuario)
-        throw new Error('Failed to add domain')
+        throw new Error('Falha ao adicionar domínio no HestiaCP')
       }
+      Logger.info('✅ Domínio adicionado no HestiaCP')
 
-      // 5. Criar banco de dados
+      // 7. Criar banco de dados no HestiaCP
+      Logger.info('💾 Criando banco de dados no HestiaCP...')
+      const dbName = `${data.usuario}_h`
       const dbSuccess = await this.hestiaCP.createDatabase({
-        name: `${data.usuario}_h`,
+        name: dbName,
         user: data.usuario,
         password: data.senha
       })
       if (!dbSuccess) {
-        throw new Error('Falha ao criar banco de dados')
+        throw new Error('Falha ao criar banco de dados no HestiaCP')
       }
+      Logger.info(`✅ Banco de dados criado: ${dbName}`)
 
-      // 6. Inserir servidor no banco
+      // 8. Popular banco de dados com release (OBRIGATÓRIO)
+      Logger.info('📥 Populando banco de dados com release...')
+      await this.populateDatabase(data.usuario, data.senha, dbName, latestDbRelease.file_path)
+      Logger.info('✅ Banco de dados populado com sucesso')
+
+      // 9. Inserir servidor no banco
       const serverSql = `
         INSERT INTO servers (
           client_email, username, password, plan_id, hotel_url, hotel_name,
@@ -433,18 +484,23 @@ export class ServerService {
         tcpPort,
         musPort,
         nitroPort,
-        cmsId ? 'cosmic' : 'cosmic' // For now, implement CMS selection later
+        finalCmsId || null
       ]) as any
 
       const serverId = result.insertId
+      Logger.info(`✅ Servidor inserido no banco (ID: ${serverId})`)
 
-      // 7. Instalar CMS se especificada
-      if (cmsId) {
-        await this.installCMS(serverId, cmsId)
+      // 10. Instalar CMS se disponível
+      if (finalCmsId) {
+        Logger.info(`📦 Instalando CMS (ID: ${finalCmsId})...`)
+        await this.installCMS(serverId, finalCmsId)
+        Logger.info('✅ CMS instalada')
       }
 
-      // 8. Preparar emulador
+      // 11. Preparar emulador
+      Logger.info('⚙️ Preparando emulador...')
       await this.prepareEmulator(serverId)
+      Logger.info('✅ Emulador preparado')
 
       await transaction.commit()
 
@@ -808,22 +864,166 @@ export class ServerService {
         throw new Error('Servidor ou CMS não encontrados')
       }
 
-      Logger.info(`Instalando CMS ${cmsData.name} no servidor ${server.username}`)
+      if (!cmsData.file_path) {
+        throw new Error(`CMS ${cmsData.name} não possui arquivo ZIP cadastrado`)
+      }
 
-      // Atualizar cms_id no servidor
+      Logger.info(`📦 Instalando CMS ${cmsData.name} no servidor ${server.username}`)
+
+      // 1. Obter path da hospedagem do usuário
+      const domain = server.hotel_url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+      const hostingPath = `/home/${server.username}/web/${domain}/public_html`
+      Logger.info(`📁 Path da hospedagem: ${hostingPath}`)
+
+      // 2. Verificar se o arquivo ZIP da CMS existe
+      const cmsZipPath = path.isAbsolute(cmsData.file_path)
+        ? cmsData.file_path
+        : path.join(process.cwd(), cmsData.file_path)
+
+      Logger.info(`📦 Verificando arquivo ZIP: ${cmsZipPath}`)
+      try {
+        await fs.access(cmsZipPath)
+      } catch (error) {
+        throw new Error(`Arquivo ZIP da CMS não encontrado: ${cmsZipPath}`)
+      }
+
+      // 3. Limpar conteúdo existente da public_html antes de extrair
+      const { exec } = require('child_process')
+      const util = require('util')
+      const execAsync = util.promisify(exec)
+
+      Logger.info(`🗑️ Limpando conteúdo existente da public_html...`)
+      try {
+        // Verificar se o diretório existe
+        await fs.access(hostingPath)
+
+        // Remover todo conteúdo do diretório (mas manter o diretório)
+        await execAsync(`rm -rf "${hostingPath}"/* "${hostingPath}"/.* 2>/dev/null || true`)
+        Logger.info(`✅ Conteúdo da public_html limpo`)
+      } catch (error) {
+        // Se o diretório não existe, apenas criar
+        Logger.info(`📁 Diretório não existe, criando...`)
+        await execAsync(`mkdir -p "${hostingPath}"`)
+      }
+
+      // 4. Extrair ZIP no path da hospedagem
+      Logger.info(`📦 Extraindo ZIP da CMS para ${hostingPath}...`)
+      const fileService = new FileService()
+      const extractSuccess = await fileService.extractZip(cmsZipPath, hostingPath)
+
+      if (!extractSuccess) {
+        throw new Error('Falha ao extrair arquivo ZIP da CMS')
+      }
+      Logger.info(`✅ ZIP extraído com sucesso`)
+
+      // 5. Obter ou criar API key do usuário
+      Logger.info(`🔑 Obtendo API key do usuário...`)
+      let userApiKey = ''
+      try {
+        // Buscar usuário pelo email do servidor
+        const user = await this.userService.findByEmail(server.client_email)
+
+        if (user) {
+          // Buscar API key principal do usuário
+          const apiKeys = await this.apiKeyService.findByUserId(user.id)
+          let apiKey = apiKeys.find(key => key.is_active && key.name === 'Principal')
+
+          // Se não existir, criar uma nova
+          if (!apiKey) {
+            Logger.info(`🔑 Criando API key principal para o usuário...`)
+            apiKey = await this.apiKeyService.createApiKey(user.id, {
+              name: 'Principal',
+              permissions: ['emulator.manage', 'badges.upload', 'badges.view', 'users.view', 'logs.view', 'dashboard.view']
+            })
+          }
+
+          userApiKey = apiKey.api_key
+          Logger.info(`✅ API key obtida para o usuário`)
+        } else {
+          Logger.warn(`⚠️ Usuário não encontrado pelo email ${server.client_email}. Gerando API key temporária...`)
+          // Gerar uma API key temporária se o usuário não existir
+          const crypto = require('crypto')
+          userApiKey = crypto.randomBytes(32).toString('hex')
+        }
+      } catch (apiKeyError) {
+        Logger.error(`❌ Erro ao obter/criar API key:`, apiKeyError)
+        // Gerar uma API key temporária em caso de erro
+        const crypto = require('crypto')
+        userApiKey = crypto.randomBytes(32).toString('hex')
+        Logger.warn(`⚠️ Usando API key temporária gerada`)
+      }
+
+      // 6. Criar arquivo de configuração se config_path e config_content estiverem definidos
+      if (cmsData.config_path && cmsData.config_content) {
+        Logger.info(`📝 Criando arquivo de configuração: ${cmsData.config_path}`)
+
+        const configFilePath = path.join(hostingPath, cmsData.config_path)
+        const configDir = path.dirname(configFilePath)
+
+        // Criar diretório do arquivo de configuração se não existir
+        await execAsync(`mkdir -p "${configDir}"`)
+
+        // Substituir variáveis no config_content se necessário
+        let configContent = cmsData.config_content
+        configContent = configContent.replace(/\{HOST\}/g, server.hotel_url.replace(/^https?:\/\//, ''))
+        configContent = configContent.replace(/\{DOMAIN\}/g, domain)
+        configContent = configContent.replace(/\{USERNAME\}/g, server.username)
+        configContent = configContent.replace(/\{HOTELNAME\}/g, server.hotel_name || server.username)
+        configContent = configContent.replace(/\{USERAPIKEY\}/g, userApiKey)
+        configContent = configContent.replace(/\{DB_NAME\}/g, `${server.username}_h`)
+        configContent = configContent.replace(/\{DB_USER\}/g, server.username)
+        configContent = configContent.replace(/\{DB_PASSWORD\}/g, server.password)
+        configContent = configContent.replace(/\{DB_HOST\}/g, 'localhost')
+
+        // Escrever arquivo de configuração
+        await fs.writeFile(configFilePath, configContent, 'utf8')
+        Logger.info(`✅ Arquivo de configuração criado: ${configFilePath}`)
+      } else {
+        Logger.warn(`⚠️ CMS não possui config_path ou config_content definido. Arquivo de configuração não será criado.`)
+      }
+
+      // 7. Executar composer install se ativo
+      if (cmsData.run_composer_install) {
+        Logger.info(`🎵 Executando composer install em ${hostingPath}...`)
+        try {
+          // Executar composer install no diretório da hospedagem
+          const { stdout, stderr } = await execAsync(`cd "${hostingPath}" && composer install --no-interaction --prefer-dist`, {
+            timeout: 300000, // 5 minutos timeout
+            maxBuffer: 1024 * 1024 * 10 // 10MB buffer
+          })
+
+          if (stderr && !stderr.includes('Warning')) {
+            Logger.warn(`⚠️ Composer install gerou warnings: ${stderr}`)
+          }
+
+          Logger.info(`✅ Composer install executado com sucesso`)
+        } catch (composerError: any) {
+          Logger.error(`❌ Erro ao executar composer install:`, composerError)
+          // Não falhar a instalação por causa do composer, apenas logar o erro
+          Logger.warn(`⚠️ Continuando instalação mesmo com erro no composer install`)
+        }
+      } else {
+        Logger.info(`ℹ️ Composer install não está ativo para esta CMS`)
+      }
+
+      // 8. Ajustar permissões dos arquivos
+      Logger.info(`🔐 Ajustando permissões dos arquivos...`)
+      try {
+        await execAsync(`chown -R ${server.username}:${server.username} "${hostingPath}"`)
+        await execAsync(`find "${hostingPath}" -type d -exec chmod 755 {} \\;`)
+        await execAsync(`find "${hostingPath}" -type f -exec chmod 644 {} \\;`)
+        Logger.info(`✅ Permissões ajustadas`)
+      } catch (permError) {
+        Logger.warn(`⚠️ Erro ao ajustar permissões (continuando):`, permError)
+      }
+
+      // 9. Atualizar cms_id no servidor
       await this.db.query('UPDATE servers SET cms_id = ? WHERE id = ?', [cmsId, serverId])
 
-      // TODO: Implementar instalação física da CMS via SSH
-      // Esta é uma versão simplificada - em produção seria mais complexa
-      // - Fazer download da CMS
-      // - Extrair arquivos
-      // - Configurar banco de dados
-      // - Ajustar permissões
-
-      Logger.info(`CMS ${cmsData.name} definida como ativa no servidor ${server.username}`)
+      Logger.info(`✅ CMS ${cmsData.name} instalada com sucesso no servidor ${server.username}`)
 
     } catch (error) {
-      Logger.error('Erro ao instalar CMS:', error)
+      Logger.error('❌ Erro ao instalar CMS:', error)
       throw error
     }
   }
@@ -838,20 +1038,36 @@ export class ServerService {
         return
       }
 
-      Logger.info(`Preparando emulador para ${server.username}`)
+      Logger.info(`⚙️ Preparando emulador para ${server.username}`)
 
-      // Criar instância do emulador
-      await this.emulator.createInstance(serverId, server.username)
+      // Criar instância do emulador (já copia arquivos de default)
+      const instance = await this.emulator.createInstance(serverId, server.username)
 
-      // Copiar arquivos base (se existir um diretório base)
-      // await this.emulator.copyEmulatorFiles(instance, basePath)
-
-      // Gerar configuração
-      // await this.emulator.generateConfig(instance)
+      // Gerar configuração do emulador
+      Logger.info(`📝 Gerando configuração do emulador...`)
+      await this.emulator.generateConfig(instance)
+      Logger.info(`✅ Configuração do emulador gerada`)
 
     } catch (error) {
-      Logger.error('Erro ao preparar emulador:', error)
+      Logger.error('❌ Erro ao preparar emulador:', error)
       // Não lançar erro pois emulador pode ser configurado depois
+    }
+  }
+
+  /**
+   * Popula banco de dados com release SQL
+   */
+  private async populateDatabase(username: string, password: string, dbName: string, sqlFilePath: string): Promise<void> {
+    try {
+      Logger.info(`📥 Populando banco ${dbName} com arquivo ${sqlFilePath}`)
+
+      // Usar o método existente de reinstalação
+      await this.reinstallUserDatabase(username, sqlFilePath)
+
+      Logger.info(`✅ Banco ${dbName} populado com sucesso`)
+    } catch (error) {
+      Logger.error(`❌ Erro ao popular banco ${dbName}:`, error)
+      throw error
     }
   }
 

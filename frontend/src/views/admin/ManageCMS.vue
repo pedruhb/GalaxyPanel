@@ -233,6 +233,9 @@
                   v-model="cmsForm.config_path"
                   placeholder="Ex: config.php"
                 >
+                <small class="text-muted">
+                  <i class="fas fa-info-circle"></i> Caminho relativo dentro da pasta public_html do usuário
+                </small>
               </div>
 
               <!-- Seleção de Planos -->
@@ -270,7 +273,13 @@
                   placeholder="Cole aqui o conteúdo do arquivo de configuração com as variáveis..."
                 ></textarea>
                 <small class="text-muted">
-                  Use variáveis como {hotel_nome}, {hotel_url}, {db_host}, {db_name}, {db_user}, {db_pass}
+                  <i class="fas fa-info-circle"></i> Variáveis disponíveis:
+                  <br>
+                  <strong>Informações do Hotel:</strong> <code>{HOST}</code>, <code>{DOMAIN}</code>, <code>{USERNAME}</code>, <code>{HOTELNAME}</code>
+                  <br>
+                  <strong>Banco de Dados:</strong> <code>{DB_NAME}</code>, <code>{DB_USER}</code>, <code>{DB_PASSWORD}</code>, <code>{DB_HOST}</code>
+                  <br>
+                  <strong>API:</strong> <code>{USERAPIKEY}</code>
                 </small>
               </div>
 

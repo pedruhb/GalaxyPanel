@@ -315,17 +315,74 @@ export class EmulatorService {
         throw new EmulatorError('Servidor não encontrado', EmulatorErrorType.VALIDATION)
       }
 
-      // Cria diretório do emulador com verificação
-      const emulatorDir = path.join(process.cwd(), 'emulators', username)
+      // Estrutura: /emulator/default e /emulator/clients/{username}
+      const emulatorBaseDir = path.join(process.cwd(), 'emulator')
+      const defaultDir = path.join(emulatorBaseDir, 'default')
+      const clientsDir = path.join(emulatorBaseDir, 'clients')
+      const emulatorDir = path.join(clientsDir, username)
+
+      // Verificar e criar estrutura de diretórios se necessário
+      Logger.info(`Verificando estrutura de diretórios do emulador...`)
+
+      // Verificar se o diretório base existe
+      try {
+        await fs.access(emulatorBaseDir)
+      } catch (error) {
+        Logger.info(`Criando diretório base do emulador: ${emulatorBaseDir}`)
+        await this.fileService.createDirectory(emulatorBaseDir)
+      }
+
+      // Verificar se o diretório default existe (obrigatório)
+      let defaultExists = false
+      try {
+        await fs.access(defaultDir)
+        defaultExists = true
+        Logger.info(`✅ Diretório default encontrado: ${defaultDir}`)
+      } catch (error) {
+        Logger.warn(`⚠️ Diretório default do emulador não encontrado: ${defaultDir}`)
+        Logger.info(`Criando diretório default...`)
+        await this.fileService.createDirectory(defaultDir)
+        Logger.warn(`⚠️ ATENÇÃO: A pasta ${defaultDir} foi criada, mas está vazia. Adicione os arquivos do emulador antes de criar hotéis.`)
+      }
+
+      // Criar diretório do cliente se não existir
+      try {
+        await fs.access(clientsDir)
+      } catch (error) {
+        Logger.info(`Criando diretório de clientes: ${clientsDir}`)
+        await this.fileService.createDirectory(clientsDir)
+      }
+
+      // Criar diretório do cliente específico
       try {
         await this.fileService.createDirectory(emulatorDir)
+        Logger.info(`✅ Diretório do cliente criado: ${emulatorDir}`)
       } catch (error) {
         throw new EmulatorError(
-          `Falha ao criar diretório do emulador: ${emulatorDir}`,
+          `Falha ao criar diretório do emulador do cliente: ${emulatorDir}`,
           EmulatorErrorType.FILESYSTEM,
           undefined,
           error
         )
+      }
+
+      // Copiar todo conteúdo de default para clients/{username} se default existe e não está vazio
+      if (defaultExists) {
+        try {
+          const defaultFiles = await fs.readdir(defaultDir)
+          if (defaultFiles.length === 0) {
+            Logger.warn(`⚠️ Diretório default está vazio. Nenhum arquivo será copiado.`)
+          } else {
+            Logger.info(`Copiando ${defaultFiles.length} item(ns) de ${defaultDir} para ${emulatorDir}`)
+            await this.copyDirectoryRecursive(defaultDir, emulatorDir)
+            Logger.info(`✅ Arquivos copiados com sucesso`)
+          }
+        } catch (copyError) {
+          Logger.error(`❌ Erro ao copiar arquivos de default:`, copyError)
+          // Não falhar a criação, mas logar o erro
+        }
+      } else {
+        Logger.warn(`⚠️ Diretório default não existe ou está vazio. Emulador será criado sem arquivos base.`)
       }
 
       const instance: Partial<EmulatorInstance> = {
@@ -337,6 +394,21 @@ export class EmulatorService {
         log_file: path.join(emulatorDir, 'logging', 'debug.txt'),
         created_at: new Date(),
         updated_at: new Date()
+      }
+
+      // Copiar todo conteúdo de default para clients/{username} se ainda não foi copiado
+      try {
+        const defaultExists = await this.fileService.exists(defaultDir)
+        if (defaultExists) {
+          Logger.info(`Copiando arquivos de ${defaultDir} para ${emulatorDir}`)
+          await this.copyDirectoryRecursive(defaultDir, emulatorDir)
+          Logger.info(`Arquivos copiados com sucesso para ${emulatorDir}`)
+        } else {
+          Logger.warn(`Diretório default não encontrado em ${defaultDir}. A pasta será criada, mas você precisa adicionar os arquivos do emulador.`)
+        }
+      } catch (copyError) {
+        Logger.error(`Erro ao copiar arquivos de default:`, copyError)
+        // Não falhar a criação por causa disso, mas logar o erro
       }
 
       // Insere no banco com rollback em caso de erro
@@ -392,6 +464,35 @@ export class EmulatorService {
       )
     } finally {
       this.updateMetrics(startTime, success)
+    }
+  }
+
+  /**
+   * Copia diretório recursivamente
+   */
+  private async copyDirectoryRecursive(source: string, dest: string): Promise<void> {
+    try {
+      // Criar diretório de destino
+      await this.fileService.createDirectory(dest)
+
+      // Ler conteúdo do diretório fonte
+      const entries = await fs.readdir(source, { withFileTypes: true })
+
+      for (const entry of entries) {
+        const sourcePath = path.join(source, entry.name)
+        const destPath = path.join(dest, entry.name)
+
+        if (entry.isDirectory()) {
+          // Se é diretório, copiar recursivamente
+          await this.copyDirectoryRecursive(sourcePath, destPath)
+        } else {
+          // Se é arquivo, copiar
+          await this.fileService.copy(sourcePath, destPath)
+        }
+      }
+    } catch (error) {
+      Logger.error(`Erro ao copiar diretório ${source} para ${dest}:`, error)
+      throw error
     }
   }
 

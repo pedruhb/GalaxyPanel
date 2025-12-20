@@ -75,6 +75,7 @@ export interface UpdateDatabaseReleaseRequest {
   version?: string
   description?: string
   status?: 'active' | 'inactive'
+  file?: Express.Multer.File
 }
 
 export class DatabaseService {
@@ -568,10 +569,80 @@ export class DatabaseService {
    */
   async update(id: number, request: UpdateDatabaseReleaseRequest): Promise<DatabaseRelease | null> {
     try {
-      Logger.info(`📝 DATABASE SERVICE: Iniciando update do release ${id}`, { request })
+      Logger.info(`📝 DATABASE SERVICE: Iniciando update do release ${id}`, { 
+        hasFile: !!request.file,
+        fields: Object.keys(request).filter(k => k !== 'file')
+      })
       
+      // Buscar release atual para obter o arquivo antigo
+      const currentRelease = await this.findById(id)
+      if (!currentRelease) {
+        throw new DatabaseError('Release não encontrado', DatabaseErrorType.VALIDATION)
+      }
+
       const updateFields: string[] = []
       const updateValues: any[] = []
+
+      // Se há novo arquivo, substituir o antigo
+      if (request.file) {
+        Logger.info(`📝 DATABASE SERVICE: Processando substituição de arquivo...`)
+        
+        // Garantir que o diretório existe
+        const releasesDir = path.isAbsolute(this.databaseReleasesDir) 
+          ? this.databaseReleasesDir 
+          : path.join(process.cwd(), this.databaseReleasesDir)
+        await this.fileService.ensureDirectory(releasesDir)
+
+        // Gerar nome único para o novo arquivo
+        const timestamp = Date.now()
+        const fileName = `database_release_${timestamp}.sql`
+        const newFilePath = path.join(releasesDir, fileName)
+        Logger.info(`📝 DATABASE SERVICE: Novo arquivo será salvo em: ${newFilePath}`)
+
+        // Verificar se arquivo temporário existe
+        const tempFilePath = request.file.path
+        const fileExists = await this.fileService.fileExists(tempFilePath)
+        if (!fileExists) {
+          throw new DatabaseError(`Arquivo temporário não encontrado: ${tempFilePath}`, DatabaseErrorType.FILESYSTEM)
+        }
+
+        // Copiar novo arquivo para diretório de releases
+        Logger.info(`📝 DATABASE SERVICE: Copiando novo arquivo...`)
+        const copySuccess = await this.fileService.copyFile(tempFilePath, newFilePath)
+        if (!copySuccess) {
+          throw new DatabaseError('Falha ao copiar novo arquivo', DatabaseErrorType.FILESYSTEM)
+        }
+        Logger.info(`📝 DATABASE SERVICE: Novo arquivo copiado com sucesso`)
+
+        // Remover arquivo temporário
+        try {
+          await this.fileService.deleteFile(tempFilePath)
+        } catch (error) {
+          Logger.warn('Erro ao remover arquivo temporário:', error)
+        }
+
+        // Deletar arquivo antigo se existir
+        if (currentRelease.file_path) {
+          try {
+            const oldFileExists = await this.fileService.fileExists(currentRelease.file_path)
+            if (oldFileExists) {
+              Logger.info(`📝 DATABASE SERVICE: Removendo arquivo antigo: ${currentRelease.file_path}`)
+              await this.fileService.deleteFile(currentRelease.file_path)
+              Logger.info(`📝 DATABASE SERVICE: Arquivo antigo removido`)
+            }
+          } catch (error) {
+            Logger.warn(`📝 DATABASE SERVICE: Erro ao remover arquivo antigo (continuando):`, error)
+            // Não falhar por causa disso
+          }
+        }
+
+        // Adicionar campos de arquivo ao update
+        updateFields.push('file_path = ?')
+        updateValues.push(newFilePath)
+        updateFields.push('size = ?')
+        updateValues.push(request.file.size)
+        Logger.info(`📝 DATABASE SERVICE: Arquivo substituído: ${newFilePath} (${request.file.size} bytes)`)
+      }
 
       if (request.name !== undefined) {
         updateFields.push('name = ?')
