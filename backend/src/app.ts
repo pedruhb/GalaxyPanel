@@ -189,7 +189,8 @@ class App {
     this.app.use(attackDetection)
     this.app.use(inputSanitizer)
     this.app.use(requestLogger)
-    this.app.use(requestTimeout(30000)) // 30 segundos timeout
+    // Timeout aumentado para operações pesadas como criação de servidor (5 minutos)
+    this.app.use(requestTimeout(300000)) // 5 minutos timeout
   }
 
   private initializeRoutes(): void {

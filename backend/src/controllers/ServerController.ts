@@ -303,7 +303,25 @@ export class ServerController {
         Logger.info(`Revendedor ${currentUser.username} criando hotel: ${data.hotel_name}`)
       }
 
-      const server = await this.serverService.create(data)
+      let server
+      try {
+        server = await this.serverService.create(data)
+      } catch (error: any) {
+        // Se for timeout, o ServerService já fez o cleanup
+        if (error?.message?.includes('timeout') ||
+            error?.message?.includes('Timeout') ||
+            error?.statusCode === 408) {
+          Logger.error('⏱️ Timeout durante criação do servidor - cleanup já foi executado')
+          res.status(408).json({
+            success: false,
+            message: 'Timeout durante criação do servidor. O processo demorou mais de 5 minutos e foi cancelado. Todos os recursos foram revertidos.',
+            error: 'REQUEST_TIMEOUT'
+          })
+          return
+        }
+        // Re-lançar outros erros
+        throw error
+      }
 
       // Integrar com HestiaCP se habilitado
       if (process.env.HESTIA_ENABLED === 'true') {

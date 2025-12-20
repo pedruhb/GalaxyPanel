@@ -58,7 +58,26 @@ router.post('/login', authController.adminLogin.bind(authController))
 
 // ===== GERENCIAMENTO DE SERVIDORES =====
 router.get('/servers', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.servers.view'), userApiController.listServers.bind(userApiController))
-router.post('/servers', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.servers.create'), serverController.store.bind(serverController))
+// Rota de criação de servidor com timeout estendido (5 minutos)
+router.post('/servers', 
+  authenticateToken, 
+  loadPermissions, 
+  requireAdminSession, 
+  requirePermission('admin.servers.create'),
+  (req, res, next) => {
+    // Estender timeout para criação de servidor (5 minutos)
+    req.setTimeout(300000, () => {
+      if (!res.headersSent) {
+        res.status(408).json({
+          success: false,
+          message: 'Request timeout - criação de servidor demorou mais de 5 minutos'
+        })
+      }
+    })
+    next()
+  },
+  serverController.store.bind(serverController)
+)
 router.get('/servers/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.servers.view'), userApiController.getServer.bind(userApiController))
 router.put('/servers/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.servers.edit'), serverController.update.bind(serverController))
 router.delete('/servers/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.servers.delete'), userApiController.deleteServer.bind(userApiController))
