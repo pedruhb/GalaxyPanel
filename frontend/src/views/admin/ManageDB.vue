@@ -399,6 +399,14 @@ const handleUploadDB = async () => {
   uploading.value = true
 
   try {
+    console.log('📤 DB: Iniciando upload/edição', {
+      id: dbForm.id,
+      nome: dbForm.nome,
+      versao: dbForm.versao,
+      descricao: dbForm.descricao,
+      hasArquivo: !!dbForm.arquivo
+    })
+
     // Validações
     if (!dbForm.nome || !dbForm.versao || !dbForm.descricao) {
       throw new Error('Todos os campos obrigatórios devem ser preenchidos.')
@@ -409,26 +417,53 @@ const handleUploadDB = async () => {
       throw new Error('Arquivo SQL é obrigatório para criar um novo banco.')
     }
 
-    // Criar FormData para envio
-    const formData = new FormData()
-    formData.append('name', dbForm.nome)
-    formData.append('version', dbForm.versao)
-    formData.append('description', dbForm.descricao)
-
-    if (dbForm.arquivo) {
-      formData.append('arquivo', dbForm.arquivo)
-    }
-
     let response
     if (dbForm.id) {
-      // Edição
-      response = await axios.put(`/admin/database/${dbForm.id}`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
+      // Edição - usar JSON se não houver arquivo, FormData se houver
+      if (dbForm.arquivo) {
+        console.log('📤 DB: Editando com arquivo (FormData)')
+        const formData = new FormData()
+        formData.append('name', dbForm.nome)
+        formData.append('version', dbForm.versao)
+        formData.append('description', dbForm.descricao)
+        formData.append('arquivo', dbForm.arquivo)
+        
+        console.log('📤 DB: FormData criado:', {
+          name: dbForm.nome,
+          version: dbForm.versao,
+          description: dbForm.descricao,
+          arquivo: dbForm.arquivo.name
+        })
+        
+        response = await axios.put(`/admin/database/${dbForm.id}`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        })
+      } else {
+        // Edição sem arquivo - usar JSON
+        console.log('📤 DB: Editando sem arquivo (JSON)')
+        const payload = {
+          name: dbForm.nome,
+          version: dbForm.versao,
+          description: dbForm.descricao
         }
-      })
+        console.log('📤 DB: Payload JSON:', payload)
+        
+        response = await axios.put(`/admin/database/${dbForm.id}`, payload, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+      }
     } else {
-      // Criação
+      // Criação - sempre usar FormData (arquivo obrigatório)
+      const formData = new FormData()
+      formData.append('name', dbForm.nome)
+      formData.append('version', dbForm.versao)
+      formData.append('description', dbForm.descricao)
+      formData.append('arquivo', dbForm.arquivo)
+      
       response = await axios.post('/admin/database', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'

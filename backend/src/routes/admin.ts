@@ -179,7 +179,7 @@ router.get('/database', authenticateToken, loadPermissions, requireAdminSession,
 router.get('/database/latest-active', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.view'), databaseController.getLatestActive.bind(databaseController))
 router.get('/database/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.view'), databaseController.show.bind(databaseController))
 router.post('/database', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.create'), databaseController.uploadFile(), databaseController.create.bind(databaseController))
-router.put('/database/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.edit'), databaseController.update.bind(databaseController))
+router.put('/database/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.edit'), databaseController.uploadFileOptional(), databaseController.update.bind(databaseController))
 router.delete('/database/:id', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.delete'), databaseController.destroy.bind(databaseController))
 router.get('/database/:id/download', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.download'), databaseController.download.bind(databaseController))
 router.post('/database/execute-active/:serverId', authenticateToken, loadPermissions, requireAdminSession, requirePermission('admin.database.execute'), databaseController.executeActiveOnServer.bind(databaseController))

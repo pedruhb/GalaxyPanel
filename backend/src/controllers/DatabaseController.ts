@@ -264,6 +264,16 @@ export class DatabaseController {
    */
   async update(req: Request, res: Response): Promise<void> {
     try {
+      Logger.info('📝 DATABASE CONTROLLER: Método update chamado')
+      Logger.info('📝 DATABASE CONTROLLER: Params:', req.params)
+      Logger.info('📝 DATABASE CONTROLLER: Body:', req.body)
+      Logger.info('📝 DATABASE CONTROLLER: File:', req.file ? {
+        originalname: req.file.originalname,
+        filename: req.file.filename,
+        path: req.file.path,
+        size: req.file.size
+      } : 'nenhum arquivo')
+      
       const { id } = req.params
       const releaseId = parseInt(id)
 
@@ -275,14 +285,44 @@ export class DatabaseController {
         return
       }
 
-      const { name, version, description, status } = req.body
+      // Extrair dados do body (pode ser JSON ou FormData)
+      const name = req.body.name
+      const version = req.body.version
+      const description = req.body.description
+      const status = req.body.status
+
+      Logger.info('📝 DATABASE CONTROLLER: Dados extraídos:', {
+        name,
+        version,
+        description,
+        status,
+        hasFile: !!req.file
+      })
 
       const updateRequest: UpdateDatabaseReleaseRequest = {}
 
-      if (name !== undefined) updateRequest.name = name?.trim()
-      if (version !== undefined) updateRequest.version = version?.trim()
-      if (description !== undefined) updateRequest.description = description?.trim()
-      if (status !== undefined) updateRequest.status = status
+      // Só adicionar campos que foram fornecidos e não estão vazios
+      if (name !== undefined && name !== null && String(name).trim() !== '') {
+        updateRequest.name = String(name).trim()
+      }
+      if (version !== undefined && version !== null && String(version).trim() !== '') {
+        updateRequest.version = String(version).trim()
+      }
+      if (description !== undefined && description !== null && String(description).trim() !== '') {
+        updateRequest.description = String(description).trim()
+      }
+      if (status !== undefined && status !== null) {
+        updateRequest.status = status
+      }
+
+      Logger.info('📝 DATABASE CONTROLLER: UpdateRequest:', updateRequest)
+
+      // Se há arquivo, processar upload
+      if (req.file) {
+        Logger.info('📝 DATABASE CONTROLLER: Processando upload de arquivo...')
+        // TODO: Implementar lógica para substituir arquivo se necessário
+        // Por enquanto, apenas atualizamos os campos de texto
+      }
 
       const release = await this.databaseService.update(releaseId, updateRequest)
 
@@ -506,7 +546,7 @@ export class DatabaseController {
   }
 
   /**
-   * Middleware de upload com tratamento de erro
+   * Middleware de upload com tratamento de erro (obrigatório para POST)
    */
   uploadFile() {
     return (req: Request, res: Response, next: any) => {
@@ -544,6 +584,72 @@ export class DatabaseController {
             filename: req.file.filename,
             path: req.file.path,
             size: req.file.size
+          } : 'nenhum arquivo'
+        })
+        
+        next()
+      })
+    }
+  }
+
+  /**
+   * Middleware de upload opcional (para PUT - arquivo não obrigatório)
+   */
+  uploadFileOptional() {
+    return (req: Request, res: Response, next: any) => {
+      // Se não é multipart/form-data, apenas continua (será JSON)
+      if (!req.headers['content-type']?.includes('multipart/form-data')) {
+        Logger.info('📤 DATABASE CONTROLLER: Request é JSON, pulando upload')
+        return next()
+      }
+      
+      Logger.info('📤 DATABASE CONTROLLER: Request é FormData, processando upload opcional')
+      
+      // Usar .fields() para permitir arquivo opcional e campos de texto
+      const uploadFields = this.upload.fields([
+        { name: 'arquivo', maxCount: 1 }
+      ])
+      
+      uploadFields(req, res, (err: any) => {
+        if (err) {
+          Logger.error('❌ DATABASE CONTROLLER: Erro no middleware de upload opcional:', err)
+          
+          if (err instanceof multer.MulterError) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+              return res.status(400).json({
+                success: false,
+                message: 'Arquivo muito grande. Tamanho máximo: 50MB'
+              })
+            }
+            // Outros erros do multer são ignorados se arquivo é opcional
+            Logger.warn('⚠️ DATABASE CONTROLLER: Erro do multer (ignorado se arquivo opcional):', err.message)
+          }
+          
+          // Se não é erro crítico, continua
+          if (err.message?.includes('Unexpected field') || (err instanceof multer.MulterError && err.code === 'LIMIT_UNEXPECTED_FILE')) {
+            Logger.info('📤 DATABASE CONTROLLER: Campo inesperado ignorado (arquivo opcional)')
+            return next()
+          }
+          
+          return res.status(400).json({
+            success: false,
+            message: err.message || 'Erro ao processar arquivo'
+          })
+        }
+        
+        // Mapear arquivo de fields para req.file para compatibilidade
+        const files = req.files as { [fieldname: string]: Express.Multer.File[] }
+        if (files && files['arquivo'] && files['arquivo'][0]) {
+          (req as any).file = files['arquivo'][0]
+        }
+        
+        Logger.info('📤 DATABASE CONTROLLER: Upload opcional processado', {
+          body: req.body,
+          file: (req as any).file ? {
+            originalname: (req as any).file.originalname,
+            filename: (req as any).file.filename,
+            path: (req as any).file.path,
+            size: (req as any).file.size
           } : 'nenhum arquivo'
         })
         

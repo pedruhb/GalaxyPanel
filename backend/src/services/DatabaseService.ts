@@ -568,22 +568,27 @@ export class DatabaseService {
    */
   async update(id: number, request: UpdateDatabaseReleaseRequest): Promise<DatabaseRelease | null> {
     try {
+      Logger.info(`📝 DATABASE SERVICE: Iniciando update do release ${id}`, { request })
+      
       const updateFields: string[] = []
       const updateValues: any[] = []
 
       if (request.name !== undefined) {
         updateFields.push('name = ?')
         updateValues.push(request.name)
+        Logger.info(`📝 DATABASE SERVICE: Adicionando campo name: ${request.name}`)
       }
 
       if (request.version !== undefined) {
         updateFields.push('version = ?')
         updateValues.push(request.version)
+        Logger.info(`📝 DATABASE SERVICE: Adicionando campo version: ${request.version}`)
       }
 
       if (request.description !== undefined) {
         updateFields.push('description = ?')
         updateValues.push(request.description)
+        Logger.info(`📝 DATABASE SERVICE: Adicionando campo description: ${request.description}`)
       }
 
       if (request.status !== undefined) {
@@ -596,9 +601,11 @@ export class DatabaseService {
 
         updateFields.push('status = ?')
         updateValues.push(newStatus)
+        Logger.info(`📝 DATABASE SERVICE: Adicionando campo status: ${newStatus}`)
       }
 
       if (updateFields.length === 0) {
+        Logger.warn(`📝 DATABASE SERVICE: Nenhum campo para atualizar, retornando release atual`)
         return await this.findById(id)
       }
 
@@ -606,8 +613,11 @@ export class DatabaseService {
       updateValues.push(id)
 
       const sql = `UPDATE database_releases SET ${updateFields.join(', ')} WHERE id = ?`
+      Logger.info(`📝 DATABASE SERVICE: Executando SQL:`, sql)
+      Logger.info(`📝 DATABASE SERVICE: Valores:`, updateValues)
 
       await this.db.query(sql, updateValues)
+      Logger.info(`📝 DATABASE SERVICE: SQL executado com sucesso`)
 
       // Clear cache after update
       this.cache.clear()
