@@ -2171,16 +2171,14 @@ export class ServerService {
         // Ignorar erro
       }
 
-      // Método 1: SOURCE com mariadb (como no PHP antigo - mais confiável)
+      // Método 1: exec com redirecionamento (mariadb) - mais rápido e confiável
       const method1 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 1: SOURCE mariadb`)
+        Logger.debug(`🔄 Método 1: exec mariadb redirecionamento`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        // SOURCE precisa ser executado via stdin, não como -e
-        const sourceCmd = `SOURCE ${escapedFile};`
-        const cmd = `echo "${sourceCmd}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName} < "${escapedFile}"`
 
         try {
-          Logger.debug(`📝 Método 1 - Comando: echo "SOURCE ..." | mariadb ...`)
+          Logger.debug(`📝 Método 1 - Comando: mariadb ... < "${escapedFile}"`)
           const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
@@ -2190,7 +2188,7 @@ export class ServerService {
           if (result.stderr) Logger.debug(`⚠️ Método 1 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
-          Logger.error(`❌ Método 1 (SOURCE mariadb) falhou:`, {
+          Logger.error(`❌ Método 1 (exec mariadb redirecionamento) falhou:`, {
             message: error.message,
             code: error.code,
             signal: error.signal,
@@ -2205,15 +2203,14 @@ export class ServerService {
         }
       }
 
-      // Método 2: SOURCE com mysql
+      // Método 2: exec com redirecionamento (mysql)
       const method2 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 2: SOURCE mysql`)
+        Logger.debug(`🔄 Método 2: exec mysql redirecionamento`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const sourceCmd = `SOURCE ${escapedFile};`
-        const cmd = `echo "${sourceCmd}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName} < "${escapedFile}"`
 
         try {
-          Logger.debug(`📝 Método 2 - Comando: echo "SOURCE ..." | mysql ...`)
+          Logger.debug(`📝 Método 2 - Comando: mysql ... < "${escapedFile}"`)
           const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
@@ -2223,7 +2220,7 @@ export class ServerService {
           if (result.stderr) Logger.debug(`⚠️ Método 2 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
-          Logger.error(`❌ Método 2 (SOURCE mysql) falhou:`, {
+          Logger.error(`❌ Método 2 (exec mysql redirecionamento) falhou:`, {
             message: error.message,
             code: error.code,
             signal: error.signal,
@@ -2250,7 +2247,6 @@ export class ServerService {
             '--default-character-set=utf8mb4',
             '--max_allowed_packet=500M',
             '--quick',
-            '--skip-lock-tables',
             databaseName
           ]
 
@@ -2334,7 +2330,6 @@ export class ServerService {
             '--default-character-set=utf8mb4',
             '--max_allowed_packet=500M',
             '--quick',
-            '--skip-lock-tables',
             databaseName
           ]
 
@@ -2409,14 +2404,14 @@ export class ServerService {
         })
       }
 
-      // Método 5: exec com redirecionamento (mariadb)
+      // Método 5: cat pipe (mariadb)
       const method5 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 5: exec mariadb redirecionamento`)
+        Logger.debug(`🔄 Método 5: cat pipe mariadb`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName} < "${escapedFile}"`
+        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName}`
 
         try {
-          Logger.debug(`📝 Método 5 - Comando: mariadb ... < "${escapedFile}"`)
+          Logger.debug(`📝 Método 5 - Comando: cat ... | mariadb ...`)
           const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
@@ -2426,7 +2421,7 @@ export class ServerService {
           if (result.stderr) Logger.debug(`⚠️ Método 5 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
-          Logger.error(`❌ Método 5 (exec mariadb redirecionamento) falhou:`, {
+          Logger.error(`❌ Método 5 (cat pipe mariadb) falhou:`, {
             message: error.message,
             code: error.code,
             signal: error.signal,
@@ -2441,14 +2436,14 @@ export class ServerService {
         }
       }
 
-      // Método 6: exec com redirecionamento (mysql)
+      // Método 6: cat pipe (mysql)
       const method6 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 6: exec mysql redirecionamento`)
+        Logger.debug(`🔄 Método 6: cat pipe mysql`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName} < "${escapedFile}"`
+        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName}`
 
         try {
-          Logger.debug(`📝 Método 6 - Comando: mysql ... < "${escapedFile}"`)
+          Logger.debug(`📝 Método 6 - Comando: cat ... | mysql ...`)
           const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
@@ -2458,7 +2453,7 @@ export class ServerService {
           if (result.stderr) Logger.debug(`⚠️ Método 6 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
-          Logger.error(`❌ Método 6 (exec mysql redirecionamento) falhou:`, {
+          Logger.error(`❌ Método 6 (cat pipe mysql) falhou:`, {
             message: error.message,
             code: error.code,
             signal: error.signal,
@@ -2473,71 +2468,7 @@ export class ServerService {
         }
       }
 
-      // Método 7: cat pipe (mariadb)
-      const method7 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 7: cat pipe mariadb`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
-
-        try {
-          Logger.debug(`📝 Método 7 - Comando: cat ... | mariadb ...`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 7 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 7 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 7 (cat pipe mariadb) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      // Método 8: cat pipe (mysql)
-      const method8 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 8: cat pipe mysql`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
-
-        try {
-          Logger.debug(`📝 Método 8 - Comando: cat ... | mysql ...`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 8 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 8 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 8 (cat pipe mysql) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      const methods = [method1, method2, method3, method4, method5, method6, method7, method8]
+      const methods = [method1, method2, method3, method4, method5, method6]
       let lastError: Error | null = null
       let success = false
 
