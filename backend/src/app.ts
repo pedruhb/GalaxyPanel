@@ -151,18 +151,18 @@ class App {
       }
     }))
 
-    // Body parsing
+    // Body parsing - limites aumentados para suportar uploads grandes de CMS (até 500MB)
     this.app.use(express.json({
-      limit: '10mb',
+      limit: '500mb', // Aumentado para suportar uploads grandes de CMS
       strict: true,
       verify: (req, res, buf) => {
-        // Verificar tamanho do body
-        if (buf.length > 10 * 1024 * 1024) { // 10MB
+        // Verificar tamanho do body - aumentado para 500MB
+        if (buf.length > 500 * 1024 * 1024) { // 500MB
           throw new Error('Request entity too large')
         }
       }
     }))
-    this.app.use(express.urlencoded({ extended: true, limit: '10mb' }))
+    this.app.use(express.urlencoded({ extended: true, limit: '500mb' })) // Aumentado para suportar uploads grandes
 
     // Rate limiting geral
     this.app.use('/', generalRateLimit)

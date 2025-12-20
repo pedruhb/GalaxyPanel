@@ -1108,15 +1108,18 @@ export class ServerService {
 
         // Substituir variáveis no config_content se necessário
         let configContent = cmsData.config_content
-        configContent = configContent.replace(/\{HOST\}/g, server.hotel_url.replace(/^https?:\/\//, ''))
         configContent = configContent.replace(/\{DOMAIN\}/g, domain)
         configContent = configContent.replace(/\{USERNAME\}/g, server.username)
         configContent = configContent.replace(/\{HOTELNAME\}/g, server.hotel_name || server.username)
         configContent = configContent.replace(/\{USERAPIKEY\}/g, userApiKey)
         configContent = configContent.replace(/\{DB_NAME\}/g, `${server.username}_h`)
-        configContent = configContent.replace(/\{DB_USER\}/g, server.username)
+        configContent = configContent.replace(/\{DB_USER\}/g, `${server.username}_h`)
         configContent = configContent.replace(/\{DB_PASSWORD\}/g, server.password)
         configContent = configContent.replace(/\{DB_HOST\}/g, 'localhost')
+        // Adicionar variáveis de portas do emulador
+        configContent = configContent.replace(/\{TCP_PORT\}/g, String(server.tcp_port || ''))
+        configContent = configContent.replace(/\{MUS_PORT\}/g, String(server.mus_port || ''))
+        configContent = configContent.replace(/\{NITRO_PORT\}/g, String(server.nitro_port || ''))
 
         // Escrever arquivo de configuração
         await fs.writeFile(configFilePath, configContent, 'utf8')

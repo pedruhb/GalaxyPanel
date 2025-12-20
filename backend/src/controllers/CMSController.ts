@@ -69,7 +69,10 @@ export class CMSController {
       }
     },
     limits: {
-      fileSize: 100 * 1024 * 1024 // 100MB
+      fileSize: 500 * 1024 * 1024, // 500MB - suporta arquivos grandes de CMS
+      fieldSize: 500 * 1024 * 1024, // 500MB para campos
+      fields: 20, // Número máximo de campos (file + 10 prints + outros campos)
+      files: 11 // Número máximo de arquivos (1 file + até 10 prints)
     }
   })
 

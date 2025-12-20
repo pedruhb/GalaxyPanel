@@ -275,11 +275,29 @@
                 <small class="text-muted">
                   <i class="fas fa-info-circle"></i> Variáveis disponíveis:
                   <br>
-                  <strong>Informações do Hotel:</strong> <code>{HOST}</code>, <code>{DOMAIN}</code>, <code>{USERNAME}</code>, <code>{HOTELNAME}</code>
-                  <br>
-                  <strong>Banco de Dados:</strong> <code>{DB_NAME}</code>, <code>{DB_USER}</code>, <code>{DB_PASSWORD}</code>, <code>{DB_HOST}</code>
-                  <br>
-                  <strong>API:</strong> <code>{USERAPIKEY}</code>
+                  <strong>Informações do Hotel:</strong>
+                  <ul style="margin: 5px 0; padding-left: 20px;">
+                    <li><code>{DOMAIN}</code> - Domínio do hotel (ex: exemplo.com)</li>
+                    <li><code>{USERNAME}</code> - Nome de usuário</li>
+                    <li><code>{HOTELNAME}</code> - Nome do hotel</li>
+                  </ul>
+                  <strong>Portas do Emulador:</strong>
+                  <ul style="margin: 5px 0; padding-left: 20px;">
+                    <li><code>{TCP_PORT}</code> - Porta TCP do emulador</li>
+                    <li><code>{MUS_PORT}</code> - Porta MUS (Music) do emulador</li>
+                    <li><code>{NITRO_PORT}</code> - Porta Nitro/Websocket do emulador</li>
+                  </ul>
+                  <strong>Banco de Dados:</strong>
+                  <ul style="margin: 5px 0; padding-left: 20px;">
+                    <li><code>{DB_NAME}</code> - Nome do banco de dados</li>
+                    <li><code>{DB_USER}</code> - Usuário do banco de dados</li>
+                    <li><code>{DB_PASSWORD}</code> - Senha do banco de dados</li>
+                    <li><code>{DB_HOST}</code> - Host do banco de dados (localhost)</li>
+                  </ul>
+                  <strong>API:</strong>
+                  <ul style="margin: 5px 0; padding-left: 20px;">
+                    <li><code>{USERAPIKEY}</code> - API key do usuário para integrações</li>
+                  </ul>
                 </small>
               </div>
 
@@ -532,7 +550,7 @@ const editCms = (cms: CMS) => {
           // Se começa com / mas não é /uploads, adicionar /uploads/cms
           normalizedUrl = `/uploads/cms${screenshotUrl}`
         }
-        
+
         cmsForm.screenshots.push({
           url: normalizedUrl,
           filename: screenshotUrl.includes('/') ? screenshotUrl.split('/').pop() || `screenshot${index + 1}` : screenshotUrl,
@@ -555,7 +573,7 @@ const editCms = (cms: CMS) => {
           // Se começa com / mas não é /uploads, adicionar /uploads/cms
           normalizedUrl = `/uploads/cms${screenshotUrl}`
         }
-        
+
         cmsForm.screenshots.push({
           url: normalizedUrl,
           filename: screenshotUrl.includes('/') ? screenshotUrl.split('/').pop() || `screenshot${i}` : screenshotUrl,
