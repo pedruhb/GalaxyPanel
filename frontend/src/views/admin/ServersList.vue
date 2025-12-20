@@ -74,26 +74,26 @@
               </td>
             </tr>
             <tr v-for="server in paginatedServers" :key="server.id">
-              <td class="text-white">{{ server.usuario }}</td>
-              <td class="text-white">{{ server.cliente_email }}</td>
+              <td class="text-white">{{ server.username }}</td>
+              <td class="text-white">{{ server.client_email }}</td>
               <td class="text-white">{{ server.hotel_url }}</td>
               <td>
-                <span :class="server.dono_tipo === 'admin' ? 'badge badge-primary' : 'badge badge-info'">
-                  {{ server.dono_tipo === 'admin' ? 'Administrador' : 'Revendedor' }}
+                <span :class="server.owner_type === 'admin' ? 'badge badge-primary' : 'badge badge-info'">
+                  {{ server.owner_type === 'admin' ? 'Administrador' : 'Revendedor' }}
                 </span>
               </td>
-              <td class="text-white">{{ server.porta_tcp }}</td>
-              <td class="text-white">{{ server.porta_mus }}</td>
-              <td class="text-white">{{ server.porta_nitro }}</td>
+              <td class="text-white">{{ server.tcp_port }}</td>
+              <td class="text-white">{{ server.mus_port }}</td>
+              <td class="text-white">{{ server.nitro_port }}</td>
               <td>
-                <span :class="getStatusBadgeClass(server.bloqueado)">
-                  {{ server.bloqueado === 'sim' ? 'Suspenso' : 'Ativo' }}
+                <span :class="getStatusBadgeClass(server.is_suspended)">
+                  {{ server.is_suspended ? 'Suspenso' : 'Ativo' }}
                 </span>
               </td>
               <td>
                 <div class="action-buttons">
                   <button
-                    v-if="server.bloqueado === 'nao'"
+                    v-if="!server.is_suspended"
                     @click="confirmSuspendServer(server.id)"
                     :disabled="loadingAction === server.id"
                     class="btn btn-warning btn-sm"
@@ -192,24 +192,31 @@
 
 interface Server {
   id: number
-  usuario: string
-  cliente_email: string
+  username: string
+  client_email: string
   hotel_url: string
-  porta_tcp: number
-  porta_mus: number
-  porta_nitro: number
-  bloqueado: 'sim' | 'nao'
-  dono_tipo: 'admin' | 'reseller'
+  hotel_name?: string
+  tcp_port: number
+  mus_port: number
+  nitro_port: number
+  is_suspended: boolean
+  owner_type: 'admin' | 'reseller'
+  reseller_id?: number | null
+  plan_id?: number
+  created_at?: string | Date
+  updated_at?: string | Date
 }
 
 const servers = ref<Server[]>([])
 const loadingAction = ref<number | null>(null)
 const successMessage = ref('')
 const errorMessage = ref('')
-  const currentPage = ref(1)
-  const itemsPerPage = ref(10)
-  const serverToSuspend = ref<Server | null>(null)
-  const serverToActivate = ref<Server | null>(null)
+const currentPage = ref(1)
+const itemsPerPage = ref(10)
+const serverToSuspend = ref<Server | null>(null)
+const serverToActivate = ref<Server | null>(null)
+const suspending = ref(false)
+const activating = ref(false)
 
 const filters = ref({
   search: '',
@@ -227,8 +234,8 @@ const modal = ref({
 })
 const serverToDelete = ref<Server | null>(null)
 
-const getStatusBadgeClass = (status: string) => {
-  return status === 'sim'
+const getStatusBadgeClass = (isSuspended: boolean) => {
+  return isSuspended
     ? 'badge badge-danger'
     : 'badge badge-success'
 }
@@ -239,22 +246,22 @@ const filteredServers = computed(() => {
   if (filters.value.search) {
     const search = filters.value.search.toLowerCase()
     result = result.filter(s =>
-      s.usuario.toLowerCase().includes(search) ||
-      s.cliente_email.toLowerCase().includes(search) ||
+      s.username.toLowerCase().includes(search) ||
+      s.client_email.toLowerCase().includes(search) ||
       s.hotel_url.toLowerCase().includes(search)
     )
   }
 
   if (filters.value.status) {
     if (filters.value.status === 'ativo') {
-      result = result.filter(s => s.bloqueado === 'nao')
+      result = result.filter(s => !s.is_suspended)
     } else if (filters.value.status === 'suspenso') {
-      result = result.filter(s => s.bloqueado === 'sim')
+      result = result.filter(s => s.is_suspended)
     }
   }
 
   if (filters.value.owner) {
-    result = result.filter(s => s.dono_tipo === filters.value.owner)
+    result = result.filter(s => s.owner_type === filters.value.owner)
   }
 
   return result
@@ -295,7 +302,7 @@ const confirmSuspendServer = (serverId: number) => {
     serverToSuspend.value = server
     showModal(
       'Confirmar Suspensão',
-      `Tem certeza que deseja suspender o servidor "${server.usuario}"? O servidor ficará temporariamente indisponível.`,
+      `Tem certeza que deseja suspender o servidor "${server.username}"? O servidor ficará temporariamente indisponível.`,
       'warning',
       true,
       executeSuspendServer
@@ -314,7 +321,7 @@ const executeSuspendServer = async () => {
     await new Promise(resolve => setTimeout(resolve, 1000))
     const server = servers.value.find(s => s.id === serverToSuspend.value!.id)
     if (server) {
-      server.bloqueado = 'sim'
+      server.is_suspended = true
     }
     successMessage.value = 'Servidor suspenso com sucesso!'
     serverToSuspend.value = null
@@ -331,7 +338,7 @@ const confirmActivateServer = (serverId: number) => {
     serverToActivate.value = server
     showModal(
       'Confirmar Ativação',
-      `Tem certeza que deseja reativar o servidor "${server.usuario}"? O servidor voltará a ficar disponível normalmente.`,
+      `Tem certeza que deseja reativar o servidor "${server.username}"? O servidor voltará a ficar disponível normalmente.`,
       'confirm',
       true,
       executeActivateServer
@@ -350,7 +357,7 @@ const executeActivateServer = async () => {
     await new Promise(resolve => setTimeout(resolve, 1000))
     const server = servers.value.find(s => s.id === serverToActivate.value!.id)
     if (server) {
-      server.bloqueado = 'nao'
+      server.is_suspended = false
     }
     successMessage.value = 'Servidor ativado com sucesso!'
     serverToActivate.value = null
@@ -367,7 +374,7 @@ const confirmDeleteServer = (serverId: number) => {
     serverToDelete.value = server
     showModal(
       'Confirmar Exclusão',
-      `Tem certeza que deseja excluir o servidor "${server.usuario}"? Esta ação não pode ser desfeita.`,
+      `Tem certeza que deseja excluir o servidor "${server.username}"? Esta ação não pode ser desfeita.`,
       'confirm',
       true,
       executeDeleteServer
@@ -426,23 +433,30 @@ const loadServers = async () => {
       sort_order: 'desc'
     })
 
-    const response = await axios.get(`/servers?${params.toString()}`)
+    const response = await axios.get(`/admin/servers?${params.toString()}`)
 
     if (response.data.success) {
-      servers.value = response.data.data.servers.map((server: any) => ({
+      // A API retorna response.data.data (array de servidores)
+      const serversData = Array.isArray(response.data.data) ? response.data.data : []
+      servers.value = serversData.map((server: any) => ({
         id: server.id,
-        usuario: server.username,
-        cliente_email: server.client_email,
+        username: server.username,
+        client_email: server.client_email,
         hotel_url: server.hotel_url,
-        porta_tcp: server.tcp_port || 0,
-        porta_mus: server.mus_port || 0,
-        porta_nitro: server.game_port || 0,
-        bloqueado: server.status === 'suspended' ? 'sim' : 'nao',
-        dono_tipo: server.reseller_id ? 'reseller' : 'admin'
+        hotel_name: server.hotel_name,
+        tcp_port: server.tcp_port || 0,
+        mus_port: server.mus_port || 0,
+        nitro_port: server.nitro_port || 0,
+        is_suspended: server.is_suspended || false,
+        owner_type: server.owner_type || (server.reseller_id ? 'reseller' : 'admin'),
+        reseller_id: server.reseller_id || null,
+        plan_id: server.plan_id,
+        created_at: server.created_at,
+        updated_at: server.updated_at
       }))
     } else {
       servers.value = []
-      showErrorToast('Erro ao carregar lista de servidores')
+      errorMessage.value = 'Erro ao carregar lista de servidores'
     }
   } catch (error: any) {
     errorMessage.value = 'Erro ao carregar lista de servidores.'

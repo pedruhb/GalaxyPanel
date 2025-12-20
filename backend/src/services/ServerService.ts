@@ -1544,11 +1544,11 @@ export class ServerService {
 
       if (status) {
         if (status === 'ativo') {
-          whereConditions.push('s.blocked = ?')
-          params.push('no')
+          whereConditions.push('s.is_suspended = ?')
+          params.push(false)
         } else if (status === 'suspenso') {
-          whereConditions.push('s.blocked = ?')
-          params.push('yes')
+          whereConditions.push('s.is_suspended = ?')
+          params.push(true)
         }
       }
 
@@ -1583,14 +1583,15 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        username: row.usuario,
+        username: row.username,
         client_email: row.client_email,
         hotel_url: row.hotel_url,
+        hotel_name: row.hotel_name,
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        bloqueado: row.blocked === 'yes',
-        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        is_suspended: row.is_suspended,
+        owner_type: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
         plan: {
@@ -1632,11 +1633,11 @@ export class ServerService {
 
       if (status) {
         if (status === 'ativo') {
-          whereConditions.push('s.blocked = ?')
-          params.push('no')
+          whereConditions.push('s.is_suspended = ?')
+          params.push(false)
         } else if (status === 'suspenso') {
-          whereConditions.push('s.blocked = ?')
-          params.push('yes')
+          whereConditions.push('s.is_suspended = ?')
+          params.push(true)
         }
       }
 
@@ -1661,14 +1662,15 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
-        username: row.usuario,
+        username: row.username,
         client_email: row.client_email,
         hotel_url: row.hotel_url,
+        hotel_name: row.hotel_name,
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        bloqueado: row.blocked === 'yes',
-        dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
+        is_suspended: row.is_suspended,
+        owner_type: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         reseller_id: row.reseller_id || null,
         plan_id: row.plan_id,
         plan: {
@@ -1739,20 +1741,25 @@ export class ServerService {
 
       const servers = rows.map(row => ({
         id: row.id,
+        usuario: row.username, // Mapear para português
+        username: row.username,
+        cliente_email: row.client_email, // Mapear para português
         client_email: row.client_email,
-        username: row.usuario,
-        password: row.senha,
-        is_suspended: row.bloqueado === 'yes',
+        password: row.password,
+        is_suspended: row.is_suspended,
         plan_id: row.plan_id,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_type: row.cms_type,
+        porta_tcp: row.tcp_port, // Mapear para português
         tcp_port: row.tcp_port,
+        porta_mus: row.mus_port, // Mapear para português
         mus_port: row.mus_port,
+        porta_nitro: row.nitro_port, // Mapear para português
         nitro_port: row.nitro_port,
+        bloqueado: row.is_suspended ? 'sim' : 'nao', // Mapear para português
         dono_tipo: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         reseller_id: row.reseller_id || null,
-        status: row.status || 'active',
+        status: 'active',
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }))
@@ -2102,16 +2109,15 @@ export class ServerService {
    * Importa arquivo SQL usando comando mysql diretamente
    */
   private async importSqlFile(databaseName: string, sqlFile: string): Promise<void> {
-    const fs = require('fs').promises
-    const { exec } = require('child_process')
-    const util = require('util')
-    const execAsync = util.promisify(exec)
+    const fsPromises = require('fs').promises
+    const fs = require('fs')
+    const { spawn } = require('child_process')
 
     try {
       Logger.info(`Importando arquivo SQL ${sqlFile} para banco ${databaseName}`)
 
       // Verificar se o arquivo existe
-      await fs.access(sqlFile)
+      await fsPromises.access(sqlFile)
 
       // Configurações de conexão
       const dbConfig = {
@@ -2121,28 +2127,100 @@ export class ServerService {
         password: process.env.DB_ROOT_PASSWORD || ''
       }
 
-      // Comando mysql para importar com otimizações para importação rápida
-      // Usar redirecionamento de entrada com opções de otimização do MySQL
-      const mysqlCommand = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys ${databaseName} < "${sqlFile}"`
+      // Usar spawn ao invés de exec para melhor controle de stdin (mais rápido e confiável)
+      const { spawn } = require('child_process')
+      const fs = require('fs')
 
       Logger.info(`📥 Iniciando importação do SQL para ${databaseName} (arquivo: ${sqlFile})`)
-      Logger.debug(`Executando comando: mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p[REDACTED] ${databaseName} < "${sqlFile}"`)
 
-      // Executar importação com buffer maior e timeout estendido
-      const { stdout, stderr } = await execAsync(mysqlCommand, {
-        maxBuffer: 1024 * 1024 * 100, // 100MB buffer para arquivos muito grandes
-        timeout: 600000 // 10 minutos timeout para importação
+      // Opções do MySQL otimizadas para importação rápida
+      const mysqlArgs = [
+        `-h${dbConfig.host}`,
+        `-P${dbConfig.port}`,
+        `-u${dbConfig.user}`,
+        `-p${dbConfig.password}`,
+        '--default-character-set=utf8mb4',
+        '--max_allowed_packet=500M',
+        '--net_buffer_length=16384',
+        '--disable-keys', // Desabilita índices durante importação
+        '--quick', // Não armazena resultado em memória
+        '--lock-tables=false', // Não trava tabelas
+        databaseName
+      ]
+
+      Logger.debug(`Executando: mysql ${mysqlArgs.join(' ').replace(dbConfig.password, '[REDACTED]')}`)
+
+      // Usar Promise para controlar o processo com spawn
+      const importPromise = new Promise<void>((resolve, reject) => {
+        const mysqlProcess = spawn('mysql', mysqlArgs, {
+          stdio: ['pipe', 'pipe', 'pipe']
+        })
+
+        let stderrOutput = ''
+        let stdoutOutput = ''
+
+        // Ler arquivo e enviar para stdin do processo mysql
+        const fileStream = fs.createReadStream(sqlFile)
+        fileStream.pipe(mysqlProcess.stdin)
+
+        // Capturar stdout (geralmente vazio em importações)
+        mysqlProcess.stdout.on('data', (data: Buffer) => {
+          stdoutOutput += data.toString()
+        })
+
+        // Capturar stderr (pode conter warnings)
+        mysqlProcess.stderr.on('data', (data: Buffer) => {
+          stderrOutput += data.toString()
+        })
+
+        // Quando o processo terminar
+        mysqlProcess.on('close', (code: number) => {
+          if (code === 0) {
+            // Sucesso
+            if (stdoutOutput.trim()) {
+              Logger.debug(`Saída do mysql: ${stdoutOutput}`)
+            }
+            // stderr pode conter warnings que são normais
+            if (stderrOutput.trim()) {
+              const stderrLower = stderrOutput.toLowerCase()
+              if (stderrLower.includes('error') && !stderrLower.includes('warning')) {
+                Logger.warn(`Avisos do mysql: ${stderrOutput}`)
+              } else {
+                Logger.debug(`Avisos do mysql (não críticos): ${stderrOutput}`)
+              }
+            }
+            resolve()
+          } else {
+            // Erro
+            const errorMsg = stderrOutput || `Processo mysql terminou com código ${code}`
+            reject(new Error(`Erro ao importar SQL (código ${code}): ${errorMsg}`))
+          }
+        })
+
+        mysqlProcess.on('error', (error: Error) => {
+          reject(new Error(`Erro ao executar mysql: ${error.message}`))
+        })
+
+        fileStream.on('error', (error: Error) => {
+          mysqlProcess.kill()
+          reject(new Error(`Erro ao ler arquivo SQL: ${error.message}`))
+        })
+
+        // Timeout de 10 minutos
+        const timeout = setTimeout(() => {
+          mysqlProcess.kill()
+          fileStream.destroy()
+          reject(new Error('Timeout na importação SQL (10 minutos)'))
+        }, 600000)
+
+        mysqlProcess.on('close', () => {
+          clearTimeout(timeout)
+        })
       })
 
-      if (stdout) {
-        Logger.debug(`Saída do mysql: ${stdout}`)
-      }
+      await importPromise
 
-      if (stderr && !stderr.includes('Warning:')) {
-        Logger.warn(`Avisos do mysql: ${stderr}`)
-      }
-
-      Logger.info(`Arquivo SQL importado com sucesso para ${databaseName}`)
+      Logger.info(`✅ Arquivo SQL importado com sucesso para ${databaseName}`)
 
       // Verificar se a importação foi bem-sucedida contando tabelas
       const tablesResult = await this.db.query(
