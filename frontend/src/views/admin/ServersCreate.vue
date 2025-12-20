@@ -538,11 +538,25 @@ const handleCreateServer = async () => {
       }
       fieldTouched.value = {}
     } else {
-      throw new Error(response.data.message || 'Erro ao criar servidor')
+      // Se success é false, mostrar mensagem específica
+      const errorMessage = response.data.message || 'Erro ao criar servidor'
+      error(errorMessage)
     }
 
-  } catch (err) {
-    error('Erro ao criar servidor. Tente novamente.')
+  } catch (err: any) {
+    // Extrair mensagem de erro da resposta da API
+    let errorMessage = 'Erro ao criar servidor. Tente novamente.'
+
+    if (err?.response?.data?.message) {
+      // Se a API retornou uma mensagem específica, usar ela
+      errorMessage = err.response.data.message
+    } else if (err?.message) {
+      // Se houver uma mensagem no erro, usar ela
+      errorMessage = err.message
+    }
+
+    error(errorMessage)
+    console.error('Erro ao criar servidor:', err)
   } finally {
     loading.value = false
   }

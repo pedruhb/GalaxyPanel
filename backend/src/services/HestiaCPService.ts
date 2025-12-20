@@ -392,7 +392,10 @@ export class HestiaCPService {
 
     try {
       // Check rate limit
-      if (!this.checkRateLimit()) {
+      const rateLimitAllowed = this.checkRateLimit()
+      if (!rateLimitAllowed) {
+        // Não atualizar métricas quando o rate limit bloqueia a requisição
+        Logger.warn(`Rate limit exceeded - blocking request for ${cmd}`)
         throw new HestiaCPError(
           'Rate limit exceeded - too many requests',
           HestiaCPErrorType.SERVER
@@ -400,7 +403,10 @@ export class HestiaCPService {
       }
 
       // Check circuit breaker
-      if (!this.checkCircuitBreaker()) {
+      const circuitBreakerAllowed = this.checkCircuitBreaker()
+      if (!circuitBreakerAllowed) {
+        // Não atualizar métricas quando o circuit breaker bloqueia a requisição
+        Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
         throw new HestiaCPError(
           'Circuit breaker is open - service temporarily unavailable',
           HestiaCPErrorType.SERVER
@@ -514,7 +520,10 @@ export class HestiaCPService {
 
     try {
       // Check rate limit
-      if (!this.checkRateLimit()) {
+      const rateLimitAllowed = this.checkRateLimit()
+      if (!rateLimitAllowed) {
+        // Não atualizar métricas quando o rate limit bloqueia a requisição
+        Logger.warn(`Rate limit exceeded - blocking request for ${cmd}`)
         throw new HestiaCPError(
           'Rate limit exceeded - too many requests',
           HestiaCPErrorType.SERVER
@@ -522,7 +531,10 @@ export class HestiaCPService {
       }
 
       // Check circuit breaker
-      if (!this.checkCircuitBreaker()) {
+      const circuitBreakerAllowed = this.checkCircuitBreaker()
+      if (!circuitBreakerAllowed) {
+        // Não atualizar métricas quando o circuit breaker bloqueia a requisição
+        Logger.warn(`Circuit breaker is open - blocking request for ${cmd}`)
         throw new HestiaCPError(
           'Circuit breaker is open - service temporarily unavailable',
           HestiaCPErrorType.SERVER
@@ -568,21 +580,21 @@ export class HestiaCPService {
         args.push(this.config.password)
       }
 
-      // Add other parameters
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          args.push(String(value))
-        }
-      })
+      // Add other parameters in the correct order for each command
+      // HestiaCP commands require positional arguments, not named parameters
+      const orderedArgs = this.buildCommandArgs(cmd, params)
+      args.push(...orderedArgs)
 
-      Logger.debug(`HestiaCP direct execution: ${cmd} with args: ${args.join(' ')}`)
+      Logger.info(`🔧 HestiaCP: Comando ${cmd} com argumentos ordenados: ${orderedArgs.map((a, i) => i === 1 ? '***' : a).join(' ')}`)
 
       // Execute command
       const result = await this.runHestiaCommand(args)
 
       if (result.code !== 0) {
+        const errorMessage = result.stderr.trim() || result.stdout.trim() || 'Comando falhou sem mensagem de erro'
+        Logger.error(`❌ HestiaCP comando ${cmd} falhou com código ${result.code}: ${errorMessage}`)
         throw new HestiaCPError(
-          `HestiaCP command failed: ${result.stderr}`,
+          `HestiaCP command failed (code ${result.code}): ${errorMessage}`,
           HestiaCPErrorType.SERVER,
           String(result.code)
         )
@@ -615,7 +627,15 @@ export class HestiaCPService {
       // Find the correct binary path
       const binaryPath = this.findHestiaBinary(command)
 
-      Logger.debug(`Executing: ${binaryPath} ${commandArgs.join(' ')}`)
+      // Log comando completo (sem senha visível)
+      const safeArgs = commandArgs.map((arg, index) => {
+        // Ocultar senha (geralmente é o segundo argumento após username)
+        if (index === 1 && args.length > 2) {
+          return '***'
+        }
+        return arg
+      })
+      Logger.info(`🔧 HestiaCP: Executando comando: ${binaryPath} ${safeArgs.join(' ')}`)
 
       const child = spawn(binaryPath, commandArgs, {
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -626,18 +646,34 @@ export class HestiaCPService {
       let stderr = ''
 
       child.stdout?.on('data', (data) => {
-        stdout += data.toString()
+        const output = data.toString()
+        stdout += output
+        if (output.trim()) {
+          Logger.debug(`📤 HestiaCP stdout: ${output.trim()}`)
+        }
       })
 
       child.stderr?.on('data', (data) => {
-        stderr += data.toString()
+        const output = data.toString()
+        stderr += output
+        if (output.trim()) {
+          Logger.warn(`⚠️ HestiaCP stderr: ${output.trim()}`)
+        }
       })
 
       child.on('close', (code) => {
+        Logger.info(`✅ HestiaCP comando finalizado com código: ${code}`)
+        if (stdout.trim()) {
+          Logger.info(`📥 HestiaCP stdout completo: ${stdout.trim()}`)
+        }
+        if (stderr.trim()) {
+          Logger.warn(`⚠️ HestiaCP stderr completo: ${stderr.trim()}`)
+        }
         resolve({ stdout, stderr, code: code || 0 })
       })
 
       child.on('error', (error) => {
+        Logger.error(`❌ HestiaCP erro ao executar comando: ${error.message}`)
         reject(new HestiaCPError(
           `Failed to execute HestiaCP command: ${error.message}`,
           HestiaCPErrorType.SERVER,
@@ -647,14 +683,238 @@ export class HestiaCPService {
       })
 
       // Set timeout
-      setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         child.kill('SIGTERM')
+        Logger.error(`⏱️ HestiaCP comando expirou após ${this.config.timeout}ms`)
         reject(new HestiaCPError(
           'HestiaCP command execution timeout',
           HestiaCPErrorType.TIMEOUT
         ))
       }, this.config.timeout)
+
+      // Clear timeout on close
+      child.on('close', () => {
+        clearTimeout(timeoutId)
+      })
     })
+  }
+
+  /**
+   * Build command arguments in the correct order for HestiaCP commands
+   * HestiaCP commands require positional arguments, not named parameters
+   */
+  private buildCommandArgs(cmd: string, params: Record<string, any>): string[] {
+    const args: string[] = []
+
+    switch (cmd) {
+      case 'v-add-user':
+        // v-add-user USER PASSWORD EMAIL PACKAGE FIRSTNAME LASTNAME
+        args.push(
+          params.user || '',
+          params.password || '',
+          params.email || '',
+          params.package || 'default',
+          params.fname || params.firstname || '',
+          params.lname || params.lastname || ''
+        )
+        break
+
+      case 'v-add-domain':
+        // v-add-domain USER DOMAIN
+        args.push(
+          params.user || '',
+          params.domain || ''
+        )
+        break
+
+      case 'v-delete-domain':
+        // v-delete-domain USER DOMAIN
+        args.push(
+          params.user || '',
+          params.domain || ''
+        )
+        break
+
+      case 'v-add-database':
+        // v-add-database USER DB_NAME DB_USER DB_PASSWORD
+        args.push(
+          params.user || '',
+          params.db || params.dbname || '',
+          params.dbuser || params.user || '',
+          params.dbpass || params.password || ''
+        )
+        break
+
+      case 'v-delete-database':
+        // v-delete-database USER DB_NAME
+        args.push(
+          params.user || '',
+          params.db || params.dbname || ''
+        )
+        break
+
+      case 'v-delete-user':
+        // v-delete-user USER CONFIRMED
+        args.push(
+          params.user || '',
+          params.confirmed || params.restart || 'yes'
+        )
+        break
+
+      case 'v-add-web-domain-backend':
+        // v-add-web-domain-backend USER DOMAIN BACKEND
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.backend || ''
+        )
+        break
+
+      case 'v-suspend-user':
+      case 'v-unsuspend-user':
+        // v-suspend-user USER / v-unsuspend-user USER
+        args.push(params.user || '')
+        break
+
+      case 'v-change-user-password':
+        // v-change-user-password USER PASSWORD
+        args.push(
+          params.user || '',
+          params.password || ''
+        )
+        break
+
+      case 'v-add-web-domain-ftp':
+        // v-add-web-domain-ftp USER DOMAIN FTP_USER FTP_PASSWORD FTP_PATH
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.ftp_user || params.user || '',
+          params.ftp_password || params.password || '',
+          params.ftp_path || '/'
+        )
+        break
+
+      case 'v-add-letsencrypt-domain':
+        // v-add-letsencrypt-domain USER DOMAIN [EMAIL] [STAGING] [FORCE] [ALIASES]
+        args.push(
+          params.user || '',
+          params.domain || ''
+        )
+        if (params.email) args.push(params.email)
+        if (params.staging === 'yes') args.push('staging')
+        if (params.force === 'yes') args.push('force')
+        if (params.aliases) args.push(params.aliases)
+        break
+
+      case 'v-delete-letsencrypt-domain':
+        // v-delete-letsencrypt-domain USER DOMAIN
+        args.push(
+          params.user || '',
+          params.domain || ''
+        )
+        break
+
+      case 'v-add-web-domain-redirect':
+        // v-add-web-domain-redirect USER DOMAIN SRC TARGET TYPE
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.src || '',
+          params.target || '',
+          params.type || 'permanent'
+        )
+        break
+
+      case 'v-delete-web-domain-redirect':
+        // v-delete-web-domain-redirect USER DOMAIN SRC
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.src || ''
+        )
+        break
+
+      case 'v-add-web-domain-alias':
+        // v-add-web-domain-alias USER DOMAIN ALIAS
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.alias || ''
+        )
+        break
+
+      case 'v-add-mail-domain':
+        // v-add-mail-domain USER DOMAIN
+        args.push(
+          params.user || '',
+          params.domain || ''
+        )
+        break
+
+      case 'v-add-mail-account':
+        // v-add-mail-account USER DOMAIN ACCOUNT PASSWORD
+        args.push(
+          params.user || '',
+          params.domain || '',
+          params.account || '',
+          params.password || ''
+        )
+        break
+
+      case 'v-backup-user':
+        // v-backup-user USER [TYPE] [COMPRESSION] [EXCLUDE] [NOTIFICATION]
+        args.push(params.user || '')
+        if (params.type) args.push(params.type)
+        if (params.compression) args.push(params.compression)
+        if (params.exclude) args.push(params.exclude)
+        if (params.notification === 'yes') args.push('notification')
+        break
+
+      case 'v-restore-user':
+        // v-restore-user USER BACKUP [FORCE]
+        args.push(
+          params.user || '',
+          params.backup || ''
+        )
+        if (params.force === 'yes') args.push('force')
+        break
+
+      case 'v-delete-user-backup':
+        // v-delete-user-backup USER BACKUP
+        args.push(
+          params.user || '',
+          params.backup || ''
+        )
+        break
+
+      case 'v-list-user':
+      case 'v-list-user-stats':
+      case 'v-list-web-domains':
+      case 'v-list-letsencrypt-domain':
+      case 'v-list-user-backups':
+      case 'v-list-user-packages':
+      case 'v-list-sys-info':
+      case 'v-list-sys-disk':
+      case 'v-list-users':
+        // Comandos de listagem geralmente têm USER e FORMAT
+        if (params.user) args.push(params.user)
+        if (params.domain) args.push(params.domain)
+        if (params.format) args.push('json')
+        break
+
+      default:
+        // For unknown commands, add parameters in the order they appear
+        // This is a fallback and may not work for all commands
+        Object.entries(params).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            args.push(String(value))
+          }
+        })
+        Logger.warn(`⚠️ Comando HestiaCP desconhecido: ${cmd}, usando ordem padrão de argumentos`)
+    }
+
+    return args.filter(arg => arg !== '')
   }
 
   /**
@@ -831,6 +1091,17 @@ export class HestiaCPService {
   clearCache(): void {
     this.cache.clear()
     Logger.info('HestiaCP cache cleared')
+  }
+
+  /**
+   * Reset circuit breaker manually
+   */
+  resetCircuitBreaker(): void {
+    this.circuitBreaker.state = 'closed'
+    this.circuitBreaker.failures = 0
+    this.circuitBreaker.lastFailureTime = 0
+    this.circuitBreaker.successCount = 0
+    Logger.info('HestiaCP circuit breaker reset manually')
   }
 
   /**
