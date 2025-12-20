@@ -2171,10 +2171,77 @@ export class ServerService {
         // Ignorar erro
       }
 
-      // Método 1: spawn com mariadb (mais rápido e confiável)
+      // Método 1: SOURCE com mariadb (como no PHP antigo - mais confiável)
       const method1 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 1: SOURCE mariadb`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        // SOURCE precisa ser executado via stdin, não como -e
+        const sourceCmd = `SOURCE ${escapedFile};`
+        const cmd = `echo "${sourceCmd}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+
+        try {
+          Logger.debug(`📝 Método 1 - Comando: echo "SOURCE ..." | mariadb ...`)
+          const result = await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          if (result.stdout) Logger.debug(`✅ Método 1 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 1 - stderr: ${result.stderr.substring(0, 500)}`)
+          return true
+        } catch (error: any) {
+          Logger.error(`❌ Método 1 (SOURCE mariadb) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      // Método 2: SOURCE com mysql
+      const method2 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 2: SOURCE mysql`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const sourceCmd = `SOURCE ${escapedFile};`
+        const cmd = `echo "${sourceCmd}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+
+        try {
+          Logger.debug(`📝 Método 2 - Comando: echo "SOURCE ..." | mysql ...`)
+          const result = await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          if (result.stdout) Logger.debug(`✅ Método 2 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 2 - stderr: ${result.stderr.substring(0, 500)}`)
+          return true
+        } catch (error: any) {
+          Logger.error(`❌ Método 2 (SOURCE mysql) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      // Método 3: spawn com mariadb (pipe direto)
+      const method3 = async (): Promise<boolean> => {
         return new Promise((resolve, reject) => {
-          Logger.debug(`🔄 Método 1: spawn mariadb`)
+          Logger.debug(`🔄 Método 3: spawn mariadb pipe`)
           const args = [
             `-h${dbConfig.host}`,
             `-P${dbConfig.port}`,
@@ -2182,10 +2249,8 @@ export class ServerService {
             `-p${dbConfig.password}`,
             '--default-character-set=utf8mb4',
             '--max_allowed_packet=500M',
-            '--net_buffer_length=16384',
-            '--disable-keys',
             '--quick',
-            '--lock-tables=false',
+            '--skip-lock-tables',
             databaseName
           ]
 
@@ -2207,13 +2272,26 @@ export class ServerService {
             const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
 
             if (code === 0 || !hasError) {
+              if (stderr) Logger.debug(`⚠️ Método 3 - stderr (não crítico): ${stderr.substring(0, 500)}`)
+              if (stdout) Logger.debug(`✅ Método 3 - stdout: ${stdout.substring(0, 500)}`)
               resolve(true)
             } else {
-              reject(new Error(`mariadb spawn falhou (código ${code}): ${stderr}`))
+              Logger.error(`❌ Método 3 (spawn mariadb) falhou:`, {
+                code,
+                stderr: stderr.substring(0, 1000),
+                stdout: stdout.substring(0, 1000),
+                hasError
+              })
+              reject(new Error(`mariadb spawn falhou (código ${code}): ${stderr.substring(0, 500)}`))
             }
           })
 
           process.on('error', (error: Error) => {
+            Logger.error(`❌ Método 3 (spawn mariadb) erro no processo:`, {
+              message: error.message,
+              code: (error as any).code,
+              name: error.name
+            })
             if ((error as any).code === 'ENOENT') {
               reject(new Error('ENOENT'))
             } else {
@@ -2236,6 +2314,7 @@ export class ServerService {
 
           // Timeout de 15 minutos
           setTimeout(() => {
+            Logger.error(`❌ Método 3 (spawn mariadb) timeout após 15 minutos`)
             process.kill()
             fileStream.destroy()
             reject(new Error('Timeout (15 minutos)'))
@@ -2243,10 +2322,10 @@ export class ServerService {
         })
       }
 
-      // Método 2: spawn com mysql
-      const method2 = async (): Promise<boolean> => {
+      // Método 4: spawn com mysql (pipe direto)
+      const method4 = async (): Promise<boolean> => {
         return new Promise((resolve, reject) => {
-          Logger.debug(`🔄 Método 2: spawn mysql`)
+          Logger.debug(`🔄 Método 4: spawn mysql pipe`)
           const args = [
             `-h${dbConfig.host}`,
             `-P${dbConfig.port}`,
@@ -2254,10 +2333,8 @@ export class ServerService {
             `-p${dbConfig.password}`,
             '--default-character-set=utf8mb4',
             '--max_allowed_packet=500M',
-            '--net_buffer_length=16384',
-            '--disable-keys',
             '--quick',
-            '--lock-tables=false',
+            '--skip-lock-tables',
             databaseName
           ]
 
@@ -2279,13 +2356,26 @@ export class ServerService {
             const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
 
             if (code === 0 || !hasError) {
+              if (stderr) Logger.debug(`⚠️ Método 4 - stderr (não crítico): ${stderr.substring(0, 500)}`)
+              if (stdout) Logger.debug(`✅ Método 4 - stdout: ${stdout.substring(0, 500)}`)
               resolve(true)
             } else {
-              reject(new Error(`mysql spawn falhou (código ${code}): ${stderr}`))
+              Logger.error(`❌ Método 4 (spawn mysql) falhou:`, {
+                code,
+                stderr: stderr.substring(0, 1000),
+                stdout: stdout.substring(0, 1000),
+                hasError
+              })
+              reject(new Error(`mysql spawn falhou (código ${code}): ${stderr.substring(0, 500)}`))
             }
           })
 
           process.on('error', (error: Error) => {
+            Logger.error(`❌ Método 4 (spawn mysql) erro no processo:`, {
+              message: error.message,
+              code: (error as any).code,
+              name: error.name
+            })
             if ((error as any).code === 'ENOENT') {
               reject(new Error('ENOENT'))
             } else {
@@ -2295,18 +2385,23 @@ export class ServerService {
 
           process.stdin.on('error', (err: any) => {
             if (err.code !== 'EPIPE') {
-              Logger.warn(`Erro no stdin: ${err.message}`)
+              Logger.warn(`⚠️ Método 4 - Erro no stdin: ${err.message}`)
             }
           })
 
           fileStream.pipe(process.stdin)
 
           fileStream.on('error', (err: Error) => {
+            Logger.error(`❌ Método 4 (spawn mysql) erro no fileStream:`, {
+              message: err.message,
+              code: (err as any).code
+            })
             process.kill()
             reject(err)
           })
 
           setTimeout(() => {
+            Logger.error(`❌ Método 4 (spawn mysql) timeout após 15 minutos`)
             process.kill()
             fileStream.destroy()
             reject(new Error('Timeout (15 minutos)'))
@@ -2314,62 +2409,31 @@ export class ServerService {
         })
       }
 
-      // Método 3: exec com redirecionamento (mariadb)
-      const method3 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 3: exec mariadb com redirecionamento`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName} < "${escapedFile}"`
-
-        try {
-          await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          return true
-        } catch (error: any) {
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      // Método 4: exec com redirecionamento (mysql)
-      const method4 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 4: exec mysql com redirecionamento`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName} < "${escapedFile}"`
-
-        try {
-          await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          return true
-        } catch (error: any) {
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      // Método 5: cat pipe (mariadb)
+      // Método 5: exec com redirecionamento (mariadb)
       const method5 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 5: cat pipe mariadb`)
+        Logger.debug(`🔄 Método 5: exec mariadb redirecionamento`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName}`
+        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName} < "${escapedFile}"`
 
         try {
-          await execAsync(cmd, {
+          Logger.debug(`📝 Método 5 - Comando: mariadb ... < "${escapedFile}"`)
+          const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
             shell: '/bin/bash'
           })
+          if (result.stdout) Logger.debug(`✅ Método 5 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 5 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
+          Logger.error(`❌ Método 5 (exec mariadb redirecionamento) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
           if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
             throw new Error('ENOENT')
           }
@@ -2377,20 +2441,31 @@ export class ServerService {
         }
       }
 
-      // Método 6: cat pipe (mysql)
+      // Método 6: exec com redirecionamento (mysql)
       const method6 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 6: cat pipe mysql`)
+        Logger.debug(`🔄 Método 6: exec mysql redirecionamento`)
         const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName}`
+        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName} < "${escapedFile}"`
 
         try {
-          await execAsync(cmd, {
+          Logger.debug(`📝 Método 6 - Comando: mysql ... < "${escapedFile}"`)
+          const result = await execAsync(cmd, {
             maxBuffer: 200 * 1024 * 1024,
             timeout: 900000,
             shell: '/bin/bash'
           })
+          if (result.stdout) Logger.debug(`✅ Método 6 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 6 - stderr: ${result.stderr.substring(0, 500)}`)
           return true
         } catch (error: any) {
+          Logger.error(`❌ Método 6 (exec mysql redirecionamento) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
           if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
             throw new Error('ENOENT')
           }
@@ -2398,7 +2473,71 @@ export class ServerService {
         }
       }
 
-      const methods = [method1, method2, method3, method4, method5, method6]
+      // Método 7: cat pipe (mariadb)
+      const method7 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 7: cat pipe mariadb`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+
+        try {
+          Logger.debug(`📝 Método 7 - Comando: cat ... | mariadb ...`)
+          const result = await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          if (result.stdout) Logger.debug(`✅ Método 7 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 7 - stderr: ${result.stderr.substring(0, 500)}`)
+          return true
+        } catch (error: any) {
+          Logger.error(`❌ Método 7 (cat pipe mariadb) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      // Método 8: cat pipe (mysql)
+      const method8 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 8: cat pipe mysql`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick --skip-lock-tables ${databaseName}`
+
+        try {
+          Logger.debug(`📝 Método 8 - Comando: cat ... | mysql ...`)
+          const result = await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          if (result.stdout) Logger.debug(`✅ Método 8 - stdout: ${result.stdout.substring(0, 500)}`)
+          if (result.stderr) Logger.debug(`⚠️ Método 8 - stderr: ${result.stderr.substring(0, 500)}`)
+          return true
+        } catch (error: any) {
+          Logger.error(`❌ Método 8 (cat pipe mysql) falhou:`, {
+            message: error.message,
+            code: error.code,
+            signal: error.signal,
+            stderr: error.stderr?.substring(0, 1000),
+            stdout: error.stdout?.substring(0, 1000),
+            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
+          })
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      const methods = [method1, method2, method3, method4, method5, method6, method7, method8]
       let lastError: Error | null = null
       let success = false
 
