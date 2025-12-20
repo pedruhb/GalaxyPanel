@@ -102,7 +102,7 @@ export class BadgeService {
   async findById(id: number): Promise<Badge | null> {
     try {
       const sql = `
-        SELECT id, user_id, code, name, description, image_path, is_active, created_by, created_at, updated_at
+        SELECT id, user_id, code, name, description, created_at, updated_at
         FROM badges
         WHERE id = ?
       `
@@ -120,9 +120,6 @@ export class BadgeService {
         code: row.code,
         name: row.name,
         description: row.description,
-        image_path: row.image_path,
-        is_active: row.is_active !== 0, // NULL ou TRUE = ativo
-        created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: row.updated_at ? new Date(row.updated_at) : undefined
       }
@@ -138,7 +135,7 @@ export class BadgeService {
   async findByCode(code: string): Promise<Badge | null> {
     try {
       const sql = `
-        SELECT id, user_id, code, name, description, image_path, is_active, created_by, created_at, updated_at
+        SELECT id, user_id, code, name, description, created_at, updated_at
         FROM badges
         WHERE code = ?
       `
@@ -156,9 +153,6 @@ export class BadgeService {
         code: row.code,
         name: row.name,
         description: row.description,
-        image_path: row.image_path,
-        is_active: row.is_active !== 0, // NULL ou TRUE = ativo
-        created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: row.updated_at ? new Date(row.updated_at) : undefined
       }
@@ -174,7 +168,7 @@ export class BadgeService {
   async findByName(name: string): Promise<Badge | null> {
     try {
       const sql = `
-        SELECT id, user_id, code, name, description, image_path, is_active, created_by, created_at, updated_at
+        SELECT id, user_id, code, name, description, created_at, updated_at
         FROM badges
         WHERE name = ?
       `
@@ -192,9 +186,6 @@ export class BadgeService {
         code: row.code,
         name: row.name,
         description: row.description,
-        image_path: row.image_path,
-        is_active: row.is_active !== 0, // NULL ou TRUE = ativo
-        created_by: row.created_by,
         created_at: new Date(row.created_at),
         updated_at: row.updated_at ? new Date(row.updated_at) : undefined
       }

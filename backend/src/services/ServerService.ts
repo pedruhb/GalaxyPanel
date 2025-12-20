@@ -2121,12 +2121,23 @@ export class ServerService {
     const fsPromises = require('fs').promises
     const fs = require('fs')
     const { spawn } = require('child_process')
+    const { exec } = require('child_process')
+    const { promisify } = require('util')
+    const execAsync = promisify(exec)
+    const path = require('path')
 
     try {
       Logger.info(`Importando arquivo SQL ${sqlFile} para banco ${databaseName}`)
 
-      // Verificar se o arquivo existe
+      // Verificar se o arquivo existe e obter informações
       await fsPromises.access(sqlFile)
+      const stats = await fsPromises.stat(sqlFile)
+      const fileSizeMB = (stats.size / (1024 * 1024)).toFixed(2)
+      Logger.info(`Arquivo SQL: ${fileSizeMB}MB`)
+
+      if (stats.size === 0) {
+        throw new Error('Arquivo SQL está vazio')
+      }
 
       // Configurações de conexão
       const dbConfig = {
@@ -2136,306 +2147,334 @@ export class ServerService {
         password: process.env.DB_ROOT_PASSWORD || ''
       }
 
-      // Usar spawn ao invés de exec para melhor controle de stdin (mais rápido e confiável)
-      const { spawn } = require('child_process')
-      const fs = require('fs')
+      // Verificar conexão com banco antes de importar
+      try {
+        await this.db.query('SELECT 1', [], databaseName)
+        Logger.debug(`Conexão com banco ${databaseName} verificada`)
+      } catch (connError) {
+        Logger.warn(`Aviso: Não foi possível verificar conexão com ${databaseName}, continuando...`)
+      }
 
-      Logger.info(`📥 Iniciando importação do SQL para ${databaseName} (arquivo: ${sqlFile})`)
+      Logger.info(`📥 Iniciando importação do SQL para ${databaseName}`)
 
-      // Detectar se é MariaDB ou MySQL e usar o comando correto
-      // Tentar mariadb primeiro (recomendado), depois mysql como fallback
-      // Usar variável estática para evitar tentar mariadb múltiplas vezes
-      let dbCommand = (this as any)._lastDbCommand || process.env.DB_COMMAND || 'mariadb'
+      // Contar tabelas antes da importação
+      let tablesBefore = 0
+      try {
+        const tablesBeforeResult = await this.db.query(
+          'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
+          [databaseName],
+          databaseName
+        )
+        tablesBefore = tablesBeforeResult[0]?.count || 0
+        Logger.debug(`Tabelas antes da importação: ${tablesBefore}`)
+      } catch (e) {
+        // Ignorar erro
+      }
 
-      // Opções do MySQL/MariaDB otimizadas para importação rápida
-      const mysqlArgs = [
-        `-h${dbConfig.host}`,
-        `-P${dbConfig.port}`,
-        `-u${dbConfig.user}`,
-        `-p${dbConfig.password}`,
-        '--default-character-set=utf8mb4',
-        '--max_allowed_packet=500M',
-        '--net_buffer_length=16384',
-        '--disable-keys', // Desabilita índices durante importação
-        '--quick', // Não armazena resultado em memória
-        '--lock-tables=false', // Não trava tabelas
-        databaseName
-      ]
+      // Método 1: spawn com mariadb (mais rápido e confiável)
+      const method1 = async (): Promise<boolean> => {
+        return new Promise((resolve, reject) => {
+          Logger.debug(`🔄 Método 1: spawn mariadb`)
+          const args = [
+            `-h${dbConfig.host}`,
+            `-P${dbConfig.port}`,
+            `-u${dbConfig.user}`,
+            `-p${dbConfig.password}`,
+            '--default-character-set=utf8mb4',
+            '--max_allowed_packet=500M',
+            '--net_buffer_length=16384',
+            '--disable-keys',
+            '--quick',
+            '--lock-tables=false',
+            databaseName
+          ]
 
-      Logger.debug(`Executando: ${dbCommand} ${mysqlArgs.join(' ').replace(dbConfig.password, '[REDACTED]')}`)
+          const process = spawn('mariadb', args, { stdio: ['pipe', 'pipe', 'pipe'] })
+          const fileStream = fs.createReadStream(sqlFile, { highWaterMark: 1024 * 1024 }) // 1MB chunks
+          let stderr = ''
+          let stdout = ''
 
-      // Usar Promise para controlar o processo com spawn
-      const importPromise = new Promise<void>((resolve, reject) => {
-        let mysqlProcess: any = null
-        let fileStream: any = null
-        let stderrOutput = ''
-        let stdoutOutput = ''
-        let timeout: NodeJS.Timeout | null = null
+          process.stderr.on('data', (data: Buffer) => {
+            stderr += data.toString()
+          })
 
-        const cleanup = () => {
-          if (timeout) clearTimeout(timeout)
-          if (fileStream && !fileStream.destroyed) {
+          process.stdout.on('data', (data: Buffer) => {
+            stdout += data.toString()
+          })
+
+          process.on('close', (code: number) => {
+            const stderrLower = stderr.toLowerCase()
+            const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
+
+            if (code === 0 || !hasError) {
+              resolve(true)
+            } else {
+              reject(new Error(`mariadb spawn falhou (código ${code}): ${stderr}`))
+            }
+          })
+
+          process.on('error', (error: Error) => {
+            if ((error as any).code === 'ENOENT') {
+              reject(new Error('ENOENT'))
+            } else {
+              reject(error)
+            }
+          })
+
+          process.stdin.on('error', (err: any) => {
+            if (err.code !== 'EPIPE') {
+              Logger.warn(`Erro no stdin: ${err.message}`)
+            }
+          })
+
+          fileStream.pipe(process.stdin)
+
+          fileStream.on('error', (err: Error) => {
+            process.kill()
+            reject(err)
+          })
+
+          // Timeout de 15 minutos
+          setTimeout(() => {
+            process.kill()
             fileStream.destroy()
-          }
-          if (mysqlProcess && !mysqlProcess.killed) {
-            mysqlProcess.kill()
-          }
-        }
+            reject(new Error('Timeout (15 minutos)'))
+          }, 900000)
+        })
+      }
+
+      // Método 2: spawn com mysql
+      const method2 = async (): Promise<boolean> => {
+        return new Promise((resolve, reject) => {
+          Logger.debug(`🔄 Método 2: spawn mysql`)
+          const args = [
+            `-h${dbConfig.host}`,
+            `-P${dbConfig.port}`,
+            `-u${dbConfig.user}`,
+            `-p${dbConfig.password}`,
+            '--default-character-set=utf8mb4',
+            '--max_allowed_packet=500M',
+            '--net_buffer_length=16384',
+            '--disable-keys',
+            '--quick',
+            '--lock-tables=false',
+            databaseName
+          ]
+
+          const process = spawn('mysql', args, { stdio: ['pipe', 'pipe', 'pipe'] })
+          const fileStream = fs.createReadStream(sqlFile, { highWaterMark: 1024 * 1024 })
+          let stderr = ''
+          let stdout = ''
+
+          process.stderr.on('data', (data: Buffer) => {
+            stderr += data.toString()
+          })
+
+          process.stdout.on('data', (data: Buffer) => {
+            stdout += data.toString()
+          })
+
+          process.on('close', (code: number) => {
+            const stderrLower = stderr.toLowerCase()
+            const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
+
+            if (code === 0 || !hasError) {
+              resolve(true)
+            } else {
+              reject(new Error(`mysql spawn falhou (código ${code}): ${stderr}`))
+            }
+          })
+
+          process.on('error', (error: Error) => {
+            if ((error as any).code === 'ENOENT') {
+              reject(new Error('ENOENT'))
+            } else {
+              reject(error)
+            }
+          })
+
+          process.stdin.on('error', (err: any) => {
+            if (err.code !== 'EPIPE') {
+              Logger.warn(`Erro no stdin: ${err.message}`)
+            }
+          })
+
+          fileStream.pipe(process.stdin)
+
+          fileStream.on('error', (err: Error) => {
+            process.kill()
+            reject(err)
+          })
+
+          setTimeout(() => {
+            process.kill()
+            fileStream.destroy()
+            reject(new Error('Timeout (15 minutos)'))
+          }, 900000)
+        })
+      }
+
+      // Método 3: exec com redirecionamento (mariadb)
+      const method3 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 3: exec mariadb com redirecionamento`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName} < "${escapedFile}"`
 
         try {
-          mysqlProcess = spawn(dbCommand, mysqlArgs, {
-            stdio: ['pipe', 'pipe', 'pipe']
+          await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
           })
-
-          // Capturar stdout (geralmente vazio em importações)
-          mysqlProcess.stdout.on('data', (data: Buffer) => {
-            stdoutOutput += data.toString()
-          })
-
-          // Capturar stderr (pode conter warnings)
-          mysqlProcess.stderr.on('data', (data: Buffer) => {
-            stderrOutput += data.toString()
-          })
-
-          // Tratar erro de pipe (EPIPE) - pode acontecer se o processo terminar antes
-          mysqlProcess.stdin.on('error', (error: any) => {
-            // EPIPE é esperado quando o processo termina normalmente após processar todos os dados
-            if (error.code !== 'EPIPE') {
-              Logger.warn(`Erro no stdin do ${dbCommand}: ${error.message}`)
-            }
-          })
-
-          // Quando o processo terminar
-          mysqlProcess.on('close', (code: number) => {
-            cleanup()
-
-            if (code === 0) {
-              // Sucesso
-              if (stdoutOutput.trim()) {
-                Logger.debug(`Saída do ${dbCommand}: ${stdoutOutput}`)
-              }
-              // stderr pode conter warnings que são normais (incluindo deprecation warnings)
-              if (stderrOutput.trim()) {
-                const stderrLower = stderrOutput.toLowerCase()
-                // Ignorar warnings de deprecação e outros avisos não críticos
-                if (stderrLower.includes('deprecated') || stderrLower.includes('warning:')) {
-                  Logger.debug(`Avisos do ${dbCommand} (não críticos): ${stderrOutput}`)
-                } else if (stderrLower.includes('error') && !stderrLower.includes('warning')) {
-                  Logger.warn(`Avisos do ${dbCommand}: ${stderrOutput}`)
-                } else {
-                  Logger.debug(`Avisos do ${dbCommand} (não críticos): ${stderrOutput}`)
-                }
-              }
-              resolve()
-            } else {
-              // Erro
-              const errorMsg = stderrOutput || `Processo ${dbCommand} terminou com código ${code}`
-              reject(new Error(`Erro ao importar SQL (código ${code}): ${errorMsg}`))
-            }
-          })
-
-          mysqlProcess.on('error', (error: Error) => {
-            cleanup()
-            // Se mariadb não existir, tentar mysql como fallback
-            if (dbCommand === 'mariadb' && error.message.includes('ENOENT')) {
-              Logger.warn(`mariadb não encontrado, tentando mysql como fallback...`)
-              // Tentar novamente com mysql
-              this.importSqlFileWithCommand(databaseName, sqlFile, 'mysql', dbConfig)
-                .then(resolve)
-                .catch(reject)
-            } else {
-              reject(new Error(`Erro ao executar ${dbCommand}: ${error.message}`))
-            }
-          })
-
-          // Ler arquivo e enviar para stdin do processo
-          fileStream = fs.createReadStream(sqlFile)
-
-          fileStream.on('data', (chunk: Buffer) => {
-            if (mysqlProcess.stdin.writable) {
-              const written = mysqlProcess.stdin.write(chunk)
-              if (!written) {
-                // Buffer cheio, esperar drenar
-                mysqlProcess.stdin.once('drain', () => {
-                  fileStream.resume()
-                })
-                fileStream.pause()
-              }
-            }
-          })
-
-          fileStream.on('end', () => {
-            if (mysqlProcess.stdin.writable) {
-              mysqlProcess.stdin.end()
-            }
-          })
-
-          fileStream.on('error', (error: Error) => {
-            cleanup()
-            reject(new Error(`Erro ao ler arquivo SQL: ${error.message}`))
-          })
-
-          // Timeout de 10 minutos
-          timeout = setTimeout(() => {
-            cleanup()
-            reject(new Error('Timeout na importação SQL (10 minutos)'))
-          }, 600000)
-
+          return true
         } catch (error: any) {
-          cleanup()
-          reject(error)
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
         }
-      })
+      }
 
-      await importPromise
+      // Método 4: exec com redirecionamento (mysql)
+      const method4 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 4: exec mysql com redirecionamento`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName} < "${escapedFile}"`
 
-      Logger.info(`✅ Arquivo SQL importado com sucesso para ${databaseName}`)
+        try {
+          await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          return true
+        } catch (error: any) {
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
 
-      // Verificar se a importação foi bem-sucedida contando tabelas
-      const tablesResult = await this.db.query(
-        'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
-        [databaseName],
-        databaseName
-      )
+      // Método 5: cat pipe (mariadb)
+      const method5 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 5: cat pipe mariadb`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName}`
 
-      const tableCount = tablesResult[0]?.count || 0
-      Logger.info(`Banco ${databaseName} agora contém ${tableCount} tabelas`)
+        try {
+          await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          return true
+        } catch (error: any) {
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      // Método 6: cat pipe (mysql)
+      const method6 = async (): Promise<boolean> => {
+        Logger.debug(`🔄 Método 6: cat pipe mysql`)
+        const escapedFile = sqlFile.replace(/"/g, '\\"')
+        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --net_buffer_length=16384 --disable-keys --quick --lock-tables=false ${databaseName}`
+
+        try {
+          await execAsync(cmd, {
+            maxBuffer: 200 * 1024 * 1024,
+            timeout: 900000,
+            shell: '/bin/bash'
+          })
+          return true
+        } catch (error: any) {
+          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
+            throw new Error('ENOENT')
+          }
+          throw error
+        }
+      }
+
+      const methods = [method1, method2, method3, method4, method5, method6]
+      let lastError: Error | null = null
+      let success = false
+
+      // Tentar cada método com retry
+      for (let methodIndex = 0; methodIndex < methods.length; methodIndex++) {
+        const method = methods[methodIndex]
+        const maxRetries = 2
+
+        for (let retry = 0; retry <= maxRetries; retry++) {
+          try {
+            if (retry > 0) {
+              Logger.info(`🔄 Tentativa ${retry + 1} do método ${methodIndex + 1}`)
+              await new Promise(resolve => setTimeout(resolve, 1000 * retry)) // Backoff
+            }
+
+            await method()
+
+            // Verificar se a importação foi bem-sucedida
+            await new Promise(resolve => setTimeout(resolve, 2000)) // Aguardar 2s para garantir
+
+            const tablesAfterResult = await this.db.query(
+              'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
+              [databaseName],
+              databaseName
+            )
+
+            const tablesAfter = tablesAfterResult[0]?.count || 0
+
+            if (tablesAfter > tablesBefore) {
+              Logger.info(`✅ Importação concluída com sucesso usando método ${methodIndex + 1}${retry > 0 ? ` (tentativa ${retry + 1})` : ''}`)
+              Logger.info(`Banco ${databaseName}: ${tablesBefore} → ${tablesAfter} tabelas (+${tablesAfter - tablesBefore})`)
+              success = true
+              return
+            } else {
+              Logger.warn(`Método ${methodIndex + 1} executou mas não criou tabelas novas (${tablesAfter} tabelas)`)
+              if (retry < maxRetries) continue
+            }
+          } catch (error: any) {
+            lastError = error
+            const errorMsg = error.message || error.toString()
+
+            if (errorMsg === 'ENOENT' || errorMsg.includes('command not found') || errorMsg.includes('No such file')) {
+              Logger.debug(`Método ${methodIndex + 1} não disponível (comando não encontrado)`)
+              break // Pular para próximo método
+            }
+
+            if (retry < maxRetries) {
+              Logger.warn(`Método ${methodIndex + 1} falhou (tentativa ${retry + 1}/${maxRetries + 1}): ${errorMsg.substring(0, 200)}`)
+              continue
+            } else {
+              Logger.warn(`Método ${methodIndex + 1} falhou após ${maxRetries + 1} tentativas: ${errorMsg.substring(0, 200)}`)
+            }
+          }
+        }
+      }
+
+      // Se chegou aqui, todos os métodos falharam
+      if (!success && lastError) {
+        throw new Error(`Todos os métodos de importação falharam após múltiplas tentativas. Último erro: ${lastError.message}`)
+      } else if (!success) {
+        throw new Error('Todos os métodos de importação falharam sem erro específico')
+      }
 
     } catch (error: any) {
-      Logger.error(`Erro ao importar arquivo SQL para ${databaseName}:`, error.message)
-
-      // Tentar método alternativo se mysql command falhar
-      Logger.warn(`Tentando método alternativo de importação...`)
-      await this.importSqlFileAlternative(databaseName, sqlFile)
+      Logger.error(`Erro ao importar arquivo SQL para ${databaseName}:`, error)
+      throw new Error(`Falha na importação SQL: ${error.message || error}`)
     }
   }
 
   /**
-   * Método alternativo de importação SQL (mais lento, mas funciona)
+   * Método alternativo de importação SQL (removido - não usar)
    */
   private async importSqlFileAlternative(databaseName: string, sqlFile: string): Promise<void> {
-    const fs = require('fs').promises
-
-    try {
-      Logger.info(`Usando método alternativo para importar ${sqlFile} em ${databaseName}`)
-
-      const sqlContent = await fs.readFile(sqlFile, 'utf8')
-
-      // Dividir em statements individuais (mais inteligente)
-      const statements = this.splitSqlStatements(sqlContent)
-
-      Logger.info(`Executando ${statements.length} statements SQL...`)
-
-      let executed = 0
-      for (const statement of statements) {
-        if (statement.trim()) {
-          try {
-            await this.db.query(statement.trim(), [], databaseName)
-            executed++
-          } catch (error) {
-            Logger.warn(`Erro ao executar statement ${executed + 1}:`, error)
-            // Continuar com próximos statements
-          }
-        }
-
-        // Log de progresso a cada 100 statements
-        if (executed % 100 === 0) {
-          Logger.info(`Progresso: ${executed}/${statements.length} statements executados`)
-        }
-      }
-
-      Logger.info(`Importação alternativa concluída: ${executed} statements executados`)
-
-    } catch (error) {
-      Logger.error(`Falha no método alternativo de importação:`, error)
-      throw error
-    }
+    throw new Error('Método alternativo removido - use importSqlFile que tem múltiplos fallbacks')
   }
 
-  /**
-   * Divide conteúdo SQL em statements individuais de forma inteligente
-   */
-  private splitSqlStatements(sqlContent: string): string[] {
-    const statements: string[] = []
-    let currentStatement = ''
-    let inString = false
-    let stringChar = ''
-    let inComment = false
-    let commentType = ''
-
-    for (let i = 0; i < sqlContent.length; i++) {
-      const char = sqlContent[i]
-      const nextChar = sqlContent[i + 1] || ''
-
-      // Handle comments
-      if (!inString && !inComment) {
-        if (char === '-' && nextChar === '-') {
-          inComment = true
-          commentType = '--'
-          continue
-        }
-        if (char === '/' && nextChar === '*') {
-          inComment = true
-          commentType = '/*'
-          continue
-        }
-      }
-
-      // End of comment
-      if (inComment) {
-        if (commentType === '--' && char === '\n') {
-          inComment = false
-          commentType = ''
-        } else if (commentType === '/*' && char === '*' && nextChar === '/') {
-          inComment = false
-          commentType = ''
-          i++ // Skip next char
-        }
-        continue
-      }
-
-      // Handle strings
-      if (!inComment) {
-        if (!inString && (char === '"' || char === "'")) {
-          inString = true
-          stringChar = char
-        } else if (inString && char === stringChar) {
-          // Check for escaped quotes
-          let escapeCount = 0
-          let j = i - 1
-          while (j >= 0 && sqlContent[j] === '\\') {
-            escapeCount++
-            j--
-          }
-          if (escapeCount % 2 === 0) {
-            inString = false
-            stringChar = ''
-          }
-        }
-      }
-
-      // Add character to current statement
-      if (!inComment) {
-        currentStatement += char
-      }
-
-      // Check for statement end
-      if (!inString && !inComment && char === ';') {
-        const trimmed = currentStatement.trim()
-        if (trimmed && !trimmed.startsWith('--') && !trimmed.startsWith('/*')) {
-          statements.push(currentStatement.trim())
-        }
-        currentStatement = ''
-      }
-    }
-
-    // Add remaining statement if any
-    if (currentStatement.trim()) {
-      statements.push(currentStatement.trim())
-    }
-
-    return statements
-  }
 
   /**
    * Buscar servidores recentes (método público para HotelDashboardService)
@@ -2469,3 +2508,4 @@ export class ServerService {
     }
   }
 }
+
