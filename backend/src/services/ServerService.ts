@@ -255,6 +255,7 @@ export class ServerService {
         password: row.password,
         is_suspended: Boolean(row.is_suspended),
         plan_id: row.plan_id,
+        plan_name: row.plan_name,
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
         cms_id: row.cms_id,
@@ -276,9 +277,9 @@ export class ServerService {
   async findById(id: number): Promise<Server | null> {
     try {
       const sql = `
-        SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
+        SELECT s.*, p.name as plan_name, p.description as plan_description
         FROM servers s
-        LEFT JOIN plans p ON p.id = s.plan_id
+        LEFT JOIN plans p ON s.plan_id = p.id
         WHERE s.id = ?
       `
 
@@ -292,17 +293,22 @@ export class ServerService {
       return {
         id: row.id,
         client_email: row.client_email,
-        username: row.usuario,
-        password: row.senha,
+        username: row.username,
+        password: row.password,
         is_suspended: row.is_suspended,
         plan_id: row.plan_id,
+        plan: {
+          id: row.plan_id,
+          name: row.plan_name,
+          description: row.plan_description
+        },
         hotel_name: row.hotel_name,
         hotel_url: row.hotel_url,
-        cms_id: row.cms_id,
         tcp_port: row.tcp_port,
         mus_port: row.mus_port,
         nitro_port: row.nitro_port,
-        data_criacao: row.created_at,
+        reseller_id: row.reseller_id || null,
+        owner_type: (row.reseller_id && row.reseller_id > 0) ? 'reseller' : 'admin',
         created_at: new Date(row.created_at || Date.now()),
         updated_at: new Date(row.updated_at || Date.now())
       }
@@ -2133,7 +2139,12 @@ export class ServerService {
 
       Logger.info(`📥 Iniciando importação do SQL para ${databaseName} (arquivo: ${sqlFile})`)
 
-      // Opções do MySQL otimizadas para importação rápida
+      // Detectar se é MariaDB ou MySQL e usar o comando correto
+      // Tentar mariadb primeiro (recomendado), depois mysql como fallback
+      // Usar variável estática para evitar tentar mariadb múltiplas vezes
+      let dbCommand = (this as any)._lastDbCommand || process.env.DB_COMMAND || 'mariadb'
+
+      // Opções do MySQL/MariaDB otimizadas para importação rápida
       const mysqlArgs = [
         `-h${dbConfig.host}`,
         `-P${dbConfig.port}`,
@@ -2148,74 +2159,129 @@ export class ServerService {
         databaseName
       ]
 
-      Logger.debug(`Executando: mysql ${mysqlArgs.join(' ').replace(dbConfig.password, '[REDACTED]')}`)
+      Logger.debug(`Executando: ${dbCommand} ${mysqlArgs.join(' ').replace(dbConfig.password, '[REDACTED]')}`)
 
       // Usar Promise para controlar o processo com spawn
       const importPromise = new Promise<void>((resolve, reject) => {
-        const mysqlProcess = spawn('mysql', mysqlArgs, {
-          stdio: ['pipe', 'pipe', 'pipe']
-        })
-
+        let mysqlProcess: any = null
+        let fileStream: any = null
         let stderrOutput = ''
         let stdoutOutput = ''
+        let timeout: NodeJS.Timeout | null = null
 
-        // Ler arquivo e enviar para stdin do processo mysql
-        const fileStream = fs.createReadStream(sqlFile)
-        fileStream.pipe(mysqlProcess.stdin)
+        const cleanup = () => {
+          if (timeout) clearTimeout(timeout)
+          if (fileStream && !fileStream.destroyed) {
+            fileStream.destroy()
+          }
+          if (mysqlProcess && !mysqlProcess.killed) {
+            mysqlProcess.kill()
+          }
+        }
 
-        // Capturar stdout (geralmente vazio em importações)
-        mysqlProcess.stdout.on('data', (data: Buffer) => {
-          stdoutOutput += data.toString()
-        })
+        try {
+          mysqlProcess = spawn(dbCommand, mysqlArgs, {
+            stdio: ['pipe', 'pipe', 'pipe']
+          })
 
-        // Capturar stderr (pode conter warnings)
-        mysqlProcess.stderr.on('data', (data: Buffer) => {
-          stderrOutput += data.toString()
-        })
+          // Capturar stdout (geralmente vazio em importações)
+          mysqlProcess.stdout.on('data', (data: Buffer) => {
+            stdoutOutput += data.toString()
+          })
 
-        // Quando o processo terminar
-        mysqlProcess.on('close', (code: number) => {
-          if (code === 0) {
-            // Sucesso
-            if (stdoutOutput.trim()) {
-              Logger.debug(`Saída do mysql: ${stdoutOutput}`)
+          // Capturar stderr (pode conter warnings)
+          mysqlProcess.stderr.on('data', (data: Buffer) => {
+            stderrOutput += data.toString()
+          })
+
+          // Tratar erro de pipe (EPIPE) - pode acontecer se o processo terminar antes
+          mysqlProcess.stdin.on('error', (error: any) => {
+            // EPIPE é esperado quando o processo termina normalmente após processar todos os dados
+            if (error.code !== 'EPIPE') {
+              Logger.warn(`Erro no stdin do ${dbCommand}: ${error.message}`)
             }
-            // stderr pode conter warnings que são normais
-            if (stderrOutput.trim()) {
-              const stderrLower = stderrOutput.toLowerCase()
-              if (stderrLower.includes('error') && !stderrLower.includes('warning')) {
-                Logger.warn(`Avisos do mysql: ${stderrOutput}`)
-              } else {
-                Logger.debug(`Avisos do mysql (não críticos): ${stderrOutput}`)
+          })
+
+          // Quando o processo terminar
+          mysqlProcess.on('close', (code: number) => {
+            cleanup()
+
+            if (code === 0) {
+              // Sucesso
+              if (stdoutOutput.trim()) {
+                Logger.debug(`Saída do ${dbCommand}: ${stdoutOutput}`)
+              }
+              // stderr pode conter warnings que são normais (incluindo deprecation warnings)
+              if (stderrOutput.trim()) {
+                const stderrLower = stderrOutput.toLowerCase()
+                // Ignorar warnings de deprecação e outros avisos não críticos
+                if (stderrLower.includes('deprecated') || stderrLower.includes('warning:')) {
+                  Logger.debug(`Avisos do ${dbCommand} (não críticos): ${stderrOutput}`)
+                } else if (stderrLower.includes('error') && !stderrLower.includes('warning')) {
+                  Logger.warn(`Avisos do ${dbCommand}: ${stderrOutput}`)
+                } else {
+                  Logger.debug(`Avisos do ${dbCommand} (não críticos): ${stderrOutput}`)
+                }
+              }
+              resolve()
+            } else {
+              // Erro
+              const errorMsg = stderrOutput || `Processo ${dbCommand} terminou com código ${code}`
+              reject(new Error(`Erro ao importar SQL (código ${code}): ${errorMsg}`))
+            }
+          })
+
+          mysqlProcess.on('error', (error: Error) => {
+            cleanup()
+            // Se mariadb não existir, tentar mysql como fallback
+            if (dbCommand === 'mariadb' && error.message.includes('ENOENT')) {
+              Logger.warn(`mariadb não encontrado, tentando mysql como fallback...`)
+              // Tentar novamente com mysql
+              this.importSqlFileWithCommand(databaseName, sqlFile, 'mysql', dbConfig)
+                .then(resolve)
+                .catch(reject)
+            } else {
+              reject(new Error(`Erro ao executar ${dbCommand}: ${error.message}`))
+            }
+          })
+
+          // Ler arquivo e enviar para stdin do processo
+          fileStream = fs.createReadStream(sqlFile)
+
+          fileStream.on('data', (chunk: Buffer) => {
+            if (mysqlProcess.stdin.writable) {
+              const written = mysqlProcess.stdin.write(chunk)
+              if (!written) {
+                // Buffer cheio, esperar drenar
+                mysqlProcess.stdin.once('drain', () => {
+                  fileStream.resume()
+                })
+                fileStream.pause()
               }
             }
-            resolve()
-          } else {
-            // Erro
-            const errorMsg = stderrOutput || `Processo mysql terminou com código ${code}`
-            reject(new Error(`Erro ao importar SQL (código ${code}): ${errorMsg}`))
-          }
-        })
+          })
 
-        mysqlProcess.on('error', (error: Error) => {
-          reject(new Error(`Erro ao executar mysql: ${error.message}`))
-        })
+          fileStream.on('end', () => {
+            if (mysqlProcess.stdin.writable) {
+              mysqlProcess.stdin.end()
+            }
+          })
 
-        fileStream.on('error', (error: Error) => {
-          mysqlProcess.kill()
-          reject(new Error(`Erro ao ler arquivo SQL: ${error.message}`))
-        })
+          fileStream.on('error', (error: Error) => {
+            cleanup()
+            reject(new Error(`Erro ao ler arquivo SQL: ${error.message}`))
+          })
 
-        // Timeout de 10 minutos
-        const timeout = setTimeout(() => {
-          mysqlProcess.kill()
-          fileStream.destroy()
-          reject(new Error('Timeout na importação SQL (10 minutos)'))
-        }, 600000)
+          // Timeout de 10 minutos
+          timeout = setTimeout(() => {
+            cleanup()
+            reject(new Error('Timeout na importação SQL (10 minutos)'))
+          }, 600000)
 
-        mysqlProcess.on('close', () => {
-          clearTimeout(timeout)
-        })
+        } catch (error: any) {
+          cleanup()
+          reject(error)
+        }
       })
 
       await importPromise

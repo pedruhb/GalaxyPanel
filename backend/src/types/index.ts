@@ -22,13 +22,19 @@ export interface Server {
   password: string
   is_suspended: boolean
   plan_id: number
+  plan?: {
+    id: number
+    name: string
+    description?: string
+  }
   hotel_name: string
   hotel_url: string
-  cms_id: number // ID da CMS instalada
+  cms_id?: number // ID da CMS instalada
   tcp_port: number
   mus_port: number
   nitro_port: number
   dono_tipo?: 'admin' | 'reseller'
+  owner_type?: 'admin' | 'reseller'
   reseller_id?: number
   status?: 'active' | 'suspended' | 'pending' | 'terminated'
   created_at: Date

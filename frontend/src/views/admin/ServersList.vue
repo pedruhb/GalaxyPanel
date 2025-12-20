@@ -11,6 +11,153 @@
     @cancel="closeConfirmModal"
   />
 
+  <!-- Modal de Detalhes do Servidor -->
+  <Teleport to="body">
+    <Transition name="modal">
+      <div v-if="detailsModal.isOpen" class="modal-overlay" @click.self="closeDetailsModal">
+        <div class="modal-container details-modal-container">
+          <div class="modal-card details-modal-card">
+            <div class="modal-header">
+              <div class="modal-icon icon-info">
+                <i class="fas fa-server"></i>
+              </div>
+              <h3 class="modal-title">Detalhes do Servidor</h3>
+              <button class="modal-close" @click="closeDetailsModal">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="modal-body details-modal-body" v-if="selectedServer">
+              <div class="details-grid">
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-user"></i>
+                    Usuário
+                  </div>
+                  <div class="detail-value">{{ selectedServer.username }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-envelope"></i>
+                    Email do Cliente
+                  </div>
+                  <div class="detail-value">{{ selectedServer.client_email }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-globe"></i>
+                    URL do Hotel
+                  </div>
+                  <div class="detail-value">
+                    <a 
+                      :href="getHotelUrl(selectedServer.hotel_url)" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      class="detail-link"
+                    >
+                      {{ selectedServer.hotel_url }}
+                      <i class="fas fa-external-link-alt ml-1"></i>
+                    </a>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-tag"></i>
+                    Nome do Hotel
+                  </div>
+                  <div class="detail-value">{{ selectedServer.hotel_name || 'N/A' }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-box"></i>
+                    Plano
+                  </div>
+                  <div class="detail-value">
+                    <span class="badge badge-info" v-if="selectedServer.plan?.name">
+                      {{ selectedServer.plan.name }}
+                    </span>
+                    <span v-else>N/A</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-key"></i>
+                    Senha
+                  </div>
+                  <div class="detail-value">
+                    <span v-if="selectedServer.password" class="password-display">
+                      {{ selectedServer.password }}
+                    </span>
+                    <span v-else class="text-muted">N/A</span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-network-wired"></i>
+                    Porta TCP
+                  </div>
+                  <div class="detail-value">{{ selectedServer.tcp_port || 'N/A' }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-network-wired"></i>
+                    Porta MUS
+                  </div>
+                  <div class="detail-value">{{ selectedServer.mus_port || 'N/A' }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-network-wired"></i>
+                    Porta Nitro
+                  </div>
+                  <div class="detail-value">{{ selectedServer.nitro_port || 'N/A' }}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-user-tag"></i>
+                    Dono
+                  </div>
+                  <div class="detail-value">
+                    <span :class="selectedServer.owner_type === 'admin' ? 'badge badge-primary' : 'badge badge-info'">
+                      {{ selectedServer.owner_type === 'admin' ? 'Administrador' : 'Revendedor' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-calendar"></i>
+                    Data de Criação
+                  </div>
+                  <div class="detail-value">
+                    {{ formatDate(selectedServer.created_at) }}
+                  </div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">
+                    <i class="fas fa-check-circle"></i>
+                    Status
+                  </div>
+                  <div class="detail-value">
+                    <span :class="getStatusBadgeClass(selectedServer.is_suspended)">
+                      {{ selectedServer.is_suspended ? 'Suspenso' : 'Ativo' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button 
+                @click="closeDetailsModal" 
+                class="galaxy-btn galaxy-btn-secondary"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+
   <div class="dashboard-galaxy">
     <div class="dashboard-header mb-4">
       <h1 class="dashboard-title">
@@ -58,17 +205,15 @@
               <th>Usuário</th>
               <th>Email Cliente</th>
               <th>URL</th>
+              <th>Plano</th>
               <th>Dono</th>
-              <th>Porta TCP</th>
-              <th>Porta MUS</th>
-              <th>Porta Nitro</th>
               <th>Status</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="paginatedServers.length === 0">
-              <td colspan="9" class="text-center empty-state">
+              <td colspan="7" class="text-center empty-state">
                 <i class="fas fa-inbox"></i>
                 <p>Nenhum servidor encontrado</p>
               </td>
@@ -76,15 +221,28 @@
             <tr v-for="server in paginatedServers" :key="server.id">
               <td class="text-white">{{ server.username }}</td>
               <td class="text-white">{{ server.client_email }}</td>
-              <td class="text-white">{{ server.hotel_url }}</td>
+              <td>
+                <a 
+                  :href="getHotelUrl(server.hotel_url)" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="hotel-link"
+                >
+                  {{ server.hotel_url }}
+                  <i class="fas fa-external-link-alt ml-1"></i>
+                </a>
+              </td>
+              <td>
+                <span class="badge badge-info" v-if="server.plan?.name">
+                  {{ server.plan.name }}
+                </span>
+                <span class="text-white" v-else>N/A</span>
+              </td>
               <td>
                 <span :class="server.owner_type === 'admin' ? 'badge badge-primary' : 'badge badge-info'">
                   {{ server.owner_type === 'admin' ? 'Administrador' : 'Revendedor' }}
                 </span>
               </td>
-              <td class="text-white">{{ server.tcp_port }}</td>
-              <td class="text-white">{{ server.mus_port }}</td>
-              <td class="text-white">{{ server.nitro_port }}</td>
               <td>
                 <span :class="getStatusBadgeClass(server.is_suspended)">
                   {{ server.is_suspended ? 'Suspenso' : 'Ativo' }}
@@ -92,6 +250,14 @@
               </td>
               <td>
                 <div class="action-buttons">
+                  <button
+                    @click="showServerDetails(server)"
+                    class="btn btn-info btn-sm"
+                    title="Ver detalhes"
+                  >
+                    <i class="fas fa-info-circle"></i>
+                    Detalhes
+                  </button>
                   <button
                     v-if="!server.is_suspended"
                     @click="confirmSuspendServer(server.id)"
@@ -186,7 +352,7 @@
 
 <script setup lang="ts">
   import { ref, computed, onMounted } from 'vue'
-  import { Transition } from 'vue'
+  import { Transition, Teleport } from 'vue'
   import axios from 'axios'
   import GalaxyModal from '@/components/GalaxyModal.vue'
 
@@ -203,6 +369,8 @@ interface Server {
   owner_type: 'admin' | 'reseller'
   reseller_id?: number | null
   plan_id?: number
+  plan_name?: string
+  password?: string
   created_at?: string | Date
   updated_at?: string | Date
 }
@@ -233,6 +401,12 @@ const modal = ref({
   showCancel: false
 })
 const serverToDelete = ref<Server | null>(null)
+
+// Modal de detalhes
+const detailsModal = ref({
+  isOpen: false
+})
+const selectedServer = ref<Server | null>(null)
 
 const getStatusBadgeClass = (isSuspended: boolean) => {
   return isSuspended
@@ -424,6 +598,53 @@ const handleModalConfirm = () => {
   closeConfirmModal()
 }
 
+const getHotelUrl = (url: string): string => {
+  if (!url) return '#'
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url
+  }
+  return `https://${url}`
+}
+
+const formatDate = (date: string | Date | undefined): string => {
+  if (!date) return 'N/A'
+  const d = new Date(date)
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+const showServerDetails = async (server: Server) => {
+  // Buscar detalhes completos do servidor (incluindo senha)
+  try {
+    const response = await axios.get(`/admin/servers/${server.id}`)
+    if (response.data.success) {
+      selectedServer.value = {
+        ...response.data.data,
+        plan: response.data.data.plan || server.plan
+      }
+      detailsModal.value.isOpen = true
+    } else {
+      // Se não conseguir buscar detalhes, usar os dados já disponíveis
+      selectedServer.value = server
+      detailsModal.value.isOpen = true
+    }
+  } catch (error) {
+    // Se houver erro, usar os dados já disponíveis
+    selectedServer.value = server
+    detailsModal.value.isOpen = true
+  }
+}
+
+const closeDetailsModal = () => {
+  detailsModal.value.isOpen = false
+  selectedServer.value = null
+}
+
 const loadServers = async () => {
   try {
     const params = new URLSearchParams({
@@ -451,6 +672,7 @@ const loadServers = async () => {
         owner_type: server.owner_type || (server.reseller_id ? 'reseller' : 'admin'),
         reseller_id: server.reseller_id || null,
         plan_id: server.plan_id,
+        plan: server.plan || null,
         created_at: server.created_at,
         updated_at: server.updated_at
       }))
@@ -838,5 +1060,477 @@ onMounted(() => {
 .action-content {
   border-top: 1px solid rgba(168, 85, 247, 0.2);
   padding-top: 20px;
+}
+
+.hotel-link {
+  color: #a855f7;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hotel-link:hover {
+  color: #c084fc;
+  text-decoration: underline;
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-info:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+}
+
+.btn-info:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Modal de Detalhes */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.details-modal-container {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+}
+
+.details-modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.details-modal-body {
+  max-height: calc(90vh - 200px);
+  overflow-y: auto;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-label i {
+  font-size: 14px;
+  color: #a855f7;
+}
+
+.detail-value {
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.detail-link {
+  color: #a855f7;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.detail-link:hover {
+  color: #c084fc;
+  text-decoration: underline;
+}
+
+.password-display {
+  font-family: 'Courier New', monospace;
+  background: rgba(20, 20, 40, 0.8);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  display: inline-block;
+}
+
+.text-muted {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ml-1 {
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+.close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: rgba(20, 20, 40, 0.5);
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pagination-info {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-pagination {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: white;
+  padding: 8px 12px;
+  min-width: 36px;
+}
+
+.btn-pagination:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.3);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.btn-pagination:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pagination-page {
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.pagination-select {
+  background: rgba(20, 20, 40, 0.8);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pagination-select:focus {
+  outline: none;
+  border-color: rgba(168, 85, 247, 0.6);
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1024px) {
+  .filters-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .pagination-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .pagination-controls {
+    justify-content: center;
+  }
+}
+
+/* Action Cards */
+.action-card {
+  background: rgba(30, 27, 75, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 32px;
+  transition: all 0.3s ease;
+}
+
+.action-card:hover {
+  border-color: rgba(168, 85, 247, 0.5);
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-title {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin: 0;
+}
+
+.action-content {
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  padding-top: 20px;
+}
+
+.hotel-link {
+  color: #a855f7;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hotel-link:hover {
+  color: #c084fc;
+  text-decoration: underline;
+}
+
+.btn-info {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-info:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+}
+
+.btn-info:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Modal de Detalhes */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+}
+
+.details-modal-container {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+}
+
+.details-modal-card {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.details-modal-body {
+  max-height: calc(90vh - 200px);
+  overflow-y: auto;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-label i {
+  font-size: 14px;
+  color: #a855f7;
+}
+
+.detail-value {
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.detail-link {
+  color: #a855f7;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.detail-link:hover {
+  color: #c084fc;
+  text-decoration: underline;
+}
+
+.password-display {
+  font-family: 'Courier New', monospace;
+  background: rgba(20, 20, 40, 0.8);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  display: inline-block;
+}
+
+.text-muted {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ml-1 {
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
