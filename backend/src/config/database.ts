@@ -102,6 +102,14 @@ class Database {
   }
 
   /**
+   * Converte undefined para null nos parâmetros (MySQL não aceita undefined)
+   */
+  private sanitizeParams(params?: any[]): any[] {
+    if (!params) return [];
+    return params.map(param => param === undefined ? null : param);
+  }
+
+  /**
    * Query no banco do painel - sempre usa o pool do painel
    * Thread-safe: cada conexão do pool mantém seu próprio contexto
    */
@@ -112,7 +120,8 @@ class Database {
     try {
       connection = await pool.getConnection();
       // Não precisa de USE - o pool já está conectado ao banco do painel
-      const [rows] = await connection.execute(sql, params);
+      const sanitizedParams = this.sanitizeParams(params);
+      const [rows] = await connection.execute(sql, sanitizedParams);
       return rows;
     } catch (error) {
       console.error('Panel database query error:', error);
@@ -136,7 +145,8 @@ class Database {
       connection = await pool.getConnection();
       // Usa o banco especificado - cada conexão tem seu próprio contexto
       await connection.query(`USE \`${database}\``);
-      const [rows] = await connection.execute(sql, params);
+      const sanitizedParams = this.sanitizeParams(params);
+      const [rows] = await connection.execute(sql, sanitizedParams);
       return rows;
     } catch (error) {
       console.error(`Hotel database query error (${database}):`, error);
@@ -156,6 +166,29 @@ class Database {
       return this.queryPanel(sql, params);
     }
     return this.queryHotel(database, sql, params);
+  }
+
+  /**
+   * Remove um banco de dados do hotel (DROP DATABASE)
+   * Não pode ser executado dentro de um banco específico
+   */
+  public async dropHotelDatabase(databaseName: string): Promise<void> {
+    const pool = this.getHotelPool();
+    let connection: mysql.PoolConnection | null = null;
+
+    try {
+      connection = await pool.getConnection();
+      // DROP DATABASE não pode usar parâmetros, precisa escapar manualmente
+      const escapedName = databaseName.replace(/`/g, '``');
+      await connection.query(`DROP DATABASE IF EXISTS \`${escapedName}\``);
+    } catch (error) {
+      console.error(`Error dropping hotel database (${databaseName}):`, error);
+      throw error;
+    } finally {
+      if (connection) {
+        connection.release();
+      }
+    }
   }
 
   /**

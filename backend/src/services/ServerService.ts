@@ -705,6 +705,10 @@ export class ServerService {
       ]) as any
 
       const serverId = result.insertId
+      if (!serverId || typeof serverId !== 'number' || serverId <= 0) {
+        await transaction.rollback()
+        throw new Error('Falha ao obter ID do servidor criado')
+      }
       Logger.info(`✅ Servidor inserido no banco (ID: ${serverId})`)
 
       // Commit da transação ANTES de operações que usam conexões diferentes
@@ -787,7 +791,23 @@ export class ServerService {
 
             // Remover servidor do banco usando pool do painel
             await this.db.queryPanel('DELETE FROM servers WHERE id = ?', [existingServer.id])
-            Logger.info(`✅ Servidor removido do banco`)
+            Logger.info(`✅ Servidor removido do banco do painel`)
+
+            // Tentar remover banco de dados do hotel se existir
+            const dbName = `${data.username}_h`
+            try {
+              await this.db.dropHotelDatabase(dbName)
+              Logger.info(`✅ Banco de dados do hotel removido: ${dbName}`)
+            } catch (dbDropError: any) {
+              // Se o banco não existe ou já foi removido, não é erro crítico
+              if (!dbDropError.message?.includes("doesn't exist") &&
+                  !dbDropError.message?.includes("não existe") &&
+                  !dbDropError.message?.includes("Unknown database")) {
+                Logger.warn(`⚠️ Erro ao remover banco de dados do hotel: ${dbDropError.message}`)
+              } else {
+                Logger.info(`ℹ️ Banco de dados do hotel não existe ou já foi removido: ${dbName}`)
+              }
+            }
           }
         }
       } catch (dbError) {
@@ -1176,6 +1196,12 @@ export class ServerService {
    */
   async installCMS(serverId: number, cmsId: number): Promise<void> {
     try {
+      if (!serverId || typeof serverId !== 'number') {
+        throw new Error('ID do servidor inválido')
+      }
+      if (!cmsId || typeof cmsId !== 'number') {
+        throw new Error('ID do CMS inválido')
+      }
       const server = await this.findById(serverId)
       const cmsData = await this.cms.findById(cmsId)
 
