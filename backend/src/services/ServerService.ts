@@ -690,7 +690,23 @@ export class ServerService {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), FALSE, ?, ?)
       `
 
-      const result = await transaction.execute(serverSql, [
+      Logger.info(`📝 Inserindo servidor no banco: ${data.username}`)
+      Logger.debug(`📝 SQL: ${serverSql}`)
+      Logger.debug(`📝 Parâmetros:`, [
+        data.client_email,
+        data.username,
+        '***', // password
+        data.plan_id,
+        cleanDomain,
+        data.hotel_name,
+        tcpPort,
+        musPort,
+        nitroPort,
+        finalCmsId || null,
+        data.reseller_id && data.reseller_id > 0 ? data.reseller_id : null
+      ])
+
+      const [result] = await transaction.execute(serverSql, [
         data.client_email,
         data.username,
         data.password,
@@ -704,10 +720,23 @@ export class ServerService {
         data.reseller_id && data.reseller_id > 0 ? data.reseller_id : null // NULL para admin, ID para revendedor
       ]) as any
 
-      const serverId = result.insertId
+      Logger.debug(`📝 Resultado do INSERT:`, JSON.stringify(result, null, 2))
+      Logger.debug(`📝 Tipo do resultado:`, typeof result)
+      Logger.debug(`📝 result.insertId:`, result?.insertId)
+      Logger.debug(`📝 result.affectedRows:`, result?.affectedRows)
+
+      // Verificar se result é um ResultSetHeader ou se insertId está em outro lugar
+      const serverId = result?.insertId
       if (!serverId || typeof serverId !== 'number' || serverId <= 0) {
+        Logger.error(`❌ Falha ao obter insertId. Result completo:`, JSON.stringify(result, null, 2))
+        Logger.error(`❌ Tipo do result:`, typeof result)
+        Logger.error(`❌ result é array?`, Array.isArray(result))
+        if (Array.isArray(result)) {
+          Logger.error(`❌ result[0]:`, result[0])
+          Logger.error(`❌ result[1]:`, result[1])
+        }
         await transaction.rollback()
-        throw new Error('Falha ao obter ID do servidor criado')
+        throw new Error(`Falha ao obter ID do servidor criado. insertId: ${serverId}, affectedRows: ${result?.affectedRows}`)
       }
       Logger.info(`✅ Servidor inserido no banco (ID: ${serverId})`)
 
