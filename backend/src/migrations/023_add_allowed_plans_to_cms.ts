@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('🔄 Adicionando coluna allowed_plans à tabela cms...')
 
     // Verificar se a coluna já existe
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_NAME = 'cms'
@@ -18,7 +18,7 @@ export async function up(): Promise<void> {
 
     if (!columns || columns.length === 0) {
       // Adicionar coluna allowed_plans como JSON
-      await db.query(`
+      await db.queryPanel(`
         ALTER TABLE cms
         ADD COLUMN allowed_plans JSON NULL DEFAULT NULL
         COMMENT 'IDs dos planos que podem usar esta CMS'
@@ -42,7 +42,7 @@ export async function down(): Promise<void> {
     Logger.info('🔄 Removendo coluna allowed_plans da tabela cms...')
 
     // Verificar se a coluna existe antes de tentar remover
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_NAME = 'cms'
@@ -51,7 +51,7 @@ export async function down(): Promise<void> {
     `) as any[]
 
     if (columns && columns.length > 0) {
-      await db.query('ALTER TABLE cms DROP COLUMN allowed_plans')
+      await db.queryPanel('ALTER TABLE cms DROP COLUMN allowed_plans')
       Logger.info('✅ Coluna allowed_plans removida da tabela cms')
     } else {
       Logger.info('ℹ️ Coluna allowed_plans não existe na tabela cms')

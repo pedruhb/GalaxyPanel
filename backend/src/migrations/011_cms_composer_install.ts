@@ -5,7 +5,7 @@ export const up = async (db: any): Promise<void> => {
   try {
     Logger.info('Adicionando campo run_composer_install à tabela cms...')
 
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE cms
       ADD COLUMN run_composer_install BOOLEAN DEFAULT FALSE AFTER config_content
     `)
@@ -21,7 +21,7 @@ export const down = async (db: any): Promise<void> => {
   try {
     Logger.info('Removendo campo run_composer_install da tabela cms...')
 
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE cms
       DROP COLUMN run_composer_install
     `)

@@ -48,7 +48,7 @@ export class ResellerService {
 
       sql += ' ORDER BY name ASC'
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -89,7 +89,7 @@ export class ResellerService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -137,7 +137,7 @@ export class ResellerService {
 
       console.log('🔧 CREATE PLAN SERVICE - SQL Values:', values)
 
-      const result = await this.db.query(sql, values) as any
+      const result = await this.db.queryPanel(sql, values) as any
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -163,7 +163,7 @@ export class ResellerService {
       console.log('🔧 UPDATE PLAN SERVICE - ID:', id, 'Updates:', updates)
 
       // Verificar se o plano existe
-      const existingPlan = await this.db.query('SELECT * FROM reseller_plans WHERE id = ?', [id])
+      const existingPlan = await this.db.queryPanel('SELECT * FROM reseller_plans WHERE id = ?', [id])
       if (existingPlan.length === 0) {
         return null
       }
@@ -209,7 +209,7 @@ export class ResellerService {
       updateValues.push(id)
 
       const sql = `UPDATE reseller_plans SET ${updateFields.join(', ')} WHERE id = ?`
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -232,12 +232,12 @@ export class ResellerService {
   async deletePlanAdmin(id: number): Promise<boolean> {
     try {
       // Verificar se há contas usando este plano
-      const accounts = await this.db.query('SELECT COUNT(*) as count FROM reseller_accounts WHERE plan_id = ?', [id])
+      const accounts = await this.db.queryPanel('SELECT COUNT(*) as count FROM reseller_accounts WHERE plan_id = ?', [id])
       if (accounts[0].count > 0) {
         throw new Error('Não é possível deletar plano que possui contas ativas')
       }
 
-      await this.db.query('DELETE FROM reseller_plans WHERE id = ?', [id])
+      await this.db.queryPanel('DELETE FROM reseller_plans WHERE id = ?', [id])
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -294,7 +294,7 @@ export class ResellerService {
       const offset = (page - 1) * limit
 
       // Buscar total de registros
-      const totalResult = await this.db.query('SELECT COUNT(*) as total FROM reseller_accounts')
+      const totalResult = await this.db.queryPanel('SELECT COUNT(*) as total FROM reseller_accounts')
       const total = totalResult[0].total
 
       // Calcular número total de páginas
@@ -326,7 +326,7 @@ export class ResellerService {
         LIMIT ? OFFSET ?
       `
 
-      const rows = await this.db.query(sql, [limit, offset])
+      const rows = await this.db.queryPanel(sql, [limit, offset])
 
       const accounts: ResellerAccount[] = rows.map(row => ({
         id: row.id,
@@ -388,7 +388,7 @@ export class ResellerService {
         WHERE ra.id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -453,7 +453,7 @@ export class ResellerService {
         WHERE ra.username = ?
       `
 
-      const rows = await this.db.query(sql, [username])
+      const rows = await this.db.queryPanel(sql, [username])
 
       if (rows.length === 0) {
         return null
@@ -495,13 +495,13 @@ export class ResellerService {
   async createAccount(accountData: CreateResellerAccountRequest): Promise<ResellerAccount> {
     try {
       // Verificar se username já existe
-      const existingUsername = await this.db.query('SELECT id FROM reseller_accounts WHERE username = ?', [accountData.username])
+      const existingUsername = await this.db.queryPanel('SELECT id FROM reseller_accounts WHERE username = ?', [accountData.username])
       if (existingUsername.length > 0) {
         throw new Error('Nome de usuário já existe')
       }
 
       // Verificar se email já existe
-      const existingEmail = await this.db.query('SELECT id FROM reseller_accounts WHERE email = ?', [accountData.email])
+      const existingEmail = await this.db.queryPanel('SELECT id FROM reseller_accounts WHERE email = ?', [accountData.email])
       if (existingEmail.length > 0) {
         throw new Error('E-mail já está em uso')
       }
@@ -520,7 +520,7 @@ export class ResellerService {
         VALUES (?, ?, ?, ?, 0, 0, 0, TRUE, ?)
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         accountData.username,
         accountData.email,
         hashedPassword,
@@ -566,7 +566,7 @@ export class ResellerService {
 
       if (updates.username !== undefined) {
         // Verificar se username já está em uso por outra conta
-        const usernameCheck = await this.db.query('SELECT id FROM reseller_accounts WHERE username = ? AND id != ?', [updates.username, id])
+        const usernameCheck = await this.db.queryPanel('SELECT id FROM reseller_accounts WHERE username = ? AND id != ?', [updates.username, id])
         if (usernameCheck.length > 0) {
           throw new Error('Nome de usuário já está em uso')
         }
@@ -576,7 +576,7 @@ export class ResellerService {
 
       if (updates.email !== undefined) {
         // Verificar se email já está em uso por outra conta
-        const emailCheck = await this.db.query('SELECT id FROM reseller_accounts WHERE email = ? AND id != ?', [updates.email, id])
+        const emailCheck = await this.db.queryPanel('SELECT id FROM reseller_accounts WHERE email = ? AND id != ?', [updates.email, id])
         if (emailCheck.length > 0) {
           throw new Error('E-mail já está em uso')
         }
@@ -613,7 +613,7 @@ export class ResellerService {
       updateValues.push(id)
 
       const sql = `UPDATE reseller_accounts SET ${updateFields.join(', ')} WHERE id = ?`
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       // Se o status foi alterado, atualizar também os hotéis associados
       if (updates.is_active !== undefined) {
@@ -622,7 +622,7 @@ export class ResellerService {
           Logger.info(`Atualizando status dos hotéis do revendedor ${account.username}: ${updates.is_active ? 'ativando' : 'desativando'}`)
 
           // Buscar todos os hotéis associados ao revendedor
-          const servers = await this.db.query(
+          const servers = await this.db.queryPanel(
             'SELECT id, hotel_url, hotel_name FROM servers WHERE client_email = ?',
             [account.email]
           ) as any[]
@@ -685,7 +685,7 @@ export class ResellerService {
           }
 
           // Atualizar status dos hotéis no banco de dados
-          await this.db.query(
+          await this.db.queryPanel(
             'UPDATE servers SET is_suspended = ? WHERE client_email = ?',
             [!updates.is_active, account.email] // is_suspended = true quando is_active = false
           )
@@ -727,12 +727,12 @@ export class ResellerService {
       }
 
       // Verificar se há servidores associados
-      const servers = await this.db.query('SELECT COUNT(*) as count FROM servers WHERE client_email = (SELECT email FROM reseller_accounts WHERE id = ?)', [id])
+      const servers = await this.db.queryPanel('SELECT COUNT(*) as count FROM servers WHERE client_email = (SELECT email FROM reseller_accounts WHERE id = ?)', [id])
       if (servers[0].count > 0) {
         throw new Error('Não é possível deletar conta que possui servidores ativos')
       }
 
-      await this.db.query('DELETE FROM reseller_accounts WHERE id = ?', [id])
+      await this.db.queryPanel('DELETE FROM reseller_accounts WHERE id = ?', [id])
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -832,7 +832,7 @@ export class ResellerService {
           throw new Error('Recurso inválido')
       }
 
-      await this.db.query(sql, [updateValue, accountId])
+      await this.db.queryPanel(sql, [updateValue, accountId])
     } catch (error) {
       Logger.error('Erro ao atualizar uso de recursos:', error)
       throw error
@@ -852,8 +852,8 @@ export class ResellerService {
 
       // Contar servidores ativos e suspensos
       const [activeResult, suspendedResult] = await Promise.all([
-        this.db.query('SELECT COUNT(*) as count FROM servers WHERE client_email = ? AND is_suspended = FALSE', [account.email]),
-        this.db.query('SELECT COUNT(*) as count FROM servers WHERE client_email = ? AND is_suspended = TRUE', [account.email])
+        this.db.queryPanel('SELECT COUNT(*) as count FROM servers WHERE client_email = ? AND is_suspended = FALSE', [account.email]),
+        this.db.queryPanel('SELECT COUNT(*) as count FROM servers WHERE client_email = ? AND is_suspended = TRUE', [account.email])
       ])
 
       // Calcular uso percentual
@@ -913,7 +913,7 @@ export class ResellerService {
   async authenticateReseller(username: string, password: string): Promise<ResellerAccount | null> {
     try {
       const sql = 'SELECT id, password FROM reseller_accounts WHERE username = ? AND is_active = TRUE'
-      const rows = await this.db.query(sql, [username])
+      const rows = await this.db.queryPanel(sql, [username])
 
       if (rows.length === 0) {
         return null
@@ -928,7 +928,7 @@ export class ResellerService {
       }
 
       // Atualizar último login
-      await this.db.query('UPDATE reseller_accounts SET last_login = NOW() WHERE id = ?', [account.id])
+      await this.db.queryPanel('UPDATE reseller_accounts SET last_login = NOW() WHERE id = ?', [account.id])
 
       // Retornar conta completa
       return await this.getAccountById(account.id)
@@ -957,7 +957,7 @@ export class ResellerService {
   async suspendAccount(accountId: number): Promise<boolean> {
     try {
       const sql = 'UPDATE reseller_accounts SET is_active = FALSE, updated_at = NOW() WHERE id = ?'
-      await this.db.query(sql, [accountId])
+      await this.db.queryPanel(sql, [accountId])
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -980,7 +980,7 @@ export class ResellerService {
   async unsuspendAccount(accountId: number): Promise<boolean> {
     try {
       const sql = 'UPDATE reseller_accounts SET is_active = TRUE, updated_at = NOW() WHERE id = ?'
-      await this.db.query(sql, [accountId])
+      await this.db.queryPanel(sql, [accountId])
 
       // Registrar log
       await this.logService.logAdminAction(
@@ -1016,7 +1016,7 @@ export class ResellerService {
       }
 
       const sql = 'UPDATE reseller_accounts SET plan_id = ?, updated_at = NOW() WHERE id = ?'
-      await this.db.query(sql, [planId, accountId])
+      await this.db.queryPanel(sql, [planId, accountId])
 
       // Registrar log
       await this.logService.logAdminAction(

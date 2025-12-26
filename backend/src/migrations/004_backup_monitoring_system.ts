@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('Executando migration: Sistema de Backup e Monitoramento')
 
     // Tabela para histórico de backups
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS backup_history (
         id INT PRIMARY KEY AUTO_INCREMENT,
         backup_id VARCHAR(100) NOT NULL UNIQUE,
@@ -32,7 +32,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela para métricas do sistema
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS system_metrics (
         id INT PRIMARY KEY AUTO_INCREMENT,
         timestamp TIMESTAMP NOT NULL,
@@ -54,7 +54,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela para métricas da aplicação
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS application_metrics (
         id INT PRIMARY KEY AUTO_INCREMENT,
         timestamp TIMESTAMP NOT NULL,
@@ -78,7 +78,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela para sessões ativas de usuário (para métricas)
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS user_sessions (
         id INT PRIMARY KEY AUTO_INCREMENT,
         user_id INT NOT NULL,
@@ -96,7 +96,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela para logs de auditoria detalhados
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS audit_logs (
         id INT PRIMARY KEY AUTO_INCREMENT,
         user_id INT NULL,
@@ -119,7 +119,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela para configurações do sistema
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS system_config (
         id INT PRIMARY KEY AUTO_INCREMENT,
         config_key VARCHAR(100) NOT NULL UNIQUE,
@@ -135,7 +135,7 @@ export async function up(): Promise<void> {
     `)
 
     // Inserir configurações padrão
-    await db.query(`
+    await db.queryPanel(`
       INSERT IGNORE INTO system_config (config_key, config_value, description, is_system) VALUES
       ('backup.enabled', 'true', 'Habilitar sistema de backup automático', true),
       ('backup.schedule.daily', 'true', 'Executar backup diário', true),
@@ -167,12 +167,12 @@ export async function down(): Promise<void> {
     Logger.info('Revertendo migration: Sistema de Backup e Monitoramento')
 
     // Remover tabelas (ordem importa por causa das foreign keys)
-    await db.query('DROP TABLE IF EXISTS audit_logs')
-    await db.query('DROP TABLE IF EXISTS user_sessions')
-    await db.query('DROP TABLE IF EXISTS application_metrics')
-    await db.query('DROP TABLE IF EXISTS system_metrics')
-    await db.query('DROP TABLE IF EXISTS backup_history')
-    await db.query('DROP TABLE IF EXISTS system_config')
+    await db.queryPanel('DROP TABLE IF EXISTS audit_logs')
+    await db.queryPanel('DROP TABLE IF EXISTS user_sessions')
+    await db.queryPanel('DROP TABLE IF EXISTS application_metrics')
+    await db.queryPanel('DROP TABLE IF EXISTS system_metrics')
+    await db.queryPanel('DROP TABLE IF EXISTS backup_history')
+    await db.queryPanel('DROP TABLE IF EXISTS system_config')
 
     Logger.info('Migration revertida: Sistema de Backup e Monitoramento')
   } catch (error) {

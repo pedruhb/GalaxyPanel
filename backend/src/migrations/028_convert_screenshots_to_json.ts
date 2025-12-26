@@ -6,7 +6,7 @@ export async function up(db: any): Promise<void> {
 
   try {
     // Verificar se a coluna screenshots já existe
-    const existingColumn = await db.query(`
+    const existingColumn = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -16,7 +16,7 @@ export async function up(db: any): Promise<void> {
 
     if (!existingColumn || existingColumn.length === 0) {
       // Adicionar nova coluna screenshots como TEXT (mais compatível)
-      await db.query(`
+      await db.queryPanel(`
         ALTER TABLE cms
         ADD COLUMN screenshots TEXT DEFAULT ('[]') AFTER size
       `)
@@ -26,7 +26,7 @@ export async function up(db: any): Promise<void> {
     }
 
     // Verificar se as colunas screenshot1-10 ainda existem
-    const oldColumns = await db.query(`
+    const oldColumns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -44,7 +44,7 @@ export async function up(db: any): Promise<void> {
       const selectColumns = ['id', ...existingOldColumns].join(', ')
 
       // Migrar dados linha por linha para garantir segurança
-      const cmsRows = await db.query(`
+      const cmsRows = await db.queryPanel(`
         SELECT ${selectColumns}
         FROM cms
       `)
@@ -82,7 +82,7 @@ export async function up(db: any): Promise<void> {
         }
 
         // Atualizar a linha com o JSON array
-        await db.query(
+        await db.queryPanel(
           'UPDATE cms SET screenshots = ? WHERE id = ?',
           [JSON.stringify(finalScreenshots), row.id]
         )
@@ -93,7 +93,7 @@ export async function up(db: any): Promise<void> {
       // Remover colunas antigas uma por uma
       for (const column of existingOldColumns) {
         try {
-          await db.query(`ALTER TABLE cms DROP COLUMN ${column}`)
+          await db.queryPanel(`ALTER TABLE cms DROP COLUMN ${column}`)
           console.log(`✅ Coluna ${column} removida`)
         } catch (error: any) {
           console.log(`⚠️ Não foi possível remover coluna ${column}:`, error.message)
@@ -103,11 +103,11 @@ export async function up(db: any): Promise<void> {
       console.log('✅ Colunas screenshot1-10 já foram removidas, migração já estava completa')
 
       // Garantir que todos os registros têm screenshots válidos
-      const cmsRows = await db.query(`SELECT id, screenshots FROM cms`)
+      const cmsRows = await db.queryPanel(`SELECT id, screenshots FROM cms`)
 
       for (const row of cmsRows) {
         if (!row.screenshots || row.screenshots.trim() === '' || row.screenshots === '[]') {
-          await db.query(
+          await db.queryPanel(
             'UPDATE cms SET screenshots = ? WHERE id = ?',
             [JSON.stringify([]), row.id]
           )
@@ -117,7 +117,7 @@ export async function up(db: any): Promise<void> {
             JSON.parse(row.screenshots)
           } catch (e) {
             console.log(`⚠️ Corrigindo JSON inválido para CMS ${row.id}`)
-            await db.query(
+            await db.queryPanel(
               'UPDATE cms SET screenshots = ? WHERE id = ?',
               [JSON.stringify([]), row.id]
             )
@@ -140,7 +140,7 @@ export async function down(db: any): Promise<void> {
 
   try {
     // Verificar se as colunas antigas existem
-    const existingColumns = await db.query(`
+    const existingColumns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -157,7 +157,7 @@ export async function down(db: any): Promise<void> {
 
       for (const column of columnsToAdd) {
         try {
-          await db.query(`ALTER TABLE cms ADD COLUMN ${column} VARCHAR(500) DEFAULT NULL`)
+          await db.queryPanel(`ALTER TABLE cms ADD COLUMN ${column} VARCHAR(500) DEFAULT NULL`)
           console.log(`✅ Coluna ${column} recriada`)
         } catch (error) {
           console.log(`⚠️ Coluna ${column} já existe ou erro ao criar:`, error.message)
@@ -173,7 +173,7 @@ export async function down(db: any): Promise<void> {
     const columnNames = positions.map(i => `screenshot${i}`)
 
     // Usar uma abordagem mais simples: atualizar cada linha individualmente
-    const cmsRows = await db.query(`SELECT id, screenshots FROM cms`)
+      const cmsRows = await db.queryPanel(`SELECT id, screenshots FROM cms`)
 
     if (!cmsRows || cmsRows.length === 0) {
       console.log('⚠️ Nenhum registro CMS encontrado para reverter')
@@ -190,7 +190,7 @@ export async function down(db: any): Promise<void> {
         // Preparar valores para UPDATE
         const values = positions.map(i => screenshots[i - 1] || null)
 
-        await db.query(`
+        await db.queryPanel(`
           UPDATE cms SET
             screenshot1 = ?, screenshot2 = ?, screenshot3 = ?, screenshot4 = ?,
             screenshot5 = ?, screenshot6 = ?, screenshot7 = ?, screenshot8 = ?,
@@ -203,7 +203,7 @@ export async function down(db: any): Promise<void> {
     console.log('✅ Dados revertidos para colunas separadas')
 
     // Remover coluna screenshots
-    await db.query(`ALTER TABLE cms DROP COLUMN screenshots`)
+    await db.queryPanel(`ALTER TABLE cms DROP COLUMN screenshots`)
     console.log('✅ Coluna screenshots removida')
 
     console.log('🎉 Revert migration 028 concluída com sucesso!')

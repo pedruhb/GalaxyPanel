@@ -57,7 +57,7 @@ export class FileManagerService {
   async getServerInfo(serverId: number): Promise<any> {
     try {
       const sql = 'SELECT * FROM servers WHERE id = ?'
-      const rows = await this.db.query(sql, [serverId])
+      const rows = await this.db.queryPanel(sql, [serverId])
       return rows[0] || null
     } catch (error) {
       Logger.error('Erro ao obter informações do servidor:', error)
@@ -468,7 +468,7 @@ export class FileManagerService {
       expiresAt.setHours(expiresAt.getHours() + 2) // Sessão válida por 2 horas
 
       // Inserir sessão no banco
-      await this.db.query(
+      await this.db.queryPanel(
         'INSERT INTO file_manager_sessions (session_id, server_id, user_id, expires_at) VALUES (?, ?, ?, ?)',
         [sessionId, serverId, userId, expiresAt]
       )
@@ -501,7 +501,7 @@ export class FileManagerService {
    */
   async validateSession(sessionId: string): Promise<FileManagerSession | null> {
     try {
-      const rows = await this.db.query(
+      const rows = await this.db.queryPanel(
         'SELECT session_id, server_id, user_id, created_at, expires_at FROM file_manager_sessions WHERE session_id = ? AND expires_at > NOW()',
         [sessionId]
       ) as any[]
@@ -831,7 +831,7 @@ echo "Hello World!";
    */
   async cleanExpiredSessions(): Promise<number> {
     try {
-      const result = await this.db.query('DELETE FROM file_manager_sessions WHERE expires_at < NOW()') as any
+      const result = await this.db.queryPanel('DELETE FROM file_manager_sessions WHERE expires_at < NOW()') as any
       const deletedCount = result.affectedRows || 0
 
       if (deletedCount > 0) {
@@ -862,12 +862,12 @@ echo "Hello World!";
   }> {
     try {
       // Sessões ativas
-      const [activeResult] = await this.db.query('SELECT COUNT(*) as count FROM file_manager_sessions WHERE expires_at > NOW()') as any[]
+      const [activeResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM file_manager_sessions WHERE expires_at > NOW()') as any[]
 
       // Sessões criadas hoje
       const today = new Date()
       today.setHours(0, 0, 0, 0)
-      const [todayResult] = await this.db.query('SELECT COUNT(*) as count FROM file_manager_sessions WHERE created_at >= ?', [today]) as any[]
+      const [todayResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM file_manager_sessions WHERE created_at >= ?', [today]) as any[]
 
       // Atividade recente (simulada)
       const recentActivity = [

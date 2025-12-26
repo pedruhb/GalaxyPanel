@@ -2,7 +2,7 @@ import Database from '@/config/database'
 
 export async function up(db: Database): Promise<void> {
   // Create administrators table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE administrators (
       id INT AUTO_INCREMENT PRIMARY KEY,
       username VARCHAR(255) NOT NULL UNIQUE,
@@ -19,7 +19,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create plans table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE plans (
       id INT AUTO_INCREMENT PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
@@ -38,7 +38,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create servers table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE servers (
       id INT AUTO_INCREMENT PRIMARY KEY,
       client_email VARCHAR(255) NOT NULL,
@@ -63,7 +63,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create cms table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE cms (
       id INT AUTO_INCREMENT PRIMARY KEY,
       type ENUM('cosmic', 'brain') NOT NULL,
@@ -86,7 +86,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create emulator_instances table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE emulator_instances (
       id INT AUTO_INCREMENT PRIMARY KEY,
       server_id INT NOT NULL,
@@ -109,7 +109,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create plan_permissions table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE plan_permissions (
       id INT,
       login BOOLEAN DEFAULT 1,
@@ -209,7 +209,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create logs table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE logs (
       id INT AUTO_INCREMENT PRIMARY KEY,
       server_id INT,
@@ -229,7 +229,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create admin_logs table (separate for admin actions)
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE admin_logs (
       id INT AUTO_INCREMENT PRIMARY KEY,
       admin_id INT,
@@ -247,7 +247,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create badges table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE badges (
       id INT AUTO_INCREMENT PRIMARY KEY,
       user_id INT,
@@ -262,7 +262,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create database_releases table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE database_releases (
       id INT AUTO_INCREMENT PRIMARY KEY,
       nome VARCHAR(100) NOT NULL,
@@ -282,7 +282,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create rares table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE rares (
       id INT AUTO_INCREMENT PRIMARY KEY,
       item_id INT NOT NULL,
@@ -300,7 +300,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create vip_users table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE vip_users (
       id INT AUTO_INCREMENT PRIMARY KEY,
       server_id INT NOT NULL,
@@ -319,7 +319,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Create configurations table
-  await db.query(`
+  await db.queryPanel(`
     CREATE TABLE configurations (
       id INT AUTO_INCREMENT PRIMARY KEY,
       key_name VARCHAR(100) NOT NULL UNIQUE,
@@ -351,6 +351,6 @@ export async function down(db: Database): Promise<void> {
   ]
 
   for (const table of tables) {
-    await db.query(`DROP TABLE IF EXISTS ${table}`)
+    await db.queryPanel(`DROP TABLE IF EXISTS ${table}`)
   }
 }

@@ -64,7 +64,7 @@ export class ApiKeyService {
         VALUES (?, ?, ?, ?, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         userId,
         request.name,
         apiKey,
@@ -89,7 +89,7 @@ export class ApiKeyService {
   async findById(id: number): Promise<ApiKey | null> {
     try {
       const sql = 'SELECT * FROM user_api_keys WHERE id = ?'
-      const rows = await this.db.query(sql, [id]) as any[]
+      const rows = await this.db.queryPanel(sql, [id]) as any[]
 
       if (rows.length === 0) {
         return null
@@ -120,7 +120,7 @@ export class ApiKeyService {
   async findByKey(apiKey: string): Promise<ApiKey | null> {
     try {
       const sql = 'SELECT * FROM user_api_keys WHERE api_key = ? AND is_active = TRUE'
-      const rows = await this.db.query(sql, [apiKey]) as any[]
+      const rows = await this.db.queryPanel(sql, [apiKey]) as any[]
 
       if (rows.length === 0) {
         return null
@@ -157,7 +157,7 @@ export class ApiKeyService {
   async findByUserId(userId: number): Promise<ApiKey[]> {
     try {
       const sql = 'SELECT * FROM user_api_keys WHERE user_id = ? ORDER BY created_at DESC'
-      const rows = await this.db.query(sql, [userId]) as any[]
+      const rows = await this.db.queryPanel(sql, [userId]) as any[]
 
       return rows.map(row => ({
         id: row.id,
@@ -214,7 +214,7 @@ export class ApiKeyService {
 
       const sql = `UPDATE user_api_keys SET ${updateFields.join(', ')} WHERE id = ? AND user_id = ?`
 
-      await this.db.query(sql, [...updateValues.slice(0, -1), userId])
+      await this.db.queryPanel(sql, [...updateValues.slice(0, -1), userId])
 
       Logger.info(`API key atualizada: ${id}`)
 
@@ -231,7 +231,7 @@ export class ApiKeyService {
   async deleteApiKey(id: number, userId: number): Promise<boolean> {
     try {
       const sql = 'DELETE FROM user_api_keys WHERE id = ? AND user_id = ?'
-      const result = await this.db.query(sql, [id, userId]) as any
+      const result = await this.db.queryPanel(sql, [id, userId]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`API key deletada: ${id}`)
@@ -251,7 +251,7 @@ export class ApiKeyService {
   async updateLastUsed(apiKeyId: number): Promise<void> {
     try {
       const sql = 'UPDATE user_api_keys SET last_used_at = NOW() WHERE id = ?'
-      await this.db.query(sql, [apiKeyId])
+      await this.db.queryPanel(sql, [apiKeyId])
     } catch (error) {
       Logger.error('Erro ao atualizar último uso da API key:', error)
     }
@@ -276,7 +276,7 @@ export class ApiKeyService {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
       `
 
-      await this.db.query(sql, [
+      await this.db.queryPanel(sql, [
         logEntry.api_key_id || null,
         logEntry.user_id,
         logEntry.endpoint,
@@ -305,7 +305,7 @@ export class ApiKeyService {
   }> {
     try {
       // Estatísticas das keys
-      const [keyStats] = await this.db.query(`
+      const [keyStats] = await this.db.queryPanel(`
         SELECT
           COUNT(*) as total_keys,
           SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_keys
@@ -314,7 +314,7 @@ export class ApiKeyService {
       `, [userId]) as any[]
 
       // Estatísticas de uso
-      const [usageStats] = await this.db.query(`
+      const [usageStats] = await this.db.queryPanel(`
         SELECT
           COUNT(*) as total_requests,
           SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) as requests_today
@@ -323,7 +323,7 @@ export class ApiKeyService {
       `, [userId]) as any[]
 
       // Logs recentes
-      const recentLogs = await this.db.query(`
+      const recentLogs = await this.db.queryPanel(`
         SELECT endpoint, method, response_status, execution_time_ms, created_at
         FROM api_logs
         WHERE user_id = ?

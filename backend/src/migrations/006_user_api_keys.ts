@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('Executando migração: Sistema de API Keys para Usuários')
 
     // Tabela de API keys dos usuários
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS user_api_keys (
         id INT PRIMARY KEY AUTO_INCREMENT,
         user_id INT NOT NULL,
@@ -30,7 +30,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela de logs da API
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS api_logs (
         id INT PRIMARY KEY AUTO_INCREMENT,
         api_key_id INT,
@@ -69,8 +69,8 @@ export async function down(): Promise<void> {
     Logger.info('Revertendo migração: Sistema de API Keys para Usuários')
 
     // Remover tabelas
-    await db.query('DROP TABLE IF EXISTS api_logs')
-    await db.query('DROP TABLE IF EXISTS user_api_keys')
+    await db.queryPanel('DROP TABLE IF EXISTS api_logs')
+    await db.queryPanel('DROP TABLE IF EXISTS user_api_keys')
 
     Logger.info('Migração revertida: Sistema de API Keys para Usuários')
   } catch (error) {

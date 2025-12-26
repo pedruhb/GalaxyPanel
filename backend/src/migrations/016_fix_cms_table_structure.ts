@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('Executando migração 016: Verificando e corrigindo estrutura da tabela cms')
 
     // Verificar se a tabela cms existe
-    const tableCheck = await db.query(`
+    const tableCheck = await db.queryPanel(`
       SELECT TABLE_NAME
       FROM information_schema.TABLES
       WHERE TABLE_SCHEMA = DATABASE()
@@ -17,7 +17,7 @@ export async function up(): Promise<void> {
 
     if (tableCheck.length === 0) {
       Logger.info('Tabela cms não existe, criando...')
-      await db.query(`
+      await db.queryPanel(`
         CREATE TABLE cms (
           id INT AUTO_INCREMENT PRIMARY KEY,
           type ENUM('cosmic', 'brain') DEFAULT 'cosmic',
@@ -71,7 +71,7 @@ export async function up(): Promise<void> {
 
       for (const column of columnsToCheck) {
         try {
-          const columnCheck = await db.query(`
+          const columnCheck = await db.queryPanel(`
             SELECT COLUMN_NAME
             FROM information_schema.COLUMNS
             WHERE TABLE_SCHEMA = DATABASE()
@@ -128,7 +128,7 @@ export async function up(): Promise<void> {
             }
 
             if (columnDefinition) {
-              await db.query(`ALTER TABLE cms ${columnDefinition}`)
+              await db.queryPanel(`ALTER TABLE cms ${columnDefinition}`)
               Logger.info(`Coluna ${column} adicionada`)
             }
           }
@@ -139,17 +139,17 @@ export async function up(): Promise<void> {
 
       // Verificar se há índices necessários
       try {
-        await db.query('CREATE INDEX IF NOT EXISTS idx_is_active ON cms (is_active)')
-        await db.query('CREATE INDEX IF NOT EXISTS idx_is_default ON cms (is_default)')
-        await db.query('CREATE INDEX IF NOT EXISTS idx_type ON cms (type)')
-        await db.query('CREATE INDEX IF NOT EXISTS idx_min_plan ON cms (min_plan_id)')
+        await db.queryPanel('CREATE INDEX IF NOT EXISTS idx_is_active ON cms (is_active)')
+        await db.queryPanel('CREATE INDEX IF NOT EXISTS idx_is_default ON cms (is_default)')
+        await db.queryPanel('CREATE INDEX IF NOT EXISTS idx_type ON cms (type)')
+        await db.queryPanel('CREATE INDEX IF NOT EXISTS idx_min_plan ON cms (min_plan_id)')
       } catch (error) {
         Logger.warn('Erro ao criar índices:', error.message)
       }
     }
 
     // Verificar se há dados na tabela
-    const dataCheck = await db.query('SELECT COUNT(*) as total FROM cms')
+    const dataCheck = await db.queryPanel('SELECT COUNT(*) as total FROM cms')
     Logger.info(`Tabela cms contém ${dataCheck[0].total} registros`)
 
     // Se não há dados, inserir alguns dados de exemplo
@@ -157,7 +157,7 @@ export async function up(): Promise<void> {
       Logger.info('Inserindo dados de exemplo na tabela cms...')
 
       try {
-        await db.query(`
+        await db.queryPanel(`
           INSERT INTO cms (
             type, name, filename, version, size, is_default,
             run_composer_install, is_active, created_at, updated_at

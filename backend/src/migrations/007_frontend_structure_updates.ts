@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('Executando migration: Atualização da estrutura para compatibilidade com frontend')
 
     // Atualizar tabela plans para incluir campos do frontend
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE plans
       ADD COLUMN IF NOT EXISTS nome VARCHAR(255) DEFAULT NULL,
       ADD COLUMN IF NOT EXISTS codigo_hestiacp VARCHAR(255) DEFAULT NULL,
@@ -18,7 +18,7 @@ export async function up(): Promise<void> {
     `)
 
     // Migrar dados existentes para os novos campos
-    await db.query(`
+    await db.queryPanel(`
       UPDATE plans SET
         nome = name,
         codigo_hestiacp = hestia_name,
@@ -29,7 +29,7 @@ export async function up(): Promise<void> {
     `)
 
     // Atualizar tabela reseller_plans para incluir campos do frontend
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE reseller_plans
       ADD COLUMN IF NOT EXISTS nome VARCHAR(100) DEFAULT NULL,
       ADD COLUMN IF NOT EXISTS espaco INT DEFAULT 0,
@@ -39,7 +39,7 @@ export async function up(): Promise<void> {
     `)
 
     // Migrar dados existentes para os novos campos
-    await db.query(`
+    await db.queryPanel(`
       UPDATE reseller_plans SET
         nome = name,
         espaco = max_disk_space,
@@ -50,7 +50,7 @@ export async function up(): Promise<void> {
     `)
 
     // Atualizar tabela cms para incluir campos adicionais do frontend
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE cms
       ADD COLUMN IF NOT EXISTS versao VARCHAR(50) DEFAULT '1.0',
       ADD COLUMN IF NOT EXISTS tamanho VARCHAR(50) DEFAULT '0 MB',
@@ -60,7 +60,7 @@ export async function up(): Promise<void> {
     `)
 
     // Inserir dados de teste para plans se não existirem
-    await db.query(`
+    await db.queryPanel(`
       INSERT IGNORE INTO plans (nome, codigo_hestiacp, espaco, memoria_ram_emulador, status, description, price, is_active)
       VALUES
       ('Básico', 'basic_plan', 1024, 512, 'ativo', 'Plano básico para pequenos hotéis', 9.99, 1),
@@ -69,7 +69,7 @@ export async function up(): Promise<void> {
     `)
 
     // Inserir dados de teste para cms se não existirem
-    await db.query(`
+    await db.queryPanel(`
       INSERT IGNORE INTO cms (type, name, filename, versao, tamanho, status, file_path, config_path, config_content)
       VALUES
       ('cosmic', 'Cosmic CMS v2.0', 'cosmic.tar', '2.0', '15.2 MB', 'ativo', '/uploads/cms/cosmic.tar', '/config/cosmic.php', '<?php\n// Configuração Cosmic\n$config = [];'),
@@ -90,22 +90,22 @@ export async function down(): Promise<void> {
     Logger.info('Revertendo migration: Atualização da estrutura para compatibilidade com frontend')
 
     // Remover colunas adicionadas
-    await db.query('ALTER TABLE plans DROP COLUMN IF EXISTS nome')
-    await db.query('ALTER TABLE plans DROP COLUMN IF EXISTS codigo_hestiacp')
-    await db.query('ALTER TABLE plans DROP COLUMN IF EXISTS espaco')
-    await db.query('ALTER TABLE plans DROP COLUMN IF EXISTS memoria_ram_emulador')
-    await db.query('ALTER TABLE plans DROP COLUMN IF EXISTS status')
+    await db.queryPanel('ALTER TABLE plans DROP COLUMN IF EXISTS nome')
+    await db.queryPanel('ALTER TABLE plans DROP COLUMN IF EXISTS codigo_hestiacp')
+    await db.queryPanel('ALTER TABLE plans DROP COLUMN IF EXISTS espaco')
+    await db.queryPanel('ALTER TABLE plans DROP COLUMN IF EXISTS memoria_ram_emulador')
+    await db.queryPanel('ALTER TABLE plans DROP COLUMN IF EXISTS status')
 
-    await db.query('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS nome')
-    await db.query('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS espaco')
-    await db.query('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS memoria_ram')
-    await db.query('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS max_servidores')
-    await db.query('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS status')
+    await db.queryPanel('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS nome')
+    await db.queryPanel('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS espaco')
+    await db.queryPanel('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS memoria_ram')
+    await db.queryPanel('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS max_servidores')
+    await db.queryPanel('ALTER TABLE reseller_plans DROP COLUMN IF EXISTS status')
 
-    await db.query('ALTER TABLE cms DROP COLUMN IF EXISTS versao')
-    await db.query('ALTER TABLE cms DROP COLUMN IF EXISTS tamanho')
-    await db.query('ALTER TABLE cms DROP COLUMN IF EXISTS data_upload')
-    await db.query('ALTER TABLE cms DROP COLUMN IF EXISTS status')
+    await db.queryPanel('ALTER TABLE cms DROP COLUMN IF EXISTS versao')
+    await db.queryPanel('ALTER TABLE cms DROP COLUMN IF EXISTS tamanho')
+    await db.queryPanel('ALTER TABLE cms DROP COLUMN IF EXISTS data_upload')
+    await db.queryPanel('ALTER TABLE cms DROP COLUMN IF EXISTS status')
 
     Logger.info('Migration revertida: Atualização da estrutura para compatibilidade com frontend')
   } catch (error) {

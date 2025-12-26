@@ -8,10 +8,10 @@ export async function up(): Promise<void> {
     Logger.info('Executando migração: Sistema de Auditoria')
 
     // Dropar tabela existente para recriar com estrutura correta
-    await db.query('DROP TABLE IF EXISTS audit_logs')
+    await db.queryPanel('DROP TABLE IF EXISTS audit_logs')
 
     // Tabela principal de auditoria
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE audit_logs (
         id INT PRIMARY KEY AUTO_INCREMENT,
         user_id INT NULL,
@@ -52,7 +52,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela de sessões de personificação
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS impersonation_sessions (
         id INT PRIMARY KEY AUTO_INCREMENT,
         impersonator_id INT NOT NULL,
@@ -80,7 +80,7 @@ export async function up(): Promise<void> {
     `)
 
     // Tabela de configurações de auditoria
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS audit_settings (
         id INT PRIMARY KEY AUTO_INCREMENT,
         setting_key VARCHAR(100) NOT NULL UNIQUE,
@@ -94,7 +94,7 @@ export async function up(): Promise<void> {
     `)
 
     // Inserir configurações padrão
-    await db.query(`
+    await db.queryPanel(`
       INSERT IGNORE INTO audit_settings (setting_key, setting_value, description) VALUES
       ('retention_days', '90', 'Dias para manter logs de auditoria'),
       ('max_logs_per_page', '50', 'Máximo de logs por página'),
@@ -105,7 +105,7 @@ export async function up(): Promise<void> {
     `)
 
     // Criar trigger para limpeza automática (opcional)
-    await db.query(`
+    await db.queryPanel(`
       CREATE EVENT IF NOT EXISTS cleanup_audit_logs
       ON SCHEDULE EVERY 1 DAY
       DO
@@ -130,12 +130,12 @@ export async function down(): Promise<void> {
     Logger.info('Revertendo migração: Sistema de Auditoria')
 
     // Remover event
-    await db.query('DROP EVENT IF EXISTS cleanup_audit_logs')
+    await db.queryPanel('DROP EVENT IF EXISTS cleanup_audit_logs')
 
     // Remover tabelas
-    await db.query('DROP TABLE IF EXISTS audit_settings')
-    await db.query('DROP TABLE IF EXISTS impersonation_sessions')
-    await db.query('DROP TABLE IF EXISTS audit_logs')
+    await db.queryPanel('DROP TABLE IF EXISTS audit_settings')
+    await db.queryPanel('DROP TABLE IF EXISTS impersonation_sessions')
+    await db.queryPanel('DROP TABLE IF EXISTS audit_logs')
 
     Logger.info('Migração revertida: Sistema de Auditoria')
   } catch (error) {

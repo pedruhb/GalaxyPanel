@@ -279,7 +279,7 @@ export class DatabaseService {
   private async performHealthCheck(): Promise<void> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system access
       await this.fileService.ensureDirectory(this.databaseReleasesDir)
@@ -340,7 +340,7 @@ export class DatabaseService {
         ORDER BY upload_date DESC
       `
 
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       const releases = rows.map(row => ({
         id: row.id,
@@ -386,7 +386,7 @@ export class DatabaseService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -425,7 +425,7 @@ export class DatabaseService {
         LIMIT 1
       `
 
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       if (rows.length === 0) {
         return null
@@ -518,7 +518,7 @@ export class DatabaseService {
         VALUES (?, ?, ?, ?, NOW(), TRUE, ?, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         request.name,
         request.version,
         request.description,
@@ -533,7 +533,7 @@ export class DatabaseService {
 
       // Desativar todos os outros releases (sistema de "latest active")
       Logger.info('📦 DATABASE SERVICE: Desativando outros releases...')
-      await this.db.query('UPDATE database_releases SET status = 0 WHERE id != ?', [releaseId])
+      await this.db.queryPanel('UPDATE database_releases SET status = 0 WHERE id != ?', [releaseId])
 
       Logger.info(`📦 DATABASE SERVICE: Release de banco criado e definido como ativo: ${request.name} (${request.version}) (ID: ${releaseId})`)
 
@@ -667,7 +667,7 @@ export class DatabaseService {
 
         // Se está ativando este release, desativar todos os outros
         if (newStatus === 1) {
-          await this.db.query('UPDATE database_releases SET status = 0 WHERE id != ?', [id])
+          await this.db.queryPanel('UPDATE database_releases SET status = 0 WHERE id != ?', [id])
         }
 
         updateFields.push('status = ?')
@@ -687,7 +687,7 @@ export class DatabaseService {
       Logger.info(`📝 DATABASE SERVICE: Executando SQL:`, sql)
       Logger.info(`📝 DATABASE SERVICE: Valores:`, updateValues)
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
       Logger.info(`📝 DATABASE SERVICE: SQL executado com sucesso`)
 
       // Clear cache after update
@@ -734,7 +734,7 @@ export class DatabaseService {
       }
 
       const sql = 'DELETE FROM database_releases WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       if (result.affectedRows > 0) {
         // Clear cache after delete
@@ -967,7 +967,7 @@ export class DatabaseService {
   }> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system
       await this.fileService.ensureDirectory(this.databaseReleasesDir)

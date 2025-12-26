@@ -128,7 +128,7 @@ export class UserManagementService {
         params = [identifier.toString()]
       }
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       if (rows.length === 0) {
         return null
@@ -220,7 +220,7 @@ export class UserManagementService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM users ${whereClause}`
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar usuários
@@ -239,7 +239,7 @@ export class UserManagementService {
 
       params.push(limit, offset)
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       const users: HotelUser[] = rows.map(row => ({
         id: row.id,
@@ -319,7 +319,7 @@ export class UserManagementService {
 
       const sql = `UPDATE users SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       const user = await this.findUser(userId)
 
@@ -370,7 +370,7 @@ export class UserManagementService {
         FROM user_inventory ui
         WHERE ${whereClause}
       `
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar itens
@@ -384,7 +384,7 @@ export class UserManagementService {
 
       params.push(limit, offset)
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       const items: UserInventory[] = rows.map(row => ({
         id: row.id,
@@ -422,7 +422,7 @@ export class UserManagementService {
 
       // Se for badge, verificar se já tem
       if (type === 'badge') {
-        const existingBadge = await this.db.query(
+        const existingBadge = await this.db.queryPanel(
           'SELECT id FROM user_inventory WHERE user_id = ? AND item_id = ? AND type = "badge"',
           [userId, itemId]
         )
@@ -437,7 +437,7 @@ export class UserManagementService {
         VALUES (?, ?, ?, ?, ?, FALSE, NOW())
       `
 
-      await this.db.query(sql, [userId, itemId, itemName, type, amount])
+      await this.db.queryPanel(sql, [userId, itemId, itemName, type, amount])
 
       Logger.info(`Item dado ao usuário: ${itemName} x${amount} para ${user.username}`)
 
@@ -473,11 +473,11 @@ export class UserManagementService {
           SET amount = GREATEST(0, amount - ?)
           WHERE user_id = ? AND item_id = ? AND type = ?
         `
-        await this.db.query(sql, [amount, userId, itemId, type])
+        await this.db.queryPanel(sql, [amount, userId, itemId, type])
       } else {
         // Remover completamente
         const sql = 'DELETE FROM user_inventory WHERE user_id = ? AND item_id = ? AND type = ?'
-        await this.db.query(sql, [userId, itemId, type])
+        await this.db.queryPanel(sql, [userId, itemId, type])
       }
 
       Logger.info(`Item removido do usuário: item ${itemId} (${type}) de ${user.username}`)
@@ -523,7 +523,7 @@ export class UserManagementService {
         ORDER BY u.rank DESC, u.online DESC, u.last_online DESC
       `
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -586,7 +586,7 @@ export class UserManagementService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM rooms ${whereClause}`
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar quartos
@@ -605,7 +605,7 @@ export class UserManagementService {
 
       params.push(limit, offset)
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       const rooms: Room[] = rows.map(row => ({
         id: row.id,
@@ -714,7 +714,7 @@ export class UserManagementService {
       updateValues.push(roomId)
       const sql = `UPDATE rooms SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       const room = await this.getRoomById(roomId)
 
@@ -767,7 +767,7 @@ export class UserManagementService {
   }> {
     try {
       // Estatísticas gerais
-      const generalStats = await this.db.query(`
+      const generalStats = await this.db.queryPanel(`
         SELECT
           COUNT(*) as total_users,
           SUM(CASE WHEN online = 1 THEN 1 ELSE 0 END) as online_users,
@@ -778,7 +778,7 @@ export class UserManagementService {
       `)
 
       // Usuários por rank
-      const rankStats = await this.db.query(`
+      const rankStats = await this.db.queryPanel(`
         SELECT rank, COUNT(*) as count
         FROM users
         GROUP BY rank
@@ -791,21 +791,21 @@ export class UserManagementService {
       })
 
       // Top usuários
-      const topCredits = await this.db.query(`
+      const topCredits = await this.db.queryPanel(`
         SELECT id, username, credits
         FROM users
         ORDER BY credits DESC
         LIMIT 10
       `)
 
-      const topDiamonds = await this.db.query(`
+      const topDiamonds = await this.db.queryPanel(`
         SELECT id, username, diamonds
         FROM users
         ORDER BY diamonds DESC
         LIMIT 10
       `)
 
-      const topDuckets = await this.db.query(`
+      const topDuckets = await this.db.queryPanel(`
         SELECT id, username, duckets
         FROM users
         ORDER BY duckets DESC
@@ -857,7 +857,7 @@ export class UserManagementService {
   async kickUserFromRoom(userId: number, roomId: number, reason?: string): Promise<boolean> {
     try {
       // Verificar se usuário está no quarto
-      const roomUser = await this.db.query(
+      const roomUser = await this.db.queryPanel(
         'SELECT id FROM room_users WHERE user_id = ? AND room_id = ?',
         [userId, roomId]
       )
@@ -867,7 +867,7 @@ export class UserManagementService {
       }
 
       // Remover usuário do quarto
-      await this.db.query(
+      await this.db.queryPanel(
         'DELETE FROM room_users WHERE user_id = ? AND room_id = ?',
         [userId, roomId]
       )
@@ -903,7 +903,7 @@ export class UserManagementService {
       }
 
       // Verificar se já está banido
-      const existingBan = await this.db.query(
+      const existingBan = await this.db.queryPanel(
         'SELECT id FROM room_bans WHERE user_id = ? AND room_id = ?',
         [userId, roomId]
       )
@@ -913,7 +913,7 @@ export class UserManagementService {
       }
 
       // Adicionar ban
-      await this.db.query(
+      await this.db.queryPanel(
         'INSERT INTO room_bans (user_id, room_id, reason, created_at) VALUES (?, ?, ?, NOW())',
         [userId, roomId, reason || 'Banido pelo staff']
       )

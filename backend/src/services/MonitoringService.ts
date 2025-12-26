@@ -289,7 +289,7 @@ export class MonitoringService {
     try {
       const db = Database.getInstance()
       // Contar sessões ativas nos últimos 5 minutos como conexões ativas
-      const result = await db.query(`
+      const result = await db.queryPanel(`
         SELECT COUNT(*) as count
         FROM user_sessions
         WHERE last_activity > DATE_SUB(NOW(), INTERVAL 5 MINUTE)
@@ -308,9 +308,9 @@ export class MonitoringService {
     try {
       const db = Database.getInstance()
       const [activeResult, totalResult, onlineResult] = await Promise.all([
-        db.query('SELECT COUNT(*) as count FROM user_sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)'),
-        db.query('SELECT COUNT(*) as count FROM users'),
-        db.query('SELECT COUNT(*) as count FROM users WHERE online = 1')
+        db.queryPanel('SELECT COUNT(*) as count FROM user_sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)'),
+        db.queryPanel('SELECT COUNT(*) as count FROM users'),
+        db.queryPanel('SELECT COUNT(*) as count FROM users WHERE online = 1')
       ])
 
       return {
@@ -340,7 +340,7 @@ export class MonitoringService {
       ])
 
       // Salvar métricas do sistema
-      await db.query(`
+      await db.queryPanel(`
         INSERT INTO system_metrics
         (timestamp, cpu_usage, cpu_cores, memory_total, memory_used, memory_free,
          disk_total, disk_used, disk_free, network_connections, process_uptime, process_memory)
@@ -361,7 +361,7 @@ export class MonitoringService {
       ])
 
       // Salvar métricas da aplicação
-      await db.query(`
+      await db.queryPanel(`
         INSERT INTO application_metrics
         (timestamp, requests_total, requests_errors, response_time_avg, db_connections_active,
          db_connections_idle, db_connections_total, db_queries_per_second, cache_hits, cache_misses,
@@ -403,8 +403,8 @@ export class MonitoringService {
       cutoffDate.setHours(cutoffDate.getHours() - hours)
 
       const [systemMetrics, appMetrics] = await Promise.all([
-        db.query('SELECT * FROM system_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate]),
-        db.query('SELECT * FROM application_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate])
+        db.queryPanel('SELECT * FROM system_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate]),
+        db.queryPanel('SELECT * FROM application_metrics WHERE timestamp > ? ORDER BY timestamp DESC', [cutoffDate])
       ])
 
       return {
@@ -486,7 +486,7 @@ export class MonitoringService {
     try {
       // Verificar banco de dados
       const db = Database.getInstance()
-      await db.query('SELECT 1')
+      await db.queryPanel('SELECT 1')
       checks.database = { status: 'ok' }
     } catch (error) {
       checks.database = { status: 'error', message: 'Database connection failed' }

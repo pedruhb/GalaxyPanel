@@ -33,7 +33,7 @@ export class EmulatorConfigService {
         ORDER BY \`key\` ASC
       `
 
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       return rows.map(row => ({
         id: row.id,
@@ -59,7 +59,7 @@ export class EmulatorConfigService {
         WHERE \`key\` = ?
       `
 
-      const rows = await this.db.query(sql, [key])
+      const rows = await this.db.queryPanel(sql, [key])
 
       if (rows.length === 0) {
         return null
@@ -90,7 +90,7 @@ export class EmulatorConfigService {
         WHERE \`key\` = ?
       `
 
-      const result = await this.db.query(sql, [request.value, key]) as any
+      const result = await this.db.queryPanel(sql, [request.value, key]) as any
 
       if (result.affectedRows === 0) {
         return null
@@ -162,7 +162,7 @@ export class EmulatorConfigService {
       `
 
       const searchPattern = `%${search}%`
-      const rows = await this.db.query(sql, [searchPattern, limit])
+      const rows = await this.db.queryPanel(sql, [searchPattern, limit])
 
       return rows.map(row => ({
         id: row.id,
@@ -193,7 +193,7 @@ export class EmulatorConfigService {
         VALUES (?, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [key, value]) as any
+      const result = await this.db.queryPanel(sql, [key, value]) as any
 
       const settingId = result.insertId
 
@@ -225,7 +225,7 @@ export class EmulatorConfigService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -251,7 +251,7 @@ export class EmulatorConfigService {
   async deleteSetting(key: string): Promise<boolean> {
     try {
       const sql = 'DELETE FROM emulator_settings WHERE \`key\` = ?'
-      const result = await this.db.query(sql, [key]) as any
+      const result = await this.db.queryPanel(sql, [key]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Configuração do emulador removida: ${key}`)

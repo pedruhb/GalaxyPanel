@@ -101,7 +101,7 @@ export class CMSService {
     const placeholders = planIds.map(() => '?').join(',')
     const sql = `SELECT id FROM plans WHERE id IN (${placeholders})`
 
-    const existingPlans = await this.db.query(sql, planIds) as any[]
+    const existingPlans = await this.db.queryPanel(sql, planIds) as any[]
 
     if (existingPlans.length !== planIds.length) {
       const existingIds = existingPlans.map(p => p.id)
@@ -257,7 +257,7 @@ export class CMSService {
   private async performHealthCheck(): Promise<void> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system access
       const cmsDir = path.join(process.cwd(), 'uploads', 'cms')
@@ -282,11 +282,11 @@ export class CMSService {
   async setAsDefault(id: number): Promise<boolean> {
     try {
       // Primeiro, remove o padrão de todas as CMS
-      await this.db.query('UPDATE cms SET is_default = FALSE')
+      await this.db.queryPanel('UPDATE cms SET is_default = FALSE')
 
       // Define a CMS selecionada como padrão
       const sql = 'UPDATE cms SET is_default = TRUE, updated_at = NOW() WHERE id = ?'
-      await this.db.query(sql, [id])
+      await this.db.queryPanel(sql, [id])
 
       // Clear cache after changing default CMS
       this.cache.clear()
@@ -312,7 +312,7 @@ export class CMSService {
 
       // Alternar status
       const newStatus = !cms.is_active
-      await this.db.query('UPDATE cms SET is_active = ?, updated_at = NOW() WHERE id = ?', [newStatus ? 1 : 0, id])
+      await this.db.queryPanel('UPDATE cms SET is_active = ?, updated_at = NOW() WHERE id = ?', [newStatus ? 1 : 0, id])
 
       // Clear cache
       this.cache.clear()
@@ -351,7 +351,7 @@ export class CMSService {
         LIMIT 1
       `
 
-      const rows = await this.db.query(sql) as any[]
+      const rows = await this.db.queryPanel(sql) as any[]
 
       if (rows.length === 0) {
         return null
@@ -425,7 +425,7 @@ export class CMSService {
         ORDER BY name ASC
       `
 
-      const rows = await this.db.query(sql) as any[]
+      const rows = await this.db.queryPanel(sql) as any[]
 
       const cmsList = await Promise.all(rows.map(async (row) => {
         const cms = {
@@ -508,7 +508,7 @@ export class CMSService {
         WHERE id = ?${includeInactive ? '' : ' AND is_active = 1'}
       `
 
-      const rows = await this.db.query(sql, [id]) as any[]
+      const rows = await this.db.queryPanel(sql, [id]) as any[]
 
       if (rows.length === 0) {
         return null
@@ -561,7 +561,7 @@ export class CMSService {
       }
 
       // Check if CMS with same name already exists
-      const existing = await this.db.query('SELECT id FROM cms WHERE name = ? AND is_active = 1', [data.name])
+      const existing = await this.db.queryPanel('SELECT id FROM cms WHERE name = ? AND is_active = 1', [data.name])
       if (existing.length > 0) {
         throw new CMSError('CMS with this name already exists', CMSErrorType.VALIDATION)
       }
@@ -583,7 +583,7 @@ export class CMSService {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         data.name,
         data.filename,
         data.version || '1.0',
@@ -715,7 +715,7 @@ export class CMSService {
         WHERE id = ?
       `
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       // Clear cache after update
       this.cache.clear()
@@ -734,7 +734,7 @@ export class CMSService {
   async delete(id: number): Promise<boolean> {
     try {
       const sql = 'UPDATE cms SET is_active = FALSE, updated_at = NOW() WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       // Clear cache after delete
       this.cache.clear()
@@ -898,7 +898,7 @@ export class CMSService {
   }> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system
       const cmsDir = path.join(process.cwd(), 'uploads', 'cms')

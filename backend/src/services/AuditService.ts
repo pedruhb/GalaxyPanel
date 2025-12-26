@@ -97,7 +97,7 @@ export class AuditService {
       })
 
       // Verificar quais colunas existem na tabela
-      const columns = await this.db.query(`
+      const columns = await this.db.queryPanel(`
         SELECT COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_NAME = 'audit_logs'
@@ -182,7 +182,7 @@ export class AuditService {
       Logger.info('🔍 AUDIT LOG: Colunas:', insertColumns)
       Logger.info('🔍 AUDIT LOG: Valores:', values)
 
-      const result = await this.db.query(sql, values) as any
+      const result = await this.db.queryPanel(sql, values) as any
       const auditId = result.insertId
 
       // Log estruturado para casos críticos
@@ -235,7 +235,7 @@ export class AuditService {
       // Verificar se a tabela tem a coluna user_type
       let hasUserTypeColumn = false
       try {
-        const checkColumn = await this.db.query(`
+        const checkColumn = await this.db.queryPanel(`
           SELECT COLUMN_NAME
           FROM INFORMATION_SCHEMA.COLUMNS
           WHERE TABLE_NAME = 'audit_logs'
@@ -354,7 +354,7 @@ export class AuditService {
       params.push(limit, offset)
 
       // Executar query
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       // Contar total
       let countSql = `
@@ -371,7 +371,7 @@ export class AuditService {
         countSql += ' AND ' + conditions.join(' AND ')
       }
 
-      const countResult = await this.db.query(countSql, params.slice(0, -2)) as any[]
+      const countResult = await this.db.queryPanel(countSql, params.slice(0, -2)) as any[]
       const total = countResult[0]?.total || 0
       const pages = Math.ceil(total / limit)
 
@@ -431,7 +431,7 @@ export class AuditService {
       const params = baseConditions.params
 
       // Estatísticas gerais
-      const [generalStats] = await this.db.query(`
+      const [generalStats] = await this.db.queryPanel(`
         SELECT
           COUNT(*) as total_entries,
           SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END) as entries_today,
@@ -442,7 +442,7 @@ export class AuditService {
       `, params) as any[]
 
       // Por severidade
-      const severityStats = await this.db.query(`
+      const severityStats = await this.db.queryPanel(`
         SELECT severity, COUNT(*) as count
         FROM audit_logs al
         WHERE 1=1 ${baseConditions.conditions}
@@ -450,7 +450,7 @@ export class AuditService {
       `, params) as any[]
 
       // Por ação
-      const actionStats = await this.db.query(`
+      const actionStats = await this.db.queryPanel(`
         SELECT action, COUNT(*) as count
         FROM audit_logs al
         WHERE 1=1 ${baseConditions.conditions}
@@ -460,7 +460,7 @@ export class AuditService {
       `, params) as any[]
 
       // Por tipo de usuário
-      const userTypeStats = await this.db.query(`
+      const userTypeStats = await this.db.queryPanel(`
         SELECT user_type, COUNT(*) as count
         FROM audit_logs al
         WHERE 1=1 ${baseConditions.conditions}
@@ -468,7 +468,7 @@ export class AuditService {
       `, params) as any[]
 
       // Por status
-      const statusStats = await this.db.query(`
+      const statusStats = await this.db.queryPanel(`
         SELECT status, COUNT(*) as count
         FROM audit_logs al
         WHERE 1=1 ${baseConditions.conditions}
@@ -476,7 +476,7 @@ export class AuditService {
       `, params) as any[]
 
       // Atividade recente
-      const recentActivity = await this.db.query(`
+      const recentActivity = await this.db.queryPanel(`
         SELECT * FROM audit_logs al
         WHERE 1=1 ${baseConditions.conditions}
         ORDER BY created_at DESC
@@ -484,7 +484,7 @@ export class AuditService {
       `, params) as any[]
 
       // Atividade suspeita (alta severidade ou falhas)
-      const suspiciousActivity = await this.db.query(`
+      const suspiciousActivity = await this.db.queryPanel(`
         SELECT * FROM audit_logs al
         WHERE (severity IN ('high', 'critical') OR status = 'failed')
         AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
@@ -551,7 +551,7 @@ export class AuditService {
    */
   async getRecentLogs(limit: number = 10): Promise<any[]> {
     try {
-      const logs = await this.db.query(`
+      const logs = await this.db.queryPanel(`
         SELECT
           al.id,
           COALESCE(al.user_name, a.username, r.username, 'Sistema') as usuario,
@@ -606,7 +606,7 @@ export class AuditService {
         ) VALUES (?, ?, ?, ?, ?, NOW(), ?, ?, ?, TRUE)
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         impersonatorId, impersonatorType, targetUserId, targetUserType,
         sessionToken, expiresAt, ipAddress, userAgent
       ]) as any
@@ -662,7 +662,7 @@ export class AuditService {
         WHERE session_token = ? AND is_active = TRUE
       `
 
-      const result = await this.db.query(sql, [sessionToken]) as any
+      const result = await this.db.queryPanel(sql, [sessionToken]) as any
 
       if (result.affectedRows > 0) {
         // Registrar auditoria
@@ -699,7 +699,7 @@ export class AuditService {
         WHERE session_token = ? AND is_active = TRUE AND expires_at > NOW()
       `
 
-      const rows = await this.db.query(sql, [sessionToken]) as any[]
+      const rows = await this.db.queryPanel(sql, [sessionToken]) as any[]
 
       if (rows.length === 0) {
         return null
@@ -732,7 +732,7 @@ export class AuditService {
   async logImpersonationAction(sessionToken: string, action: string, description: string): Promise<void> {
     try {
       // Incrementar contador de ações
-      await this.db.query(
+      await this.db.queryPanel(
         'UPDATE impersonation_sessions SET actions_performed = actions_performed + 1 WHERE session_token = ?',
         [sessionToken]
       )
@@ -772,7 +772,7 @@ export class AuditService {
         WHERE is_active = TRUE AND expires_at < NOW()
       `
 
-      const result = await this.db.query(sql) as any
+      const result = await this.db.queryPanel(sql) as any
       const cleanedCount = result.affectedRows || 0
 
       if (cleanedCount > 0) {
@@ -883,7 +883,7 @@ export class AuditService {
         ) AND r.id = ?
       `
 
-      const result = await this.db.query(sql, [userId, resellerId]) as any[]
+      const result = await this.db.queryPanel(sql, [userId, resellerId]) as any[]
       return result[0]?.count > 0
     } catch (error) {
       Logger.error('Erro ao verificar propriedade do usuário:', error)

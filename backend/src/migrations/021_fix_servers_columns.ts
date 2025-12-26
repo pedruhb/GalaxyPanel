@@ -6,7 +6,7 @@ export async function up(db: Database): Promise<void> {
 
     try {
       // Verificar estrutura atual
-      const columns = await db.query('DESCRIBE servers')
+      const columns = await db.queryPanel('DESCRIBE servers')
       Logger.info('Colunas atuais em servers:', (columns as any[]).map(c => c.Field))
 
       // Renomear colunas em português para inglês
@@ -24,10 +24,10 @@ export async function up(db: Database): Promise<void> {
         if (hasOldColumn && !hasNewColumn) {
           Logger.info(`Renomeando coluna ${mapping.old} para ${mapping.new}`)
           const type = mapping.new.includes('port') ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
-          await db.query(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
+          await db.queryPanel(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
         } else if (hasOldColumn && hasNewColumn) {
           Logger.info(`Removendo coluna duplicada ${mapping.old}`)
-          await db.query(`ALTER TABLE servers DROP COLUMN \`${mapping.old}\``)
+          await db.queryPanel(`ALTER TABLE servers DROP COLUMN \`${mapping.old}\``)
         }
       }
 
@@ -43,7 +43,7 @@ export async function down(db: Database): Promise<void> {
 
   try {
     // Reverter renomeações (se necessário)
-    const [columns] = await db.query('DESCRIBE servers')
+    const [columns] = await db.queryPanel('DESCRIBE servers')
 
     const reverseMappings = [
       { old: 'client_email', new: 'cliente_email' },
@@ -55,7 +55,7 @@ export async function down(db: Database): Promise<void> {
     for (const mapping of reverseMappings) {
       if (columns.some((col: any) => col.Field === mapping.old)) {
         const type = mapping.new.includes('porta_') ? 'INT NOT NULL' : 'VARCHAR(255) NOT NULL'
-        await db.query(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
+        await db.queryPanel(`ALTER TABLE servers CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` ${type}`)
       }
     }
 

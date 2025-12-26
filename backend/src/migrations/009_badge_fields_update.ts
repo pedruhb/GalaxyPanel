@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
 
   try {
     // Adicionar campos necessários para o sistema de badges
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE badges
       ADD COLUMN IF NOT EXISTS image_path VARCHAR(255) DEFAULT NULL COMMENT 'Caminho da imagem do emblema',
       ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE COMMENT 'Se o emblema está ativo',
@@ -19,7 +19,7 @@ export async function up(): Promise<void> {
     Logger.info('Campos adicionados com sucesso à tabela badges')
 
     // Atualizar registros existentes para ter created_by baseado em user_id
-    await db.query(`
+    await db.queryPanel(`
       UPDATE badges SET created_by = user_id WHERE created_by IS NULL
     `)
 
@@ -37,7 +37,7 @@ export async function down(): Promise<void> {
   Logger.info('Revertendo migração 009: Removendo campos da tabela badges')
 
   try {
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE badges
       DROP COLUMN IF EXISTS image_path,
       DROP COLUMN IF EXISTS is_active,

@@ -144,7 +144,7 @@ export class MobisService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM furniture ${whereClause}`
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar itens
@@ -163,7 +163,7 @@ export class MobisService {
 
       params.push(limit, offset)
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       const items: MobisItem[] = rows.map(row => ({
         id: row.id,
@@ -247,7 +247,7 @@ export class MobisService {
         params = [identifier.toString()]
       }
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       if (rows.length === 0) {
         return null
@@ -361,7 +361,7 @@ export class MobisService {
         request.can_stand_on ? 1 : 0
       ]
 
-      const result = await this.db.query(sql, params) as any
+      const result = await this.db.queryPanel(sql, params) as any
       const itemId = result.insertId
 
       Logger.info(`Mobi criado: ${request.item_name} (ID: ${itemId})`)
@@ -506,7 +506,7 @@ export class MobisService {
 
       const sql = `UPDATE furniture SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       const item = await this.findById(id)
 
@@ -540,7 +540,7 @@ export class MobisService {
       }
 
       const sql = 'DELETE FROM furniture WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Mobi removido: ${item.item_name} (ID: ${id})`)
@@ -630,7 +630,7 @@ export class MobisService {
   }> {
     try {
       // Estatísticas gerais
-      const generalStats = await this.db.query(`
+      const generalStats = await this.db.queryPanel(`
         SELECT
           COUNT(*) as total_items,
           SUM(CASE WHEN rare = 1 THEN 1 ELSE 0 END) as rare_items,
@@ -641,7 +641,7 @@ export class MobisService {
       `)
 
       // Itens por tipo
-      const typeStats = await this.db.query(`
+      const typeStats = await this.db.queryPanel(`
         SELECT type, COUNT(*) as count
         FROM furniture
         GROUP BY type
@@ -707,7 +707,7 @@ export class MobisService {
 
       sql += ' ORDER BY item_id ASC LIMIT 10'
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -764,7 +764,7 @@ export class MobisService {
         AND created_at < DATE_SUB(NOW(), INTERVAL 30 DAY)
       `
 
-      const result = await this.db.query(sql) as any
+      const result = await this.db.queryPanel(sql) as any
       const deletedCount = result.affectedRows || 0
 
       if (deletedCount > 0) {

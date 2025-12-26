@@ -1101,7 +1101,7 @@ export class UserApiController {
       const resellerStats = await this.resellerService.getResellerStats(0) // Estatísticas gerais
 
       // Contar emblemas hospedados
-      const badgeCount = await this.db.query('SELECT COUNT(*) as count FROM badges WHERE deleted_at IS NULL')
+      const badgeCount = await this.db.queryPanel('SELECT COUNT(*) as count FROM badges WHERE deleted_at IS NULL')
 
       const response: ApiResponse = {
         success: true,

@@ -5,7 +5,7 @@ export const up = async (db: Database): Promise<void> => {
   try {
     Logger.info('Criando tabela admin_messages...')
 
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS admin_messages (
         id INT AUTO_INCREMENT PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
@@ -24,7 +24,7 @@ export const up = async (db: Database): Promise<void> => {
     `)
 
     // Inserir algumas mensagens de exemplo
-    await db.query(`
+    await db.queryPanel(`
       INSERT INTO admin_messages (title, content, target, active, created_by) VALUES
       ('Bem-vindo ao GalaxyPanel', 'Bem-vindo ao novo painel de controle Galaxy! Estamos sempre trabalhando para melhorar sua experiência.', 'all', true, 1),
       ('Manutenção Programada', 'Informamos que haverá manutenção programada no próximo domingo às 02:00. O serviço ficará indisponível por aproximadamente 1 hora.', 'all', false, 1),
@@ -32,7 +32,7 @@ export const up = async (db: Database): Promise<void> => {
     `)
 
     // Inserir dados de teste para servidores
-    await db.query(`
+    await db.queryPanel(`
       INSERT INTO servers (client_email, username, password, is_suspended, plan_id, hotel_name, hotel_url, cms_id, tcp_port, mus_port, nitro_port) VALUES
       ('cliente1@email.com', 'hotel1', '$2b$10$hash1', false, 1, 'Hotel Galaxy', 'http://hotel1.galaxyservers.com.br', 'cosmic', 30000, 30001, 30002),
       ('cliente2@email.com', 'hotel2', '$2b$10$hash2', false, 2, 'Star Hotel', 'http://hotel2.galaxyservers.com.br', 'brain', 30003, 30004, 30005),
@@ -42,7 +42,7 @@ export const up = async (db: Database): Promise<void> => {
     `)
 
     // Inserir dados de teste para revendedores
-    await db.query(`
+    await db.queryPanel(`
       INSERT INTO reseller_accounts (username, email, password, plan_id, used_hotels, used_disk_space, is_active, created_by) VALUES
       ('revendedor1', 'rev1@email.com', '$2b$10$hash_rev1', 1, 2, 2048, true, 1),
       ('revendedor2', 'rev2@email.com', '$2b$10$hash_rev2', 2, 3, 5120, true, 1),
@@ -61,7 +61,7 @@ export const down = async (db: Database): Promise<void> => {
   try {
     Logger.info('Removendo tabela admin_messages...')
 
-    await db.query('DROP TABLE IF EXISTS admin_messages')
+    await db.queryPanel('DROP TABLE IF EXISTS admin_messages')
 
     Logger.info('Tabela admin_messages removida com sucesso!')
   } catch (error) {

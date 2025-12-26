@@ -43,7 +43,7 @@ export class ResellerService {
 
       sql += ' ORDER BY name ASC'
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -83,7 +83,7 @@ export class ResellerService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null

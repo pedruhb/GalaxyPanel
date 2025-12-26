@@ -189,7 +189,7 @@ export class ServerService {
 
   private async performHealthCheck(): Promise<void> {
     try {
-      await this.db.query('SELECT 1 FROM servers LIMIT 1')
+      await this.db.queryPanel('SELECT 1 FROM servers LIMIT 1')
       await this.hestiaCP.testConnection()
       this.metrics.isHealthy = true
       this.metrics.lastHealthCheck = new Date()
@@ -246,7 +246,7 @@ export class ServerService {
         ORDER BY s.created_at DESC
       `
 
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       return rows.map(row => ({
         id: row.id,
@@ -283,7 +283,7 @@ export class ServerService {
         WHERE s.id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -334,7 +334,7 @@ export class ServerService {
         WHERE s.hotel_url = ?
       `
 
-      const rows = await this.db.query(sql, [normalizedDomain])
+      const rows = await this.db.queryPanel(sql, [normalizedDomain])
 
       if (rows.length === 0) {
         return null
@@ -375,7 +375,7 @@ export class ServerService {
     try {
       // Primeiro buscar o email do usuário
       const userSql = 'SELECT email FROM users WHERE id = ?'
-      const userRows = await this.db.query(userSql, [userId]) as any[]
+      const userRows = await this.db.queryPanel(userSql, [userId]) as any[]
 
       if (userRows.length === 0) {
         return null
@@ -393,7 +393,7 @@ export class ServerService {
         ORDER BY s.created_at DESC
         LIMIT 1
       `
-      const rows = await this.db.query(serverSql, [userEmail]) as any[]
+      const rows = await this.db.queryPanel(serverSql, [userEmail]) as any[]
 
       if (rows.length === 0) {
         return null
@@ -495,7 +495,8 @@ export class ServerService {
         WHERE s.username = ?
       `
 
-      const rows = await this.db.query(sql, [username])
+      // Usa o pool do painel diretamente
+      const rows = await this.db.queryPanel(sql, [username])
 
       if (rows.length === 0) {
         return null
@@ -531,7 +532,7 @@ export class ServerService {
    * Cria um novo servidor (fluxo completo)
    */
   async create(data: CreateServerRequest, cmsId?: number): Promise<Server> {
-    const transaction = await this.db.getPool().getConnection()
+    const transaction = await this.db.getPanelPool().getConnection()
 
     try {
       await transaction.beginTransaction()
@@ -733,11 +734,11 @@ export class ServerService {
         try {
           // Obter RAM do plano do servidor
           const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?'
-          const planResult = await this.db.query(planSql, [data.plan_id])
+          const planResult = await this.db.queryPanel(planSql, [data.plan_id])
           const planMemory = planResult[0]?.emulator_ram || 256 // Default 256MB
 
           // Incrementar RAM usada pelo revendedor
-          await this.db.query(
+          await this.db.queryPanel(
             'UPDATE reseller_accounts SET used_memory = used_memory + ?, updated_at = NOW() WHERE id = ?',
             [planMemory, data.reseller_id]
           )
@@ -784,8 +785,8 @@ export class ServerService {
           if (existingServer) {
             Logger.info(`🗑️ Servidor encontrado no banco (ID: ${existingServer.id}), removendo...`)
 
-            // Remover servidor do banco
-            await this.db.query('DELETE FROM servers WHERE id = ?', [existingServer.id])
+            // Remover servidor do banco usando pool do painel
+            await this.db.queryPanel('DELETE FROM servers WHERE id = ?', [existingServer.id])
             Logger.info(`✅ Servidor removido do banco`)
           }
         }
@@ -900,7 +901,7 @@ export class ServerService {
 
       const sql = `UPDATE servers SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       // Clear cache after update
       this.cache.clear()
@@ -916,7 +917,7 @@ export class ServerService {
    * Troca o domínio de um servidor
    */
   async changeDomain(id: number, newDomain: string, userId: number): Promise<Server | null> {
-    const transaction = await this.db.getPool().getConnection()
+    const transaction = await this.db.getPanelPool().getConnection()
 
     try {
       await transaction.beginTransaction()
@@ -1041,7 +1042,7 @@ export class ServerService {
    * Remove servidor
    */
   async delete(id: number): Promise<boolean> {
-    const transaction = await this.db.getPool().getConnection()
+    const transaction = await this.db.getPanelPool().getConnection()
 
     try {
       await transaction.beginTransaction()
@@ -1058,7 +1059,7 @@ export class ServerService {
         try {
           // Obter RAM do plano do servidor
           const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?'
-          const planResult = await this.db.query(planSql, [server.plan_id])
+          const planResult = await this.db.queryPanel(planSql, [server.plan_id])
           const planMemory = (planResult[0] as any)?.emulator_ram || 256 // Padrão 256MB
 
           // Decrementar RAM usada pelo revendedor
@@ -1339,7 +1340,7 @@ export class ServerService {
       }
 
       // 9. Atualizar cms_id no servidor
-      await this.db.query('UPDATE servers SET cms_id = ? WHERE id = ?', [cmsId, serverId])
+      await this.db.queryPanel('UPDATE servers SET cms_id = ? WHERE id = ?', [cmsId, serverId])
 
       Logger.info(`✅ CMS ${cmsData.name} instalada com sucesso no servidor ${server.username}`)
 
@@ -1466,7 +1467,7 @@ export class ServerService {
         ORDER BY s.created_at DESC
       `
 
-      const rows = await this.db.query(sql, [planId])
+      const rows = await this.db.queryPanel(sql, [planId])
 
       return rows.map(row => ({
         id: row.id,
@@ -1573,7 +1574,7 @@ export class ServerService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM servers s ${whereClause}`
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar servidores
@@ -1586,7 +1587,7 @@ export class ServerService {
         LIMIT ? OFFSET ?
       `
 
-      const rows = await this.db.query(sql, [...params, limit, offset])
+      const rows = await this.db.queryPanel(sql, [...params, limit, offset])
 
       const servers = rows.map(row => ({
         id: row.id,
@@ -1653,7 +1654,7 @@ export class ServerService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM servers s ${whereClause}`
-      const countRows = await this.db.query(countSql, params)
+      const countRows = await this.db.queryPanel(countSql, params)
       const total = countRows[0].total
 
       // Buscar servidores
@@ -1666,7 +1667,7 @@ export class ServerService {
         LIMIT ? OFFSET ?
       `
 
-      const rows = await this.db.query(sql, [...params, limit, offset])
+      const rows = await this.db.queryPanel(sql, [...params, limit, offset])
 
       const servers = rows.map(row => ({
         id: row.id,
@@ -1729,7 +1730,7 @@ export class ServerService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM servers s WHERE ${whereCondition}`
-      const countResult = await this.db.query(countSql, params)
+      const countResult = await this.db.queryPanel(countSql, params)
       const total = countResult[0]?.total || 0
 
       // Buscar servidores
@@ -1746,7 +1747,7 @@ export class ServerService {
         LIMIT ? OFFSET ?
       `
 
-      const rows = await this.db.query(sql, [...params, limit, offset])
+      const rows = await this.db.queryPanel(sql, [...params, limit, offset])
 
       const servers = rows.map(row => ({
         id: row.id,
@@ -1797,11 +1798,11 @@ export class ServerService {
       try {
         // Obter RAM do plano do servidor
         const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?'
-        const planResult = await this.db.query(planSql, [server.plan_id])
+        const planResult = await this.db.queryPanel(planSql, [server.plan_id])
         const planMemory = planResult[0]?.emulator_ram || 256 // Padrão 256MB
 
         // Decrementar RAM usada pelo revendedor
-        await this.db.query(
+        await this.db.queryPanel(
           'UPDATE reseller_accounts SET used_memory = GREATEST(0, used_memory - ?), updated_at = NOW() WHERE id = ?',
           [planMemory, server.reseller_id]
         )
@@ -1863,7 +1864,7 @@ export class ServerService {
       values.push(serverId)
 
       const sql = `UPDATE servers SET ${updateFields.join(', ')} WHERE id = ?`
-      await this.db.query(sql, values)
+      await this.db.queryPanel(sql, values)
 
       // Retornar servidor atualizado
       return await this.findById(serverId)
@@ -1885,11 +1886,11 @@ export class ServerService {
       try {
         // Obter RAM do plano do servidor
         const planSql = 'SELECT emulator_ram FROM plans WHERE id = ?'
-        const planResult = await this.db.query(planSql, [server.plan_id])
+        const planResult = await this.db.queryPanel(planSql, [server.plan_id])
         const planMemory = planResult[0]?.emulator_ram || 256 // Padrão 256MB
 
         // Incrementar RAM usada pelo revendedor
-        await this.db.query(
+        await this.db.queryPanel(
           'UPDATE reseller_accounts SET used_memory = used_memory + ?, updated_at = NOW() WHERE id = ?',
           [planMemory, server.reseller_id]
         )
@@ -2018,7 +2019,7 @@ export class ServerService {
    */
   async testConnection(): Promise<any> {
     try {
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
       const hestiaTest = await this.hestiaCP.testConnection()
       const emulatorTest = await this.emulator.testConnection()
 
@@ -2078,11 +2079,10 @@ export class ServerService {
     try {
       Logger.info(`Removendo todas as tabelas do banco ${databaseName}`)
 
-      // Obter lista de todas as tabelas
-      const tablesResult = await this.db.query(
+      // Obter lista de todas as tabelas (information_schema não precisa de database específico)
+      const tablesResult = await this.db.queryPanel(
         'SELECT table_name FROM information_schema.tables WHERE table_schema = ?',
-        [databaseName],
-        databaseName
+        [databaseName]
       )
 
       if (tablesResult.length === 0) {
@@ -2091,13 +2091,13 @@ export class ServerService {
       }
 
       // Desabilitar foreign keys temporariamente para evitar erros
-      await this.db.query('SET FOREIGN_KEY_CHECKS = 0', [], databaseName)
+      await this.db.queryHotel(databaseName, 'SET FOREIGN_KEY_CHECKS = 0')
 
       // Dropar todas as tabelas
       for (const row of tablesResult) {
         const tableName = row.table_name
         try {
-          await this.db.query(`DROP TABLE IF EXISTS \`${tableName}\``, [], databaseName)
+          await this.db.queryHotel(databaseName, `DROP TABLE IF EXISTS \`${tableName}\``)
           Logger.debug(`Tabela ${tableName} removida`)
         } catch (error) {
           Logger.warn(`Erro ao remover tabela ${tableName}:`, error)
@@ -2105,7 +2105,7 @@ export class ServerService {
       }
 
       // Reabilitar foreign keys
-      await this.db.query('SET FOREIGN_KEY_CHECKS = 1', [], databaseName)
+      await this.db.queryHotel(databaseName, 'SET FOREIGN_KEY_CHECKS = 1')
 
       Logger.info(`${tablesResult.length} tabelas removidas do banco ${databaseName}`)
     } catch (error) {
@@ -2121,10 +2121,6 @@ export class ServerService {
     const fsPromises = require('fs').promises
     const fs = require('fs')
     const { spawn } = require('child_process')
-    const { exec } = require('child_process')
-    const { promisify } = require('util')
-    const execAsync = promisify(exec)
-    const path = require('path')
 
     try {
       Logger.info(`Importando arquivo SQL ${sqlFile} para banco ${databaseName}`)
@@ -2147,389 +2143,94 @@ export class ServerService {
         password: process.env.DB_ROOT_PASSWORD || ''
       }
 
-      // Verificar conexão com banco antes de importar
-      try {
-        await this.db.query('SELECT 1', [], databaseName)
-        Logger.debug(`Conexão com banco ${databaseName} verificada`)
-      } catch (connError) {
-        Logger.warn(`Aviso: Não foi possível verificar conexão com ${databaseName}, continuando...`)
-      }
-
       Logger.info(`📥 Iniciando importação do SQL para ${databaseName}`)
 
-      // Contar tabelas antes da importação
-      let tablesBefore = 0
-      try {
-        const tablesBeforeResult = await this.db.query(
-          'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
-          [databaseName],
-          databaseName
-        )
-        tablesBefore = tablesBeforeResult[0]?.count || 0
-        Logger.debug(`Tabelas antes da importação: ${tablesBefore}`)
-      } catch (e) {
-        // Ignorar erro
-      }
-
-      // Método 1: exec com redirecionamento (mariadb) - mais rápido e confiável
-      const method1 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 1: exec mariadb redirecionamento`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName} < "${escapedFile}"`
-
-        try {
-          Logger.debug(`📝 Método 1 - Comando: mariadb ... < "${escapedFile}"`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 1 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 1 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 1 (exec mariadb redirecionamento) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      // Método 2: exec com redirecionamento (mysql)
-      const method2 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 2: exec mysql redirecionamento`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName} < "${escapedFile}"`
-
-        try {
-          Logger.debug(`📝 Método 2 - Comando: mysql ... < "${escapedFile}"`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 2 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 2 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 2 (exec mysql redirecionamento) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      // Método 3: spawn com mariadb (pipe direto)
-      const method3 = async (): Promise<boolean> => {
+      // Função de importação usando streams (mariadb primeiro, depois mysql como fallback)
+      const importWithStream = async (command: 'mariadb' | 'mysql'): Promise<void> => {
         return new Promise((resolve, reject) => {
-          Logger.debug(`🔄 Método 3: spawn mariadb pipe`)
+          const fileStream = fs.createReadStream(sqlFile)
+
+          // Omitir o host se for 127.0.0.1 ou localhost para usar Unix Sockets (mais rápido)
           const args = [
-            `-h${dbConfig.host}`,
-            `-P${dbConfig.port}`,
             `-u${dbConfig.user}`,
             `-p${dbConfig.password}`,
+            `--port=${dbConfig.port}`,
             '--default-character-set=utf8mb4',
             '--max_allowed_packet=500M',
-            '--quick',
+            '--quick', // Não faz buffer da query, joga direto pro engine
             databaseName
           ]
 
-          const process = spawn('mariadb', args, { stdio: ['pipe', 'pipe', 'pipe'] })
-          const fileStream = fs.createReadStream(sqlFile, { highWaterMark: 1024 * 1024 }) // 1MB chunks
-          let stderr = ''
-          let stdout = ''
+          // Se não for local, adiciona o host
+          if (dbConfig.host !== 'localhost' && dbConfig.host !== '127.0.0.1') {
+            args.unshift(`-h${dbConfig.host}`)
+          }
 
-          process.stderr.on('data', (data: Buffer) => {
-            stderr += data.toString()
+          const proc = spawn(command, args, {
+            stdio: ['pipe', 'inherit', 'inherit'] // 'inherit' joga erros direto no terminal
           })
 
-          process.stdout.on('data', (data: Buffer) => {
-            stdout += data.toString()
-          })
+          fileStream.pipe(proc.stdin)
 
-          process.on('close', (code: number) => {
-            const stderrLower = stderr.toLowerCase()
-            const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
-
-            if (code === 0 || !hasError) {
-              if (stderr) Logger.debug(`⚠️ Método 3 - stderr (não crítico): ${stderr.substring(0, 500)}`)
-              if (stdout) Logger.debug(`✅ Método 3 - stdout: ${stdout.substring(0, 500)}`)
-              resolve(true)
+          proc.on('exit', (code: number) => {
+            if (code === 0) {
+              Logger.info(`✅ Importação concluída com sucesso usando ${command}`)
+              resolve()
             } else {
-              Logger.error(`❌ Método 3 (spawn mariadb) falhou:`, {
-                code,
-                stderr: stderr.substring(0, 1000),
-                stdout: stdout.substring(0, 1000),
-                hasError
-              })
-              reject(new Error(`mariadb spawn falhou (código ${code}): ${stderr.substring(0, 500)}`))
+              reject(new Error(`Erro na importação: ${command} terminou com código ${code}`))
             }
           })
 
-          process.on('error', (error: Error) => {
-            Logger.error(`❌ Método 3 (spawn mariadb) erro no processo:`, {
-              message: error.message,
-              code: (error as any).code,
-              name: error.name
-            })
-            if ((error as any).code === 'ENOENT') {
+          proc.on('error', (error: Error) => {
+            const errorCode = (error as any).code
+            if (errorCode === 'ENOENT') {
               reject(new Error('ENOENT'))
             } else {
+              Logger.error(`❌ Erro no processo ${command}:`, {
+                message: error.message,
+                code: errorCode
+              })
               reject(error)
             }
           })
 
-          process.stdin.on('error', (err: any) => {
-            if (err.code !== 'EPIPE') {
-              Logger.warn(`Erro no stdin: ${err.message}`)
-            }
-          })
-
-          fileStream.pipe(process.stdin)
-
           fileStream.on('error', (err: Error) => {
-            process.kill()
+            Logger.error(`❌ Erro ao ler arquivo SQL:`, {
+              message: err.message,
+              code: (err as any).code
+            })
+            proc.kill()
             reject(err)
           })
 
           // Timeout de 15 minutos
-          setTimeout(() => {
-            Logger.error(`❌ Método 3 (spawn mariadb) timeout após 15 minutos`)
-            process.kill()
+          const timeout = setTimeout(() => {
+            Logger.error(`❌ Timeout na importação após 15 minutos`)
+            proc.kill()
             fileStream.destroy()
             reject(new Error('Timeout (15 minutos)'))
           }, 900000)
+
+          proc.on('exit', () => {
+            clearTimeout(timeout)
+          })
         })
       }
 
-      // Método 4: spawn com mysql (pipe direto)
-      const method4 = async (): Promise<boolean> => {
-        return new Promise((resolve, reject) => {
-          Logger.debug(`🔄 Método 4: spawn mysql pipe`)
-          const args = [
-            `-h${dbConfig.host}`,
-            `-P${dbConfig.port}`,
-            `-u${dbConfig.user}`,
-            `-p${dbConfig.password}`,
-            '--default-character-set=utf8mb4',
-            '--max_allowed_packet=500M',
-            '--quick',
-            databaseName
-          ]
+      // Tentar mariadb primeiro, depois mysql como fallback
+      try {
+        await importWithStream('mariadb')
+      } catch (error: any) {
+        const errorMsg = error.message || error.toString()
 
-          const process = spawn('mysql', args, { stdio: ['pipe', 'pipe', 'pipe'] })
-          const fileStream = fs.createReadStream(sqlFile, { highWaterMark: 1024 * 1024 })
-          let stderr = ''
-          let stdout = ''
-
-          process.stderr.on('data', (data: Buffer) => {
-            stderr += data.toString()
-          })
-
-          process.stdout.on('data', (data: Buffer) => {
-            stdout += data.toString()
-          })
-
-          process.on('close', (code: number) => {
-            const stderrLower = stderr.toLowerCase()
-            const hasError = stderrLower.includes('error') && !stderrLower.includes('warning') && !stderrLower.includes('deprecated')
-
-            if (code === 0 || !hasError) {
-              if (stderr) Logger.debug(`⚠️ Método 4 - stderr (não crítico): ${stderr.substring(0, 500)}`)
-              if (stdout) Logger.debug(`✅ Método 4 - stdout: ${stdout.substring(0, 500)}`)
-              resolve(true)
-            } else {
-              Logger.error(`❌ Método 4 (spawn mysql) falhou:`, {
-                code,
-                stderr: stderr.substring(0, 1000),
-                stdout: stdout.substring(0, 1000),
-                hasError
-              })
-              reject(new Error(`mysql spawn falhou (código ${code}): ${stderr.substring(0, 500)}`))
-            }
-          })
-
-          process.on('error', (error: Error) => {
-            Logger.error(`❌ Método 4 (spawn mysql) erro no processo:`, {
-              message: error.message,
-              code: (error as any).code,
-              name: error.name
-            })
-            if ((error as any).code === 'ENOENT') {
-              reject(new Error('ENOENT'))
-            } else {
-              reject(error)
-            }
-          })
-
-          process.stdin.on('error', (err: any) => {
-            if (err.code !== 'EPIPE') {
-              Logger.warn(`⚠️ Método 4 - Erro no stdin: ${err.message}`)
-            }
-          })
-
-          fileStream.pipe(process.stdin)
-
-          fileStream.on('error', (err: Error) => {
-            Logger.error(`❌ Método 4 (spawn mysql) erro no fileStream:`, {
-              message: err.message,
-              code: (err as any).code
-            })
-            process.kill()
-            reject(err)
-          })
-
-          setTimeout(() => {
-            Logger.error(`❌ Método 4 (spawn mysql) timeout após 15 minutos`)
-            process.kill()
-            fileStream.destroy()
-            reject(new Error('Timeout (15 minutos)'))
-          }, 900000)
-        })
-      }
-
-      // Método 5: cat pipe (mariadb)
-      const method5 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 5: cat pipe mariadb`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mariadb -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName}`
-
-        try {
-          Logger.debug(`📝 Método 5 - Comando: cat ... | mariadb ...`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 5 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 5 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 5 (cat pipe mariadb) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
+        // Se mariadb não existe, tentar mysql
+        if (errorMsg === 'ENOENT' || errorMsg.includes('command not found') || errorMsg.includes('No such file')) {
+          Logger.debug(`mariadb não disponível, tentando mysql...`)
+          await importWithStream('mysql')
+        } else {
+          // Se foi outro erro, relançar
           throw error
         }
-      }
-
-      // Método 6: cat pipe (mysql)
-      const method6 = async (): Promise<boolean> => {
-        Logger.debug(`🔄 Método 6: cat pipe mysql`)
-        const escapedFile = sqlFile.replace(/"/g, '\\"')
-        const cmd = `cat "${escapedFile}" | mysql -h${dbConfig.host} -P${dbConfig.port} -u${dbConfig.user} -p${dbConfig.password} --default-character-set=utf8mb4 --max_allowed_packet=500M --quick ${databaseName}`
-
-        try {
-          Logger.debug(`📝 Método 6 - Comando: cat ... | mysql ...`)
-          const result = await execAsync(cmd, {
-            maxBuffer: 200 * 1024 * 1024,
-            timeout: 900000,
-            shell: '/bin/bash'
-          })
-          if (result.stdout) Logger.debug(`✅ Método 6 - stdout: ${result.stdout.substring(0, 500)}`)
-          if (result.stderr) Logger.debug(`⚠️ Método 6 - stderr: ${result.stderr.substring(0, 500)}`)
-          return true
-        } catch (error: any) {
-          Logger.error(`❌ Método 6 (cat pipe mysql) falhou:`, {
-            message: error.message,
-            code: error.code,
-            signal: error.signal,
-            stderr: error.stderr?.substring(0, 1000),
-            stdout: error.stdout?.substring(0, 1000),
-            cmd: cmd.replace(dbConfig.password, '[REDACTED]')
-          })
-          if (error.message?.includes('ENOENT') || error.message?.includes('command not found')) {
-            throw new Error('ENOENT')
-          }
-          throw error
-        }
-      }
-
-      const methods = [method1, method2, method3, method4, method5, method6]
-      let lastError: Error | null = null
-      let success = false
-
-      // Tentar cada método com retry
-      for (let methodIndex = 0; methodIndex < methods.length; methodIndex++) {
-        const method = methods[methodIndex]
-        const maxRetries = 2
-
-        for (let retry = 0; retry <= maxRetries; retry++) {
-          try {
-            if (retry > 0) {
-              Logger.info(`🔄 Tentativa ${retry + 1} do método ${methodIndex + 1}`)
-              await new Promise(resolve => setTimeout(resolve, 1000 * retry)) // Backoff
-            }
-
-            await method()
-
-            // Verificar se a importação foi bem-sucedida
-            await new Promise(resolve => setTimeout(resolve, 2000)) // Aguardar 2s para garantir
-
-            const tablesAfterResult = await this.db.query(
-              'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ?',
-              [databaseName],
-              databaseName
-            )
-
-            const tablesAfter = tablesAfterResult[0]?.count || 0
-
-            if (tablesAfter > tablesBefore) {
-              Logger.info(`✅ Importação concluída com sucesso usando método ${methodIndex + 1}${retry > 0 ? ` (tentativa ${retry + 1})` : ''}`)
-              Logger.info(`Banco ${databaseName}: ${tablesBefore} → ${tablesAfter} tabelas (+${tablesAfter - tablesBefore})`)
-              success = true
-              return
-            } else {
-              Logger.warn(`Método ${methodIndex + 1} executou mas não criou tabelas novas (${tablesAfter} tabelas)`)
-              if (retry < maxRetries) continue
-            }
-          } catch (error: any) {
-            lastError = error
-            const errorMsg = error.message || error.toString()
-
-            if (errorMsg === 'ENOENT' || errorMsg.includes('command not found') || errorMsg.includes('No such file')) {
-              Logger.debug(`Método ${methodIndex + 1} não disponível (comando não encontrado)`)
-              break // Pular para próximo método
-            }
-
-            if (retry < maxRetries) {
-              Logger.warn(`Método ${methodIndex + 1} falhou (tentativa ${retry + 1}/${maxRetries + 1}): ${errorMsg.substring(0, 200)}`)
-              continue
-            } else {
-              Logger.warn(`Método ${methodIndex + 1} falhou após ${maxRetries + 1} tentativas: ${errorMsg.substring(0, 200)}`)
-            }
-          }
-        }
-      }
-
-      // Se chegou aqui, todos os métodos falharam
-      if (!success && lastError) {
-        throw new Error(`Todos os métodos de importação falharam após múltiplas tentativas. Último erro: ${lastError.message}`)
-      } else if (!success) {
-        throw new Error('Todos os métodos de importação falharam sem erro específico')
       }
 
     } catch (error: any) {
@@ -2551,7 +2252,7 @@ export class ServerService {
    */
   async getRecentServers(limit: number = 5): Promise<any[]> {
     try {
-      const servers = await this.db.query(`
+      const servers = await this.db.queryPanel(`
         SELECT
           s.id,
           s.username,

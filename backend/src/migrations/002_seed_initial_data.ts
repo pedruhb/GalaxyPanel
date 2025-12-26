@@ -6,13 +6,13 @@ export async function up(db: Database): Promise<void> {
 
   // Insert default administrator
   const hashedPassword = await bcrypt.hash('admin123', bcryptRounds)
-  await db.query(`
+  await db.queryPanel(`
     INSERT INTO administrators (username, password, email, role) VALUES
     ('admin', ?, 'admin@galaxypanel.com', 'admin')
   `, [hashedPassword])
 
   // Insert default plans
-  await db.query(`
+  await db.queryPanel(`
     INSERT INTO plans (name, hestia_name, description, disk_space, bandwidth, max_databases, max_domains, price) VALUES
     ('Habbo I', 'HabboI', 'Plano básico para pequenos hotéis', 1024, 5120, 1, 1, 9.99),
     ('Habbo II', 'HabboII', 'Plano intermediário', 2048, 10240, 2, 2, 19.99),
@@ -21,7 +21,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Insert default plan permissions (basic plan)
-  await db.query(`
+  await db.queryPanel(`
     INSERT INTO plan_permissions (
       id, login, domains_management, dns_management, dns_add, password_change,
       badges_create, badges_view, badges_edit, badges_delete,
@@ -44,7 +44,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Insert default CMS
-  await db.query(`
+  await db.queryPanel(`
     INSERT INTO cms (type, name, filename, min_plan_id, file_path, config_path, config_content) VALUES
     ('cosmic', 'Cosmic CMS', 'cosmic.zip', 1, '/uploads/cms/cosmic.zip', 'config.php',
      '<?php\n\n// Cosmic CMS Configuration\n\n$hotelName = "{{hotelName}}";\n$hotelUrl = "{{hotelUrl}}";\n$username = "{{username}}";\n$password = "{{password}}";\n\n?>'),
@@ -53,7 +53,7 @@ export async function up(db: Database): Promise<void> {
   `)
 
   // Insert default configurations
-  await db.query(`
+  await db.queryPanel(`
     INSERT INTO configurations (key_name, value, description) VALUES
     ('hestia_host', 'localhost', 'HestiaCP server hostname'),
     ('hestia_port', '8083', 'HestiaCP API port'),
@@ -72,9 +72,9 @@ export async function up(db: Database): Promise<void> {
 
 export async function down(db: Database): Promise<void> {
   // Remove all seeded data
-  await db.query('DELETE FROM configurations')
-  await db.query('DELETE FROM cms')
-  await db.query('DELETE FROM plan_permissions')
-  await db.query('DELETE FROM plans')
-  await db.query('DELETE FROM administrators')
+  await db.queryPanel('DELETE FROM configurations')
+  await db.queryPanel('DELETE FROM cms')
+  await db.queryPanel('DELETE FROM plan_permissions')
+  await db.queryPanel('DELETE FROM plans')
+  await db.queryPanel('DELETE FROM administrators')
 }

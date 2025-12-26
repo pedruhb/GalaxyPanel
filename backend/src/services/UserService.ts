@@ -259,7 +259,7 @@ export class UserService {
   private async performHealthCheck(): Promise<void> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1 FROM administrators LIMIT 1').catch(() => {
+      await this.db.queryPanel('SELECT 1 FROM administrators LIMIT 1').catch(() => {
         // Table might not exist yet, that's ok
       })
 
@@ -308,12 +308,12 @@ export class UserService {
         ORDER BY created_at DESC
       `
 
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       // Buscar usuários online (com sessão ativa nos últimos 30 minutos)
       const onlineUserIds = new Set()
       try {
-        const onlineRows = await this.db.query(`
+        const onlineRows = await this.db.queryPanel(`
           SELECT DISTINCT user_id
           FROM user_sessions
           WHERE last_activity > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
@@ -372,7 +372,7 @@ export class UserService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -408,7 +408,7 @@ export class UserService {
         WHERE username = ?
       `
 
-      const rows = await this.db.query(sql, [username])
+      const rows = await this.db.queryPanel(sql, [username])
 
       if (rows.length === 0) {
         return null
@@ -441,7 +441,7 @@ export class UserService {
         WHERE email = ?
       `
 
-      const rows = await this.db.query(sql, [email])
+      const rows = await this.db.queryPanel(sql, [email])
 
       if (rows.length === 0) {
         return null
@@ -485,7 +485,7 @@ export class UserService {
         VALUES (?, ?, ?, ?, TRUE, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         data.username,
         hashedPassword,
         data.email || null,
@@ -537,7 +537,7 @@ export class UserService {
 
       const sql = `UPDATE administrators SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       return await this.findById(id)
     } catch (error) {
@@ -560,7 +560,7 @@ export class UserService {
       }
 
       const sql = 'DELETE FROM administrators WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Usuário removido: ID ${id}`)
@@ -582,7 +582,7 @@ export class UserService {
       const hashedPassword = await bcrypt.hash(newPassword, config.bcryptRounds)
 
       const sql = 'UPDATE administrators SET password = ?, updated_at = NOW() WHERE id = ?'
-      const result = await this.db.query(sql, [hashedPassword, id]) as any
+      const result = await this.db.queryPanel(sql, [hashedPassword, id]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Senha alterada para usuário ID: ${id}`)
@@ -704,7 +704,7 @@ export class UserService {
   private async updateLastLogin(id: number): Promise<void> {
     try {
       const sql = 'UPDATE administrators SET last_login = NOW() WHERE id = ?'
-      await this.db.query(sql, [id])
+      await this.db.queryPanel(sql, [id])
     } catch (error) {
       Logger.error('Erro ao atualizar último login:', error)
     }
@@ -733,7 +733,7 @@ export class UserService {
   async getUserPermissions(userId: number): Promise<Record<string, boolean>> {
     try {
       const sql = 'SELECT role FROM administrators WHERE id = ?'
-      const rows = await this.db.query(sql, [userId]) as any[]
+      const rows = await this.db.queryPanel(sql, [userId]) as any[]
 
       if (rows.length === 0) {
         return this.getBasicPermissions() // Usuário não encontrado, permissões básicas
@@ -749,7 +749,7 @@ export class UserService {
       // Para outros roles, verificar se existe uma tabela de permissões específicas
       try {
         const permissionSql = 'SELECT permission, granted FROM administrator_permissions WHERE admin_id = ?'
-        const permissionRows = await this.db.query(permissionSql, [userId]) as any[]
+        const permissionRows = await this.db.queryPanel(permissionSql, [userId]) as any[]
 
         if (permissionRows.length > 0) {
           // Usuário tem permissões específicas definidas
@@ -890,7 +890,7 @@ export class UserService {
         GROUP BY role
       `
 
-      const rows = await this.db.query(sql) as any[]
+      const rows = await this.db.queryPanel(sql) as any[]
 
       const result: Record<string, number> = {
         admin: 0,
@@ -921,7 +921,7 @@ export class UserService {
         LIMIT ?
       `
 
-      const rows = await this.db.query(sql, [limit])
+      const rows = await this.db.queryPanel(sql, [limit])
 
       return rows.map(row => ({
         id: row.id,
@@ -1056,7 +1056,7 @@ export class UserService {
   }> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test bcrypt functionality
       const testHash = await bcrypt.hash('test_password', 10)
@@ -1082,7 +1082,7 @@ export class UserService {
       }
 
       // Get user statistics
-      const totalUsers = await this.db.query('SELECT COUNT(*) as count FROM administrators')
+      const totalUsers = await this.db.queryPanel('SELECT COUNT(*) as count FROM administrators')
 
       return {
         success: true,

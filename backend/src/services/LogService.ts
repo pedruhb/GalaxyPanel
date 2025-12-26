@@ -39,7 +39,7 @@ export class LogService {
         VALUES (?, ?, ?, ?, ?, ?, NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         logData.server_id || null,
         logData.user_id || null,
         logData.action,
@@ -65,7 +65,7 @@ export class LogService {
         VALUES (?, ?, ?, ?, ?, NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         logData.admin_id || logData.user_id || null,
         logData.server_id || null,
         logData.action,
@@ -137,7 +137,7 @@ export class LogService {
         params.push(filters.offset)
       }
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -211,7 +211,7 @@ export class LogService {
         params.push(filters.offset)
       }
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -268,7 +268,7 @@ export class LogService {
         params.push(filters.date_to)
       }
 
-      const rows = await this.db.query(sql, params) as any[]
+      const rows = await this.db.queryPanel(sql, params) as any[]
       return rows[0].count || 0
     } catch (error) {
       Logger.error('Erro ao contar logs:', error)
@@ -314,7 +314,7 @@ export class LogService {
         params.push(filters.date_to)
       }
 
-      const rows = await this.db.query(sql, params) as any[]
+      const rows = await this.db.queryPanel(sql, params) as any[]
       return rows[0].count || 0
     } catch (error) {
       Logger.error('Erro ao contar logs de admin:', error)
@@ -332,11 +332,11 @@ export class LogService {
 
       // Limpar logs normais
       const sql1 = 'DELETE FROM logs WHERE created_at < ?'
-      const result1 = await this.db.query(sql1, [cutoffDate]) as any
+      const result1 = await this.db.queryPanel(sql1, [cutoffDate]) as any
 
       // Limpar logs de admin
       const sql2 = 'DELETE FROM admin_logs WHERE created_at < ?'
-      const result2 = await this.db.query(sql2, [cutoffDate]) as any
+      const result2 = await this.db.queryPanel(sql2, [cutoffDate]) as any
 
       const totalDeleted = (result1.affectedRows || 0) + (result2.affectedRows || 0)
 
@@ -361,14 +361,14 @@ export class LogService {
   }> {
     try {
       // Contagens totais
-      const [totalLogsResult] = await this.db.query('SELECT COUNT(*) as count FROM logs') as any[]
-      const [totalAdminLogsResult] = await this.db.query('SELECT COUNT(*) as count FROM admin_logs') as any[]
+      const [totalLogsResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM logs') as any[]
+      const [totalAdminLogsResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM admin_logs') as any[]
 
       // Logs por ação (últimos 30 dias)
       const thirtyDaysAgo = new Date()
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
-      const logsByActionResult = await this.db.query(`
+      const logsByActionResult = await this.db.queryPanel(`
         SELECT action, COUNT(*) as count
         FROM logs
         WHERE created_at >= ?
@@ -383,7 +383,7 @@ export class LogService {
       })
 
       // Logs por servidor
-      const logsByServerResult = await this.db.query(`
+      const logsByServerResult = await this.db.queryPanel(`
         SELECT server_id, COUNT(*) as count
         FROM logs
         WHERE server_id IS NOT NULL

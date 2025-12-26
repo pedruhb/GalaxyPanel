@@ -79,7 +79,7 @@ export class BadgeService {
 
       sql += ' ORDER BY name ASC'
 
-      const rows = await this.db.query(sql, params)
+rams)
 
       return rows.map(row => ({
         id: row.id,
@@ -107,7 +107,7 @@ export class BadgeService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+[id])
 
       if (rows.length === 0) {
         return null
@@ -140,7 +140,7 @@ export class BadgeService {
         WHERE code = ?
       `
 
-      const rows = await this.db.query(sql, [code])
+ode])
 
       if (rows.length === 0) {
         return null
@@ -173,7 +173,7 @@ export class BadgeService {
         WHERE name = ?
       `
 
-      const rows = await this.db.query(sql, [name])
+ame])
 
       if (rows.length === 0) {
         return null
@@ -236,7 +236,7 @@ export class BadgeService {
         VALUES (?, ?, ?, ?, TRUE, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+ql, [
         userId || createdBy, // Usar userId se fornecido, senão usar createdBy
         badgeCode,
         request.name,
@@ -309,7 +309,7 @@ export class BadgeService {
 
       const sql = `UPDATE badges SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+lues)
 
       const badge = await this.findById(id)
 
@@ -356,7 +356,7 @@ export class BadgeService {
       }
 
       const sql = 'DELETE FROM badges WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+s any
 
       if (result.affectedRows > 0) {
         Logger.info(`Emblema removido: ${badge.name} (${badge.code}) (ID: ${id})`)
@@ -398,7 +398,6 @@ export class BadgeService {
 
       // Remover o emblema do usuário
       const deleteSql = 'DELETE FROM user_badges WHERE badge_code = ?'
-      await hotelDb.query(deleteSql, [code])
 
       Logger.info(`Emblema ${code} removido do servidor ${server.username} (ID: ${serverId})`)
       return true
@@ -433,7 +432,7 @@ export class BadgeService {
   private async countUsersWithBadge(badgeCode: string): Promise<number> {
     try {
       const sql = 'SELECT COUNT(*) as count FROM user_badges WHERE badge_code = ?'
-      const rows = await this.db.query(sql, [badgeCode]) as any[]
+any[]
 
       return rows[0].count || 0
     } catch (error) {
@@ -547,7 +546,7 @@ export class BadgeService {
       }
 
       // Atualizar caminho da imagem no banco
-      await this.db.query('UPDATE badges SET image_path = ?, updated_at = NOW() WHERE id = ?', [imagePath, id])
+ id])
 
       Logger.info(`Imagem atualizada para emblema ${badge.name} - Validação: ${validation.warnings.length > 0 ? 'Com avisos' : 'OK'}`)
 
@@ -582,7 +581,7 @@ export class BadgeService {
         ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)
       `
 
-      const result = await this.db.query(sql, [
+ql, [
         request.user_id,
         badge.code,
         badge.name,
@@ -623,7 +622,7 @@ export class BadgeService {
       }
 
       const sql = 'DELETE FROM user_badges WHERE user_id = ? AND badge_code = ?'
-      const result = await this.db.query(sql, [userId, badgeCode]) as any
+s any
 
       if (result.affectedRows > 0) {
         Logger.info(`Emblema ${badgeCode} removido do usuário ${userId}`)
@@ -666,7 +665,7 @@ export class BadgeService {
 
       sql += ' ORDER BY assigned_at DESC'
 
-      const rows = await this.db.query(sql, params)
+rams)
 
       return rows.map(row => ({
         id: row.id,
@@ -698,7 +697,7 @@ export class BadgeService {
         WHERE user_id = ? AND badge_code = ?
       `
 
-      const rows = await this.db.query(sql, [userId, badgeCode])
+ode])
 
       if (rows.length === 0) {
         return null
@@ -735,7 +734,7 @@ export class BadgeService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+[id])
 
       if (rows.length === 0) {
         return null
@@ -766,7 +765,7 @@ export class BadgeService {
   async cleanExpiredBadges(): Promise<number> {
     try {
       const sql = 'DELETE FROM user_badges WHERE expires_at IS NOT NULL AND expires_at < NOW() AND is_permanent = FALSE'
-      const result = await this.db.query(sql) as any
+s any
 
       const deletedCount = result.affectedRows || 0
 
@@ -799,13 +798,10 @@ export class BadgeService {
   }> {
     try {
       // Contagens básicas
-      const [totalBadgesResult] = await this.db.query('SELECT COUNT(*) as count FROM badges') as any[]
-      const [activeBadgesResult] = await this.db.query('SELECT COUNT(*) as count FROM badges WHERE is_active = TRUE') as any[]
-      const [totalAssignmentsResult] = await this.db.query('SELECT COUNT(*) as count FROM user_badges') as any[]
-      const [expiredAssignmentsResult] = await this.db.query('SELECT COUNT(*) as count FROM user_badges WHERE expires_at IS NOT NULL AND expires_at < NOW() AND is_permanent = FALSE') as any[]
+any[]
 
       // Emblema mais popular
-      const [popularBadgeResult] = await this.db.query(`
+nel(`
         SELECT badge_code, COUNT(*) as count
         FROM user_badges
         GROUP BY badge_code

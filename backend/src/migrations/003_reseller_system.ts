@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
     Logger.info('Executando migration: Sistema de Revendedores')
 
     // Criar tabela de planos de revendedor
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS reseller_plans (
         id INT PRIMARY KEY AUTO_INCREMENT,
         name VARCHAR(100) NOT NULL UNIQUE,
@@ -26,7 +26,7 @@ export async function up(): Promise<void> {
     `)
 
     // Criar tabela de contas de revendedor
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS reseller_accounts (
         id INT PRIMARY KEY AUTO_INCREMENT,
         username VARCHAR(50) NOT NULL UNIQUE,
@@ -51,7 +51,7 @@ export async function up(): Promise<void> {
     `)
 
     // Inserir alguns planos padrão
-    await db.query(`
+    await db.queryPanel(`
       INSERT IGNORE INTO reseller_plans (name, description, max_hotels, max_disk_space, price) VALUES
       ('Starter', 'Plano básico para revendedores iniciantes', 2, 2048, 9.99),
       ('Professional', 'Plano profissional com mais recursos', 5, 5120, 19.99),
@@ -72,8 +72,8 @@ export async function down(): Promise<void> {
     Logger.info('Revertendo migration: Sistema de Revendedores')
 
     // Remover tabelas (a ordem importa por causa das foreign keys)
-    await db.query('DROP TABLE IF EXISTS reseller_accounts')
-    await db.query('DROP TABLE IF EXISTS reseller_plans')
+    await db.queryPanel('DROP TABLE IF EXISTS reseller_accounts')
+    await db.queryPanel('DROP TABLE IF EXISTS reseller_plans')
 
     Logger.info('Migration revertida: Sistema de Revendedores')
   } catch (error) {

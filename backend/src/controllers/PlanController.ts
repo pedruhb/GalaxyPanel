@@ -42,7 +42,7 @@ export class PlanController {
         ORDER BY created_at DESC
       `
 
-      const plans = await this.db.query(sql)
+      const plans = await this.db.queryPanel(sql)
 
       const response: ApiResponse = {
         success: true,
@@ -104,9 +104,9 @@ export class PlanController {
         price || 0
       ]
 
-      const result = await this.db.query(sql, values)
+      const result = await this.db.queryPanel(sql, values)
 
-      const newPlan = await this.db.query(
+      const newPlan = await this.db.queryPanel(
         'SELECT * FROM plans WHERE id = ?',
         [result.insertId]
       )
@@ -162,7 +162,7 @@ export class PlanController {
         WHERE id = ?
       `
 
-      const plans = await this.db.query(sql, [id])
+      const plans = await this.db.queryPanel(sql, [id])
 
       if (plans.length === 0) {
         res.status(404).json({
@@ -199,7 +199,7 @@ export class PlanController {
       const { name, hestia_code, disk_space, emulator_ram, vcores, description, price } = req.body
 
       // Verificar se plano existe
-      const existingPlan = await this.db.query('SELECT id FROM plans WHERE id = ?', [id])
+      const existingPlan = await this.db.queryPanel('SELECT id FROM plans WHERE id = ?', [id])
       if (existingPlan.length === 0) {
         res.status(404).json({
           success: false,
@@ -211,7 +211,7 @@ export class PlanController {
 
       // Verificar se código já existe em outro plano
       if (hestia_code) {
-        const codeCheck = await this.db.query(
+        const codeCheck = await this.db.queryPanel(
           'SELECT id FROM plans WHERE hestia_code = ? AND id != ?',
           [hestia_code, id]
         )
@@ -272,10 +272,10 @@ export class PlanController {
 
       const sql = `UPDATE plans SET ${updates.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, values)
+      await this.db.queryPanel(sql, values)
 
       // Buscar plano atualizado
-      const updatedPlan = await this.db.query(
+      const updatedPlan = await this.db.queryPanel(
         'SELECT * FROM plans WHERE id = ?',
         [id]
       )
@@ -316,7 +316,7 @@ export class PlanController {
       const { id } = req.params
 
       // Verificar se plano existe
-      const existingPlan = await this.db.query('SELECT id FROM plans WHERE id = ?', [id])
+      const existingPlan = await this.db.queryPanel('SELECT id FROM plans WHERE id = ?', [id])
       if (existingPlan.length === 0) {
         res.status(404).json({
           success: false,
@@ -327,7 +327,7 @@ export class PlanController {
       }
 
       // Verificar se há servidores usando este plano
-      const serversUsingPlan = await this.db.query('SELECT COUNT(*) as count FROM servers WHERE plan_id = ?', [id])
+      const serversUsingPlan = await this.db.queryPanel('SELECT COUNT(*) as count FROM servers WHERE plan_id = ?', [id])
       if (serversUsingPlan[0].count > 0) {
         res.status(409).json({
           success: false,
@@ -337,7 +337,7 @@ export class PlanController {
         return
       }
 
-      await this.db.query('DELETE FROM plans WHERE id = ?', [id])
+      await this.db.queryPanel('DELETE FROM plans WHERE id = ?', [id])
 
       // Registrar log de auditoria
       const adminId = (req as any).user?.id || 1

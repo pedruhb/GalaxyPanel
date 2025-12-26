@@ -59,14 +59,14 @@ export class MessageService {
       }
 
       // Contar total
-      const countResult = await this.db.query(
+      const countResult = await this.db.queryPanel(
         `SELECT COUNT(*) as total FROM admin_messages ${whereClause}`,
         params
       ) as any[]
       const total = countResult[0]?.total || 0
 
       // Buscar mensagens
-      const messages = await this.db.query(
+      const messages = await this.db.queryPanel(
         `SELECT * FROM admin_messages ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
         [...params, limit, offset]
       ) as any[]
@@ -115,7 +115,7 @@ export class MessageService {
    */
   async createMessage(data: CreateMessageData): Promise<Message> {
     try {
-      const result = await this.db.query(
+      const result = await this.db.queryPanel(
         `INSERT INTO admin_messages (title, content, target, active, created_by, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
         [data.title, data.content, data.target, data.active, data.created_by]
@@ -124,7 +124,7 @@ export class MessageService {
       const insertId = result.insertId
 
       // Buscar a mensagem criada
-      const messages = await this.db.query(
+      const messages = await this.db.queryPanel(
         'SELECT * FROM admin_messages WHERE id = ?',
         [insertId]
       ) as any[]
@@ -184,13 +184,13 @@ export class MessageService {
       updates.push('updated_at = NOW()')
       values.push(id)
 
-      await this.db.query(
+      await this.db.queryPanel(
         `UPDATE admin_messages SET ${updates.join(', ')} WHERE id = ?`,
         values
       )
 
       // Buscar mensagem atualizada
-      const messages = await this.db.query(
+      const messages = await this.db.queryPanel(
         'SELECT * FROM admin_messages WHERE id = ?',
         [id]
       ) as any[]
@@ -224,7 +224,7 @@ export class MessageService {
    */
   async deleteMessage(id: number): Promise<boolean> {
     try {
-      const result = await this.db.query(
+      const result = await this.db.queryPanel(
         'DELETE FROM admin_messages WHERE id = ?',
         [id]
       ) as any
@@ -249,7 +249,7 @@ export class MessageService {
   async toggleMessageActive(id: number): Promise<Message | null> {
     try {
       // Primeiro buscar o status atual
-      const messages = await this.db.query(
+      const messages = await this.db.queryPanel(
         'SELECT active FROM admin_messages WHERE id = ?',
         [id]
       ) as any[]
@@ -262,13 +262,13 @@ export class MessageService {
       const newActive = !currentActive
 
       // Atualizar status
-      await this.db.query(
+      await this.db.queryPanel(
         'UPDATE admin_messages SET active = ?, updated_at = NOW() WHERE id = ?',
         [newActive, id]
       )
 
       // Buscar mensagem atualizada
-      const updatedMessages = await this.db.query(
+      const updatedMessages = await this.db.queryPanel(
         'SELECT * FROM admin_messages WHERE id = ?',
         [id]
       ) as any[]
@@ -307,7 +307,7 @@ export class MessageService {
    */
   async getMessageById(id: number): Promise<Message | null> {
     try {
-      const messages = await this.db.query(
+      const messages = await this.db.queryPanel(
         'SELECT * FROM admin_messages WHERE id = ?',
         [id]
       ) as any[]

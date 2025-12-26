@@ -6,7 +6,7 @@ export async function up(db: Database): Promise<void> {
 
     try {
       // Verificar estrutura atual
-      const columns = await db.query('DESCRIBE reseller_plans')
+      const columns = await db.queryPanel('DESCRIBE reseller_plans')
       Logger.info('Colunas atuais em reseller_plans:', (columns as any[]).map(c => c.Field))
 
       // Renomear colunas em português para inglês
@@ -23,10 +23,10 @@ export async function up(db: Database): Promise<void> {
 
         if (hasOldColumn && !hasNewColumn) {
           Logger.info(`Renomeando coluna ${mapping.old} para ${mapping.new}`)
-          await db.query(`ALTER TABLE reseller_plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` VARCHAR(255) NOT NULL`)
+          await db.queryPanel(`ALTER TABLE reseller_plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` VARCHAR(255) NOT NULL`)
         } else if (hasOldColumn && hasNewColumn) {
           Logger.info(`Removendo coluna duplicada ${mapping.old}`)
-          await db.query(`ALTER TABLE reseller_plans DROP COLUMN \`${mapping.old}\``)
+          await db.queryPanel(`ALTER TABLE reseller_plans DROP COLUMN \`${mapping.old}\``)
         }
       }
 
@@ -42,7 +42,7 @@ export async function down(db: Database): Promise<void> {
 
   try {
     // Reverter renomeações (se necessário)
-    const [columns] = await db.query('DESCRIBE reseller_plans')
+    const [columns] = await db.queryPanel('DESCRIBE reseller_plans')
 
     const reverseMappings = [
       { old: 'name', new: 'nome' },
@@ -53,7 +53,7 @@ export async function down(db: Database): Promise<void> {
 
     for (const mapping of reverseMappings) {
       if (columns.some((col: any) => col.Field === mapping.old)) {
-        await db.query(`ALTER TABLE reseller_plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` INT NOT NULL`)
+        await db.queryPanel(`ALTER TABLE reseller_plans CHANGE COLUMN \`${mapping.old}\` \`${mapping.new}\` INT NOT NULL`)
       }
     }
 

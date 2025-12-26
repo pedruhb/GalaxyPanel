@@ -90,7 +90,7 @@ export class AdminApiKeyController {
       ]) as any[]
 
       // Buscar a chave criada
-      const rows = await Database.getInstance().query('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId])
+      const rows = await Database.getInstance().queryPanel('SELECT * FROM admin_api_keys WHERE id = ?', [result.insertId])
 
       if (rows.length === 0) {
         throw new Error('Erro ao criar chave API')

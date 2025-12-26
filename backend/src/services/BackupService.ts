@@ -223,7 +223,7 @@ export class BackupService {
   private async performHealthCheck(): Promise<void> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system access
       await this.fileService.ensureDirectory(this.backupDir)
@@ -304,7 +304,7 @@ export class BackupService {
       const backupData = hestiaBackups[latestBackupName] as any
       const size = backupData.SIZE ? parseInt(backupData.SIZE) * 1024 * 1024 : 0
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         request.server_id,
         request.type,
         latestBackupName,
@@ -466,7 +466,7 @@ export class BackupService {
       sql += ' ORDER BY created_at DESC LIMIT ? OFFSET ?'
       params.push(limit, offset)
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -498,7 +498,7 @@ export class BackupService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -540,7 +540,7 @@ export class BackupService {
         WHERE id = ?
       `
 
-      await this.db.query(sql, [
+      await this.db.queryPanel(sql, [
         status,
         size || null,
         status === 'completed' || status === 'failed' ? new Date() : null,
@@ -573,7 +573,7 @@ export class BackupService {
 
       // Deletar registro do banco
       const sql = 'DELETE FROM backups WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       return result.affectedRows > 0
     } catch (error) {
@@ -592,7 +592,7 @@ export class BackupService {
 
       // Buscar backups antigos
       const sql = 'SELECT id, filename FROM backups WHERE created_at < ? AND status = "completed"'
-      const oldBackups = await this.db.query(sql, [cutoffDate]) as any[]
+      const oldBackups = await this.db.queryPanel(sql, [cutoffDate]) as any[]
 
       let deletedCount = 0
 
@@ -621,11 +621,11 @@ export class BackupService {
     recent_backups: BackupInfo[]
   }> {
     try {
-      const [totalResult] = await this.db.query('SELECT COUNT(*) as count FROM backups') as any[]
-      const [sizeResult] = await this.db.query('SELECT SUM(size) as total_size FROM backups WHERE status = "completed"') as any[]
+      const [totalResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM backups') as any[]
+      const [sizeResult] = await this.db.queryPanel('SELECT SUM(size) as total_size FROM backups WHERE status = "completed"') as any[]
 
-      const statusResult = await this.db.query('SELECT status, COUNT(*) as count FROM backups GROUP BY status') as any[]
-      const typeResult = await this.db.query('SELECT type, COUNT(*) as count FROM backups GROUP BY type') as any[]
+      const statusResult = await this.db.queryPanel('SELECT status, COUNT(*) as count FROM backups GROUP BY status') as any[]
+      const typeResult = await this.db.queryPanel('SELECT type, COUNT(*) as count FROM backups GROUP BY type') as any[]
 
       const backupsByStatus: Record<string, number> = {}
       statusResult.forEach((row: any) => {
@@ -762,7 +762,7 @@ export class BackupService {
    */
   async testConnection(): Promise<any> {
     try {
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
       await this.fileService.ensureDirectory(this.backupDir)
       await this.logService.logAdminAction(1, 'test', 'BackupService connection test')
 

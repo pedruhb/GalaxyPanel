@@ -8,7 +8,7 @@ export async function up(): Promise<void> {
 
   try {
     // Adicionar campo used_memory à tabela reseller_accounts
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE reseller_accounts
       ADD COLUMN IF NOT EXISTS used_memory INT NOT NULL DEFAULT 0 COMMENT 'RAM utilizada pelos servidores em MB'
     `)
@@ -18,7 +18,7 @@ export async function up(): Promise<void> {
     // Calcular RAM usada atual baseada nos servidores existentes
     // Nota: Por enquanto, vamos definir used_memory = 0 para todos
     // A RAM será controlada quando servidores forem criados/suspensos/ativados
-    await db.query(`
+    await db.queryPanel(`
       UPDATE reseller_accounts SET used_memory = 0
     `)
 
@@ -36,7 +36,7 @@ export async function down(): Promise<void> {
   Logger.info('Revertendo migração 008: Removendo controle de RAM para revendedores')
 
   try {
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE reseller_accounts
       DROP COLUMN used_memory
     `)

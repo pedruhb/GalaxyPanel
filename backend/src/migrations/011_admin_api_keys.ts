@@ -5,7 +5,7 @@ export const up = async (db: Database): Promise<void> => {
   try {
     Logger.info('Criando tabela admin_api_keys...')
 
-    await db.query(`
+    await db.queryPanel(`
       CREATE TABLE IF NOT EXISTS admin_api_keys (
         id INT PRIMARY KEY AUTO_INCREMENT,
         name VARCHAR(100) NOT NULL,
@@ -59,7 +59,7 @@ export const down = async (db: Database): Promise<void> => {
   try {
     Logger.info('Removendo tabela admin_api_keys...')
 
-    await db.query('DROP TABLE IF EXISTS admin_api_keys')
+    await db.queryPanel('DROP TABLE IF EXISTS admin_api_keys')
 
     Logger.info('✅ Tabela admin_api_keys removida')
   } catch (error) {

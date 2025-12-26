@@ -6,7 +6,7 @@ export async function up(db: any): Promise<void> {
 
   try {
     // Verificar se a coluna já existe
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -16,7 +16,7 @@ export async function up(db: any): Promise<void> {
 
     if (!columns || columns.length === 0) {
       // Adicionar coluna vcores após emulator_ram
-      await db.query(`
+      await db.queryPanel(`
         ALTER TABLE plans
         ADD COLUMN vcores INT NOT NULL DEFAULT 1
         AFTER emulator_ram
@@ -27,7 +27,7 @@ export async function up(db: any): Promise<void> {
     }
 
     // Atualizar valores existentes para garantir que não sejam NULL
-    await db.query(`
+    await db.queryPanel(`
       UPDATE plans
       SET vcores = 1
       WHERE vcores IS NULL OR vcores = 0
@@ -45,7 +45,7 @@ export async function down(db: any): Promise<void> {
 
   try {
     // Verificar se a coluna existe antes de remover
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -54,7 +54,7 @@ export async function down(db: any): Promise<void> {
     `)
 
     if (columns && columns.length > 0) {
-      await db.query('ALTER TABLE plans DROP COLUMN vcores')
+      await db.queryPanel('ALTER TABLE plans DROP COLUMN vcores')
       Logger.info('✅ Coluna vcores removida da tabela plans!')
     } else {
       Logger.info('⚠️ Coluna vcores não existe na tabela plans')

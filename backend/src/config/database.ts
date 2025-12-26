@@ -11,9 +11,15 @@ export interface DatabaseConfig {
 
 class Database {
   private static instance: Database;
-  private pool: mysql.Pool | null = null;
+  // Pool dedicado para o painel - sempre conectado ao banco do painel
+  private panelPool: mysql.Pool | null = null;
+  // Pool genérico para hotéis - pode alternar entre diferentes bancos
+  private hotelPool: mysql.Pool | null = null;
+  private panelDatabase: string;
 
-  private constructor() {}
+  private constructor() {
+    this.panelDatabase = process.env.DB_PANEL_DATABASE || 'galaxy_panel';
+  }
 
   public static getInstance(): Database {
     if (!Database.instance) {
@@ -24,25 +30,45 @@ class Database {
 
   public async connect(config: DatabaseConfig): Promise<void> {
     try {
-      this.pool = mysql.createPool({
+      // Pool do painel - sempre conectado ao banco do painel
+      this.panelPool = mysql.createPool({
         host: config.host,
         port: config.port,
         user: config.user,
         password: config.password,
-        database: config.database,
-        connectionLimit: config.connectionLimit,
+        database: config.database, // Banco do painel
+        connectionLimit: Math.max(5, Math.floor(config.connectionLimit * 0.6)), // 60% das conexões para o painel
         timezone: '+00:00',
         dateStrings: true,
         supportBigNumbers: true,
         bigNumberStrings: true
       });
 
-      // Test connection
-      const connection = await this.pool.getConnection();
-      await connection.ping();
-      connection.release();
+      // Pool de hotéis - sem database padrão, usa USE quando necessário
+      this.hotelPool = mysql.createPool({
+        host: config.host,
+        port: config.port,
+        user: config.user,
+        password: config.password,
+        // Não define database padrão - será especificado via USE quando necessário
+        connectionLimit: Math.max(5, Math.floor(config.connectionLimit * 0.4)), // 40% das conexões para hotéis
+        timezone: '+00:00',
+        dateStrings: true,
+        supportBigNumbers: true,
+        bigNumberStrings: true
+      });
 
-      console.log('Database connected successfully');
+      // Test panel connection
+      const panelConnection = await this.panelPool.getConnection();
+      await panelConnection.ping();
+      panelConnection.release();
+
+      // Test hotel connection
+      const hotelConnection = await this.hotelPool.getConnection();
+      await hotelConnection.ping();
+      hotelConnection.release();
+
+      console.log('Database connected successfully (Panel + Hotel pools)');
     } catch (error) {
       console.error('Database connection failed:', error);
       throw error;
@@ -50,36 +76,46 @@ class Database {
   }
 
   public async disconnect(): Promise<void> {
-    if (this.pool) {
-      await this.pool.end();
-      this.pool = null;
-      console.log('Database disconnected');
+    if (this.panelPool) {
+      await this.panelPool.end();
+      this.panelPool = null;
     }
+    if (this.hotelPool) {
+      await this.hotelPool.end();
+      this.hotelPool = null;
+    }
+    console.log('Database disconnected');
   }
 
-  public getPool(): mysql.Pool {
-    if (!this.pool) {
-      throw new Error('Database not connected');
+  public getPanelPool(): mysql.Pool {
+    if (!this.panelPool) {
+      throw new Error('Panel database pool not connected');
     }
-    return this.pool;
+    return this.panelPool;
   }
 
-  public async query(sql: string, params?: any[], database?: string): Promise<any> {
-    const pool = this.getPool();
+  public getHotelPool(): mysql.Pool {
+    if (!this.hotelPool) {
+      throw new Error('Hotel database pool not connected');
+    }
+    return this.hotelPool;
+  }
+
+  /**
+   * Query no banco do painel - sempre usa o pool do painel
+   * Thread-safe: cada conexão do pool mantém seu próprio contexto
+   */
+  public async queryPanel(sql: string, params?: any[]): Promise<any> {
+    const pool = this.getPanelPool();
     let connection: mysql.PoolConnection | null = null;
 
     try {
       connection = await pool.getConnection();
-
-      // Se especificar um banco de dados, use-o
-      if (database) {
-        await connection.query(`USE \`${database}\``);
-      }
-
+      // Não precisa de USE - o pool já está conectado ao banco do painel
       const [rows] = await connection.execute(sql, params);
       return rows;
     } catch (error) {
-      console.error('Database query error:', error);
+      console.error('Panel database query error:', error);
       throw error;
     } finally {
       if (connection) {
@@ -88,12 +124,45 @@ class Database {
     }
   }
 
-  public async queryOnDatabase(database: string, sql: string, params?: any[]): Promise<any> {
-    return this.query(sql, params, database);
+  /**
+   * Query em banco de hotel - usa o pool de hotéis
+   * Thread-safe: cada conexão do pool mantém seu próprio contexto
+   */
+  public async queryHotel(database: string, sql: string, params?: any[]): Promise<any> {
+    const pool = this.getHotelPool();
+    let connection: mysql.PoolConnection | null = null;
+
+    try {
+      connection = await pool.getConnection();
+      // Usa o banco especificado - cada conexão tem seu próprio contexto
+      await connection.query(`USE \`${database}\``);
+      const [rows] = await connection.execute(sql, params);
+      return rows;
+    } catch (error) {
+      console.error(`Hotel database query error (${database}):`, error);
+      throw error;
+    } finally {
+      if (connection) {
+        connection.release();
+      }
+    }
   }
 
-  public async transaction(callback: (connection: mysql.PoolConnection) => Promise<void>): Promise<void> {
-    const pool = this.getPool();
+  /**
+   * Query em banco específico - wrapper para facilitar uso
+   */
+  public async queryOnDatabase(database: string, sql: string, params?: any[]): Promise<any> {
+    if (database === this.panelDatabase) {
+      return this.queryPanel(sql, params);
+    }
+    return this.queryHotel(database, sql, params);
+  }
+
+  /**
+   * Transação no banco do painel
+   */
+  public async transactionPanel(callback: (connection: mysql.PoolConnection) => Promise<void>): Promise<void> {
+    const pool = this.getPanelPool();
     const connection = await pool.getConnection();
 
     try {
@@ -102,12 +171,34 @@ class Database {
       await connection.commit();
     } catch (error) {
       await connection.rollback();
-      console.error('Transaction failed:', error);
+      console.error('Panel transaction failed:', error);
       throw error;
     } finally {
       connection.release();
     }
   }
+
+  /**
+   * Transação em banco de hotel
+   */
+  public async transactionHotel(database: string, callback: (connection: mysql.PoolConnection) => Promise<void>): Promise<void> {
+    const pool = this.getHotelPool();
+    const connection = await pool.getConnection();
+
+    try {
+      await connection.query(`USE \`${database}\``);
+      await connection.beginTransaction();
+      await callback(connection);
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      console.error(`Hotel transaction failed (${database}):`, error);
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
 }
 
 export default Database;

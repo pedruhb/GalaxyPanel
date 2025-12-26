@@ -34,7 +34,7 @@ export class TextService {
           ORDER BY \`key\` ASC
         `
 
-        const rows = await this.db.query(sql)
+        const rows = await this.db.queryPanel(sql)
 
         return rows.map(row => ({
           id: row.id,
@@ -61,7 +61,7 @@ export class TextService {
         WHERE \`key\` = ?
       `
 
-      const rows = await this.db.query(sql, [key])
+      const rows = await this.db.queryPanel(sql, [key])
 
       if (rows.length === 0) {
         return null
@@ -95,7 +95,7 @@ export class TextService {
         WHERE \`key\` = ?
       `
 
-      const result = await this.db.query(sql, [request.value, key]) as any
+      const result = await this.db.queryPanel(sql, [request.value, key]) as any
 
       if (result.affectedRows === 0) {
         return null
@@ -139,7 +139,7 @@ export class TextService {
       `
 
       const searchPattern = `%${search}%`
-      const rows = await this.db.query(sql, [searchPattern, searchPattern, limit])
+      const rows = await this.db.queryPanel(sql, [searchPattern, searchPattern, limit])
 
       return rows.map(row => ({
         id: row.id,
@@ -245,7 +245,7 @@ export class TextService {
             INSERT INTO emulator_texts (\`key\`, \`value\`, created_at, updated_at)
             VALUES (?, ?, NOW(), NOW())
           `
-          await this.db.query(sql, [key, value])
+          await this.db.queryPanel(sql, [key, value])
         }
 
         importedCount++
@@ -422,7 +422,7 @@ export class TextService {
           // Remover textos com chave vazia
           const textId = issue.match(/ID (\d+)/)?.[1]
           if (textId) {
-            await this.db.query('DELETE FROM emulator_texts WHERE id = ?', [textId])
+            await this.db.queryPanel('DELETE FROM emulator_texts WHERE id = ?', [textId])
             cleanedCount++
           }
         }

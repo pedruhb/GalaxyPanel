@@ -91,7 +91,7 @@ export class PluginService {
 
       sql += ' ORDER BY name ASC'
 
-      const rows = await this.db.query(sql, params)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -123,7 +123,7 @@ export class PluginService {
         WHERE id = ?
       `
 
-      const rows = await this.db.query(sql, [id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -199,7 +199,7 @@ export class PluginService {
         VALUES (?, ?, ?, ?, FALSE, ?, ?, ?, NOW(), NOW())
       `
 
-      const result = await this.db.query(sql, [
+      const result = await this.db.queryPanel(sql, [
         request.name,
         request.description || null,
         request.version || null,
@@ -270,7 +270,7 @@ export class PluginService {
 
       const sql = `UPDATE emulator_plugins SET ${updateFields.join(', ')} WHERE id = ?`
 
-      await this.db.query(sql, updateValues)
+      await this.db.queryPanel(sql, updateValues)
 
       const plugin = await this.findById(id)
 
@@ -313,7 +313,7 @@ export class PluginService {
 
       // Remover do banco
       const sql = 'DELETE FROM emulator_plugins WHERE id = ?'
-      const result = await this.db.query(sql, [id]) as any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Plugin removido: ${plugin.name} (ID: ${id})`)
@@ -425,7 +425,7 @@ export class PluginService {
         WHERE name = ? AND server_id = ?
       `
 
-      const rows = await this.db.query(sql, [name, serverId])
+      const rows = await this.db.queryPanel(sql, [name, serverId])
 
       if (rows.length === 0) {
         return null
@@ -457,7 +457,7 @@ export class PluginService {
   private async updatePluginStatus(id: number, enabled: boolean): Promise<boolean> {
     try {
       const sql = 'UPDATE emulator_plugins SET enabled = ?, updated_at = NOW() WHERE id = ?'
-      const result = await this.db.query(sql, [enabled ? 1 : 0, id]) as any
+      const result = await this.db.queryPanel(sql, [enabled ? 1 : 0, id]) as any
 
       return result.affectedRows > 0
     } catch (error) {
@@ -675,14 +675,14 @@ export class PluginService {
     plugins_by_server: Record<number, number>
   }> {
     try {
-      const [totalResult] = await this.db.query('SELECT COUNT(*) as count FROM emulator_plugins') as any[]
-      const [enabledResult] = await this.db.query('SELECT COUNT(*) as count FROM emulator_plugins WHERE enabled = 1') as any[]
+      const [totalResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM emulator_plugins') as any[]
+      const [enabledResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM emulator_plugins WHERE enabled = 1') as any[]
 
       const total = totalResult.count || 0
       const enabled = enabledResult.count || 0
       const disabled = total - enabled
 
-      const serverResult = await this.db.query('SELECT server_id, COUNT(*) as count FROM emulator_plugins GROUP BY server_id') as any[]
+      const serverResult = await this.db.queryPanel('SELECT server_id, COUNT(*) as count FROM emulator_plugins GROUP BY server_id') as any[]
       const pluginsByServer: Record<number, number> = {}
 
       serverResult.forEach((row: any) => {

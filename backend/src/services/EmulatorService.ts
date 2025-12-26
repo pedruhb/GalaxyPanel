@@ -258,7 +258,7 @@ export class EmulatorService {
   private async performHealthCheck(): Promise<void> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1 FROM emulator_instances LIMIT 1').catch(() => {
+      await this.db.queryPanel('SELECT 1 FROM emulator_instances LIMIT 1').catch(() => {
         // Table might not exist yet, that's ok
       })
 
@@ -310,7 +310,7 @@ export class EmulatorService {
       }
 
       // Verifica se o servidor existe
-      const serverCheck = await this.db.query('SELECT id FROM servers WHERE id = ?', [serverId])
+      const serverCheck = await this.db.queryPanel('SELECT id FROM servers WHERE id = ?', [serverId])
       if (serverCheck.length === 0) {
         throw new EmulatorError('Servidor não encontrado', EmulatorErrorType.VALIDATION)
       }
@@ -420,7 +420,7 @@ export class EmulatorService {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `
 
-        const result = await this.db.query(sql, [
+        const result = await this.db.queryPanel(sql, [
           instance.servidor_id,
           instance.username,
           instance.status,
@@ -574,7 +574,7 @@ export class EmulatorService {
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
       `
-      const serverRows = await this.db.query(serverSql, [instance.servidor_id])
+      const serverRows = await this.db.queryPanel(serverSql, [instance.servidor_id])
       const server = serverRows[0]
 
       if (!server) {
@@ -630,7 +630,7 @@ export class EmulatorService {
    */
   async startEmulator(instance: EmulatorInstance | number): Promise<boolean> {
     if (typeof instance === 'number') {
-      const server = await this.db.query('SELECT * FROM servers WHERE id = ?', [instance])
+      const server = await this.db.queryPanel('SELECT * FROM servers WHERE id = ?', [instance])
       if (server.length === 0) return false
       const serverData = server[0]
       instance = {
@@ -681,7 +681,7 @@ export class EmulatorService {
    */
   async stopEmulator(instance: EmulatorInstance | number): Promise<boolean> {
     if (typeof instance === 'number') {
-      const server = await this.db.query('SELECT * FROM servers WHERE id = ?', [instance])
+      const server = await this.db.queryPanel('SELECT * FROM servers WHERE id = ?', [instance])
       if (server.length === 0) return false
       const serverData = server[0]
       instance = {
@@ -800,7 +800,7 @@ export class EmulatorService {
 
       // Remove do banco
       const sql = 'DELETE FROM emulator_instances WHERE id = ?'
-      await this.db.query(sql, [instance.id])
+      await this.db.queryPanel(sql, [instance.id])
 
       Logger.info(`Instância de emulador removida: ${instance.username}`)
       return true
@@ -816,7 +816,7 @@ export class EmulatorService {
   async findByServerId(serverId: number): Promise<EmulatorInstance | null> {
     try {
       const sql = 'SELECT * FROM emulator_instances WHERE servidor_id = ?'
-      const rows = await this.db.query(sql, [serverId])
+      const rows = await this.db.queryPanel(sql, [serverId])
 
       if (rows.length === 0) {
         return null
@@ -850,7 +850,7 @@ export class EmulatorService {
   async findAll(): Promise<EmulatorInstance[]> {
     try {
       const sql = 'SELECT * FROM emulator_instances ORDER BY created_at DESC'
-      const rows = await this.db.query(sql)
+      const rows = await this.db.queryPanel(sql)
 
       return rows.map(row => ({
         id: row.id,
@@ -878,7 +878,7 @@ export class EmulatorService {
    */
   private async updateStatus(id: number, status: EmulatorInstance['status'], error?: string): Promise<void> {
     const sql = 'UPDATE emulator_instances SET status = ?, last_error = ?, updated_at = NOW() WHERE id = ?'
-    await this.db.query(sql, [status, error || null, id])
+    await this.db.queryPanel(sql, [status, error || null, id])
   }
 
   /**
@@ -886,7 +886,7 @@ export class EmulatorService {
    */
   private async updateStartedAt(id: number): Promise<void> {
     const sql = 'UPDATE emulator_instances SET started_at = NOW() WHERE id = ?'
-    await this.db.query(sql, [id])
+    await this.db.queryPanel(sql, [id])
   }
 
   /**
@@ -894,7 +894,7 @@ export class EmulatorService {
    */
   private async updateStoppedAt(id: number): Promise<void> {
     const sql = 'UPDATE emulator_instances SET stopped_at = NOW() WHERE id = ?'
-    await this.db.query(sql, [id])
+    await this.db.queryPanel(sql, [id])
   }
 
   /**
@@ -904,7 +904,7 @@ export class EmulatorService {
     try {
       // Busca dados do servidor para conectar no banco do hotel
       const serverSql = 'SELECT username, password FROM servers WHERE id = ?'
-      const serverRows = await this.db.query(serverSql, [serverId])
+      const serverRows = await this.db.queryPanel(serverSql, [serverId])
       const server = serverRows[0]
 
       if (!server) {
@@ -947,7 +947,7 @@ export class EmulatorService {
         WHERE s.id = ?
       `
 
-      const rows = await this.db.query(sql, [serverId])
+      const rows = await this.db.queryPanel(sql, [serverId])
 
       if (rows.length === 0) {
         Logger.warn(`Servidor ${serverId} não encontrado para obter informações do plano`)
@@ -982,7 +982,7 @@ export class EmulatorService {
 
       // Atualizar senha no banco de dados do servidor
       const updateSql = 'UPDATE servers SET password = ? WHERE id = ?'
-      await this.db.query(updateSql, [newPassword, serverId])
+      await this.db.queryPanel(updateSql, [newPassword, serverId])
 
       // Regenerar configuração
       const configGenerated = await this.generateConfig(instance)
@@ -1157,7 +1157,7 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
   }> {
     try {
       // Test database connectivity
-      await this.db.query('SELECT 1')
+      await this.db.queryPanel('SELECT 1')
 
       // Test file system
       const emulatorBaseDir = path.join(process.cwd(), 'emulators')
@@ -1176,7 +1176,7 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
       }
 
       // Count active instances
-      const instances = await this.db.query('SELECT COUNT(*) as count FROM emulator_instances WHERE status = ?', ['running'])
+      const instances = await this.db.queryPanel('SELECT COUNT(*) as count FROM emulator_instances WHERE status = ?', ['running'])
 
       return {
         success: true,
@@ -1217,7 +1217,7 @@ enc.d=59ae13e243392e89ded305764bdd9e92e4eafa67bb6dac7e1415e8c645b0950bccd26246fd
         if (serverId) {
           // Para servidor específico
           const sql = 'SELECT mus_port FROM servers WHERE id = ?'
-          const rows = await this.db.query(sql, [serverId]) as any[]
+          const rows = await this.db.queryPanel(sql, [serverId]) as any[]
 
           if (rows.length === 0) {
             resolve(false)

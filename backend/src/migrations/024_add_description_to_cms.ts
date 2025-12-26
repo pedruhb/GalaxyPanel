@@ -5,7 +5,7 @@ export async function up(db: Database): Promise<void> {
 
   try {
     // Verificar se a coluna já existe
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -19,7 +19,7 @@ export async function up(db: Database): Promise<void> {
     }
 
     // Adicionar coluna description
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE cms
       ADD COLUMN description TEXT NULL
       AFTER size
@@ -38,7 +38,7 @@ export async function down(db: Database): Promise<void> {
 
   try {
     // Verificar se a coluna existe
-    const columns = await db.query(`
+    const columns = await db.queryPanel(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
@@ -52,7 +52,7 @@ export async function down(db: Database): Promise<void> {
     }
 
     // Remover coluna description
-    await db.query(`
+    await db.queryPanel(`
       ALTER TABLE cms
       DROP COLUMN description
     `)

@@ -116,7 +116,7 @@ class MigrationRunner {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `
 
-    await this.db.query(sql)
+    await this.db.queryPanel(sql)
   }
 
   /**
@@ -124,7 +124,7 @@ class MigrationRunner {
    */
   private async getExecutedMigrations(): Promise<string[]> {
     const sql = 'SELECT id FROM migrations ORDER BY executed_at ASC'
-    const rows = await this.db.query(sql) as any[]
+    const rows = await this.db.queryPanel(sql) as any[]
     return rows.map(row => row.id)
   }
 
@@ -134,7 +134,7 @@ class MigrationRunner {
   private async recordMigration(id: string): Promise<void> {
     const sql = 'INSERT INTO migrations (id, name) VALUES (?, ?)'
     const migrationName = id.split('_').slice(1).join('_')
-    await this.db.query(sql, [id, migrationName])
+    await this.db.queryPanel(sql, [id, migrationName])
   }
 
   /**
@@ -142,7 +142,7 @@ class MigrationRunner {
    */
   private async removeMigration(id: string): Promise<void> {
     const sql = 'DELETE FROM migrations WHERE id = ?'
-    await this.db.query(sql, [id])
+    await this.db.queryPanel(sql, [id])
   }
 
   /**
