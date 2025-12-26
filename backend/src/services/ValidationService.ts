@@ -264,18 +264,6 @@ export class ValidationService {
       }
     }
 
-    // Price
-    if (data.price === undefined || isNaN(parseFloat(data.price))) {
-      errors.price = ['Preço é obrigatório']
-    } else {
-      const price = parseFloat(data.price)
-      if (price < 0 || price > 10000) {
-        errors.price = ['Preço deve ser entre 0 e 10000']
-      } else {
-        sanitizedData.price = parseFloat(price.toFixed(2))
-      }
-    }
-
     // Descrição (opcional)
     if (data.description !== undefined) {
       if (typeof data.description !== 'string') {

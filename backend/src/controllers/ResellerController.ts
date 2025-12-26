@@ -631,20 +631,19 @@ export class ResellerController {
    */
   async createPlan(req: Request, res: Response): Promise<void> {
     try {
-      const { name, description, max_hotels, disk_space, ram_memory, price } = req.body
+      const { name, description, max_hotels, disk_space, ram_memory } = req.body
 
       console.log('🎯 CREATE PLAN - Dados recebidos:', {
         name,
         max_hotels,
         disk_space,
-        ram_memory,
-        price
+        ram_memory
       })
 
-      if (!name || max_hotels === undefined || disk_space === undefined || price === undefined) {
+      if (!name || max_hotels === undefined || disk_space === undefined) {
         res.status(400).json({
           success: false,
-          message: 'Campos obrigatórios: name, max_hotels, disk_space, price',
+          message: 'Campos obrigatórios: name, max_hotels, disk_space',
           timestamp: new Date().toISOString()
         })
         return
@@ -655,8 +654,7 @@ export class ResellerController {
         description: description ? description.trim() : `Plano ${name.trim()}`,
         max_hotels: Number(max_hotels),
         disk_space: Number(disk_space),
-        ram_memory: ram_memory ? Number(ram_memory) : 0,
-        price: Number(price)
+        ram_memory: ram_memory ? Number(ram_memory) : 0
       }
 
       const plan = await this.resellerService.createPlanAdmin(planData)
@@ -701,7 +699,7 @@ export class ResellerController {
   async updatePlan(req: Request, res: Response): Promise<void> {
     try {
       const planId = parseInt(req.params.id)
-      const { name, description, max_hotels, disk_space, ram_memory, price, status } = req.body
+      const { name, description, max_hotels, disk_space, ram_memory, status } = req.body
 
       console.log('🎯 UPDATE PLAN - Dados recebidos:', {
         planId,
@@ -709,7 +707,6 @@ export class ResellerController {
         max_hotels,
         disk_space,
         ram_memory,
-        price,
         status
       })
 
@@ -728,7 +725,6 @@ export class ResellerController {
       if (max_hotels !== undefined) updateData.max_hotels = Number(max_hotels)
       if (disk_space !== undefined) updateData.disk_space = Number(disk_space)
       if (ram_memory !== undefined) updateData.ram_memory = Number(ram_memory)
-      if (price !== undefined) updateData.price = Number(price)
       if (status !== undefined) updateData.status = status
 
       const plan = await this.resellerService.updatePlanAdmin(planId, updateData)

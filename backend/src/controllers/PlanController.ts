@@ -12,7 +12,6 @@ interface Plan {
   emulator_ram: number
   vcores: number
   description?: string
-  price?: number
   created_at?: Date
   updated_at?: Date
 }
@@ -35,7 +34,6 @@ export class PlanController {
           emulator_ram,
           vcores,
           description,
-          price,
           created_at,
           updated_at
         FROM plans
@@ -66,7 +64,7 @@ export class PlanController {
    */
   async create(req: Request, res: Response): Promise<void> {
     try {
-      const { name, hestia_code, disk_space, emulator_ram, vcores, description, price } = req.body
+      const { name, hestia_code, disk_space, emulator_ram, vcores, description } = req.body
 
       // Validar e sanitizar campos obrigatórios
       const sanitizedName = String(name || '').trim()
@@ -90,8 +88,8 @@ export class PlanController {
       const sql = `
         INSERT INTO plans (
           name, hestia_code, disk_space, emulator_ram, vcores,
-          description, price
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+          description
+        ) VALUES (?, ?, ?, ?, ?, ?)
       `
 
       const values = [
@@ -100,8 +98,7 @@ export class PlanController {
         sanitizedSpace,
         sanitizedRam,
         sanitizedVCores,
-        description || null,
-        price || 0
+        description || null
       ]
 
       const result = await this.db.queryPanel(sql, values)
@@ -155,7 +152,6 @@ export class PlanController {
           emulator_ram,
           vcores,
           description,
-          price,
           created_at,
           updated_at
         FROM plans
@@ -196,7 +192,7 @@ export class PlanController {
   async update(req: Request, res: Response): Promise<void> {
     try {
       const { id } = req.params
-      const { name, hestia_code, disk_space, emulator_ram, vcores, description, price } = req.body
+      const { name, hestia_code, disk_space, emulator_ram, vcores, description } = req.body
 
       // Verificar se plano existe
       const existingPlan = await this.db.queryPanel('SELECT id FROM plans WHERE id = ?', [id])
@@ -252,10 +248,6 @@ export class PlanController {
       if (description !== undefined) {
         updates.push('description = ?')
         values.push(description)
-      }
-      if (price !== undefined) {
-        updates.push('price = ?')
-        values.push(price)
       }
 
       if (updates.length === 0) {

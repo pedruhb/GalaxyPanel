@@ -32,7 +32,6 @@ export class ResellerService {
           max_hotels,
           ram_memory,
           disk_space,
-          price,
           CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
@@ -58,7 +57,6 @@ export class ResellerService {
         max_hotels: row.max_hotels,
         status: row.status === 1 ? 'active' : 'inactive',
         description: row.description,
-        price: row.price,
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }))
@@ -81,7 +79,6 @@ export class ResellerService {
           max_hotels,
           ram_memory,
           disk_space,
-          price,
           CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END as status,
           created_at,
           updated_at
@@ -104,7 +101,6 @@ export class ResellerService {
         max_hotels: row.max_hotels,
         status: row.status === 1 ? 'active' : 'inactive',
         description: row.description,
-        price: row.price,
         created_at: new Date(row.created_at),
         updated_at: new Date(row.updated_at)
       }
@@ -122,8 +118,8 @@ export class ResellerService {
       console.log('🔧 CREATE PLAN SERVICE - Dados a salvar:', planData)
 
       const sql = `
-        INSERT INTO reseller_plans (name, description, disk_space, ram_memory, max_hotels, price, is_active, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, TRUE, NOW(), NOW())
+        INSERT INTO reseller_plans (name, description, disk_space, ram_memory, max_hotels, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, TRUE, NOW(), NOW())
       `
 
       const values = [
@@ -131,8 +127,7 @@ export class ResellerService {
         planData.description || '',
         planData.disk_space,
         planData.ram_memory || 0,
-        planData.max_hotels,
-        planData.price
+        planData.max_hotels
       ]
 
       console.log('🔧 CREATE PLAN SERVICE - SQL Values:', values)
@@ -191,10 +186,6 @@ export class ResellerService {
       if (updates.disk_space !== undefined) {
         updateFields.push('disk_space = ?')
         updateValues.push(updates.disk_space)
-      }
-      if (updates.price !== undefined) {
-        updateFields.push('price = ?')
-        updateValues.push(updates.price)
       }
       if (updates.status !== undefined) {
         updateFields.push('status = ?')
@@ -867,8 +858,7 @@ export class ResellerService {
           name: account.plan.name,
           max_hotels: account.plan.max_hotels,
           disk_space: account.plan.disk_space,
-          ram_memory: account.plan.ram_memory,
-          price: account.plan.price
+          ram_memory: account.plan.ram_memory
         },
         usage: {
           hotels: {

@@ -51,7 +51,6 @@ export interface Plan {
   emulator_ram: number
   status: 'active' | 'inactive'
   description?: string
-  price?: number
   bandwidth?: number
   max_databases?: number
   max_domains?: number
@@ -395,7 +394,6 @@ export interface ResellerPlan {
   max_hotels: number
   status: 'active' | 'inactive'
   description?: string
-  price?: number
   created_at?: Date
   updated_at?: Date
 }
@@ -423,7 +421,6 @@ export interface CreateResellerPlanRequest {
   max_hotels: number
   disk_space: number
   ram_memory?: number
-  price: number
 }
 
 export interface UpdateResellerPlanRequest {
@@ -432,7 +429,6 @@ export interface UpdateResellerPlanRequest {
   max_hotels?: number
   ram_memory?: number
   disk_space?: number
-  price?: number
   status?: 'active' | 'inactive'
 }
 
