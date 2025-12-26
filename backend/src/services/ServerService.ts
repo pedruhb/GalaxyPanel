@@ -843,7 +843,8 @@ export class ServerService {
         Logger.error('Erro ao verificar/remover servidor do banco:', dbError)
       }
 
-      // Cleanup no HestiaCP
+      // Cleanup no HestiaCP - SEMPRE executar, mesmo se houver erro anterior
+      // Isso garante que recursos do HestiaCP sejam removidos mesmo se o erro ocorrer após o commit
       try {
         if (data.username && process.env.HESTIA_ENABLED === 'true') {
           Logger.info(`🧹 Iniciando cleanup no HestiaCP para usuário: ${data.username}`)
@@ -855,7 +856,8 @@ export class ServerService {
           } catch (deleteError: any) {
             // Se a conta não existe, não é erro crítico
             if (!deleteError.message?.includes("doesn't exist") &&
-                !deleteError.message?.includes("não existe")) {
+                !deleteError.message?.includes("não existe") &&
+                !deleteError.message?.includes("not found")) {
               Logger.warn(`⚠️ Erro ao deletar conta HestiaCP: ${deleteError.message}`)
 
               // Tentar remover recursos individualmente usando métodos públicos
@@ -865,12 +867,28 @@ export class ServerService {
                   .split('/')[0]
 
                 if (cleanDomain) {
-                  // Usar método público se existir, senão apenas logar
-                  Logger.info(`Tentando remover domínio ${cleanDomain} do usuário ${data.username}`)
-                  // Nota: deleteAccount já remove domínio e banco, mas se falhar, tentamos aqui
+                  // Tentar remover recursos individualmente se deleteAccount falhou
+                  Logger.info(`Tentando remover recursos do HestiaCP para usuário ${data.username}`)
+
+                  // Tentar remover banco de dados individualmente
+                  const dbName = `${data.username}_h`
+                  try {
+                    await this.hestiaCP.deleteDatabase(data.username, dbName)
+                    Logger.info(`✅ Banco de dados ${dbName} removido do HestiaCP`)
+                  } catch (dbDeleteError: any) {
+                    if (!dbDeleteError.message?.includes("doesn't exist") &&
+                        !dbDeleteError.message?.includes("não existe") &&
+                        !dbDeleteError.message?.includes("not found")) {
+                      Logger.warn(`⚠️ Erro ao remover banco de dados do HestiaCP: ${dbDeleteError.message}`)
+                    }
+                  }
+
+                  // Nota: deleteAccount já remove domínio automaticamente
+                  // Se deleteAccount falhou, o domínio pode ainda existir, mas não há método específico para removê-lo
+                  // O domínio será removido quando a conta for deletada manualmente ou pelo deleteAccount
                 }
               } catch (domainError) {
-                Logger.warn('Erro ao remover domínio:', domainError)
+                Logger.warn('Erro ao remover recursos individuais do HestiaCP:', domainError)
               }
             } else {
               Logger.info(`ℹ️ Conta HestiaCP não existe (já foi removida ou não foi criada)`)
@@ -879,6 +897,7 @@ export class ServerService {
         }
       } catch (cleanupError) {
         Logger.error('Erro no cleanup do HestiaCP:', cleanupError)
+        // Não lançar erro aqui - já estamos em um catch, apenas logar
       }
 
       // Limpar cache
@@ -1250,9 +1269,11 @@ export class ServerService {
       Logger.info(`📁 Path da hospedagem: ${hostingPath}`)
 
       // 2. Verificar se o arquivo ZIP da CMS existe
+      // O file_path no banco é apenas o filename (ex: "1766210939221-atomcms-1.zip")
+      // O arquivo está em uploads/cms/
       const cmsZipPath = path.isAbsolute(cmsData.file_path)
         ? cmsData.file_path
-        : path.join(process.cwd(), cmsData.file_path)
+        : path.join(process.cwd(), 'uploads', 'cms', cmsData.file_path)
 
       Logger.info(`📦 Verificando arquivo ZIP: ${cmsZipPath}`)
       try {
