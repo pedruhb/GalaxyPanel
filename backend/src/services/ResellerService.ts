@@ -318,8 +318,7 @@ export class ResellerService {
           rp.name as plan_name,
           rp.disk_space as plan_disk_space,
           rp.ram_memory as plan_ram_memory,
-          rp.max_hotels as plan_max_hotels,
-          rp.price as plan_price
+          rp.max_hotels as plan_max_hotels
         FROM reseller_accounts ra
         LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
         ORDER BY ra.created_at DESC
@@ -347,8 +346,7 @@ export class ResellerService {
           disk_space: row.plan_disk_space,
           ram_memory: row.plan_ram_memory || 1024,
           max_hotels: row.plan_max_hotels,
-          status: 'active',
-          price: row.plan_price
+          status: 'active'
         } : undefined
       }))
 
@@ -381,8 +379,7 @@ export class ResellerService {
           rp.name as plan_name,
           rp.disk_space as plan_disk_space,
           rp.ram_memory as plan_ram_memory,
-          rp.max_hotels as plan_max_hotels,
-          rp.price as plan_price
+          rp.max_hotels as plan_max_hotels
         FROM reseller_accounts ra
         LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
         WHERE ra.id = ?
@@ -414,8 +411,7 @@ export class ResellerService {
           disk_space: row.plan_disk_space,
           ram_memory: row.plan_ram_memory || 1024,
           max_hotels: row.plan_max_hotels,
-          status: 'active',
-          price: row.plan_price
+          status: 'active'
         } : undefined
       }
     } catch (error) {
@@ -446,8 +442,7 @@ export class ResellerService {
           rp.name as plan_name,
           rp.disk_space as plan_disk_space,
           rp.ram_memory as plan_ram_memory,
-          rp.max_hotels as plan_max_hotels,
-          rp.price as plan_price
+          rp.max_hotels as plan_max_hotels
         FROM reseller_accounts ra
         LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
         WHERE ra.username = ?
@@ -479,8 +474,7 @@ export class ResellerService {
           disk_space: row.plan_disk_space,
           ram_memory: row.plan_ram_memory || 1024,
           max_hotels: row.plan_max_hotels,
-          status: 'active',
-          price: row.plan_price
+          status: 'active'
         } : undefined
       }
     } catch (error) {

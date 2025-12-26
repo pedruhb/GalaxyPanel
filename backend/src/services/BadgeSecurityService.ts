@@ -37,12 +37,12 @@ export class BadgeSecurityService {
   constructor() {
     this.securityConfig = {
       maxFileSize: config.badges?.maxFileSize || 1024 * 1024, // 1MB default
-      allowedExtensions: config.badges?.allowedExtensions || ['gif'],
+      allowedExtensions: ['gif'], // Apenas GIF permitido
       enableVirusScan: config.badges?.enableVirusScan ?? true,
-      enableImageValidation: config.badges?.enableImageValidation ?? true,
-      enableDimensionCheck: config.badges?.enableDimensionCheck ?? false,
-      maxWidth: config.badges?.maxWidth || 256,
-      maxHeight: config.badges?.maxHeight || 256
+      enableImageValidation: true, // Sempre validar imagem
+      enableDimensionCheck: true, // Sempre verificar dimensões
+      maxWidth: 40, // Dimensão máxima 40x40
+      maxHeight: 40
     }
   }
 
@@ -80,8 +80,8 @@ export class BadgeSecurityService {
 
       result.isImageFile = true
 
-      // Verificar se é uma imagem válida (para tipos que não são SVG)
-      if (extension !== 'svg' && this.securityConfig.enableImageValidation) {
+      // Validar GIF (sempre habilitado)
+      if (this.securityConfig.enableImageValidation) {
         const imageValidation = await this.validateImageFile(filePath, extension)
         if (!imageValidation.isValid) {
           result.errors.push(...imageValidation.errors)
@@ -90,7 +90,7 @@ export class BadgeSecurityService {
         result.imageDimensions = imageValidation.dimensions
       }
 
-      // Verificar dimensões se habilitado
+      // Verificar dimensões (sempre habilitado)
       if (this.securityConfig.enableDimensionCheck && result.imageDimensions) {
         if (result.imageDimensions.width > this.securityConfig.maxWidth ||
             result.imageDimensions.height > this.securityConfig.maxHeight) {
@@ -122,7 +122,7 @@ export class BadgeSecurityService {
   }
 
   /**
-   * Valida se arquivo é uma imagem válida
+   * Valida se arquivo é um GIF válido
    */
   private async validateImageFile(filePath: string, extension: string): Promise<{
     isValid: boolean
@@ -130,45 +130,27 @@ export class BadgeSecurityService {
     errors: string[]
   }> {
     try {
-      // Para arquivos PNG, JPG, GIF, podemos tentar ler o cabeçalho
+      // Apenas GIF é permitido
+      if (extension !== 'gif') {
+        return { isValid: false, errors: ['Apenas arquivos GIF são permitidos'] }
+      }
+
       const buffer = await fs.readFile(filePath)
 
-      if (extension === 'png') {
-        if (buffer.length < 24 || buffer.slice(0, 8).toString('hex') !== '89504e470d0a1a0a') {
-          return { isValid: false, errors: ['Arquivo PNG inválido'] }
-        }
-
-        // Ler dimensões PNG (bytes 16-23)
-        const width = buffer.readUInt32BE(16)
-        const height = buffer.readUInt32BE(20)
-        return { isValid: true, dimensions: { width, height }, errors: [] }
+      // Validar cabeçalho GIF (GIF87a ou GIF89a)
+      if (buffer.length < 10 || (!buffer.slice(0, 6).equals(Buffer.from('GIF87a')) &&
+          !buffer.slice(0, 6).equals(Buffer.from('GIF89a')))) {
+        return { isValid: false, errors: ['Arquivo GIF inválido'] }
       }
 
-      if (extension === 'jpg' || extension === 'jpeg') {
-        if (buffer.length < 2 || buffer.slice(0, 2).toString('hex') !== 'ffd8') {
-          return { isValid: false, errors: ['Arquivo JPEG inválido'] }
-        }
-
-        // Para JPEG, é mais complexo ler dimensões, vamos aceitar como válido por enquanto
-        return { isValid: true, errors: [] }
-      }
-
-      if (extension === 'gif') {
-        if (buffer.length < 6 || !buffer.slice(0, 6).equals(Buffer.from('GIF87a')) &&
-            !buffer.slice(0, 6).equals(Buffer.from('GIF89a'))) {
-          return { isValid: false, errors: ['Arquivo GIF inválido'] }
-        }
-
-        // Ler dimensões GIF (bytes 6-9)
-        const width = buffer.readUInt16LE(6)
-        const height = buffer.readUInt16LE(8)
-        return { isValid: true, dimensions: { width, height }, errors: [] }
-      }
-
-      return { isValid: true, errors: [] }
+      // Ler dimensões GIF (bytes 6-9)
+      const width = buffer.readUInt16LE(6)
+      const height = buffer.readUInt16LE(8)
+      
+      return { isValid: true, dimensions: { width, height }, errors: [] }
     } catch (error) {
-      Logger.error('Erro ao validar imagem:', error)
-      return { isValid: false, errors: ['Erro ao validar imagem'] }
+      Logger.error('Erro ao validar GIF:', error)
+      return { isValid: false, errors: ['Erro ao validar arquivo GIF'] }
     }
   }
 

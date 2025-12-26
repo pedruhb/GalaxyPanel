@@ -113,6 +113,9 @@ const config: AppConfig = {
     uploadPath: process.env.BADGES_UPLOAD_PATH || './uploads/badges',
     maxFileSize: parseInt(process.env.BADGES_MAX_FILE_SIZE || '1048576'), // 1MB
     allowedExtensions: ['gif'], // Apenas GIF é permitido
+    enableDimensionCheck: true, // Sempre verificar dimensões
+    maxWidth: 40, // Dimensão máxima 40x40
+    maxHeight: 40
     enableVirusScan: process.env.BADGES_ENABLE_VIRUS_SCAN !== 'false',
     enableDuplicateCheck: process.env.BADGES_ENABLE_DUPLICATE_CHECK !== 'false'
   },

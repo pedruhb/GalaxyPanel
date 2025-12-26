@@ -7,6 +7,7 @@ import mysql from 'mysql2/promise'
 import { FileService } from './FileService'
 import { BadgeSecurityService, BadgeValidationResult } from './BadgeSecurityService'
 import { config } from '@/config'
+import * as path from 'path'
 
 export interface Badge {
   id: number
@@ -79,7 +80,7 @@ export class BadgeService {
 
       sql += ' ORDER BY name ASC'
 
-rams)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -107,7 +108,7 @@ rams)
         WHERE id = ?
       `
 
-[id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -140,7 +141,7 @@ rams)
         WHERE code = ?
       `
 
-ode])
+      const rows = await this.db.queryPanel(sql, [code])
 
       if (rows.length === 0) {
         return null
@@ -173,7 +174,7 @@ ode])
         WHERE name = ?
       `
 
-ame])
+      const rows = await this.db.queryPanel(sql, [name])
 
       if (rows.length === 0) {
         return null
@@ -236,7 +237,7 @@ ame])
         VALUES (?, ?, ?, ?, TRUE, ?, NOW(), NOW())
       `
 
-ql, [
+      const result = await this.db.queryPanel(sql, [
         userId || createdBy, // Usar userId se fornecido, senão usar createdBy
         badgeCode,
         request.name,
@@ -309,7 +310,7 @@ ql, [
 
       const sql = `UPDATE badges SET ${updateFields.join(', ')} WHERE id = ?`
 
-lues)
+      await this.db.queryPanel(sql, updateValues)
 
       const badge = await this.findById(id)
 
@@ -346,17 +347,16 @@ lues)
         throw new Error('Não é possível deletar emblema que está atribuído a usuários')
       }
 
-      // Remover imagem se existir
-      if (badge.image_path) {
-        try {
-          await this.fileService.deleteFile(badge.image_path)
-        } catch (error) {
-          Logger.warn(`Erro ao remover imagem do emblema ${id}:`, error)
-        }
+      // Remover imagem se existir (arquivo com nome = código do badge)
+      const imagePath = `${this.badgesImagesDir}/${badge.code}.GIF`
+      try {
+        await this.fileService.deleteFile(imagePath)
+      } catch (error) {
+        // Ignorar erro se arquivo não existir
       }
 
       const sql = 'DELETE FROM badges WHERE id = ?'
-s any
+      const result = await this.db.queryPanel(sql, [id]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Emblema removido: ${badge.name} (${badge.code}) (ID: ${id})`)
@@ -398,6 +398,8 @@ s any
 
       // Remover o emblema do usuário
       const deleteSql = 'DELETE FROM user_badges WHERE badge_code = ?'
+      await hotelDb.query(deleteSql, [code])
+      hotelDb.end()
 
       Logger.info(`Emblema ${code} removido do servidor ${server.username} (ID: ${serverId})`)
       return true
@@ -432,7 +434,7 @@ s any
   private async countUsersWithBadge(badgeCode: string): Promise<number> {
     try {
       const sql = 'SELECT COUNT(*) as count FROM user_badges WHERE badge_code = ?'
-any[]
+      const rows = await this.db.queryPanel(sql, [badgeCode]) as any[]
 
       return rows[0].count || 0
     } catch (error) {
@@ -477,21 +479,31 @@ any[]
 
   /**
    * Upload completo de emblema (criação + imagem)
+   * O código do badge será o nome do arquivo (sem extensão)
    */
   async uploadBadge(request: {
-    code?: string
     name: string
     description?: string
-    username?: string
     file: Express.Multer.File
   }, uploadedBy: number): Promise<Badge> {
     try {
-      // Criar emblema primeiro
+      // Extrair código do nome do arquivo (sem extensão)
+      const filenameWithoutExt = path.parse(request.file.originalname).name.toUpperCase()
+
+      // Validar arquivo antes de criar o badge
+      const validation = await this.securityService.validateBadgeFile(request.file.path, request.file.originalname)
+      if (!validation.isValid) {
+        throw new Error(`Arquivo inválido: ${validation.errors.join(', ')}`)
+      }
+      if (!validation.isSafe) {
+        throw new Error('Arquivo não passou na verificação de segurança')
+      }
+
+      // Criar emblema usando o nome do arquivo como código
       const createRequest: CreateBadgeRequest = {
-        code: request.code,
+        code: filenameWithoutExt, // Código = nome do arquivo sem extensão
         name: request.name,
-        description: request.description,
-        username: request.username
+        description: request.description
       }
 
       const badge = await this.create(createRequest, uploadedBy)
@@ -528,25 +540,22 @@ any[]
         throw new Error('Arquivo não passou na verificação de segurança')
       }
 
-      // Gerar nome único para a imagem (sempre em maiúsculo)
-      const extension = filename.split('.').pop()
-      const imageName = `BADGE_${badge.code}_${Date.now()}.${extension}`.toUpperCase()
+      // Nome da imagem = código do badge + extensão (sempre em maiúsculo)
+      const extension = path.extname(filename).toLowerCase()
+      const imageName = `${badge.code}${extension}`.toUpperCase()
       const imagePath = `${this.badgesImagesDir}/${imageName}`
+
+      // Remover imagem antiga se existir (mesmo nome, pode ser sobrescrita)
+      try {
+        await this.fileService.deleteFile(imagePath)
+      } catch (error) {
+        // Ignorar erro se arquivo não existir
+      }
 
       // Mover arquivo para diretório de imagens
       await this.fileService.copyFile(filePath, imagePath)
 
-      // Remover imagem antiga se existir
-      if (badge.image_path && badge.image_path !== imagePath) {
-        try {
-          await this.fileService.deleteFile(badge.image_path)
-        } catch (error) {
-          Logger.warn('Erro ao remover imagem antiga:', error)
-        }
-      }
-
-      // Atualizar caminho da imagem no banco
- id])
+      // Nota: Não salvamos image_path no banco, o arquivo fica com o nome do código
 
       Logger.info(`Imagem atualizada para emblema ${badge.name} - Validação: ${validation.warnings.length > 0 ? 'Com avisos' : 'OK'}`)
 
@@ -562,10 +571,10 @@ any[]
    */
   async assignBadgeToUser(request: AssignBadgeRequest, assignedBy: number): Promise<UserBadge> {
     try {
-      // Verificar se emblema existe e está ativo
+      // Verificar se emblema existe
       const badge = await this.findByCode(request.badge_code)
-      if (!badge || !badge.is_active) {
-        throw new Error('Emblema não encontrado ou inativo')
+      if (!badge) {
+        throw new Error('Emblema não encontrado')
       }
 
       // Verificar se usuário já possui este emblema
@@ -581,12 +590,12 @@ any[]
         ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?)
       `
 
-ql, [
+      const result = await this.db.queryPanel(sql, [
         request.user_id,
         badge.code,
         badge.name,
         badge.description || null,
-        badge.image_path || null,
+        `${this.badgesImagesDir}/${badge.code}.GIF`,
         assignedBy,
         request.expires_at || null,
         request.is_permanent ? 1 : 0
@@ -622,7 +631,7 @@ ql, [
       }
 
       const sql = 'DELETE FROM user_badges WHERE user_id = ? AND badge_code = ?'
-s any
+      const result = await this.db.queryPanel(sql, [userId, badgeCode]) as any
 
       if (result.affectedRows > 0) {
         Logger.info(`Emblema ${badgeCode} removido do usuário ${userId}`)
@@ -665,7 +674,7 @@ s any
 
       sql += ' ORDER BY assigned_at DESC'
 
-rams)
+      const rows = await this.db.queryPanel(sql, params)
 
       return rows.map(row => ({
         id: row.id,
@@ -697,7 +706,7 @@ rams)
         WHERE user_id = ? AND badge_code = ?
       `
 
-ode])
+      const rows = await this.db.queryPanel(sql, [userId, badgeCode])
 
       if (rows.length === 0) {
         return null
@@ -734,7 +743,7 @@ ode])
         WHERE id = ?
       `
 
-[id])
+      const rows = await this.db.queryPanel(sql, [id])
 
       if (rows.length === 0) {
         return null
@@ -765,7 +774,7 @@ ode])
   async cleanExpiredBadges(): Promise<number> {
     try {
       const sql = 'DELETE FROM user_badges WHERE expires_at IS NOT NULL AND expires_at < NOW() AND is_permanent = FALSE'
-s any
+      const result = await this.db.queryPanel(sql) as any
 
       const deletedCount = result.affectedRows || 0
 
@@ -798,10 +807,13 @@ s any
   }> {
     try {
       // Contagens básicas
-any[]
+      const [totalBadgesResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM badges') as any[]
+      const [activeBadgesResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM badges WHERE is_active = TRUE') as any[]
+      const [totalAssignmentsResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM user_badges') as any[]
+      const [expiredAssignmentsResult] = await this.db.queryPanel('SELECT COUNT(*) as count FROM user_badges WHERE expires_at IS NOT NULL AND expires_at < NOW() AND is_permanent = FALSE') as any[]
 
       // Emblema mais popular
-nel(`
+      const [popularBadgeResult] = await this.db.queryPanel(`
         SELECT badge_code, COUNT(*) as count
         FROM user_badges
         GROUP BY badge_code
