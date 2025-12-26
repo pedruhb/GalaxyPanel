@@ -21,16 +21,16 @@ export const up = async (db: Database): Promise<void> => {
     `)
 
     // Criar chave API principal se não existir
-    const [existingKeys] = await db.getPool().execute(
+    const existingKeys = await db.queryPanel(
       'SELECT id FROM admin_api_keys WHERE name = ? AND is_active = TRUE',
       ['Principal']
-    ) as any[]
+    )
 
     if (existingKeys.length === 0) {
       // Gerar chave API
       const apiKey = generateApiKey()
 
-      await db.getPool().execute(`
+      await db.queryPanel(`
         INSERT INTO admin_api_keys (name, api_key, permissions, is_active, created_at, updated_at)
         VALUES (?, ?, ?, TRUE, NOW(), NOW())
       `, [
