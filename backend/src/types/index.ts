@@ -108,7 +108,7 @@ export interface EmulatorConfig {
 
 export interface EmulatorInstance {
   id: number
-  servidor_id: number
+  server_id: number
   username: string
   status: 'stopped' | 'starting' | 'running' | 'stopping' | 'error'
   screen_name: string

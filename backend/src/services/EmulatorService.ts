@@ -386,7 +386,7 @@ export class EmulatorService {
       }
 
       const instance: Partial<EmulatorInstance> = {
-        servidor_id: serverId,
+        server_id: serverId,
         username,
         status: 'stopped',
         screen_name: `emu_${username}`,
@@ -416,12 +416,12 @@ export class EmulatorService {
       try {
         const sql = `
           INSERT INTO emulator_instances
-          (servidor_id, username, status, screen_name, config_path, log_file, created_at, updated_at)
+          (server_id, username, status, screen_name, config_path, log_file, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         `
 
         const result = await this.db.queryPanel(sql, [
-          instance.servidor_id,
+          instance.server_id,
           instance.username,
           instance.status,
           instance.screen_name,
@@ -429,14 +429,17 @@ export class EmulatorService {
           instance.log_file,
           instance.created_at,
           instance.updated_at
-        ])
+        ]) as any
 
         instanceId = result.insertId
+        if (!instanceId || typeof instanceId !== 'number' || instanceId <= 0) {
+          throw new Error('Falha ao obter ID da instância de emulador criada')
+        }
         instance.id = instanceId
       } catch (error) {
         // Rollback: remove diretório criado
         try {
-          await fs.rmdir(emulatorDir, { recursive: true })
+          await fs.rm(emulatorDir, { recursive: true, force: true })
         } catch (cleanupError) {
           Logger.warn('Falha ao fazer rollback do diretório:', cleanupError)
         }
@@ -574,7 +577,7 @@ export class EmulatorService {
         LEFT JOIN plans p ON p.id = s.plan_id
         WHERE s.id = ?
       `
-      const serverRows = await this.db.queryPanel(serverSql, [instance.servidor_id])
+      const serverRows = await this.db.queryPanel(serverSql, [instance.server_id])
       const server = serverRows[0]
 
       if (!server) {
@@ -635,7 +638,7 @@ export class EmulatorService {
       const serverData = server[0]
       instance = {
         id: serverData.id,
-        servidor_id: serverData.id,
+        server_id: serverData.id,
         username: serverData.username,
         status: 'stopped'
       } as EmulatorInstance
@@ -646,7 +649,7 @@ export class EmulatorService {
       await this.updateStatus(instance.id, 'starting')
 
       // Obter informações do servidor e plano para configurar a RAM e vCores
-      const serverInfo = await this.getServerPlanInfo(instance.servidor_id)
+      const serverInfo = await this.getServerPlanInfo(instance.server_id)
       const memoryMB = serverInfo?.emulator_ram || 256 // RAM em MB, padrão 256MB
       const vcores = serverInfo?.vcores || 1 // vCores, padrão 1
 
@@ -686,7 +689,7 @@ export class EmulatorService {
       const serverData = server[0]
       instance = {
         id: serverData.id,
-        servidor_id: serverData.id,
+        server_id: serverData.id,
         username: serverData.username,
         status: 'running'
       } as EmulatorInstance
@@ -815,7 +818,7 @@ export class EmulatorService {
    */
   async findByServerId(serverId: number): Promise<EmulatorInstance | null> {
     try {
-      const sql = 'SELECT * FROM emulator_instances WHERE servidor_id = ?'
+      const sql = 'SELECT * FROM emulator_instances WHERE server_id = ?'
       const rows = await this.db.queryPanel(sql, [serverId])
 
       if (rows.length === 0) {
@@ -825,7 +828,7 @@ export class EmulatorService {
       const row = rows[0]
       return {
         id: row.id,
-        servidor_id: row.servidor_id,
+        server_id: row.server_id,
         username: row.username,
         status: row.status,
         screen_name: row.screen_name,
@@ -854,7 +857,7 @@ export class EmulatorService {
 
       return rows.map(row => ({
         id: row.id,
-        servidor_id: row.servidor_id,
+        server_id: row.server_id,
         username: row.username,
         status: row.status,
         screen_name: row.screen_name,
