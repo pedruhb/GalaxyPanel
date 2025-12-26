@@ -115,7 +115,7 @@ const config: AppConfig = {
     allowedExtensions: ['gif'], // Apenas GIF é permitido
     enableDimensionCheck: true, // Sempre verificar dimensões
     maxWidth: 40, // Dimensão máxima 40x40
-    maxHeight: 40
+    maxHeight: 40, // Dimensão máxima 40x40
     enableVirusScan: process.env.BADGES_ENABLE_VIRUS_SCAN !== 'false',
     enableDuplicateCheck: process.env.BADGES_ENABLE_DUPLICATE_CHECK !== 'false'
   },
