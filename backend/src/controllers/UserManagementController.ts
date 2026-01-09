@@ -13,9 +13,10 @@ export class UserManagementController {
   /**
    * Buscar usuário
    */
-  async findUser(req: Request, res: Response): Promise<void> {
+  async findUser(req: any, res: Response): Promise<void> {
     try {
       const { identifier } = req.params
+      const userId = req.user!.id
 
       if (!identifier || identifier.trim().length === 0) {
         res.status(400).json({
@@ -26,7 +27,18 @@ export class UserManagementController {
         return
       }
 
-      const user = await this.userService.findUser(identifier.trim())
+      // Buscar servidor do usuário para conectar ao banco do hotel
+      const server = await this.userService.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
+      const user = await this.userService.findUser(server.id, identifier.trim())
 
       if (!user) {
         res.status(404).json({
@@ -57,8 +69,21 @@ export class UserManagementController {
   /**
    * Listar usuários
    */
-  async listUsers(req: Request, res: Response): Promise<void> {
+  async listUsers(req: any, res: Response): Promise<void> {
     try {
+      const userId = req.user!.id
+
+      // Buscar servidor do usuário para conectar ao banco do hotel
+      const server = await this.userService.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado',
+          timestamp: new Date().toISOString()
+        })
+        return
+      }
+
       const filters = {
         online: req.query.online === 'true' ? true : req.query.online === 'false' ? false : undefined,
         rank_min: req.query.rank_min ? parseInt(req.query.rank_min as string) : undefined,
@@ -70,7 +95,7 @@ export class UserManagementController {
         limit: parseInt(req.query.limit as string) || 50
       }
 
-      const result = await this.userService.listUsers(filters)
+      const result = await this.userService.listUsers(server.id, filters)
 
       const response: ApiResponse = {
         success: true,

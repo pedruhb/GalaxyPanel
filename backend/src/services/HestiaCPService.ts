@@ -2177,6 +2177,129 @@ export class HestiaCPService {
       return true
 
     } catch (error) {
+
+  /**
+   * List DNS records for a domain
+   */
+  async listDNSRecords(username: string, domain: string): Promise<any> {
+    try {
+      Logger.info(`Listing DNS records for domain: ${domain}`)
+
+      this.validateInput('domain', domain)
+
+      const records = await this.executeCommand('v-list-dns-records', {
+        user: username,
+        format: 'json'
+      })
+
+      // Filter records for the specific domain
+      const domainRecords = Object.entries(records || {})
+        .filter(([key, value]: [string, any]) => key.includes(domain))
+        .map(([key, value]: [string, any]) => ({
+          id: key,
+          ...value
+        }))
+
+      Logger.info(`Found ${domainRecords.length} DNS records for ${domain}`)
+      return domainRecords
+    } catch (error) {
+      Logger.error(`Error listing DNS records for ${domain}:`, error)
+      return []
+    }
+  }
+
+  /**
+   * Add DNS record
+   */
+  async addDNSRecord(username: string, domain: string, record: {
+    name: string
+    type: string
+    value: string
+    ttl?: number
+  }): Promise<any> {
+    try {
+      Logger.info(`Adding DNS record for ${domain}: ${record.type} ${record.name}`)
+
+      this.validateInput('domain', domain)
+
+      const params: any = {
+        user: username,
+        domain: domain,
+        record: record.name,
+        type: record.type,
+        value: record.value
+      }
+
+      if (record.ttl) {
+        params.ttl = record.ttl.toString()
+      }
+
+      await this.executeCommand('v-add-dns-record', params)
+
+      Logger.info(`DNS record added successfully for ${domain}`)
+      return { success: true }
+    } catch (error) {
+      Logger.error(`Error adding DNS record for ${domain}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Delete DNS record
+   */
+  async deleteDNSRecord(username: string, domain: string, recordId: string): Promise<any> {
+    try {
+      Logger.info(`Deleting DNS record ${recordId} for ${domain}`)
+
+      this.validateInput('domain', domain)
+
+      await this.executeCommand('v-delete-dns-record', {
+        user: username,
+        domain: domain,
+        record: recordId
+      })
+
+      Logger.info(`DNS record deleted successfully for ${domain}`)
+      return { success: true }
+    } catch (error) {
+      Logger.error(`Error deleting DNS record for ${domain}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Update domain for user
+   */
+  async updateUserDomain(oldDomain: string, newDomain: string, username: string): Promise<any> {
+    try {
+      Logger.info(`Updating domain from ${oldDomain} to ${newDomain} for user ${username}`)
+
+      this.validateInput('domain', oldDomain)
+      this.validateInput('domain', newDomain)
+
+      // Remove old domain
+      await this.removeDomain(username, oldDomain)
+
+      // Add new domain with full setup
+      await this.addDomain(username, {
+        domain: newDomain,
+        aliases: [],
+        enableSSL: true,
+        enableRedirect: false,
+        redirectUrl: '',
+        enableFTP: true,
+        ftpUsername: username,
+        ftpPassword: this.generatePassword(),
+        ftpPath: `/home/${username}/web/${newDomain}/public_html`
+      })
+
+      Logger.info(`Domain updated successfully from ${oldDomain} to ${newDomain}`)
+      return { success: true, oldDomain, newDomain }
+    } catch (error) {
+      Logger.error(`Error updating domain from ${oldDomain} to ${newDomain}:`, error)
+      throw error
+    }
+  }
       Logger.error(`Erro ao deletar conta ${username} no HestiaCP:`, error)
       return false
     }

@@ -383,6 +383,9 @@ const ttlOptions = ref([
   { value: '86400', label: '1 dia' }
 ])
 
+// Loading state
+const loading = ref(false)
+
 // Domain Management
 const showChangeDomainModal = () => {
   changeDomainModal.value.isOpen = true
@@ -405,8 +408,8 @@ const handleChangeDomain = async () => {
     const serverResponse = await axios.get('/api/server-info')
     const serverId = serverResponse.data.data.server.id
 
-    const response = await axios.patch(`/servers/${serverId}/domain`, {
-      new_domain: newDomain.value.trim()
+    const response = await axios.patch('/domain', {
+      domain: newDomain.value.trim()
     })
 
     if (response.data.success) {
@@ -464,21 +467,22 @@ const handleDnsRecord = async () => {
 
   try {
     if (dnsModal.value.isEdit) {
-      // Edit existing record
-      const index = dnsRecords.value.findIndex(r => r.id === dnsForm.value.id)
-      if (index !== -1) {
-        dnsRecords.value[index] = { ...dnsForm.value }
-      }
+      // Por enquanto, apenas simular edição (HestiaCP não tem edição direta)
+      // Seria necessário deletar e recriar o registro
+      error('Edição de registros DNS não implementada ainda')
     } else {
       // Add new record
-      dnsRecords.value.push({
-        ...dnsForm.value,
-        id: Date.now()
+      await axios.post('/dns', {
+        type: dnsForm.value.type,
+        name: dnsForm.value.name,
+        value: dnsForm.value.value,
+        ttl: dnsForm.value.ttl
       })
-    }
 
-    success(`Registro DNS ${dnsModal.value.isEdit ? 'atualizado' : 'adicionado'} com sucesso!`)
-    closeDnsModal()
+      success('Registro DNS adicionado com sucesso!')
+      closeDnsModal()
+      await loadDomainData() // Recarregar dados
+    }
   } catch (err) {
     error('Erro ao salvar registro DNS')
     console.error('Erro ao salvar DNS:', err)
@@ -494,9 +498,10 @@ const deleteDnsRecord = (record: any) => {
     message: `Tem certeza que deseja excluir o registro ${record.type} ${record.name}?`,
     type: 'confirm',
     showCancel: true,
-    action: 'delete_dns'
+    action: 'delete_dns',
+    data: record
   }
-  // Store record for deletion
+}
   ;(confirmModal.value as any).record = record
 }
 
@@ -572,13 +577,19 @@ const handleClickOutside = (event: Event) => {
   }
 }
 
-const handleConfirmAction = () => {
+const handleConfirmAction = async () => {
   const action = confirmModal.value.action
   const record = (confirmModal.value as any).record
 
   if (action === 'delete_dns' && record) {
-    dnsRecords.value = dnsRecords.value.filter(r => r.id !== record.id)
-    success('Registro DNS excluído com sucesso!')
+    try {
+      await axios.delete(`/dns/${record.id}`)
+      success('Registro DNS excluído com sucesso!')
+      await loadDomainData() // Recarregar dados
+    } catch (err) {
+      error('Erro ao excluir registro DNS')
+      console.error('Erro ao excluir DNS:', err)
+    }
   }
 
   closeConfirmModal()
@@ -616,10 +627,28 @@ const getConfirmIconClass = (type: string) => {
 // Load initial data
 const loadDomainData = async () => {
   try {
-    // Simulação - será substituído pela API real do HestiaCP
-    console.log('Carregando dados do domínio...')
+    loading.value = true
+
+    // Carregar informações do servidor (domínio atual)
+    const serverResponse = await axios.get('/api/server-info')
+    const server = serverResponse.data.data.server
+    currentDomain.value = server.hotel_url
+
+    // Carregar registros DNS
+    const dnsResponse = await axios.get('/dns')
+    dnsRecords.value = dnsResponse.data.data.records.map((record: any, index: number) => ({
+      id: record.id || index,
+      type: record.TYPE || record.type || 'A',
+      name: record.RECORD || record.name || '',
+      value: record.VALUE || record.value || '',
+      ttl: record.TTL || record.ttl || '3600'
+    }))
+
   } catch (err) {
+    error('Erro ao carregar dados do domínio')
     console.error('Erro ao carregar dados do domínio:', err)
+  } finally {
+    loading.value = false
   }
 }
 

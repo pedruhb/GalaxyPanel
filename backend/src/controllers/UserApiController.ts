@@ -89,6 +89,192 @@ export class UserApiController {
   /**
    * Regenerar API key principal
    */
+  async updateDomain(req: any, res: Response): Promise<void> {
+    try {
+      const { domain: newDomain } = req.body
+      const userId = req.user!.id
+
+      if (!newDomain || typeof newDomain !== 'string') {
+        res.status(400).json({
+          success: false,
+          message: 'Domínio inválido'
+        })
+        return
+      }
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Validar domínio
+      const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$/
+      if (!domainRegex.test(newDomain)) {
+        res.status(400).json({
+          success: false,
+          message: 'Formato de domínio inválido'
+        })
+        return
+      }
+
+      // Atualizar domínio via HestiaCP
+      Logger.info(`Atualizando domínio do servidor ${server.id} de ${server.hotel_url} para: ${newDomain}`)
+
+      await this.hestiaService.updateUserDomain(server.hotel_url, newDomain, server.username)
+
+      // Atualizar no banco de dados local
+      await this.db.queryPanel(
+        'UPDATE servers SET hotel_url = ? WHERE id = ?',
+        [newDomain, server.id]
+      )
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Domínio atualizado com sucesso! Pode levar até 24h para propagar.',
+        data: {
+          old_domain: server.hotel_url,
+          new_domain: newDomain,
+          server_id: server.id
+        }
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao atualizar domínio:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  async getDNSRecords(req: any, res: Response): Promise<void> {
+    try {
+      const userId = req.user!.id
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Buscar registros DNS via HestiaCP
+      const dnsRecords = await this.hestiaService.listDNSRecords(server.username, server.hotel_url)
+
+      const response: ApiResponse = {
+        success: true,
+        data: {
+          records: dnsRecords,
+          domain: server.hotel_url
+        }
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao buscar registros DNS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  async addDNSRecord(req: any, res: Response): Promise<void> {
+    try {
+      const { type, name, value, ttl } = req.body
+      const userId = req.user!.id
+
+      if (!type || !name || !value) {
+        res.status(400).json({
+          success: false,
+          message: 'Tipo, nome e valor são obrigatórios'
+        })
+        return
+      }
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Adicionar registro DNS via HestiaCP
+      await this.hestiaService.addDNSRecord(server.username, server.hotel_url, {
+        type,
+        name,
+        value,
+        ttl: ttl ? parseInt(ttl) : undefined
+      })
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Registro DNS adicionado com sucesso'
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao adicionar registro DNS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  async deleteDNSRecord(req: any, res: Response): Promise<void> {
+    try {
+      const { recordId } = req.params
+      const userId = req.user!.id
+
+      if (!recordId) {
+        res.status(400).json({
+          success: false,
+          message: 'ID do registro é obrigatório'
+        })
+        return
+      }
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Deletar registro DNS via HestiaCP
+      await this.hestiaService.deleteDNSRecord(server.username, server.hotel_url, recordId)
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Registro DNS removido com sucesso'
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao remover registro DNS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
   async regenerateApiKey(req: any, res: Response): Promise<void> {
     try {
       const userId = req.user!.id

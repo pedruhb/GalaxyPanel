@@ -1,24 +1,36 @@
 import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
 import { LogService } from './LogService'
+import { ServerService } from './ServerService'
+import mysql from 'mysql2/promise'
 
 export interface HotelUser {
   id: number
   username: string
-  figure?: string
-  gender: 'M' | 'F'
+  real_name: string
+  password: string
+  mail?: string
+  mail_verified: boolean
+  account_created: number
+  account_day_of_birth: number
+  last_login: number
+  last_online: number
   motto: string
-  credits: number
-  diamonds: number
-  duckets: number
-  last_online?: Date
-  online: boolean
-  ip_current?: string
-  ip_registered: string
-  home_room?: number
+  look: string
+  gender: 'M' | 'F'
   rank: number
-  created_at: Date
-  updated_at: Date
+  credits: number
+  pixels: number
+  points: number
+  online: boolean
+  auth_ticket: string
+  ip_register: string
+  ip_current: string
+  machine_id: string
+  home_room: number
+  secret_key?: string
+  pincode?: string
+  extra_rank?: number
 }
 
 export interface UserInventory {
@@ -97,12 +109,45 @@ export interface UpdateRoomRequest {
 export class UserManagementService {
   private db = Database.getInstance()
   private logService = new LogService()
+  private serverService = new ServerService()
 
   /**
-   * Buscar usuário por ID ou username
+   * Conecta à base de dados do servidor do usuário
    */
-  async findUser(identifier: string | number): Promise<HotelUser | null> {
+  private async connectToHotelDB(serverId: number): Promise<mysql.Connection> {
+    const server = await this.serverService.findById(serverId)
+    if (!server) {
+      throw new Error('Servidor não encontrado')
+    }
+
+    // Configuração da conexão para o banco do hotel
+    const connectionConfig = {
+      host: process.env.DB_HOST || 'localhost',
+      user: `hotel_${server.username}`,
+      password: process.env.DB_PASSWORD || '',
+      database: `hotel_${server.username}`,
+      port: parseInt(process.env.DB_PORT || '3306')
+    }
+
     try {
+      const connection = await mysql.createConnection(connectionConfig)
+      Logger.info(`UserManagementService: Conectado à DB do hotel: ${server.username}`)
+      return connection
+    } catch (error) {
+      Logger.error(`UserManagementService: Erro ao conectar à DB do hotel ${server.username}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Buscar usuário por ID ou username no banco do hotel
+   */
+  async findUser(serverId: number, identifier: string | number): Promise<HotelUser | null> {
+    let connection: mysql.Connection | null = null
+
+    try {
+      connection = await this.connectToHotelDB(serverId)
+
       const isNumeric = typeof identifier === 'number' || /^\d+$/.test(identifier.toString())
 
       let sql: string
@@ -110,25 +155,27 @@ export class UserManagementService {
 
       if (isNumeric) {
         sql = `
-          SELECT id, username, figure, gender, motto, credits, diamonds, duckets,
-                 last_online, online, ip_current, ip_registered, home_room, rank,
-                 created_at, updated_at
+          SELECT id, username, real_name, password, mail, mail_verified, account_created,
+                 account_day_of_birth, last_login, last_online, motto, look, gender, rank,
+                 credits, pixels, points, online, auth_ticket, ip_register, ip_current,
+                 machine_id, home_room, secret_key, pincode, extra_rank
           FROM users
           WHERE id = ?
         `
         params = [parseInt(identifier.toString())]
       } else {
         sql = `
-          SELECT id, username, figure, gender, motto, credits, diamonds, duckets,
-                 last_online, online, ip_current, ip_registered, home_room, rank,
-                 created_at, updated_at
+          SELECT id, username, real_name, password, mail, mail_verified, account_created,
+                 account_day_of_birth, last_login, last_online, motto, look, gender, rank,
+                 credits, pixels, points, online, auth_ticket, ip_register, ip_current,
+                 machine_id, home_room, secret_key, pincode, extra_rank
           FROM users
           WHERE username = ?
         `
         params = [identifier.toString()]
       }
 
-      const rows = await this.db.queryPanel(sql, params)
+      const [rows] = await connection.execute(sql, params) as any[]
 
       if (rows.length === 0) {
         return null
@@ -138,31 +185,45 @@ export class UserManagementService {
       return {
         id: row.id,
         username: row.username,
-        figure: row.figure,
-        gender: row.gender,
+        real_name: row.real_name,
+        password: row.password,
+        mail: row.mail,
+        mail_verified: row.mail_verified === '1',
+        account_created: row.account_created,
+        account_day_of_birth: row.account_day_of_birth,
+        last_login: row.last_login,
+        last_online: row.last_online,
         motto: row.motto,
-        credits: row.credits,
-        diamonds: row.diamonds,
-        duckets: row.duckets,
-        last_online: row.last_online ? new Date(row.last_online) : undefined,
-        online: row.online === 1,
-        ip_current: row.ip_current,
-        ip_registered: row.ip_registered,
-        home_room: row.home_room,
+        look: row.look,
+        gender: row.gender,
         rank: row.rank,
-        created_at: new Date(row.created_at),
-        updated_at: new Date(row.updated_at)
+        credits: row.credits,
+        pixels: row.pixels,
+        points: row.points,
+        online: row.online === '1',
+        auth_ticket: row.auth_ticket,
+        ip_register: row.ip_register,
+        ip_current: row.ip_current,
+        machine_id: row.machine_id,
+        home_room: row.home_room,
+        secret_key: row.secret_key,
+        pincode: row.pincode,
+        extra_rank: row.extra_rank
       }
     } catch (error) {
-      Logger.error('Erro ao buscar usuário:', error)
+      Logger.error('Erro ao buscar usuário do hotel:', error)
       return null
+    } finally {
+      if (connection) {
+        await connection.end()
+      }
     }
   }
 
   /**
    * Listar usuários com filtros
    */
-  async listUsers(filters: {
+  async listUsers(serverId: number, filters: {
     online?: boolean
     rank_min?: number
     rank_max?: number
@@ -177,7 +238,10 @@ export class UserManagementService {
     page: number
     pages: number
   }> {
+    let connection: mysql.Connection | null = null
+
     try {
+      connection = await this.connectToHotelDB(serverId)
       const page = Math.max(1, filters.page || 1)
       const limit = Math.min(100, Math.max(10, filters.limit || 50))
       const offset = (page - 1) * limit
@@ -187,7 +251,7 @@ export class UserManagementService {
 
       if (filters.online !== undefined) {
         conditions.push('online = ?')
-        params.push(filters.online ? 1 : 0)
+        params.push(filters.online ? '1' : '0')
       }
 
       if (filters.rank_min !== undefined) {
@@ -220,18 +284,18 @@ export class UserManagementService {
 
       // Contar total
       const countSql = `SELECT COUNT(*) as total FROM users ${whereClause}`
-      const countRows = await this.db.queryPanel(countSql, params)
-      const total = countRows[0].total
+      const [countRows] = await connection.execute(countSql, params) as any[]
+      const total = countRows[0]?.total || 0
 
       // Buscar usuários
       const sql = `
-        SELECT id, username, figure, gender, motto, credits, diamonds, duckets,
-               last_online, online, ip_current, ip_registered, home_room, rank,
-               created_at, updated_at
+        SELECT id, username, real_name, mail, account_created, last_login, last_online,
+               motto, look, gender, rank, credits, pixels, points, online, ip_register,
+               ip_current, home_room
         FROM users
         ${whereClause}
         ORDER BY
-          CASE WHEN online = 1 THEN 0 ELSE 1 END,
+          CASE WHEN online = '1' THEN 0 ELSE 1 END,
           last_online DESC,
           username ASC
         LIMIT ? OFFSET ?
@@ -239,25 +303,35 @@ export class UserManagementService {
 
       params.push(limit, offset)
 
-      const rows = await this.db.queryPanel(sql, params)
+      const [rows] = await connection.execute(sql, params) as any[]
 
       const users: HotelUser[] = rows.map(row => ({
         id: row.id,
         username: row.username,
-        figure: row.figure,
-        gender: row.gender,
+        real_name: row.real_name,
+        mail: row.mail,
+        account_created: row.account_created,
+        last_login: row.last_login,
+        last_online: row.last_online,
         motto: row.motto,
-        credits: row.credits,
-        diamonds: row.diamonds,
-        duckets: row.duckets,
-        last_online: row.last_online ? new Date(row.last_online) : undefined,
-        online: row.online === 1,
-        ip_current: row.ip_current,
-        ip_registered: row.ip_registered,
-        home_room: row.home_room,
+        look: row.look,
+        gender: row.gender,
         rank: row.rank,
-        created_at: new Date(row.created_at),
-        updated_at: new Date(row.updated_at)
+        credits: row.credits,
+        pixels: row.pixels,
+        points: row.points,
+        online: row.online === '1',
+        ip_register: row.ip_register,
+        ip_current: row.ip_current,
+        home_room: row.home_room,
+        password: '',
+        mail_verified: false,
+        account_day_of_birth: 0,
+        auth_ticket: '',
+        machine_id: '',
+        secret_key: '',
+        pincode: '',
+        extra_rank: 0
       }))
 
       return {
@@ -267,8 +341,12 @@ export class UserManagementService {
         pages: Math.ceil(total / limit)
       }
     } catch (error) {
-      Logger.error('Erro ao listar usuários:', error)
+      Logger.error('Erro ao listar usuários do hotel:', error)
       return { users: [], total: 0, page: 1, pages: 0 }
+    } finally {
+      if (connection) {
+        await connection.end()
+      }
     }
   }
 

@@ -100,6 +100,10 @@ router.post('/change-password', userController.changePassword.bind(userControlle
 router.get('/database-access', userApiController.getDatabaseAccess.bind(userApiController))
 router.get('/api-key', userApiController.getApiKey.bind(userApiController))
 router.post('/api-key/regenerate', userApiController.regenerateApiKey.bind(userApiController))
+router.patch('/domain', userApiController.updateDomain.bind(userApiController))
+router.get('/dns', userApiController.getDNSRecords.bind(userApiController))
+router.post('/dns', userApiController.addDNSRecord.bind(userApiController))
+router.delete('/dns/:recordId', userApiController.deleteDNSRecord.bind(userApiController))
 
 // ===== DASHBOARD =====
 router.get('/dashboard', userApiController.getDashboardData.bind(userApiController))
@@ -120,6 +124,7 @@ router.post('/user-management/rooms/:roomId/ban/:userId', userManagementControll
 router.get('/user-management/stats/users', userManagementController.getUserStats.bind(userManagementController))
 
 // ===== REINSTALAÇÃO =====
+router.get('/reinstall/cms/versions', reinstallController.getAvailableCMS.bind(reinstallController))
 router.post('/reinstall/cms', reinstallController.reinstallCMS.bind(reinstallController))
 router.post('/reinstall/database', reinstallController.reinstallDatabase.bind(reinstallController))
 router.post('/reinstall/emulator', reinstallController.reinstallEmulator.bind(reinstallController))

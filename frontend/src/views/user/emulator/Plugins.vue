@@ -217,7 +217,7 @@ const loadPlugins = async () => {
     const serverResponse = await axios.get('/api/server-info')
     const serverId = serverResponse.data.data.server.id
 
-    const response = await axios.get(`/admin/emulator/${serverId}/plugins`)
+    const response = await axios.get('/plugins')
 
     if (response.data.success) {
       plugins.value = response.data.data.plugins.map((plugin: any) => ({

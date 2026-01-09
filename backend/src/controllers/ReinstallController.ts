@@ -17,6 +17,51 @@ export class ReinstallController {
   }
 
   /**
+   * Obter versões disponíveis do CMS
+   */
+  async getAvailableCMS(req: AuthRequest, res: Response): Promise<void> {
+    try {
+      // Retornar versões mockadas por enquanto
+      // Em produção, isso poderia vir de uma API externa ou configuração
+      const cmsVersions = [
+        {
+          id: 1,
+          name: 'Arcturus CMS',
+          description: 'CMS moderno e responsivo para Arcturus Morningstar',
+          version: '1.0.0'
+        },
+        {
+          id: 2,
+          name: 'Plus CMS',
+          description: 'CMS leve e otimizado para Plus Emulator',
+          version: '2.1.0'
+        },
+        {
+          id: 3,
+          name: 'Habbo CMS',
+          description: 'CMS clássico inspirado no Habbo Hotel original',
+          version: '1.5.0'
+        }
+      ]
+
+      const response: ApiResponse = {
+        success: true,
+        data: {
+          cms_versions: cmsVersions
+        }
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao obter versões disponíveis do CMS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  /**
    * Reinicializar CMS do servidor
    */
   async reinstallCMS(req: AuthRequest, res: Response): Promise<void> {
