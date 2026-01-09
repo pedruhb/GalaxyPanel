@@ -342,9 +342,11 @@ router.beforeEach((to, from, next) => {
     if (loginPages.includes(to.path) && token && userStr) {
       try {
         const user = JSON.parse(userStr)
-        if (user.role === 'admin') {
+        const userSessionType = user.sessionType || 'client' // Default para compatibilidade
+
+        if (userSessionType === 'admin') {
           next('/admin/dashboard')
-        } else if (user.role === 'reseller') {
+        } else if (userSessionType === 'reseller') {
           next('/reseller/dashboard')
         } else {
           next('/dashboard')
@@ -376,12 +378,28 @@ router.beforeEach((to, from, next) => {
   try {
     const user = JSON.parse(userStr)
 
-    // Permitir acesso a qualquer área se o usuário estiver autenticado
-    // As três áreas são independentes e podem ser acessadas simultaneamente
-    // A verificação de permissões será feita no backend
+    // Verificar se o usuário tem o tipo correto para a área acessada
+    if (to.meta?.userType) {
+      const requiredUserType = to.meta.userType as string
+      const userSessionType = user.sessionType || 'client' // Default para compatibilidade
 
-    // Permitir navegação imediatamente se houver token
-    // Verificação de token será feita em background (não bloqueia navegação)
+      // Se o usuário não tem o tipo correto para esta área, redirecionar para login apropriado
+      if (userSessionType !== requiredUserType) {
+        console.warn(`Acesso negado: usuário do tipo '${userSessionType}' tentou acessar área '${requiredUserType}'`)
+
+        // Redirecionar para a área correta do usuário
+        if (userSessionType === 'admin') {
+          next('/admin/dashboard')
+        } else if (userSessionType === 'reseller') {
+          next('/reseller/dashboard')
+        } else {
+          next('/dashboard')
+        }
+        return
+      }
+    }
+
+    // Permitir navegação se passou na verificação de tipo
     next()
     
     // Verificar token em background (não bloqueia navegação)

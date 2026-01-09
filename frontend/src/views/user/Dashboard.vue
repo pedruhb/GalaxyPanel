@@ -156,28 +156,28 @@
                   </div>
                 </div>
 
-                <div class="resource-item" :data-tooltip="cpuTooltip">
+                <div class="resource-item" :data-tooltip="diskTooltip">
                   <div class="resource-label">
-                    <i class="fas fa-microchip"></i>
-                    <span>CPU</span>
+                    <i class="fas fa-hdd"></i>
+                    <span>Disco</span>
                   </div>
                   <div class="resource-value">
-                    <span class="value">{{ stats.usoCpu }}%</span>
+                    <span class="value">{{ stats.spacePercentage }}%</span>
                     <div class="resource-bar">
-                      <div class="resource-fill cpu-fill" :style="{ width: stats.usoCpu + '%' }"></div>
+                      <div class="resource-fill disk-fill" :style="{ width: stats.spacePercentage + '%' }"></div>
                     </div>
                   </div>
                 </div>
 
-                <div class="resource-item" :data-tooltip="ramTooltip">
+                <div class="resource-item" :data-tooltip="bandwidthTooltip">
                   <div class="resource-label">
-                    <i class="fas fa-memory"></i>
-                    <span>RAM</span>
+                    <i class="fas fa-wifi"></i>
+                    <span>Bandwidth</span>
                   </div>
                   <div class="resource-value">
-                    <span class="value">{{ stats.usoRam }}%</span>
+                    <span class="value">{{ stats.bandwidthPercentage }}%</span>
                     <div class="resource-bar">
-                      <div class="resource-fill ram-fill" :style="{ width: stats.usoRam + '%' }"></div>
+                      <div class="resource-fill bandwidth-fill" :style="{ width: stats.bandwidthPercentage + '%' }"></div>
                     </div>
                   </div>
                 </div>
@@ -257,8 +257,9 @@ const stats = ref({
   usedSpace: 2.1 * 1024 * 1024 * 1024, // Valor inicial
   totalSpace: 10 * 1024 * 1024 * 1024,  // Valor inicial
   spacePercentage: 0,
-  usoCpu: 45,
-  usoRam: 62,
+  bandwidthUsed: 0,
+  bandwidthTotal: 0,
+  bandwidthPercentage: 0,
   hotelUrl: 'galaxy-hotel.com',
   status: 'online',
   uptime: '5d 12h 30m'
@@ -275,18 +276,32 @@ const formatBytes = (bytes: number) => {
 }
 
 // Computed properties for tooltips
-const cpuTooltip = computed(() => `CPU: ${Math.round(stats.value.usoCpu * 4.7 / 100)}GHz de 4.7GHz (Core i7-8700K)`)
-const ramTooltip = computed(() => `RAM: ${Math.round(stats.value.usoRam * 32 / 100)}GB de 32GB (DDR4 Dual-Channel)`)
 const diskTooltip = computed(() => {
   const usedBytes = stats.value.usedSpace
   const totalBytes = stats.value.totalSpace
 
   // Se os dados ainda não foram carregados
-  if (!usadoBytes || !totalBytes) {
+  if (!usedBytes || !totalBytes) {
     return 'Disco: Carregando dados... (SSD NVMe)'
   }
 
-  const usado = formatBytes(usadoBytes)
+  const usado = formatBytes(usedBytes)
+  const total = formatBytes(totalBytes)
+  return `Disco: ${usado} usado de ${total} (SSD NVMe)`
+})
+
+const bandwidthTooltip = computed(() => {
+  const used = stats.value.bandwidthUsed
+  const total = stats.value.bandwidthTotal
+
+  if (!total) {
+    return 'Bandwidth: Dados não disponíveis'
+  }
+
+  const usado = formatBytes(used * 1024 * 1024 * 1024) // GB para bytes
+  const limite = formatBytes(total * 1024 * 1024 * 1024) // GB para bytes
+  return `Bandwidth: ${usado} usado de ${limite} mensal`
+})
   const total = formatBytes(totalBytes)
 
   return `Disco: ${usado} usado de ${total} (SSD NVMe)`
@@ -326,11 +341,12 @@ const loadStats = async () => {
         eventosHoje: data.eventos_hoje || 0,
         eventosOntem: data.eventos_ontem || 0,
         eventosVariacao: data.eventos_variacao || 0,
-        usedSpace: data.used_space || 0,
-        totalSpace: data.total_space || 0,
-        spacePercentage: data.space_percentage || 0,
-        usoCpu: data.uso_cpu || 0,
-        usoRam: data.uso_ram || 0,
+        usedSpace: data.server_stats?.disk_usage?.used || 0,
+        totalSpace: data.server_stats?.disk_usage?.total || 0,
+        spacePercentage: data.server_stats?.disk_usage?.percentage || 0,
+        bandwidthUsed: data.server_stats?.bandwidth?.used || 0,
+        bandwidthTotal: data.server_stats?.bandwidth?.total || 0,
+        bandwidthPercentage: data.server_stats?.bandwidth?.percentage || 0,
         hotelUrl: data.server?.hotel_url || 'hotel-exemplo.com',
         status: data.status || 'offline',
         uptime: data.uptime || '0d 0h 0m'
@@ -1087,6 +1103,16 @@ onUnmounted(() => {
 .ram-fill {
   background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
   box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+.disk-fill {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+}
+
+.bandwidth-fill {
+  background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.5);
 }
 
 .hotel-url {

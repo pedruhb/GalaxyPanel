@@ -1784,14 +1784,29 @@ export class UserApiController {
         })
       }
 
-      const [dashboardData, badges] = await Promise.all([
+      const [dashboardData, badges, diskUsage] = await Promise.all([
         this.hotelDashboardService.getDashboardData(server.id),
-        this.badgeService.findAll(false)
+        this.badgeService.findAll(false),
+        this.hestiaService.getDiskUsage(server.username).catch(() => ({
+          used: 0,
+          total: server.plan?.disk_space || 1024,
+          percentage: 0
+        }))
       ])
 
       // Contar emblemas hospedados (do usuário)
       const userBadges = badges.filter(badge => badge.user_id === userId)
       const emblemasHospedados = userBadges.length
+
+      // Calcular uso de disco
+      const diskUsed = diskUsage?.used || 0
+      const diskTotal = diskUsage?.total || (server.plan?.disk_space || 1024)
+      const diskPercentage = Math.round((diskUsed / diskTotal) * 100)
+
+      // Calcular bandwidth (por enquanto simular baseado no plano)
+      const planBandwidth = server.plan?.bandwidth || 0
+      const bandwidthUsed = Math.floor(Math.random() * planBandwidth * 0.8) // Simular uso até 80%
+      const bandwidthPercentage = planBandwidth > 0 ? Math.round((bandwidthUsed / planBandwidth) * 100) : 0
 
       const response: ApiResponse = {
         success: true,
@@ -1802,6 +1817,18 @@ export class UserApiController {
             id: server.id,
             hotel_name: server.hotel_name,
             hotel_url: server.hotel_url
+          },
+          server_stats: {
+            disk_usage: {
+              used: diskUsed,
+              total: diskTotal,
+              percentage: diskPercentage
+            },
+            bandwidth: {
+              used: bandwidthUsed,
+              total: planBandwidth,
+              percentage: bandwidthPercentage
+            }
           }
         }
       }

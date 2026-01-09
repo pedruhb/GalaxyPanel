@@ -94,6 +94,10 @@ router.get('/api/status', userApiController.getEmulatorStatus.bind(userApiContro
 router.get('/api/stats', userApiController.getStats.bind(userApiController))
 router.get('/api/server-info', userApiController.getServerInfo.bind(userApiController))
 
+// ===== DASHBOARD =====
+router.get('/dashboard', userApiController.getDashboardData.bind(userApiController))
+router.get('/dashboard/messages', userApiController.getRecentMessages.bind(userApiController))
+
 // ===== GESTÃO DE USUÁRIOS (Emulador) =====
 router.get('/user-management/users', userManagementController.listUsers.bind(userManagementController))
 router.get('/user-management/users/search/:identifier', userManagementController.findUser.bind(userManagementController))
