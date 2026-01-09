@@ -15,8 +15,8 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="detailsModal.isOpen" class="modal-overlay" @click.self="closeDetailsModal">
-        <div class="modal-container details-modal-container">
-          <div class="modal-card details-modal-card">
+        <div class="modal-container">
+          <div class="modal-card">
             <div class="modal-header">
               <div class="modal-icon icon-info">
                 <i class="fas fa-info-circle"></i>
@@ -26,7 +26,7 @@
                 <i class="fas fa-times"></i>
               </button>
             </div>
-            <div class="modal-body details-modal-body" v-if="selectedServer">
+            <div class="modal-body" v-if="selectedServer">
               <div class="details-grid">
                 <div class="detail-item">
                   <div class="detail-label">
@@ -1120,22 +1120,56 @@ onMounted(() => {
   padding: 20px;
 }
 
-.modal-header {
+/* Estilos consistentes com GalaxyModal */
+.modal-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 24px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-  position: relative;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
 }
 
-.details-modal-container {
+.icon-info {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.modal-title {
+  flex: 1;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Modal container consistente com GalaxyModal */
+.modal-container {
   width: 100%;
   max-width: 700px;
   position: relative;
 }
 
-.details-modal-card {
+.modal-card {
   background: linear-gradient(135deg, rgba(30, 27, 75, 0.95) 0%, rgba(49, 46, 129, 0.95) 100%);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(168, 85, 247, 0.3);
@@ -1143,13 +1177,20 @@ onMounted(() => {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   position: relative;
-  max-height: 90vh;
+}
+
+.modal-body {
+  padding: 24px;
+  max-height: calc(90vh - 200px);
   overflow-y: auto;
 }
 
-.details-modal-body {
-  max-height: calc(90vh - 200px);
-  overflow-y: auto;
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
 }
 
 .details-grid {
