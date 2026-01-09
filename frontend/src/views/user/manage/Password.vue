@@ -276,7 +276,7 @@ const confirmPasswordChange = async () => {
   closeConfirmModal()
 
   try {
-    const response = await axios.post('/user-api/change-password', {
+    const response = await axios.post('/change-password', {
       currentPassword: form.value.currentPassword,
       newPassword: form.value.newPassword
     })

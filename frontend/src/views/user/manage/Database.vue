@@ -134,7 +134,7 @@ const loadDatabaseInfo = async () => {
   try {
     loadingData.value = true
 
-    const response = await axios.get('/user-api/database-access')
+    const response = await axios.get('/database-access')
 
     if (response.data.success) {
       const data = response.data.data.database

@@ -392,7 +392,7 @@ const loadUsers = async () => {
   loading.value = true
   try {
     // Buscar usuários via API
-    const response = await axios.get('/user-api/users', {
+    const response = await axios.get('/user-management/users', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -416,7 +416,7 @@ const loadUsers = async () => {
 
 const loadPermissions = async () => {
   try {
-    const response = await axios.get('/user-api/users/permissions', {
+    const response = await axios.get('/permissions', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -461,7 +461,7 @@ const handleUpdateUser = async () => {
       rank: editForm.value.rank
     }
 
-    const response = await axios.put(`/user-api/users/${selectedUser.value.id}`, updateData)
+    const response = await axios.put(`/user-management/users/${selectedUser.value.id}`, updateData)
 
     if (!response.data.success) {
       throw new Error(response.data.message || 'Erro ao atualizar usuário')

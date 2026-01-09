@@ -389,7 +389,7 @@ const loadBadges = async () => {
   try {
     isLoading.value = true
 
-    const response = await axios.get('/user-api/badges')
+    const response = await axios.get('/badges')
 
     if (response.data.success) {
       badges.value = response.data.data.map((badge: any) => ({

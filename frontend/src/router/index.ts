@@ -360,6 +360,11 @@ const getAuthData = (path: string) => {
 router.beforeEach((to, from, next) => {
   document.title = to.meta?.title as string || 'GalaxyPanel'
 
+  // Scroll to top quando muda de rota (exceto se for anchor)
+  if (to.path !== from.path && !to.hash) {
+    window.scrollTo(0, 0)
+  }
+
   // Verificar se o usuário está autenticado baseado na rota de destino
   const { token, userStr } = getAuthData(to.path)
 

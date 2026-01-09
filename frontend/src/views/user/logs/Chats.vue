@@ -153,7 +153,7 @@ const loadLogs = async (offset = 0, append = false) => {
 
   try {
     // Simulação - será substituído pela API real
-    const response = await axios.get('/user-api/logs/chat', {
+    const response = await axios.get('/logs/conversation', {
       params: {
         page: currentPage.value,
         limit: itemsPerPage.value

@@ -149,7 +149,7 @@ let consoleInterval: NodeJS.Timeout | null = null
 
 const loadEmulatorInfo = async () => {
   try {
-    const response = await axios.get('/user-api/emulator/status')
+    const response = await axios.get('/api/status')
 
     if (response.data.success) {
       const data = response.data.data
@@ -176,7 +176,7 @@ const handleStart = async () => {
 
   isLoading.value = true
   try {
-    const response = await axios.post('/user-api/emulator/start')
+    const response = await axios.post('/emulator/start')
 
     if (response.data.success) {
       addConsoleLine('Emulador iniciado com sucesso', 'success')
@@ -198,7 +198,7 @@ const handleStop = async () => {
 
   isLoading.value = true
   try {
-    const response = await axios.post('/user-api/emulator/stop')
+    const response = await axios.post('/emulator/stop')
 
     if (response.data.success) {
       addConsoleLine('Emulador desligado com sucesso', 'success')
@@ -220,7 +220,7 @@ const handleRestart = async () => {
 
   isLoading.value = true
   try {
-    const response = await axios.post('/user-api/emulator/restart')
+    const response = await axios.post('/emulator/restart')
 
     if (response.data.success) {
       addConsoleLine('Emulador reiniciado com sucesso', 'success')

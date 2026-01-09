@@ -150,7 +150,7 @@ const loadLogs = async (offset = 0, append = false) => {
 
   try {
     // Simulação - será substituído pela API real
-    const response = await axios.get('/user-api/logs/console', {
+    const response = await axios.get('/logs/console', {
       params: {
         page: currentPage.value,
         limit: itemsPerPage.value

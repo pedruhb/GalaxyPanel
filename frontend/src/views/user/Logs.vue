@@ -326,7 +326,7 @@ const loadLogs = async () => {
       params.append('type', selectedType.value)
     }
 
-    const response = await axios.get(`/user-api/logs?${params.toString()}`)
+    const response = await axios.get(`/logs?${params.toString()}`)
 
     if (response.data.success) {
       logs.value = response.data.data.logs.map((log: any) => ({

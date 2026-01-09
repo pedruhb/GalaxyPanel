@@ -182,7 +182,7 @@ const paginatedBackups = computed(() => {
 // Carregar backups hospedados pelo usuário
 const loadBackups = async () => {
   try {
-    const response = await axios.get('/user-api/backups')
+    const response = await axios.get('/backups')
 
     if (response.data.success) {
       backups.value = response.data.data.backups.map((backup: any) => ({

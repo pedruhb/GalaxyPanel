@@ -180,7 +180,7 @@ const confirmModal = ref({
 const loadServerInfo = async () => {
   loading.value = true
   try {
-    const response = await fetch('/user-api/server-info', {
+    const response = await fetch('/api/server-info', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

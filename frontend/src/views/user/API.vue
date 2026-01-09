@@ -363,7 +363,7 @@ const copyCode = (key: string) => {
 const loadApiKey = async () => {
   try {
     loading.value = true
-    const response = await axios.get('/user-api/api-key')
+    const response = await axios.get('/api-key')
     if (response.data.success) {
       apiKey.value = response.data.data.api_key
     }
@@ -384,7 +384,7 @@ const regenerateKey = () => {
     async () => {
       try {
         loading.value = true
-        const response = await axios.post('/user-api/api-key/regenerate')
+        const response = await axios.post('/api-key/regenerate')
 
         if (response.data.success) {
           apiKey.value = response.data.data.api_key
@@ -638,7 +638,12 @@ const getStatusCodeClass = (code: number) => {
 }
 
 const toggleEndpoint = (path: string) => {
-  expandedEndpoints.value[path] = !expandedEndpoints.value[path]
+  // Primeiro, feche todos os outros accordions
+  const currentState = expandedEndpoints.value[path] || false
+  expandedEndpoints.value = {} // Fecha todos
+  if (!currentState) {
+    expandedEndpoints.value[path] = true // Abre apenas o clicado
+  }
 }
 
 const getRequestExample = (endpoint: Endpoint) => {

@@ -807,7 +807,12 @@ const getStatusCodeClass = (code: number) => {
 }
 
 const toggleEndpoint = (path: string) => {
-  expandedEndpoints.value[path] = !expandedEndpoints.value[path]
+  // Primeiro, feche todos os outros accordions
+  const currentState = expandedEndpoints.value[path] || false
+  expandedEndpoints.value = {} // Fecha todos
+  if (!currentState) {
+    expandedEndpoints.value[path] = true // Abre apenas o clicado
+  }
 }
 
 const getRequestExample = (endpoint: Endpoint) => {

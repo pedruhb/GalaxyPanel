@@ -93,6 +93,13 @@ router.post('/emulator-config/validate', emulatorConfigController.validate.bind(
 router.get('/api/status', userApiController.getEmulatorStatus.bind(userApiController))
 router.get('/api/stats', userApiController.getStats.bind(userApiController))
 router.get('/api/server-info', userApiController.getServerInfo.bind(userApiController))
+router.post('/emulator/start', userApiController.startEmulator.bind(userApiController))
+router.post('/emulator/stop', userApiController.stopEmulator.bind(userApiController))
+router.post('/emulator/restart', userApiController.restartEmulator.bind(userApiController))
+router.post('/change-password', userController.changePassword.bind(userController))
+router.get('/database-access', userApiController.getDatabaseAccess.bind(userApiController))
+router.get('/api-key', userApiController.getApiKey.bind(userApiController))
+router.post('/api-key/regenerate', userApiController.regenerateApiKey.bind(userApiController))
 
 // ===== DASHBOARD =====
 router.get('/dashboard', userApiController.getDashboardData.bind(userApiController))

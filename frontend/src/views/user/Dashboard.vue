@@ -324,7 +324,7 @@ const getProgressClass = (percent: number) => {
 
 const loadStats = async () => {
   try {
-    const response = await axios.get('/user-api/dashboard')
+    const response = await axios.get('/dashboard')
 
     if (response.data.success) {
       const data = response.data.data
@@ -359,7 +359,7 @@ const loadStats = async () => {
 
 const loadMensagens = async () => {
   try {
-    const response = await axios.get('/user-api/dashboard/messages')
+    const response = await axios.get('/dashboard/messages')
 
     if (response.data.success) {
       mensagens.value = response.data.data.messages.map((msg: any) => ({

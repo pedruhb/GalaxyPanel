@@ -214,7 +214,7 @@ const closeModal = () => {
 const loadPlugins = async () => {
   try {
     // Buscar ID do servidor do usuário
-    const serverResponse = await axios.get('/user-api/server-info')
+    const serverResponse = await axios.get('/api/server-info')
     const serverId = serverResponse.data.data.server.id
 
     const response = await axios.get(`/admin/emulator/${serverId}/plugins`)
