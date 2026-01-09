@@ -472,8 +472,7 @@ const endpoints = ref<Endpoint[]>([
       { name: 'code', type: 'string', required: true, description: 'Código único do emblema' },
       { name: 'name', type: 'string', required: true, description: 'Nome do emblema' },
       { name: 'description', type: 'string', required: false, description: 'Descrição do emblema' },
-      { name: 'image', type: 'file', required: true, description: 'Imagem GIF do emblema (máx. 100KB)' },
-      { name: 'enabled', type: 'boolean', required: false, description: 'Se o emblema está habilitado' }
+      { name: 'image', type: 'file', required: true, description: 'Imagem GIF do emblema (máx. 100KB)' }
     ],
     exampleResponse: {
       success: true,
@@ -482,7 +481,6 @@ const endpoints = ref<Endpoint[]>([
         name: 'Novo Emblema',
         description: 'Descrição do emblema',
         image: '/badges/ACH_NewBadge.gif',
-        enabled: true,
         created_at: '2024-01-20T15:30:00Z'
       }
     },
@@ -501,8 +499,7 @@ const endpoints = ref<Endpoint[]>([
       { name: 'code', type: 'string', required: true, description: 'Código do emblema (path parameter)' },
       { name: 'name', type: 'string', required: false, description: 'Novo nome do emblema' },
       { name: 'description', type: 'string', required: false, description: 'Nova descrição do emblema' },
-      { name: 'image', type: 'file', required: false, description: 'Nova imagem GIF do emblema' },
-      { name: 'enabled', type: 'boolean', required: false, description: 'Se o emblema está habilitado' }
+      { name: 'image', type: 'file', required: false, description: 'Nova imagem GIF do emblema' }
     ],
     exampleResponse: {
       success: true,
@@ -511,7 +508,6 @@ const endpoints = ref<Endpoint[]>([
         name: 'Bem-vindo Atualizado',
         description: 'Primeiro acesso ao hotel',
         image: '/badges/ACH_Welcome.gif',
-        enabled: true,
         updated_at: '2024-01-20T16:00:00Z'
       }
     },

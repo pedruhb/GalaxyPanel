@@ -373,27 +373,15 @@ export class ServerService {
    */
   async findByClientEmailFromUser(userId: number): Promise<Server | null> {
     try {
-      // Primeiro buscar o email do usuário
-      const userSql = 'SELECT email FROM users WHERE id = ?'
-      const userRows = await this.db.queryPanel(userSql, [userId]) as any[]
-
-      if (userRows.length === 0) {
-        return null
-      }
-
-      const userEmail = userRows[0].email
-
-      // Agora buscar o servidor pelo email do cliente
+      // Para usuários clientes, o userId é o ID do servidor na tabela servers
       const serverSql = `
         SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
         FROM servers s
         LEFT JOIN plans p ON p.id = s.plan_id
-        WHERE s.client_email = ?
+        WHERE s.id = ?
         AND s.is_suspended = FALSE
-        ORDER BY s.created_at DESC
-        LIMIT 1
       `
-      const rows = await this.db.queryPanel(serverSql, [userEmail]) as any[]
+      const rows = await this.db.queryPanel(serverSql, [userId]) as any[]
 
       if (rows.length === 0) {
         return null

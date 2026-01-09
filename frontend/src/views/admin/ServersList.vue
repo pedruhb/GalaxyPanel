@@ -1170,6 +1170,7 @@ onMounted(() => {
 .modal-close:hover {
   background: rgba(239, 68, 68, 0.2);
   color: #ef4444;
+  flex-shrink: 0;
 }
 
 /* Estilos para botões galaxy no modal */
@@ -1208,7 +1209,7 @@ onMounted(() => {
 /* Modal container consistente com GalaxyModal */
 .modal-container {
   width: 100%;
-  max-width: 500px;
+  max-width: 650px;
   position: relative;
 }
 
