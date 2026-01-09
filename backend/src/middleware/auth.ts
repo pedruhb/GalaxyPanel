@@ -69,6 +69,28 @@ export const loadPermissions = async (req: AuthRequest, res: Response, next: Nex
     return
   }
 
+  // Clientes não precisam de permissões (são usuários finais)
+  if (req.user.sessionType === 'client') {
+    req.user.permissions = {
+      'login': true,
+      'client_access': true
+    }
+    next()
+    return
+  }
+
+  // Revendedores têm permissões limitadas baseadas no seu plano
+  if (req.user.sessionType === 'reseller') {
+    req.user.permissions = {
+      'login': true,
+      'reseller_access': true,
+      'manage_servers': true,
+      'view_stats': true
+    }
+    next()
+    return
+  }
+
   try {
     const permissions = await userService.getUserPermissions(req.user.id)
     req.user.permissions = permissions
@@ -223,7 +245,7 @@ export const requireActiveUser = async (req: AuthRequest, res: Response, next: N
   }
 
   try {
-    const user = await userService.findById(req.user.id)
+    const user = await userService.findUserById(req.user.id, req.user.sessionType)
 
     if (!user || !user.is_active) {
       res.status(403).json({

@@ -643,6 +643,56 @@ export class UserService {
   }
 
   /**
+   * Autentica cliente (verificação na tabela servers com senha plain text)
+   */
+  async authenticateClient(credentials: LoginRequest): Promise<any | null> {
+    try {
+      // Buscar cliente na tabela servers
+      const sql = `
+        SELECT s.*, p.name as plan_name, p.description as plan_description
+        FROM servers s
+        LEFT JOIN plans p ON s.plan_id = p.id
+        WHERE s.username = ? AND s.is_suspended = FALSE
+      `
+
+      const rows = await this.db.queryPanel(sql, [credentials.username])
+
+      if (rows.length === 0) {
+        return null
+      }
+
+      const client = rows[0]
+
+      // Verificar senha (plain text comparison)
+      if (client.password !== credentials.password) {
+        return null
+      }
+
+      // Retornar dados do cliente no formato esperado
+      return {
+        id: client.id,
+        username: client.username,
+        senha: client.password, // Manter compatibilidade
+        email: client.client_email,
+        role: 'client', // Role específico para clientes
+        is_active: true,
+        plan_id: client.plan_id,
+        plan_name: client.plan_name,
+        hotel_name: client.hotel_name,
+        hotel_url: client.hotel_url,
+        tcp_port: client.tcp_port,
+        mus_port: client.mus_port,
+        nitro_port: client.nitro_port,
+        created_at: new Date(client.created_at),
+        updated_at: new Date(client.updated_at)
+      }
+    } catch (error) {
+      Logger.error('Erro na autenticação do cliente:', error)
+      return null
+    }
+  }
+
+  /**
    * Gera tokens JWT
    */
   generateTokens(user: User, sessionType: 'client' | 'admin' | 'reseller' = 'client'): AuthTokens {
@@ -685,7 +735,7 @@ export class UserService {
         return null
       }
 
-      const user = await this.findById(decoded.id)
+      const user = await this.findUserById(decoded.id, decoded.sessionType)
 
       if (!user || !user.is_active) {
         return null
@@ -694,6 +744,87 @@ export class UserService {
       return user
     } catch (error) {
       Logger.error('Erro ao verificar token:', error)
+      return null
+    }
+  }
+
+  /**
+   * Busca usuário por ID (verifica administrators, servers ou reseller_accounts baseado no sessionType)
+   */
+  async findUserById(id: number, sessionType: string = 'admin'): Promise<User | null> {
+    try {
+      if (sessionType === 'client') {
+        // Para clientes, buscar na tabela servers
+        const sql = `
+          SELECT s.*, p.name as plan_name, p.description as plan_description
+          FROM servers s
+          LEFT JOIN plans p ON s.plan_id = p.id
+          WHERE s.id = ?
+        `
+
+        const rows = await this.db.queryPanel(sql, [id])
+
+        if (rows.length === 0) {
+          return null
+        }
+
+        const row = rows[0]
+        return {
+          id: row.id,
+          username: row.username,
+          senha: row.password, // Manter compatibilidade
+          email: row.client_email,
+          role: 'client',
+          is_active: !row.is_suspended,
+          plan_id: row.plan_id,
+          plan_name: row.plan_name,
+          hotel_name: row.hotel_name,
+          hotel_url: row.hotel_url,
+          tcp_port: row.tcp_port,
+          mus_port: row.mus_port,
+          nitro_port: row.nitro_port,
+          created_at: new Date(row.created_at),
+          updated_at: new Date(row.updated_at)
+        }
+      } else if (sessionType === 'reseller') {
+        // Para revendedores, buscar na tabela reseller_accounts
+        const sql = `
+          SELECT ra.*, rp.name as plan_name, rp.description as plan_description
+          FROM reseller_accounts ra
+          LEFT JOIN reseller_plans rp ON ra.plan_id = rp.id
+          WHERE ra.id = ?
+        `
+
+        const rows = await this.db.queryPanel(sql, [id])
+
+        if (rows.length === 0) {
+          return null
+        }
+
+        const row = rows[0]
+        return {
+          id: row.id,
+          username: row.username,
+          senha: row.password, // Manter compatibilidade
+          email: row.email,
+          role: 'reseller',
+          is_active: row.is_active,
+          plan_id: row.plan_id,
+          plan_name: row.plan_name,
+          used_hotels: row.used_hotels,
+          max_hotels: row.max_hotels,
+          used_disk_space: row.used_disk_space,
+          max_disk_space: row.max_disk_space,
+          used_memory: row.used_memory,
+          created_at: new Date(row.created_at),
+          updated_at: new Date(row.updated_at)
+        }
+      } else {
+        // Para admin, buscar na tabela administrators
+        return await this.findById(id)
+      }
+    } catch (error) {
+      Logger.error('Erro ao buscar usuário por ID e tipo:', error)
       return null
     }
   }

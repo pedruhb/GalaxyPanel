@@ -19,7 +19,7 @@
           <div class="modal-card details-modal-card">
             <div class="modal-header">
               <div class="modal-icon icon-info">
-                <i class="fas fa-server"></i>
+                <i class="fas fa-info-circle"></i>
               </div>
               <h3 class="modal-title">Detalhes do Servidor</h3>
               <button class="modal-close" @click="closeDetailsModal">
@@ -1118,6 +1118,15 @@ onMounted(() => {
   justify-content: center;
   z-index: 10000;
   padding: 20px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  position: relative;
 }
 
 .details-modal-container {

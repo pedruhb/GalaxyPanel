@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { UserService, LoginRequest } from '@/services/UserService'
+import { ResellerService } from '@/services/ResellerService'
 import { EmailService } from '@/services/EmailService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
@@ -7,10 +8,12 @@ import jwt from 'jsonwebtoken'
 
 export class AuthController {
   private userService: UserService
+  private resellerService: ResellerService
   private emailService: EmailService
 
   constructor() {
     this.userService = new UserService()
+    this.resellerService = new ResellerService()
     this.emailService = new EmailService()
   }
 
@@ -56,8 +59,15 @@ export class AuthController {
         return
       }
 
-      // Autenticar usuário
-      const user = await this.userService.authenticate(credentials)
+      // Autenticar usuário (diferente por tipo)
+      let user: any = null
+      if (sessionType === 'client') {
+        user = await this.userService.authenticateClient(credentials)
+      } else if (sessionType === 'reseller') {
+        user = await this.resellerService.authenticateReseller(credentials.username, credentials.password)
+      } else {
+        user = await this.userService.authenticate(credentials)
+      }
 
       if (!user) {
         res.status(401).json({
@@ -129,7 +139,7 @@ export class AuthController {
       }
 
       // Verificar se usuário ainda existe e está ativo
-      const userData = await this.userService.findById(user.id)
+      const userData = await this.userService.findUserById(user.id, user.sessionType)
 
       if (!userData || !userData.is_active) {
         res.status(401).json({
