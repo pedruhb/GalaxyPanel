@@ -49,7 +49,7 @@ export class UserApiController {
   async getApiKey(req: any, res: Response): Promise<void> {
     try {
       const userId = req.user!.id
-      const apiKeys = await this.apiKeyService.findByUserId(userId)
+      const apiKeys = await this.apiKeyService.findByUserId(userId, 'client')
 
       let apiKey = apiKeys.find(key => key.is_active && key.name === 'Principal')
 
@@ -58,7 +58,7 @@ export class UserApiController {
         apiKey = await this.apiKeyService.createApiKey(userId, {
           name: 'Principal',
           permissions: ['emulator.manage', 'badges.upload', 'badges.view', 'users.view', 'logs.view', 'dashboard.view']
-        })
+        }, 'client')
       }
 
       const response: ApiResponse = {
@@ -92,7 +92,7 @@ export class UserApiController {
   async regenerateApiKey(req: any, res: Response): Promise<void> {
     try {
       const userId = req.user!.id
-      const apiKeys = await this.apiKeyService.findByUserId(userId)
+      const apiKeys = await this.apiKeyService.findByUserId(userId, 'client')
 
       const principalKey = apiKeys.find(key => key.is_active && key.name === 'Principal')
 
@@ -140,7 +140,7 @@ export class UserApiController {
   async listApiKeys(req: any, res: Response): Promise<void> {
     try {
       const userId = req.user!.id
-      const apiKeys = await this.apiKeyService.findByUserId(userId)
+      const apiKeys = await this.apiKeyService.findByUserId(userId, 'client')
 
       const response: ApiResponse = {
         success: true,

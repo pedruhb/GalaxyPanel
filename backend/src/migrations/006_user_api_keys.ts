@@ -25,7 +25,8 @@ export async function up(): Promise<void> {
         INDEX idx_api_key (api_key),
         INDEX idx_is_active (is_active),
 
-        FOREIGN KEY (user_id) REFERENCES administrators(id) ON DELETE CASCADE
+        -- Removida foreign key para permitir usuários de diferentes tipos
+        -- FOREIGN KEY (user_id) REFERENCES administrators(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `)
 

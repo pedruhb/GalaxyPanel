@@ -141,16 +141,16 @@
               <code class="endpoint-path">{{ endpoint.path }}</code>
             </div>
             <button
-              @click="toggleEndpoint(endpoint.path)"
+              @click="toggleEndpoint(endpoint.method, endpoint.path)"
               class="btn-toggle"
-              :class="{ 'expanded': expandedEndpoints[endpoint.path] }"
+              :class="{ 'expanded': expandedEndpoints[`${endpoint.method}_${endpoint.path}`] }"
             >
               <i class="fas fa-chevron-down"></i>
             </button>
           </div>
           <p class="endpoint-description">{{ endpoint.description }}</p>
 
-          <div v-if="expandedEndpoints[endpoint.path]" class="endpoint-details">
+          <div v-if="expandedEndpoints[`${endpoint.method}_${endpoint.path}`]" class="endpoint-details">
             <!-- Parâmetros -->
             <div v-if="endpoint.parameters && endpoint.parameters.length > 0" class="endpoint-section">
               <h4 class="endpoint-section-title">
@@ -440,8 +440,7 @@ const endpoints = ref<Endpoint[]>([
     description: 'Listar todos os emblemas disponíveis no seu hotel',
     parameters: [
       { name: 'page', type: 'integer', required: false, description: 'Número da página (padrão: 1)' },
-      { name: 'limit', type: 'integer', required: false, description: 'Itens por página (padrão: 50, máximo: 100)' },
-      { name: 'category', type: 'string', required: false, description: 'Filtrar por categoria de emblemas' }
+      { name: 'limit', type: 'integer', required: false, description: 'Itens por página (padrão: 50, máximo: 100)' }
     ],
     exampleResponse: {
       success: true,
@@ -449,10 +448,7 @@ const endpoints = ref<Endpoint[]>([
         {
           id: 'ACH_Welcome',
           name: 'Bem-vindo',
-          description: 'Primeiro acesso ao hotel',
-          image: '/badges/ACH_Welcome.gif',
-          enabled: true,
-          category: 'social'
+          description: 'Primeiro acesso ao hotel'
         }
       ],
       pagination: {
@@ -499,10 +495,10 @@ const endpoints = ref<Endpoint[]>([
   },
   {
     method: 'PUT',
-    path: '/api/badges/{id}',
+    path: '/api/badges/{code}',
     description: 'Editar um emblema existente',
     parameters: [
-      { name: 'id', type: 'string', required: true, description: 'Código do emblema (path parameter)' },
+      { name: 'code', type: 'string', required: true, description: 'Código do emblema (path parameter)' },
       { name: 'name', type: 'string', required: false, description: 'Novo nome do emblema' },
       { name: 'description', type: 'string', required: false, description: 'Nova descrição do emblema' },
       { name: 'image', type: 'file', required: false, description: 'Nova imagem GIF do emblema' },
@@ -637,12 +633,13 @@ const getStatusCodeClass = (code: number) => {
   return 'status-code'
 }
 
-const toggleEndpoint = (path: string) => {
+const toggleEndpoint = (method: string, path: string) => {
+  const key = `${method}_${path}`
   // Primeiro, feche todos os outros accordions
-  const currentState = expandedEndpoints.value[path] || false
+  const currentState = expandedEndpoints.value[key] || false
   expandedEndpoints.value = {} // Fecha todos
   if (!currentState) {
-    expandedEndpoints.value[path] = true // Abre apenas o clicado
+    expandedEndpoints.value[key] = true // Abre apenas o clicado
   }
 }
 

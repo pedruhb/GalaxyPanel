@@ -54,18 +54,19 @@ export class ApiKeyService {
   /**
    * Criar uma nova API key para usuário
    */
-  async createApiKey(userId: number, request: CreateApiKeyRequest): Promise<ApiKey> {
+  async createApiKey(userId: number, request: CreateApiKeyRequest, userType: 'admin' | 'client' | 'reseller' = 'admin'): Promise<ApiKey> {
     try {
       const apiKey = this.generateApiKey()
       const permissions = request.permissions || ['emulator.manage', 'badges.upload']
 
       const sql = `
-        INSERT INTO user_api_keys (user_id, name, api_key, permissions, expires_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, NOW(), NOW())
+        INSERT INTO user_api_keys (user_id, user_type, name, api_key, permissions, expires_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())
       `
 
       const result = await this.db.queryPanel(sql, [
         userId,
+        userType,
         request.name,
         apiKey,
         JSON.stringify(permissions),
@@ -154,10 +155,19 @@ export class ApiKeyService {
   /**
    * Listar API keys do usuário
    */
-  async findByUserId(userId: number): Promise<ApiKey[]> {
+  async findByUserId(userId: number, userType?: 'admin' | 'client' | 'reseller'): Promise<ApiKey[]> {
     try {
-      const sql = 'SELECT * FROM user_api_keys WHERE user_id = ? ORDER BY created_at DESC'
-      const rows = await this.db.queryPanel(sql, [userId]) as any[]
+      let sql = 'SELECT * FROM user_api_keys WHERE user_id = ?'
+      const params = [userId]
+
+      if (userType) {
+        sql += ' AND user_type = ?'
+        params.push(userType)
+      }
+
+      sql += ' ORDER BY created_at DESC'
+
+      const rows = await this.db.queryPanel(sql, params) as any[]
 
       return rows.map(row => ({
         id: row.id,

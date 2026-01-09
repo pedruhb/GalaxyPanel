@@ -141,16 +141,16 @@
               <code class="endpoint-path">{{ endpoint.path }}</code>
             </div>
             <button
-              @click="toggleEndpoint(endpoint.path)"
+              @click="toggleEndpoint(endpoint.method, endpoint.path)"
               class="btn-toggle"
-              :class="{ 'expanded': expandedEndpoints[endpoint.path] }"
+              :class="{ 'expanded': expandedEndpoints[`${endpoint.method}_${endpoint.path}`] }"
             >
               <i class="fas fa-chevron-down"></i>
             </button>
           </div>
           <p class="endpoint-description">{{ endpoint.description }}</p>
 
-          <div v-if="expandedEndpoints[endpoint.path]" class="endpoint-details">
+          <div v-if="expandedEndpoints[`${endpoint.method}_${endpoint.path}`]" class="endpoint-details">
             <!-- Parâmetros -->
             <div v-if="endpoint.parameters && endpoint.parameters.length > 0" class="endpoint-section">
               <h4 class="endpoint-section-title">
@@ -806,12 +806,13 @@ const getStatusCodeClass = (code: number) => {
   return 'status-code'
 }
 
-const toggleEndpoint = (path: string) => {
+const toggleEndpoint = (method: string, path: string) => {
+  const key = `${method}_${path}`
   // Primeiro, feche todos os outros accordions
-  const currentState = expandedEndpoints.value[path] || false
+  const currentState = expandedEndpoints.value[key] || false
   expandedEndpoints.value = {} // Fecha todos
   if (!currentState) {
-    expandedEndpoints.value[path] = true // Abre apenas o clicado
+    expandedEndpoints.value[key] = true // Abre apenas o clicado
   }
 }
 
