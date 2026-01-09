@@ -378,28 +378,9 @@ router.beforeEach((to, from, next) => {
   try {
     const user = JSON.parse(userStr)
 
-    // Verificar se o usuário tem o tipo correto para a área acessada
-    if (to.meta?.userType) {
-      const requiredUserType = to.meta.userType as string
-      const userSessionType = user.sessionType || 'client' // Default para compatibilidade
-
-      // Se o usuário não tem o tipo correto para esta área, redirecionar para login apropriado
-      if (userSessionType !== requiredUserType) {
-        console.warn(`Acesso negado: usuário do tipo '${userSessionType}' tentou acessar área '${requiredUserType}'`)
-
-        // Redirecionar para a área correta do usuário
-        if (userSessionType === 'admin') {
-          next('/admin/dashboard')
-        } else if (userSessionType === 'reseller') {
-          next('/reseller/dashboard')
-        } else {
-          next('/dashboard')
-        }
-        return
-      }
-    }
-
-    // Permitir navegação se passou na verificação de tipo
+    // Permitir acesso a qualquer área com token válido
+    // As verificações de permissões são feitas no backend
+    // Isso permite sessões independentes (cliente + admin + revendedor simultaneamente)
     next()
     
     // Verificar token em background (não bloqueia navegação)

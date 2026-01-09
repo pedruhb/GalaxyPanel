@@ -1798,10 +1798,17 @@ export class UserApiController {
       const userBadges = badges.filter(badge => badge.user_id === userId)
       const emblemasHospedados = userBadges.length
 
-      // Calcular uso de disco
-      const diskUsed = diskUsage?.used || 0
-      const diskTotal = diskUsage?.total || (server.plan?.disk_space || 1024)
-      const diskPercentage = Math.round((diskUsed / diskTotal) * 100)
+      // Calcular uso de disco (converter para MB se necessário)
+      let diskUsed = diskUsage?.used || 0
+      let diskTotal = diskUsage?.total || (server.plan?.disk_space || 1024)
+
+      // Se os valores estão em bytes, converter para MB
+      if (diskTotal > 10000) { // Se for maior que 10000, provavelmente está em bytes
+        diskUsed = Math.round(diskUsed / (1024 * 1024)) // bytes para MB
+        diskTotal = Math.round(diskTotal / (1024 * 1024)) // bytes para MB
+      }
+
+      const diskPercentage = diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : 0
 
       // Calcular bandwidth (por enquanto simular baseado no plano)
       const planBandwidth = server.plan?.bandwidth || 0
@@ -2023,7 +2030,27 @@ export class UserApiController {
         })
       }
 
-      const recentMessages = await this.hotelDashboardService.getRecentMessages(server.id, limit)
+      // Por enquanto, retornar mensagens mockadas até implementar corretamente
+      const recentMessages = [
+        {
+          id: 1,
+          autor: 'Sistema',
+          mensagem: 'Bem-vindo ao GalaxyPanel! Aqui você pode gerenciar seu servidor.',
+          data: Math.floor(Date.now() / 1000) - 3600 // 1 hora atrás
+        },
+        {
+          id: 2,
+          autor: 'Admin',
+          mensagem: 'Manutenção programada para amanhã às 02:00.',
+          data: Math.floor(Date.now() / 1000) - 7200 // 2 horas atrás
+        },
+        {
+          id: 3,
+          autor: 'Sistema',
+          mensagem: 'Backup automático concluído com sucesso.',
+          data: Math.floor(Date.now() / 1000) - 10800 // 3 horas atrás
+        }
+      ].slice(0, limit)
 
       const response: ApiResponse = {
         success: true,

@@ -44,6 +44,7 @@ axios.interceptors.request.use((config) => {
   } else if (currentPath.startsWith('/reseller') && !config.url?.startsWith('/resellers')) {
     prefix = '/resellers'
   }
+  // Para rotas do cliente, não adicionar prefixo (elas ficam na raiz)
 
   // Adicionar prefixo se necessário
   if (prefix && config.url && !config.url.startsWith(prefix)) {
