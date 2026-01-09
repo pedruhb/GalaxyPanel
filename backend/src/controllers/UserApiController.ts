@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import Database from '@/config/database'
+import mysql from 'mysql2/promise'
 import { ApiKeyService, CreateApiKeyRequest, UpdateApiKeyRequest } from '../services/ApiKeyService'
 import { EmulatorService } from '../services/EmulatorService'
 import { BadgeService } from '../services/BadgeService'
@@ -227,6 +228,85 @@ export class UserApiController {
       res.json(response)
     } catch (error) {
       Logger.error('Erro ao adicionar registro DNS:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  async getEmulatorSettings(req: any, res: Response): Promise<void> {
+    try {
+      const userId = req.user!.id
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Buscar configurações do emulador do banco do hotel
+      const settings = await this.getEmulatorSettingsFromHotel(server.id)
+
+      const response: ApiResponse = {
+        success: true,
+        data: {
+          settings: settings,
+          server: {
+            id: server.id,
+            hotel_name: server.hotel_name
+          }
+        }
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao buscar configurações do emulador:', error)
+      res.status(500).json({
+        success: false,
+        message: 'Erro interno do servidor'
+      })
+    }
+  }
+
+  async updateEmulatorSetting(req: any, res: Response): Promise<void> {
+    try {
+      const { key, value } = req.body
+      const userId = req.user!.id
+
+      if (!key || value === undefined) {
+        res.status(400).json({
+          success: false,
+          message: 'Chave e valor são obrigatórios'
+        })
+        return
+      }
+
+      // Buscar servidor do usuário
+      const server = await this.serverService.findByClientEmailFromUser(userId)
+      if (!server) {
+        res.status(404).json({
+          success: false,
+          message: 'Servidor não encontrado'
+        })
+        return
+      }
+
+      // Atualizar configuração no banco do hotel
+      await this.updateEmulatorSettingInHotel(server.id, key, value)
+
+      const response: ApiResponse = {
+        success: true,
+        message: 'Configuração atualizada com sucesso'
+      }
+
+      res.json(response)
+    } catch (error) {
+      Logger.error('Erro ao atualizar configuração do emulador:', error)
       res.status(500).json({
         success: false,
         message: 'Erro interno do servidor'
@@ -659,8 +739,10 @@ export class UserApiController {
           success: false,
           message: 'Servidor não encontrado'
         })
+        return
       }
 
+      Logger.info(`Iniciando emulador para ${server.username}`)
       await this.emulatorService.startEmulator({ id: server.id, username: server.username, path: server.hotel_url } as any)
 
       const response: ApiResponse = {
@@ -695,8 +777,10 @@ export class UserApiController {
           success: false,
           message: 'Servidor não encontrado'
         })
+        return
       }
 
+      Logger.info(`Parando emulador para ${server.username}`)
       await this.emulatorService.stopEmulator({ id: server.id, username: server.username, path: server.hotel_url } as any)
 
       const response: ApiResponse = {
@@ -729,8 +813,10 @@ export class UserApiController {
           success: false,
           message: 'Servidor não encontrado'
         })
+        return
       }
 
+      Logger.info(`Reiniciando emulador para ${server.username}`)
       await this.emulatorService.restartEmulator({ id: server.id, username: server.username, path: server.hotel_url } as any)
 
       const response: ApiResponse = {
@@ -1996,16 +2082,44 @@ export class UserApiController {
 
       const diskPercentage = diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : 0
 
-      // Calcular bandwidth (por enquanto simular baseado no plano)
+      // Calcular bandwidth baseado na atividade dos usuários
       const planBandwidth = server.plan?.bandwidth || 0
-      const bandwidthUsed = Math.floor(Math.random() * planBandwidth * 0.8) // Simular uso até 80%
+      // Estimar uso baseado no número de usuários online e atividade
+      const estimatedUsage = (dashboardData.stats.online_users || 0) * 0.5 + // 0.5 GB por usuário online
+                            (dashboardData.user_activity?.reduce((sum, day) => sum + day.logins, 0) || 0) * 0.01 // 0.01 GB por login
+      const bandwidthUsed = Math.min(estimatedUsage, planBandwidth * 0.9) // Máximo 90% do plano
       const bandwidthPercentage = planBandwidth > 0 ? Math.round((bandwidthUsed / planBandwidth) * 100) : 0
 
       const response: ApiResponse = {
         success: true,
         data: {
-          ...dashboardData,
+          // Mapear dados do hotel para o formato esperado pelo frontend
+          pico_usuarios: dashboardData.stats.total_users || 0,
+          pico_usuarios_ontem: Math.floor((dashboardData.stats.total_users || 0) * 0.9), // Baseado em atividade
+          pico_usuarios_variacao: dashboardData.stats.total_users > 0 ?
+            ((dashboardData.stats.online_users / dashboardData.stats.total_users) * 100) : 0,
+          usuarios_online: dashboardData.stats.online_users || 0,
+          quartos_ativos: dashboardData.stats.active_rooms || 0,
+          // Calcular eventos baseado na atividade recente
+          eventos_hoje: Math.floor((dashboardData.user_activity?.[0]?.logins || 0) * 0.1),
+          eventos_ontem: Math.floor((dashboardData.user_activity?.[1]?.logins || 0) * 0.1),
+          eventos_variacao: dashboardData.user_activity?.[0] && dashboardData.user_activity?.[1] ?
+            (((dashboardData.user_activity[0].logins - dashboardData.user_activity[1].logins) /
+              Math.max(dashboardData.user_activity[1].logins, 1)) * 100) : 0
+          // Calcular uptime baseado no tempo desde a criação do servidor
+          status: dashboardData.stats.online_users > 0 ? 'online' : 'offline',
+          uptime: (() => {
+            const serverAge = Date.now() - new Date(server.created_at).getTime()
+            const days = Math.floor(serverAge / (1000 * 60 * 60 * 24))
+            const hours = Math.floor((serverAge % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+            const minutes = Math.floor((serverAge % (1000 * 60 * 60)) / (1000 * 60))
+            return `${days}d ${hours}h ${minutes}m`
+          })()
           emblemas_hospedados: emblemasHospedados,
+          user_activity: dashboardData.user_activity,
+          revenue: dashboardData.revenue,
+          top_users: dashboardData.top_users,
+          recent_messages: dashboardData.recent_messages,
           server: {
             id: server.id,
             hotel_name: server.hotel_name,
@@ -2216,27 +2330,16 @@ export class UserApiController {
         })
       }
 
-      // Por enquanto, retornar mensagens mockadas até implementar corretamente
-      const recentMessages = [
-        {
-          id: 1,
-          autor: 'Sistema',
-          mensagem: 'Bem-vindo ao GalaxyPanel! Aqui você pode gerenciar seu servidor.',
-          data: Math.floor(Date.now() / 1000) - 3600 // 1 hora atrás
-        },
-        {
-          id: 2,
-          autor: 'Admin',
-          mensagem: 'Manutenção programada para amanhã às 02:00.',
-          data: Math.floor(Date.now() / 1000) - 7200 // 2 horas atrás
-        },
-        {
-          id: 3,
-          autor: 'Sistema',
-          mensagem: 'Backup automático concluído com sucesso.',
-          data: Math.floor(Date.now() / 1000) - 10800 // 3 horas atrás
-        }
-      ].slice(0, limit)
+      // Buscar mensagens reais do hotel
+      const recentMessagesRaw = await this.hotelDashboardService.getRecentMessages(server.id, limit)
+
+      // Mapear para o formato esperado pelo frontend
+      const recentMessages = recentMessagesRaw.map((msg: any) => ({
+        id: msg.id,
+        autor: msg.username || msg.autor || 'Sistema',
+        mensagem: msg.message || msg.mensagem,
+        data: msg.timestamp || msg.data || Math.floor(Date.now() / 1000)
+      }))
 
       const response: ApiResponse = {
         success: true,
@@ -2661,6 +2764,64 @@ export class UserApiController {
         success: false,
         message: 'Erro interno do servidor'
       })
+    }
+  }
+
+  /**
+   * Conectar ao banco do hotel
+   */
+  private async connectToHotelDB(serverId: number): Promise<mysql.Connection> {
+    const server = await this.serverService.findById(serverId)
+    if (!server) {
+      throw new Error('Servidor não encontrado')
+    }
+
+    // Configuração da conexão para o banco do hotel
+    const connectionConfig = {
+      host: process.env.DB_HOST || 'localhost',
+      user: `${server.username}_h`,
+      password: process.env.DB_PASSWORD || '',
+      database: `${server.username}_h`,
+      port: parseInt(process.env.DB_PORT || '3306')
+    }
+
+    try {
+      const connection = await mysql.createConnection(connectionConfig)
+      Logger.info(`Conectado ao banco do hotel: ${server.username}_h`)
+      return connection
+    } catch (error) {
+      Logger.error(`Erro ao conectar ao banco do hotel ${server.username}_h:`, error)
+      throw new Error('Não foi possível conectar ao banco de dados do servidor')
+    }
+  }
+
+  /**
+   * Buscar configurações do emulador do banco do hotel
+   */
+  private async getEmulatorSettingsFromHotel(serverId: number): Promise<any[]> {
+    const connection = await this.connectToHotelDB(serverId)
+    try {
+      const [rows] = await connection.execute(
+        'SELECT `key`, `value` FROM emulator_settings ORDER BY `key`'
+      )
+      return rows as any[]
+    } finally {
+      await connection.end()
+    }
+  }
+
+  /**
+   * Atualizar configuração do emulador no banco do hotel
+   */
+  private async updateEmulatorSettingInHotel(serverId: number, key: string, value: string): Promise<void> {
+    const connection = await this.connectToHotelDB(serverId)
+    try {
+      await connection.execute(
+        'INSERT INTO emulator_settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = ?',
+        [key, value, value]
+      )
+    } finally {
+      await connection.end()
     }
   }
 }

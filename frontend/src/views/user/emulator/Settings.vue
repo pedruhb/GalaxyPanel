@@ -325,18 +325,22 @@ const saveSetting = async () => {
   isSaving.value = true
 
   try {
-    // Simulação - será substituído pela API real
-    // await axios.post('/api/emulator/settings/single', selectedSetting.value)
+    const response = await axios.post('/emulator/settings', {
+      key: selectedSetting.value.key,
+      value: selectedSetting.value.value
+    })
 
-    await new Promise(resolve => setTimeout(resolve, 500))
+    if (response.data.success) {
+      // Atualiza a configuração na lista principal
+      const index = settings.value.findIndex(s => s.key === selectedSetting.value!.key)
+      if (index !== -1) {
+        settings.value[index] = { ...selectedSetting.value }
+      }
 
-    // Atualiza a configuração na lista principal
-    const index = settings.value.findIndex(s => s.key === selectedSetting.value!.key)
-    if (index !== -1) {
-      settings.value[index] = { ...selectedSetting.value }
+      success(`Configuração "${selectedSetting.value.key}" salva com sucesso!`)
+    } else {
+      error('Erro ao salvar configuração')
     }
-
-    success(`Configuração "${selectedSetting.value.key}" salva com sucesso!`)
     selectedSetting.value = null
   } catch (error: any) {
     error('Erro ao salvar configuração: ' + (error.response?.data?.message || 'Erro desconhecido'))
@@ -455,12 +459,12 @@ watch(showResults, (newValue) => {
 
 const loadSettings = async () => {
   try {
-    const response = await axios.get('/emulator-config')
+    const response = await axios.get('/emulator/settings')
 
     if (response.data.success) {
-      settings.value = response.data.data.configs.map((config: any) => ({
-        key: config.key,
-        value: config.value || ''
+      settings.value = response.data.data.settings.map((setting: any) => ({
+        key: setting.key,
+        value: setting.value || ''
       }))
     } else {
       settings.value = []
@@ -468,6 +472,8 @@ const loadSettings = async () => {
     }
   } catch (error: any) {
     console.error('Erro ao carregar configurações:', error)
+    settings.value = []
+    showErrorToast('Erro ao carregar configurações do emulador')
   }
 }
 

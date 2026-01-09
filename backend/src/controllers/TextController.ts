@@ -3,9 +3,11 @@ import { TextService, UpdateTextRequest } from '@/services/TextService'
 import { Logger } from '@/utils/logger'
 import { ApiResponse } from '@/types'
 import rateLimit from 'express-rate-limit'
+import { ServerService } from '@/services/ServerService'
 
 export class TextController {
   private textService: TextService
+  private serverService: ServerService
 
   // Rate limiter para operações de escrita
   private writeLimiter = rateLimit({
@@ -35,6 +37,21 @@ export class TextController {
 
   constructor() {
     this.textService = new TextService()
+    this.serverService = new ServerService()
+  }
+
+  /**
+   * Obter serverId do usuário autenticado
+   */
+  private async getServerIdFromUser(req: any): Promise<number> {
+    const userId = req.user!.id
+    const server = await this.serverService.findByClientEmailFromUser(userId)
+
+    if (!server) {
+      throw new Error('Servidor não encontrado para o usuário')
+    }
+
+    return server.id
   }
 
   /**
@@ -42,6 +59,7 @@ export class TextController {
    */
   async index(req: Request, res: Response): Promise<void> {
     try {
+      const serverId = await this.getServerIdFromUser(req)
       const search = req.query.search as string
       const page = Math.max(1, parseInt(req.query.page as string) || 1)
       const limit = Math.min(100, Math.max(10, parseInt(req.query.limit as string) || 50))
@@ -60,11 +78,11 @@ export class TextController {
           return
         }
 
-        texts = await this.textService.searchTexts(search.trim(), limit)
+        texts = await this.textService.searchTexts(search.trim(), serverId, limit)
         total = texts.length // Para busca, retornamos todos os resultados encontrados
       } else {
         // Para listagem completa, implementaríamos paginação no service
-        texts = await this.textService.findAll()
+        texts = await this.textService.findAll(serverId)
         total = texts.length
         texts = texts.slice(offset, offset + limit)
       }
@@ -101,6 +119,7 @@ export class TextController {
    */
   async show(req: Request, res: Response): Promise<void> {
     try {
+      const serverId = await this.getServerIdFromUser(req)
       const { key } = req.params
 
       if (!key || !key.trim()) {
@@ -111,7 +130,7 @@ export class TextController {
         return
       }
 
-      const text = await this.textService.findByKey(key.trim())
+      const text = await this.textService.findByKey(key.trim(), serverId)
 
       if (!text) {
         res.status(404).json({
@@ -216,8 +235,9 @@ export class TextController {
         value: sanitizedValue
       }
 
+      const serverId = await this.getServerIdFromUser(req)
       const currentUser = (req as any).user
-      const text = await this.textService.updateText(sanitizedKey, updateRequest, currentUser?.id)
+      const text = await this.textService.updateText(sanitizedKey, updateRequest, serverId, currentUser?.id)
 
       if (!text) {
         res.status(404).json({
@@ -248,7 +268,8 @@ export class TextController {
    */
   async export(req: Request, res: Response): Promise<void> {
     try {
-      const texts = await this.textService.exportTexts()
+      const serverId = await this.getServerIdFromUser(req)
+      const texts = await this.textService.exportTexts(serverId)
 
       const response: ApiResponse = {
         success: true,
@@ -305,7 +326,8 @@ export class TextController {
         return
       }
 
-      const importedCount = await this.textService.importTexts(texts as Record<string, string>)
+      const serverId = await this.getServerIdFromUser(req)
+      const importedCount = await this.textService.importTexts(texts as Record<string, string>, serverId)
 
       const response: ApiResponse = {
         success: true,
@@ -384,7 +406,8 @@ export class TextController {
         return
       }
 
-      const texts = await this.textService.searchTexts(`${category}.`, limit)
+      const serverId = await this.getServerIdFromUser(req)
+      const texts = await this.textService.searchTexts(`${category}.`, serverId, limit)
 
       const response: ApiResponse = {
         success: true,

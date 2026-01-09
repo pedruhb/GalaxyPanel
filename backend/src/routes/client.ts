@@ -96,6 +96,8 @@ router.get('/api/server-info', userApiController.getServerInfo.bind(userApiContr
 router.post('/emulator/start', userApiController.startEmulator.bind(userApiController))
 router.post('/emulator/stop', userApiController.stopEmulator.bind(userApiController))
 router.post('/emulator/restart', userApiController.restartEmulator.bind(userApiController))
+router.get('/emulator/settings', userApiController.getEmulatorSettings.bind(userApiController))
+router.post('/emulator/settings', userApiController.updateEmulatorSetting.bind(userApiController))
 router.post('/change-password', userController.changePassword.bind(userController))
 router.get('/database-access', userApiController.getDatabaseAccess.bind(userApiController))
 router.get('/api-key', userApiController.getApiKey.bind(userApiController))

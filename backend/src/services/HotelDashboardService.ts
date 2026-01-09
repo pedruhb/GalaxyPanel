@@ -98,9 +98,9 @@ export class HotelDashboardService {
     // Configuração da conexão para o banco do hotel
     const connectionConfig = {
       host: process.env.DB_HOST || 'localhost',
-      user: `hotel_${server.username}`,
+      user: `${server.username}_h`,
       password: process.env.DB_PASSWORD || '',
-      database: `hotel_${server.username}`,
+      database: `${server.username}_h`,
       port: parseInt(process.env.DB_PORT || '3306')
     }
 

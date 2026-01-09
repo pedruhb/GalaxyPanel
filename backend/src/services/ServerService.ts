@@ -373,6 +373,8 @@ export class ServerService {
    */
   async findByClientEmailFromUser(userId: number): Promise<Server | null> {
     try {
+      Logger.info(`Buscando servidor para userId: ${userId}`)
+
       // Para usuários clientes, o userId é o ID do servidor na tabela servers
       const serverSql = `
         SELECT s.*, p.name as plan_name, p.hestia_code as hestia_code, p.disk_space
@@ -383,7 +385,10 @@ export class ServerService {
       `
       const rows = await this.db.queryPanel(serverSql, [userId]) as any[]
 
+      Logger.info(`Encontrados ${rows.length} servidores para userId ${userId}`)
+
       if (rows.length === 0) {
+        Logger.warn(`Nenhum servidor encontrado para userId: ${userId}`)
         return null
       }
 
@@ -391,7 +396,7 @@ export class ServerService {
       return {
         id: row.id,
         client_email: row.client_email,
-        username: row.usuario,
+        username: row.username,
         password: row.senha,
         is_suspended: row.is_suspended,
         plan_id: row.plan_id,

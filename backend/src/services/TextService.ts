@@ -2,6 +2,8 @@ import Database from '@/config/database'
 import { Logger } from '@/utils/logger'
 import { LogService } from './LogService'
 import { CacheService } from './CacheService'
+import { ServerService } from './ServerService'
+import mysql from 'mysql2/promise'
 
 export interface EmulatorText {
   id: number
@@ -19,30 +21,61 @@ export class TextService {
   private db = Database.getInstance()
   private logService = new LogService()
   private cache = CacheService.getInstance()
+  private serverService = new ServerService()
+
+  /**
+   * Conectar ao banco do hotel
+   */
+  private async connectToHotelDB(serverId: number): Promise<mysql.Connection> {
+    const server = await this.serverService.findById(serverId)
+    if (!server) {
+      throw new Error('Servidor não encontrado')
+    }
+
+    // Configuração da conexão para o banco do hotel
+    const connectionConfig = {
+      host: process.env.DB_HOST || 'localhost',
+      user: `${server.username}_h`,
+      password: process.env.DB_PASSWORD || '',
+      database: `${server.username}_h`,
+      port: parseInt(process.env.DB_PORT || '3306')
+    }
+
+    try {
+      const connection = await mysql.createConnection(connectionConfig)
+      Logger.info(`Conectado ao banco do hotel para textos: ${server.username}_h`)
+      return connection
+    } catch (error) {
+      Logger.error(`Erro ao conectar ao banco do hotel para textos ${server.username}_h:`, error)
+      throw new Error('Não foi possível conectar ao banco de dados do servidor')
+    }
+  }
 
   /**
    * Listar todos os textos do emulador
    */
-  async findAll(): Promise<EmulatorText[]> {
+  async findAll(serverId: number): Promise<EmulatorText[]> {
     try {
-      const cacheKey = 'texts:all'
+      const cacheKey = `texts:server_${serverId}`
 
       return await this.cache.getOrSet(cacheKey, async () => {
-        const sql = `
-          SELECT id, \`key\`, \`value\`, created_at, updated_at
-          FROM emulator_texts
-          ORDER BY \`key\` ASC
-        `
+        const connection = await this.connectToHotelDB(serverId)
 
-        const rows = await this.db.queryPanel(sql)
+        try {
+          const [rows] = await connection.execute(
+            'SELECT `key`, `value` FROM emulator_texts ORDER BY `key` ASC'
+          )
 
-        return rows.map(row => ({
-          id: row.id,
-          key: row.key,
-          value: row.value,
-          created_at: new Date(row.created_at),
-          updated_at: new Date(row.updated_at)
-        }))
+          return (rows as any[]).map(row => ({
+            id: 0, // Não temos ID na tabela
+            key: row.key,
+            value: row.value,
+            created_at: new Date(),
+            updated_at: new Date()
+          }))
+        } finally {
+          await connection.end()
+        }
       }, 300) // Cache por 5 minutos
     } catch (error) {
       Logger.error('Erro ao listar textos do emulador:', error)
@@ -53,27 +86,30 @@ export class TextService {
   /**
    * Buscar texto por chave
    */
-  async findByKey(key: string): Promise<EmulatorText | null> {
+  async findByKey(key: string, serverId: number): Promise<EmulatorText | null> {
     try {
-      const sql = `
-        SELECT id, \`key\`, \`value\`, created_at, updated_at
-        FROM emulator_texts
-        WHERE \`key\` = ?
-      `
+      const connection = await this.connectToHotelDB(serverId)
 
-      const rows = await this.db.queryPanel(sql, [key])
+      try {
+        const [rows] = await connection.execute(
+          'SELECT `key`, `value` FROM emulator_texts WHERE `key` = ?',
+          [key]
+        )
 
-      if (rows.length === 0) {
-        return null
-      }
+        if ((rows as any[]).length === 0) {
+          return null
+        }
 
-      const row = rows[0]
-      return {
-        id: row.id,
-        key: row.key,
-        value: row.value,
-        created_at: new Date(row.created_at),
-        updated_at: new Date(row.updated_at)
+        const row = (rows as any[])[0]
+        return {
+          id: 0, // Não temos ID na tabela
+          key: row.key,
+          value: row.value,
+          created_at: new Date(),
+          updated_at: new Date()
+        }
+      } finally {
+        await connection.end()
       }
     } catch (error) {
       Logger.error('Erro ao buscar texto por chave:', error)
@@ -84,36 +120,36 @@ export class TextService {
   /**
    * Atualizar texto
    */
-  async updateText(key: string, request: UpdateTextRequest, adminId?: number): Promise<EmulatorText | null> {
+  async updateText(key: string, request: UpdateTextRequest, serverId: number, adminId?: number): Promise<EmulatorText | null> {
     try {
       // Buscar valor anterior para auditoria
-      const previousText = await this.findByKey(key)
+      const previousText = await this.findByKey(key, serverId)
 
-      const sql = `
-        UPDATE emulator_texts
-        SET \`value\` = ?, updated_at = NOW()
-        WHERE \`key\` = ?
-      `
+      const connection = await this.connectToHotelDB(serverId)
 
-      const result = await this.db.queryPanel(sql, [request.value, key]) as any
+      try {
+        const [result] = await connection.execute(
+          'INSERT INTO emulator_texts (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = ?',
+          [key, request.value, request.value]
+        ) as any
 
-      if (result.affectedRows === 0) {
-        return null
-      }
+        if (result.affectedRows === 0) {
+          return null
+        }
 
-      Logger.info(`Texto do emulador atualizado: ${key} = "${request.value}"`)
+        Logger.info(`Texto do emulador atualizado para servidor ${serverId}: ${key} = "${request.value}"`)
 
-      // Invalidar cache
-      this.cache.del('texts:all')
-      this.cache.del(`text:${key}`)
+        // Invalidar cache
+        this.cache.del(`texts:server_${serverId}`)
+        this.cache.del(`text:${key}:server_${serverId}`)
 
-      // Registrar log detalhado de auditoria
-      const oldValue = previousText?.value || 'N/A'
-      const newValue = request.value
+        // Registrar log detalhado de auditoria
+        const oldValue = previousText?.value || 'N/A'
+        const newValue = request.value
 
-      await this.logService.logAdminAction(
-        adminId || 0,
-        'EMULATOR_TEXT_UPDATED',
+        await this.logService.logAdminAction(
+          adminId || 0,
+          'EMULATOR_TEXT_UPDATED',
         `Texto "${key}" alterado de "${oldValue.length > 50 ? oldValue.substring(0, 50) + '...' : oldValue}" para "${newValue.length > 50 ? newValue.substring(0, 50) + '...' : newValue}"`,
         undefined
       )
@@ -128,26 +164,27 @@ export class TextService {
   /**
    * Buscar textos por padrão
    */
-  async searchTexts(search: string, limit: number = 50): Promise<EmulatorText[]> {
+  async searchTexts(search: string, serverId: number, limit: number = 50): Promise<EmulatorText[]> {
     try {
-      const sql = `
-        SELECT id, \`key\`, \`value\`, created_at, updated_at
-        FROM emulator_texts
-        WHERE \`key\` LIKE ? OR \`value\` LIKE ?
-        ORDER BY \`key\` ASC
-        LIMIT ?
-      `
+      const connection = await this.connectToHotelDB(serverId)
 
-      const searchPattern = `%${search}%`
-      const rows = await this.db.queryPanel(sql, [searchPattern, searchPattern, limit])
+      try {
+        const searchPattern = `%${search}%`
+        const [rows] = await connection.execute(
+          'SELECT `key`, `value` FROM emulator_texts WHERE `key` LIKE ? OR `value` LIKE ? ORDER BY `key` ASC LIMIT ?',
+          [searchPattern, searchPattern, limit]
+        )
 
-      return rows.map(row => ({
-        id: row.id,
-        key: row.key,
-        value: row.value,
-        created_at: new Date(row.created_at),
-        updated_at: new Date(row.updated_at)
-      }))
+        return (rows as any[]).map(row => ({
+          id: 0, // Não temos ID na tabela
+          key: row.key,
+          value: row.value,
+          created_at: new Date(),
+          updated_at: new Date()
+        }))
+      } finally {
+        await connection.end()
+      }
     } catch (error) {
       Logger.error('Erro ao buscar textos:', error)
       return []
@@ -210,9 +247,9 @@ export class TextService {
   /**
    * Exportar textos para backup
    */
-  async exportTexts(): Promise<Record<string, string>> {
+  async exportTexts(serverId: number): Promise<Record<string, string>> {
     try {
-      const texts = await this.findAll()
+      const texts = await this.findAll(serverId)
       const exportData: Record<string, string> = {}
 
       texts.forEach(text => {
@@ -229,23 +266,27 @@ export class TextService {
   /**
    * Importar textos de backup
    */
-  async importTexts(textData: Record<string, string>): Promise<number> {
+  async importTexts(textData: Record<string, string>, serverId: number): Promise<number> {
     try {
       let importedCount = 0
 
       for (const [key, value] of Object.entries(textData)) {
-        const existing = await this.findByKey(key)
+        const existing = await this.findByKey(key, serverId)
 
         if (existing) {
           // Atualizar existente
-          await this.updateText(key, { value })
+          await this.updateText(key, { value }, serverId)
         } else {
           // Inserir novo
-          const sql = `
-            INSERT INTO emulator_texts (\`key\`, \`value\`, created_at, updated_at)
-            VALUES (?, ?, NOW(), NOW())
-          `
-          await this.db.queryPanel(sql, [key, value])
+          const connection = await this.connectToHotelDB(serverId)
+          try {
+            await connection.execute(
+              'INSERT INTO emulator_texts (`key`, `value`) VALUES (?, ?)',
+              [key, value]
+            )
+          } finally {
+            await connection.end()
+          }
         }
 
         importedCount++
