@@ -60,12 +60,10 @@ export class TextService {
 
       return await this.cache.getOrSet(cacheKey, async () => {
         const connection = await this.connectToHotelDB(serverId)
-
         try {
           const [rows] = await connection.execute(
             'SELECT `key`, `value` FROM emulator_texts ORDER BY `key` ASC'
           )
-
           return (rows as any[]).map(row => ({
             id: 0, // Não temos ID na tabela
             key: row.key,
@@ -150,11 +148,14 @@ export class TextService {
         await this.logService.logAdminAction(
           adminId || 0,
           'EMULATOR_TEXT_UPDATED',
-        `Texto "${key}" alterado de "${oldValue.length > 50 ? oldValue.substring(0, 50) + '...' : oldValue}" para "${newValue.length > 50 ? newValue.substring(0, 50) + '...' : newValue}"`,
-        undefined
-      )
+          `Texto "${key}" alterado de "${oldValue.length > 50 ? oldValue.substring(0, 50) + '...' : oldValue}" para "${newValue.length > 50 ? newValue.substring(0, 50) + '...' : newValue}"`,
+          undefined
+        )
 
-      return await this.findByKey(key)
+        return await this.findByKey(key, serverId)
+      } finally {
+        await connection.end()
+      }
     } catch (error) {
       Logger.error('Erro ao atualizar texto:', error)
       throw error
@@ -198,13 +199,14 @@ export class TextService {
     total_texts: number
     total_characters: number
     average_length: number
-    longest_text: EmulatorText | null
-    shortest_text: EmulatorText | null
+    longest_text: null | { key: string; length: number }
+    shortest_text: null | { key: string; length: number }
   }> {
     try {
-      const allTexts = await this.findAll()
+      const texts = await this.db.queryPanel('SELECT COUNT(*) as total FROM emulator_texts')
+      const total_texts = texts[0]?.total || 0
 
-      if (allTexts.length === 0) {
+      if (total_texts === 0) {
         return {
           total_texts: 0,
           total_characters: 0,
@@ -214,23 +216,38 @@ export class TextService {
         }
       }
 
-      const totalCharacters = allTexts.reduce((sum, text) => sum + text.value.length, 0)
-      const averageLength = Math.round(totalCharacters / allTexts.length)
+      const stats = await this.db.queryPanel(`
+        SELECT
+          SUM(LENGTH(\`value\`)) as total_chars,
+          AVG(LENGTH(\`value\`)) as avg_length,
+          MAX(LENGTH(\`value\`)) as max_length,
+          MIN(LENGTH(\`value\`)) as min_length
+        FROM emulator_texts
+      `)
 
-      const longestText = allTexts.reduce((longest, current) =>
-        current.value.length > longest.value.length ? current : longest
+      const stat = stats[0]
+      const total_characters = stat?.total_chars || 0
+      const average_length = Math.round(stat?.avg_length || 0)
+      const max_length = stat?.max_length || 0
+      const min_length = stat?.min_length || 0
+
+      // Buscar textos mais longo e mais curto
+      const [longestResult] = await this.db.queryPanel(
+        'SELECT \`key\`, LENGTH(\`value\`) as length FROM emulator_texts WHERE LENGTH(\`value\`) = ? LIMIT 1',
+        [max_length]
       )
 
-      const shortestText = allTexts.reduce((shortest, current) =>
-        current.value.length < shortest.value.length ? current : shortest
+      const [shortestResult] = await this.db.queryPanel(
+        'SELECT \`key\`, LENGTH(\`value\`) as length FROM emulator_texts WHERE LENGTH(\`value\`) = ? LIMIT 1',
+        [min_length]
       )
 
       return {
-        total_texts: allTexts.length,
-        total_characters: totalCharacters,
-        average_length: averageLength,
-        longest_text: longestText,
-        shortest_text: shortestText
+        total_texts,
+        total_characters,
+        average_length,
+        longest_text: longestResult ? { key: longestResult.key, length: longestResult.length } : null,
+        shortest_text: shortestResult ? { key: shortestResult.key, length: shortestResult.length } : null
       }
     } catch (error) {
       Logger.error('Erro ao obter estatísticas dos textos:', error)
@@ -292,15 +309,8 @@ export class TextService {
         importedCount++
       }
 
-      Logger.info(`${importedCount} textos importados`)
-
-      // Registrar log
-      await this.logService.logAdminAction(
-        0,
-        'EMULATOR_TEXTS_IMPORTED',
-        `${importedCount} textos do emulador importados`,
-        undefined
-      )
+      // Invalidar cache
+      this.cache.del(`texts:server_${serverId}`)
 
       return importedCount
     } catch (error) {
@@ -314,20 +324,19 @@ export class TextService {
    */
   async resetToDefaults(): Promise<number> {
     try {
-      // Valores padrão comuns do Arcturus
       const defaultTexts: Record<string, string> = {
-        'hotel.name': 'GalaxyPanel',
-        'hotel.url': 'http://localhost',
-        'welcome.message': 'Bem-vindo ao GalaxyPanel!',
-        'navigator.featured.room': '1',
-        'moderation.muted': 'Você foi silenciado por um moderador.',
-        'moderation.banned': 'Você foi banido do hotel.',
-        'catalog.alert.purchased': 'Item comprado com sucesso!',
-        'room.full': 'Este quarto está cheio.',
-        'user.offline': 'Usuário está offline.'
+        'hotel.welcome': 'Bem-vindo ao Galaxy Hotel!',
+        'hotel.motto': 'O melhor hotel da galáxia',
+        'navigator.alert': 'Alerta do navegador',
+        'room.full': 'Este quarto está cheio!',
+        'user.not.found': 'Usuário não encontrado',
+        'system.maintenance': 'Sistema em manutenção'
       }
 
-      return await this.importTexts(defaultTexts)
+      const importedCount = await this.importTexts(defaultTexts, 0) // serverId 0 para painel principal
+
+      Logger.info(`${importedCount} textos resetados para valores padrão`)
+      return importedCount
     } catch (error) {
       Logger.error('Erro ao resetar textos:', error)
       throw error
@@ -335,50 +344,39 @@ export class TextService {
   }
 
   /**
-   * Validar formato do texto
+   * Validar valor de texto
    */
-  validateTextValue(value: string): { valid: boolean; errors: string[] } {
+  validateTextValue(value: string): { isValid: boolean; errors: string[] } {
     const errors: string[] = []
 
-    // Verificar se não está vazio
-    if (!value || value.trim().length === 0) {
-      errors.push('Texto não pode estar vazio')
+    if (typeof value !== 'string') {
+      errors.push('Valor deve ser uma string')
+      return { isValid: false, errors }
     }
 
-    // Verificar tamanho máximo (prevenção de overflow)
-    if (value.length > 10000) {
-      errors.push('Texto muito longo (máximo 10000 caracteres)')
+    if (value.length > 4096) {
+      errors.push('Texto não pode ter mais de 4096 caracteres')
     }
 
     // Verificar caracteres especiais perigosos
     const dangerousPatterns = [
       /<script/i,
       /javascript:/i,
-      /vbscript:/i,
       /on\w+\s*=/i,
       /<iframe/i,
       /<object/i,
-      /<embed/i,
-      /<form/i,
-      /<input/i,
-      /<meta/i
+      /<embed/i
     ]
 
-    dangerousPatterns.forEach(pattern => {
+    for (const pattern of dangerousPatterns) {
       if (pattern.test(value)) {
         errors.push('Texto contém código potencialmente perigoso')
+        break
       }
-    })
-
-    // Verificar encoding UTF-8 válido
-    try {
-      decodeURIComponent(encodeURIComponent(value))
-    } catch {
-      errors.push('Texto contém caracteres inválidos')
     }
 
     return {
-      valid: errors.length === 0,
+      isValid: errors.length === 0,
       errors
     }
   }
@@ -387,65 +385,49 @@ export class TextService {
    * Verificar integridade dos dados
    */
   async checkDataIntegrity(): Promise<{
-    total_texts: number
-    corrupted_texts: number
-    missing_texts: string[]
+    isValid: boolean
     issues: string[]
+    totalRecords: number
   }> {
     try {
-      const allTexts = await this.findAll()
       const issues: string[] = []
-      const missingTexts: string[] = []
 
-      // Textos críticos que deveriam existir
-      const criticalTexts = [
-        'hotel.name',
-        'hotel.url',
-        'welcome.message'
-      ]
-
-      // Verificar textos críticos
-      for (const criticalText of criticalTexts) {
-        const exists = allTexts.find(t => t.key === criticalText)
-        if (!exists) {
-          missingTexts.push(criticalText)
-        }
+      // Verificar registros com chave vazia
+      const emptyKeys = await this.db.queryPanel('SELECT id, \`key\` FROM emulator_texts WHERE \`key\` = "" OR \`key\` IS NULL')
+      if (emptyKeys.length > 0) {
+        issues.push(`${emptyKeys.length} registro(s) com chave vazia: ${emptyKeys.map(r => `ID ${r.id}`).join(', ')}`)
       }
 
-      // Verificar integridade dos dados
-      let corruptedCount = 0
-      for (const text of allTexts) {
-        // Verificar se tem chave válida
-        if (!text.key || text.key.trim().length === 0) {
-          issues.push(`Texto ID ${text.id} tem chave vazia`)
-          corruptedCount++
-        }
-
-        // Verificar se tem valor válido
-        if (text.value === null || text.value === undefined) {
-          issues.push(`Texto "${text.key}" tem valor nulo`)
-          corruptedCount++
-        }
-
-        // Verificar validação de segurança
-        if (text.value) {
-          const validation = this.validateTextValue(text.value)
-          if (!validation.valid) {
-            issues.push(`Texto "${text.key}" falha na validação: ${validation.errors.join(', ')}`)
-            corruptedCount++
-          }
-        }
+      // Verificar registros com valor muito longo
+      const longValues = await this.db.queryPanel('SELECT id, \`key\`, LENGTH(\`value\`) as length FROM emulator_texts WHERE LENGTH(\`value\`) > 4000')
+      if (longValues.length > 0) {
+        issues.push(`${longValues.length} registro(s) com valor muito longo: ${longValues.map(r => `${r.key} (${r.length} chars)`).join(', ')}`)
       }
+
+      // Verificar caracteres especiais perigosos
+      const dangerousRecords = await this.db.queryPanel(`
+        SELECT id, \`key\` FROM emulator_texts
+        WHERE \`value\` LIKE '%<script%' OR \`value\` LIKE '%javascript:%' OR \`value\` LIKE '%<%' OR \`value\` LIKE '%>%'
+      `)
+      if (dangerousRecords.length > 0) {
+        issues.push(`${dangerousRecords.length} registro(s) com caracteres potencialmente perigosos`)
+      }
+
+      const totalRecords = await this.db.queryPanel('SELECT COUNT(*) as total FROM emulator_texts')
+      const total = totalRecords[0]?.total || 0
 
       return {
-        total_texts: allTexts.length,
-        corrupted_texts: corruptedCount,
-        missing_texts: missingTexts,
-        issues
+        isValid: issues.length === 0,
+        issues,
+        totalRecords: total
       }
     } catch (error) {
       Logger.error('Erro ao verificar integridade dos dados:', error)
-      throw error
+      return {
+        isValid: false,
+        issues: ['Erro ao verificar integridade dos dados'],
+        totalRecords: 0
+      }
     }
   }
 
@@ -467,22 +449,12 @@ export class TextService {
             cleanedCount++
           }
         }
-
-        if (issue.includes('tem valor nulo')) {
-          // Definir valor padrão para textos com valor nulo
-          const textKey = issue.match(/"([^"]+)"/)?.[1]
-          if (textKey) {
-            await this.updateText(textKey, { value: '' })
-            cleanedCount++
-          }
-        }
       }
 
       if (cleanedCount > 0) {
+        Logger.info(`${cleanedCount} textos corrompidos foram removidos`)
         // Invalidar cache
         this.cache.del('texts:all')
-
-        Logger.info(`${cleanedCount} textos corrompidos foram limpos`)
       }
 
       return cleanedCount
