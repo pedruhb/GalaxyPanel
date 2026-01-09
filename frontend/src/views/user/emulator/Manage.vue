@@ -122,6 +122,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useToast } from '@/composables/useToast'
+import axios from 'axios'
 
 interface EmulatorInfo {
   versaoEmu: string

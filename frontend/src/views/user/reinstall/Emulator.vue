@@ -86,6 +86,7 @@
 import { ref, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
+import axios from 'axios'
 
 const isReinstalling = ref(false)
 const isEmulatorRunning = ref(false)

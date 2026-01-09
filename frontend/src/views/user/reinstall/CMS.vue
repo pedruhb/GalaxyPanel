@@ -146,6 +146,7 @@
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
+import axios from 'axios'
 
 interface CMS {
   id: number

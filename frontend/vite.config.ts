@@ -10,6 +10,18 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
+  build: {
+    outDir: 'dist',
+    assetsDir: 'assets',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['vue', 'vue-router', 'axios'],
+          ui: ['primevue', 'chart.js']
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     host: true, // Permite acesso de outros dispositivos

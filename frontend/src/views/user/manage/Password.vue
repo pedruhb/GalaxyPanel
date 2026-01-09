@@ -178,6 +178,7 @@
 import { ref, computed, onMounted } from 'vue'
 import GalaxyModal from '@/components/GalaxyModal.vue'
 import { useToast } from '@/composables/useToast'
+import axios from 'axios'
 
 const { success, error } = useToast()
 

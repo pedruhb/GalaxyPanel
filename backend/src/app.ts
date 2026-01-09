@@ -96,6 +96,28 @@ class App {
     }))
     Logger.info(`📁 Servindo arquivos estáticos de: ${uploadsPath}`)
 
+    // Servir arquivos estáticos do frontend (APÓS uploads para evitar conflitos)
+    const frontendPath = path.join(process.cwd(), 'frontend', 'dist')
+    this.app.use(express.static(frontendPath, {
+      maxAge: '1h', // Cache por 1 hora para arquivos do frontend
+      etag: true,
+      lastModified: true,
+      setHeaders: (res, filePath) => {
+        // Headers específicos para arquivos JavaScript
+        if (filePath.endsWith('.js')) {
+          res.setHeader('Content-Type', 'application/javascript')
+          res.setHeader('Cache-Control', 'public, max-age=3600') // 1 hora
+        } else if (filePath.endsWith('.css')) {
+          res.setHeader('Content-Type', 'text/css')
+          res.setHeader('Cache-Control', 'public, max-age=3600') // 1 hora
+        } else if (filePath.match(/\.(png|jpg|jpeg|gif|webp|svg|ico)$/i)) {
+          res.setHeader('Cache-Control', 'public, max-age=86400') // 1 dia para imagens
+        }
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      }
+    }))
+    Logger.info(`🎨 Servindo arquivos do frontend de: ${frontendPath}`)
+
     // CORS configurado ANTES do helmet para evitar bloqueios
     const corsOptions: CorsOptions = {
       origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
@@ -247,15 +269,24 @@ class App {
     // API routes
     this.app.use('/', routes)
 
-    // 404 handler
-    this.app.use('*', (req, res) => {
-      res.status(404).json({
-        success: false,
-        message: 'Endpoint não encontrado',
-        path: req.originalUrl,
-        method: req.method,
-        timestamp: new Date().toISOString()
-      })
+    // Catch-all handler para servir o frontend (deve ser o último)
+    this.app.get('*', (req, res) => {
+      // Se não for uma rota da API, servir o index.html do frontend
+      const indexPath = path.join(process.cwd(), 'frontend', 'dist', 'index.html')
+
+      // Verificar se o arquivo existe
+      if (require('fs').existsSync(indexPath)) {
+        res.sendFile(indexPath)
+      } else {
+        // Se o frontend não foi buildado, retornar 404
+        res.status(404).json({
+          success: false,
+          message: 'Frontend não encontrado. Execute: npm run build:frontend',
+          path: req.originalUrl,
+          method: req.method,
+          timestamp: new Date().toISOString()
+        })
+      }
     })
   }
 

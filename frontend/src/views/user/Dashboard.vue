@@ -229,6 +229,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Chart, registerables } from 'chart.js'
 import { useToast } from '@/composables/useToast'
+import axios from 'axios'
 
 Chart.register(...registerables)
 

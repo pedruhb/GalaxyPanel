@@ -109,6 +109,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
+import axios from 'axios'
 
 interface ConsoleLog {
   id: number
