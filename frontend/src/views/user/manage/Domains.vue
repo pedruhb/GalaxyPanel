@@ -502,8 +502,6 @@ const deleteDnsRecord = (record: any) => {
     data: record
   }
 }
-  ;(confirmModal.value as any).record = record
-}
 
 // Modal de Confirmação
 const showConfirmModal = (title: string, message: string, action: string, type: 'confirm' = 'confirm') => {
