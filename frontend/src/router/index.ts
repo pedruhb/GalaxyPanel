@@ -315,45 +315,82 @@ const router = createRouter({
   ]
 })
 
-// Função auxiliar para limpar dados de autenticação
-const clearAuthData = () => {
-  localStorage.removeItem('auth_token')
-  localStorage.removeItem('refresh_token')
-  localStorage.removeItem('user')
-  sessionStorage.removeItem('auth_token')
-  sessionStorage.removeItem('refresh_token')
-  sessionStorage.removeItem('user')
+// Função auxiliar para limpar dados de autenticação baseado na rota atual
+const clearAuthData = (path?: string) => {
+  const currentPath = path || window.location.pathname
+
+  if (currentPath.startsWith('/admin')) {
+    localStorage.removeItem('admin_auth_token')
+    localStorage.removeItem('admin_user')
+    sessionStorage.removeItem('admin_auth_token')
+    sessionStorage.removeItem('admin_user')
+  } else if (currentPath.startsWith('/reseller')) {
+    localStorage.removeItem('reseller_auth_token')
+    localStorage.removeItem('reseller_user')
+    sessionStorage.removeItem('reseller_auth_token')
+    sessionStorage.removeItem('reseller_user')
+  } else {
+    // Cliente
+    localStorage.removeItem('client_auth_token')
+    localStorage.removeItem('client_user')
+    sessionStorage.removeItem('client_auth_token')
+    sessionStorage.removeItem('client_user')
+  }
+}
+
+// Função para obter token e usuário baseado na rota
+const getAuthData = (path: string) => {
+  if (path.startsWith('/admin')) {
+    const token = localStorage.getItem('admin_auth_token') || sessionStorage.getItem('admin_auth_token')
+    const userStr = localStorage.getItem('admin_user') || sessionStorage.getItem('admin_user')
+    return { token, userStr }
+  } else if (path.startsWith('/reseller')) {
+    const token = localStorage.getItem('reseller_auth_token') || sessionStorage.getItem('reseller_auth_token')
+    const userStr = localStorage.getItem('reseller_user') || sessionStorage.getItem('reseller_user')
+    return { token, userStr }
+  } else {
+    // Cliente
+    const token = localStorage.getItem('client_auth_token') || sessionStorage.getItem('client_auth_token')
+    const userStr = localStorage.getItem('client_user') || sessionStorage.getItem('client_user')
+    return { token, userStr }
+  }
 }
 
 // Guard de autenticação
 router.beforeEach((to, from, next) => {
   document.title = to.meta?.title as string || 'GalaxyPanel'
 
-  // Verificar se o usuário está autenticado (localStorage ou sessionStorage)
-  const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
-  const userStr = localStorage.getItem('user') || sessionStorage.getItem('user')
+  // Verificar se o usuário está autenticado baseado na rota de destino
+  const { token, userStr } = getAuthData(to.path)
 
   // Páginas públicas - permitir acesso sem autenticação
   const publicPages = ['/login', '/admin/login', '/reseller/login', '/forgot-password']
   const loginPages = ['/login', '/admin/login', '/reseller/login', '/forgot-password']
 
   if (publicPages.includes(to.path)) {
-    // Se está indo para uma página de login e já está autenticado, redirecionar para dashboard apropriado
-    if (loginPages.includes(to.path) && token && userStr) {
-      try {
-        const user = JSON.parse(userStr)
-        const userSessionType = user.sessionType || 'client' // Default para compatibilidade
+    // Se está indo para uma página de login, verificar se já está autenticado na área correspondente
+    if (loginPages.includes(to.path)) {
+      const { token: currentToken, userStr: currentUserStr } = getAuthData(to.path)
 
-        if (userSessionType === 'admin') {
-          next('/admin/dashboard')
-        } else if (userSessionType === 'reseller') {
-          next('/reseller/dashboard')
-        } else {
-          next('/dashboard')
+      if (currentToken && currentUserStr) {
+        try {
+          const user = JSON.parse(currentUserStr)
+          const userSessionType = user.sessionType || 'client'
+
+          // Se tentando acessar login de uma área onde já está logado, redirecionar para dashboard
+          if (to.path === '/admin/login' && userSessionType === 'admin') {
+            next('/admin/dashboard')
+          } else if (to.path === '/reseller/login' && userSessionType === 'reseller') {
+            next('/reseller/dashboard')
+          } else if (to.path === '/login' && userSessionType === 'client') {
+            next('/dashboard')
+          } else {
+            next() // Permitir acesso ao login se não estiver logado nesta área
+          }
+          return
+        } catch (error) {
+          // Erro ao parsear usuário, continuar normalmente
         }
-        return
-      } catch (error) {
-        // Erro ao parsear usuário, continuar normalmente
       }
     }
     next()
@@ -396,15 +433,15 @@ router.beforeEach((to, from, next) => {
         })
 
         if (!response.data.success) {
-          // Token inválido, limpar dados e redirecionar
-          clearAuthData()
+          // Token inválido, limpar dados da sessão atual e redirecionar
           const currentPath = router.currentRoute.value.path
+          clearAuthData(currentPath)
           if (currentPath.startsWith('/admin')) {
             router.replace('/admin/login')
           } else if (currentPath.startsWith('/reseller')) {
             router.replace('/reseller/login')
           } else {
-            router.replace('/admin/login')
+            router.replace('/login')
           }
         }
       } catch (apiError) {

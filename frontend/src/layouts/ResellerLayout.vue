@@ -208,13 +208,11 @@ watch(() => route.path, () => {
 }, { immediate: true })
 
 const logout = () => {
-  // Limpar dados de autenticação
-  localStorage.removeItem('auth_token')
-  localStorage.removeItem('refresh_token')
-  localStorage.removeItem('user')
-  sessionStorage.removeItem('auth_token')
-  sessionStorage.removeItem('refresh_token')
-  sessionStorage.removeItem('user')
+  // Limpar apenas dados da sessão revendedor
+  localStorage.removeItem('reseller_auth_token')
+  localStorage.removeItem('reseller_user')
+  sessionStorage.removeItem('reseller_auth_token')
+  sessionStorage.removeItem('reseller_user')
 
   // Fechar menu
   showUserMenu.value = false

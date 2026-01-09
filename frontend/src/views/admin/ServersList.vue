@@ -26,7 +26,7 @@
                 <i class="fas fa-times"></i>
               </button>
             </div>
-            <div class="modal-body" v-if="selectedServer">
+            <div class="modal-body details-modal-body" v-if="selectedServer">
               <div class="details-grid">
                 <div class="detail-item">
                   <div class="detail-label">
@@ -1122,6 +1122,15 @@ onMounted(() => {
 
 
 /* Estilos consistentes com GalaxyModal */
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  position: relative;
+}
+
 .modal-icon {
   width: 48px;
   height: 48px;
@@ -1199,7 +1208,7 @@ onMounted(() => {
 /* Modal container consistente com GalaxyModal */
 .modal-container {
   width: 100%;
-  max-width: 700px;
+  max-width: 500px;
   position: relative;
 }
 
@@ -1215,7 +1224,10 @@ onMounted(() => {
 
 .modal-body {
   padding: 24px;
-  max-height: calc(90vh - 200px);
+}
+
+.details-modal-body {
+  max-height: calc(70vh - 150px);
   overflow-y: auto;
 }
 
@@ -1225,7 +1237,6 @@ onMounted(() => {
   gap: 12px;
   padding: 20px 24px;
   border-top: 1px solid rgba(168, 85, 247, 0.2);
-  margin-top: 24px;
 }
 
 .details-grid {

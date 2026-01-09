@@ -251,13 +251,11 @@ watch(() => route.path, () => {
 })
 
 const logout = () => {
-  // Limpar dados de autenticação
-  localStorage.removeItem('auth_token')
-  localStorage.removeItem('refresh_token')
-  localStorage.removeItem('user')
-  sessionStorage.removeItem('auth_token')
-  sessionStorage.removeItem('refresh_token')
-  sessionStorage.removeItem('user')
+  // Limpar apenas dados da sessão cliente
+  localStorage.removeItem('client_auth_token')
+  localStorage.removeItem('client_user')
+  sessionStorage.removeItem('client_auth_token')
+  sessionStorage.removeItem('client_user')
 
   // Fechar menu
   showUserMenu.value = false

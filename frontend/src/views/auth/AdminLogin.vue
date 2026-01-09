@@ -190,8 +190,9 @@ const handleLogin = async () => {
       const { tokens, user } = response.data.data
       const token = tokens.access_token
 
-      localStorage.setItem('auth_token', token)
-      localStorage.setItem('user', JSON.stringify(user))
+      // Salvar token e dados do usuário para admin
+      localStorage.setItem('admin_auth_token', token)
+      localStorage.setItem('admin_user', JSON.stringify(user))
 
       router.push('/admin/dashboard')
     } else {
