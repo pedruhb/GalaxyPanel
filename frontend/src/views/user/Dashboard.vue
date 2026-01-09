@@ -302,10 +302,7 @@ const bandwidthTooltip = computed(() => {
   const limite = formatBytes(total * 1024 * 1024 * 1024) // GB para bytes
   return `Bandwidth: ${usado} usado de ${limite} mensal`
 })
-  const total = formatBytes(totalBytes)
 
-  return `Disco: ${usado} usado de ${total} (SSD NVMe)`
-})
 const uptimeTooltip = computed(() => 'Servidor online há 5 dias, 12 horas e 30 minutos')
 
 const formatDate = (timestamp: number) => {
