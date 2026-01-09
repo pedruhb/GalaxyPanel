@@ -2177,6 +2177,10 @@ export class HestiaCPService {
       return true
 
     } catch (error) {
+      Logger.error(`Erro ao deletar conta ${username} no HestiaCP:`, error)
+      return false
+    }
+  }
 
   /**
    * List DNS records for a domain
@@ -2298,10 +2302,6 @@ export class HestiaCPService {
     } catch (error) {
       Logger.error(`Error updating domain from ${oldDomain} to ${newDomain}:`, error)
       throw error
-    }
-  }
-      Logger.error(`Erro ao deletar conta ${username} no HestiaCP:`, error)
-      return false
     }
   }
 }
