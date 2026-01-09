@@ -46,6 +46,7 @@ class MigrationRunner {
 
     if (pendingMigrations.length === 0) {
       Logger.info('Nenhuma migration pendente encontrada.')
+      await this.db.disconnect()
       return
     }
 
@@ -64,6 +65,7 @@ class MigrationRunner {
     }
 
     Logger.info('Todas as migrations foram executadas com sucesso!')
+    await this.db.disconnect()
   }
 
   /**
@@ -102,6 +104,7 @@ class MigrationRunner {
     }
 
     Logger.info('Migrations revertidas com sucesso!')
+    await this.db.disconnect()
   }
 
   /**
@@ -217,6 +220,7 @@ class MigrationRunner {
         Status: executedMigrations.includes(migration.id) ? '✅ Executada' : '⏳ Pendente'
       }))
     )
+    await this.db.disconnect()
   }
 }
 
