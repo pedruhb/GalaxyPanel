@@ -1120,6 +1120,7 @@ onMounted(() => {
   padding: 20px;
 }
 
+
 /* Estilos consistentes com GalaxyModal */
 .modal-icon {
   width: 48px;
@@ -1162,6 +1163,39 @@ onMounted(() => {
   color: #ef4444;
 }
 
+/* Estilos para botões galaxy no modal */
+.galaxy-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.galaxy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.galaxy-btn-secondary {
+  background: rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.galaxy-btn-secondary:hover {
+  background: rgba(168, 85, 247, 0.3);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #a855f7;
+}
+
 /* Modal container consistente com GalaxyModal */
 .modal-container {
   width: 100%;
@@ -1191,6 +1225,7 @@ onMounted(() => {
   gap: 12px;
   padding: 20px 24px;
   border-top: 1px solid rgba(168, 85, 247, 0.2);
+  margin-top: 24px;
 }
 
 .details-grid {
